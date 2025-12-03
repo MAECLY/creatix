@@ -201,12 +201,51 @@ export default async function TermsPage({ params }: Props) {
             </ul>
           </section>
 
+          {/* Jurisdiction */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('jurisdictionTitle')}
+            </h2>
+            <p className="text-zinc-300 mb-4">{t('jurisdictionDesc')}</p>
+            <p className="text-zinc-300 mb-4">{t('jurisdictionVenue')}</p>
+            <p className="text-zinc-400">{t('jurisdictionInternational')}</p>
+          </section>
+
+          {/* Dispute Resolution */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('disputeTitle')}
+            </h2>
+            <p className="text-zinc-300 mb-4">{t('disputeIntro')}</p>
+            <div className="bg-zinc-800/30 rounded-xl p-6 border border-zinc-700/30 space-y-4">
+              <p className="text-zinc-300">{t('disputeArbitration')}</p>
+              <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3">
+                <p className="text-amber-300 text-sm font-medium">{t('disputeClassWaiver')}</p>
+              </div>
+              <p className="text-zinc-400 text-sm">{t('disputeOptOut')}</p>
+            </div>
+          </section>
+
           {/* Changes */}
           <section className="mb-10">
             <h2 className="text-xl font-semibold text-zinc-100 mb-4">
               {t('changesTitle')}
             </h2>
             <p className="text-zinc-300">{t('changesDesc')}</p>
+          </section>
+
+          {/* Contact */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('contactTitle')}
+            </h2>
+            <p className="text-zinc-300 mb-2">{t('contactDesc')}</p>
+            <a
+              href="mailto:contact@youtube-analytics.com"
+              className="text-cyan-400 hover:text-cyan-300 transition-colors"
+            >
+              contact@youtube-analytics.com
+            </a>
           </section>
         </div>
       </main>

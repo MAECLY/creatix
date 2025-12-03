@@ -16,6 +16,7 @@ export default function CookieSettings({ isOpen, onClose, onSave }: CookieSettin
   const currentConsent = getCookieConsent();
   const [functional, setFunctional] = useState(currentConsent?.functional ?? false);
   const [analytics, setAnalytics] = useState(currentConsent?.analytics ?? false);
+  const [advertising, setAdvertising] = useState(currentConsent?.advertising ?? false);
 
   if (!isOpen) return null;
 
@@ -24,6 +25,7 @@ export default function CookieSettings({ isOpen, onClose, onSave }: CookieSettin
       essential: true,
       functional,
       analytics,
+      advertising,
     });
     onSave();
     onClose();
@@ -98,6 +100,26 @@ export default function CookieSettings({ isOpen, onClose, onSave }: CookieSettin
               }`}>
                 <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
                   analytics ? 'translate-x-5' : 'translate-x-0.5'
+                }`} />
+              </div>
+            </button>
+          </div>
+
+          {/* Advertising */}
+          <div className="flex items-start justify-between gap-4 p-4 bg-zinc-900/50 rounded-xl">
+            <div className="flex-1">
+              <h3 className="font-medium text-zinc-100">{t('advertising')}</h3>
+              <p className="text-sm text-zinc-400 mt-1">{t('advertisingDesc')}</p>
+            </div>
+            <button
+              onClick={() => setAdvertising(!advertising)}
+              className="relative flex-shrink-0"
+            >
+              <div className={`w-11 h-6 rounded-full transition-colors ${
+                advertising ? 'bg-cyan-500' : 'bg-zinc-600'
+              }`}>
+                <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
+                  advertising ? 'translate-x-5' : 'translate-x-0.5'
                 }`} />
               </div>
             </button>

@@ -66,6 +66,14 @@ export default function Footer() {
                   {t('terms')}
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/privacy#ccpa"
+                  className="text-zinc-400 hover:text-cyan-400 transition-colors"
+                >
+                  {t('doNotSell')}
+                </Link>
+              </li>
             </ul>
           </div>
 

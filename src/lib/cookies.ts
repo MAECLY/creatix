@@ -1,11 +1,12 @@
 // Cookie consent management utilities
 
-export type CookieCategory = 'essential' | 'functional' | 'analytics';
+export type CookieCategory = 'essential' | 'functional' | 'analytics' | 'advertising';
 
 export interface CookieConsent {
   essential: boolean; // Always true, cannot be disabled
   functional: boolean;
   analytics: boolean;
+  advertising: boolean; // For Adsterra and other ad cookies
   timestamp: number;
 }
 
@@ -15,6 +16,7 @@ const DEFAULT_CONSENT: CookieConsent = {
   essential: true,
   functional: false,
   analytics: false,
+  advertising: false,
   timestamp: 0,
 };
 
@@ -47,6 +49,7 @@ export function setCookieConsent(consent: Partial<CookieConsent>): void {
     essential: true, // Always true
     functional: consent.functional ?? false,
     analytics: consent.analytics ?? false,
+    advertising: consent.advertising ?? false,
     timestamp: Date.now(),
   };
 
@@ -68,6 +71,7 @@ export function acceptAllCookies(): void {
     essential: true,
     functional: true,
     analytics: true,
+    advertising: true,
   });
 }
 
@@ -79,6 +83,7 @@ export function acceptEssentialOnly(): void {
     essential: true,
     functional: false,
     analytics: false,
+    advertising: false,
   });
 }
 

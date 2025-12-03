@@ -33,6 +33,14 @@ export default async function PrivacyPage({ params }: Props) {
     day: 'numeric',
   });
 
+  const thirdPartyLinks = {
+    supabase: 'https://supabase.com/privacy',
+    kofi: 'https://ko-fi.com/privacy',
+    adsterra: 'https://adsterra.com/privacy-policy/',
+    resend: 'https://resend.com/legal/privacy-policy',
+    youtube: 'https://policies.google.com/privacy',
+  };
+
   return (
     <div className="min-h-screen bg-zinc-900">
       <Header />
@@ -97,6 +105,94 @@ export default async function PrivacyPage({ params }: Props) {
                 <span className="text-cyan-400 mt-1">•</span>
                 <span className="text-zinc-300">{t('dataPremium')}</span>
               </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('dataIp')}</span>
+              </li>
+            </ul>
+          </section>
+
+          {/* Legal Basis (GDPR) */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('legalBasisTitle')}
+            </h2>
+            <p className="text-zinc-400 mb-4">{t('legalBasisIntro')}</p>
+            <ul className="space-y-3">
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('legalBasisConsent')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('legalBasisContract')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('legalBasisLegitimate')}</span>
+              </li>
+            </ul>
+          </section>
+
+          {/* Data Retention */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('retentionTitle')}
+            </h2>
+            <p className="text-zinc-400 mb-4">{t('retentionIntro')}</p>
+            <div className="bg-zinc-800/50 rounded-xl p-4 border border-zinc-700/50">
+              <table className="w-full text-sm">
+                <tbody className="divide-y divide-zinc-700/50">
+                  <tr>
+                    <td className="py-2 text-zinc-400">{t('retentionAccount')}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 text-zinc-400">{t('retentionHistory')}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 text-zinc-400">{t('retentionIp')}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 text-zinc-400">{t('retentionVerification')}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 text-zinc-400">{t('retentionLogs')}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 text-zinc-400">{t('retentionDonations')}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* International Transfers */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('transfersTitle')}
+            </h2>
+            <p className="text-zinc-400 mb-4">{t('transfersIntro')}</p>
+            <ul className="space-y-3">
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('transfersSupabase')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('transfersResend')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('transfersKofi')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('transfersAdsterra')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('transfersYoutube')}</span>
+              </li>
             </ul>
           </section>
 
@@ -135,18 +231,76 @@ export default async function PrivacyPage({ params }: Props) {
               {t('thirdPartyTitle')}
             </h2>
             <p className="text-zinc-400 mb-4">{t('thirdPartyIntro')}</p>
-            <ul className="space-y-3">
+            <ul className="space-y-4">
               <li className="flex items-start gap-3">
                 <span className="text-cyan-400 mt-1">•</span>
-                <span className="text-zinc-300">{t('thirdPartyAds')}</span>
+                <div>
+                  <span className="text-zinc-300">{t('thirdPartyAds')}</span>
+                  <a
+                    href={thirdPartyLinks.adsterra}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-2 text-cyan-400 hover:text-cyan-300 text-sm"
+                  >
+                    {t('thirdPartyLinks.adsterra')} →
+                  </a>
+                </div>
               </li>
               <li className="flex items-start gap-3">
                 <span className="text-cyan-400 mt-1">•</span>
-                <span className="text-zinc-300">{t('thirdPartyKofi')}</span>
+                <div>
+                  <span className="text-zinc-300">{t('thirdPartyKofi')}</span>
+                  <a
+                    href={thirdPartyLinks.kofi}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-2 text-cyan-400 hover:text-cyan-300 text-sm"
+                  >
+                    {t('thirdPartyLinks.kofi')} →
+                  </a>
+                </div>
               </li>
               <li className="flex items-start gap-3">
                 <span className="text-cyan-400 mt-1">•</span>
-                <span className="text-zinc-300">{t('thirdPartySupabase')}</span>
+                <div>
+                  <span className="text-zinc-300">{t('thirdPartySupabase')}</span>
+                  <a
+                    href={thirdPartyLinks.supabase}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-2 text-cyan-400 hover:text-cyan-300 text-sm"
+                  >
+                    {t('thirdPartyLinks.supabase')} →
+                  </a>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <div>
+                  <span className="text-zinc-300">{t('thirdPartyResend')}</span>
+                  <a
+                    href={thirdPartyLinks.resend}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-2 text-cyan-400 hover:text-cyan-300 text-sm"
+                  >
+                    {t('thirdPartyLinks.resend')} →
+                  </a>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <div>
+                  <span className="text-zinc-300">{t('thirdPartyYoutube')}</span>
+                  <a
+                    href={thirdPartyLinks.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-2 text-cyan-400 hover:text-cyan-300 text-sm"
+                  >
+                    {t('thirdPartyLinks.youtube')} →
+                  </a>
+                </div>
               </li>
             </ul>
           </section>
@@ -167,7 +321,7 @@ export default async function PrivacyPage({ params }: Props) {
             <p className="text-zinc-300">{t('storageDesc')}</p>
           </section>
 
-          {/* Rights */}
+          {/* General Rights */}
           <section className="mb-10">
             <h2 className="text-xl font-semibold text-zinc-100 mb-4">
               {t('rightsTitle')}
@@ -190,7 +344,121 @@ export default async function PrivacyPage({ params }: Props) {
                 <span className="text-cyan-400 mt-1">✓</span>
                 <span className="text-zinc-300">{t('rights4')}</span>
               </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">✓</span>
+                <span className="text-zinc-300">{t('rights5')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">✓</span>
+                <span className="text-zinc-300">{t('rights6')}</span>
+              </li>
             </ul>
+          </section>
+
+          {/* Regional Rights */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-6">
+              {t('regionalRightsTitle')}
+            </h2>
+
+            {/* GDPR */}
+            <div className="bg-zinc-800/30 rounded-xl p-6 border border-zinc-700/30 mb-4">
+              <h3 className="text-lg font-semibold text-cyan-400 mb-3">
+                {t('gdprTitle')}
+              </h3>
+              <p className="text-zinc-400 mb-3">{t('gdprIntro')}</p>
+              <ul className="space-y-2 mb-4">
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('gdprRight1')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('gdprRight2')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('gdprRight3')}</span>
+                </li>
+              </ul>
+              <p className="text-zinc-500 text-sm">{t('gdprAuthority')}</p>
+            </div>
+
+            {/* CCPA */}
+            <div id="ccpa" className="bg-zinc-800/30 rounded-xl p-6 border border-zinc-700/30 mb-4 scroll-mt-20">
+              <h3 className="text-lg font-semibold text-cyan-400 mb-3">
+                {t('ccpaTitle')}
+              </h3>
+              <p className="text-zinc-400 mb-3">{t('ccpaIntro')}</p>
+              <ul className="space-y-2 mb-4">
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('ccpaRight1')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('ccpaRight2')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('ccpaRight3')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('ccpaRight4')}</span>
+                </li>
+              </ul>
+              <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-lg p-3">
+                <p className="text-cyan-300 text-sm">{t('ccpaNoSell')}</p>
+              </div>
+            </div>
+
+            {/* PIPEDA */}
+            <div className="bg-zinc-800/30 rounded-xl p-6 border border-zinc-700/30">
+              <h3 className="text-lg font-semibold text-cyan-400 mb-3">
+                {t('pipedaTitle')}
+              </h3>
+              <p className="text-zinc-400 mb-3">{t('pipedaIntro')}</p>
+              <ul className="space-y-2 mb-4">
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('pipedaRight1')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('pipedaRight2')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('pipedaRight3')}</span>
+                </li>
+              </ul>
+              <p className="text-zinc-500 text-sm">{t('pipedaAuthority')}</p>
+            </div>
+          </section>
+
+          {/* Data Breach */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('breachTitle')}
+            </h2>
+            <p className="text-zinc-300">{t('breachDesc')}</p>
+          </section>
+
+          {/* Children's Privacy */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('childrenTitle')}
+            </h2>
+            <p className="text-zinc-300">{t('childrenDesc')}</p>
+          </section>
+
+          {/* Changes */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('changesTitle')}
+            </h2>
+            <p className="text-zinc-300">{t('changesDesc')}</p>
           </section>
 
           {/* Contact */}
@@ -198,13 +466,14 @@ export default async function PrivacyPage({ params }: Props) {
             <h2 className="text-xl font-semibold text-zinc-100 mb-4">
               {t('contactTitle')}
             </h2>
-            <p className="text-zinc-300 mb-4">{t('contactDesc')}</p>
+            <p className="text-zinc-300 mb-2">{t('contactDesc')}</p>
             <a
               href="mailto:contact@youtube-analytics.com"
               className="text-cyan-400 hover:text-cyan-300 transition-colors"
             >
               contact@youtube-analytics.com
             </a>
+            <p className="text-zinc-500 text-sm mt-4">{t('contactDpo')}</p>
           </section>
         </div>
       </main>

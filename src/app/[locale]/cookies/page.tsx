@@ -187,6 +187,53 @@ export default async function CookiesPage({ params }: Props) {
             </div>
           </section>
 
+          {/* How to reject cookies */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('rejectTitle')}
+            </h2>
+            <p className="text-zinc-400 mb-4">{t('rejectIntro')}</p>
+            <ul className="space-y-3 mb-4">
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">1.</span>
+                <span className="text-zinc-300">{t('rejectOption1')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">2.</span>
+                <span className="text-zinc-300">{t('rejectOption2')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">3.</span>
+                <span className="text-zinc-300">{t('rejectOption3')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">4.</span>
+                <span className="text-zinc-300">{t('rejectOption4')}</span>
+              </li>
+            </ul>
+            <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
+              <p className="text-amber-300 text-sm">{t('rejectWarning')}</p>
+            </div>
+          </section>
+
+          {/* Third-party cookies */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('thirdPartyCookies')}
+            </h2>
+            <p className="text-zinc-400 mb-4">{t('thirdPartyCookiesDesc')}</p>
+            <ul className="space-y-3">
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('thirdPartyAdsterra')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('thirdPartyGoogle')}</span>
+              </li>
+            </ul>
+          </section>
+
           {/* How to manage */}
           <section className="mb-10">
             <h2 className="text-xl font-semibold text-zinc-100 mb-4">
@@ -211,48 +258,62 @@ export default async function CookiesPage({ params }: Props) {
               {t('browserSettingsTitle')}
             </h2>
             <p className="text-zinc-400 mb-4">{t('browserSettingsDesc')}</p>
-            <ul className="space-y-2">
-              <li>
-                <a
-                  href="https://support.google.com/chrome/answer/95647"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-cyan-400 hover:text-cyan-300 transition-colors"
-                >
-                  Google Chrome
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://support.mozilla.org/kb/enhanced-tracking-protection-firefox-desktop"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-cyan-400 hover:text-cyan-300 transition-colors"
-                >
-                  Mozilla Firefox
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-cyan-400 hover:text-cyan-300 transition-colors"
-                >
-                  Safari
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://support.microsoft.com/microsoft-edge/delete-cookies-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-cyan-400 hover:text-cyan-300 transition-colors"
-                >
-                  Microsoft Edge
-                </a>
-              </li>
-            </ul>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <a
+                href="https://support.google.com/chrome/answer/95647"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-zinc-800/50 border border-zinc-700/50 rounded-lg p-4 text-center hover:border-cyan-500/50 transition-colors"
+              >
+                <span className="text-cyan-400">Chrome</span>
+              </a>
+              <a
+                href="https://support.mozilla.org/kb/enhanced-tracking-protection-firefox-desktop"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-zinc-800/50 border border-zinc-700/50 rounded-lg p-4 text-center hover:border-cyan-500/50 transition-colors"
+              >
+                <span className="text-cyan-400">Firefox</span>
+              </a>
+              <a
+                href="https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-zinc-800/50 border border-zinc-700/50 rounded-lg p-4 text-center hover:border-cyan-500/50 transition-colors"
+              >
+                <span className="text-cyan-400">Safari</span>
+              </a>
+              <a
+                href="https://support.microsoft.com/microsoft-edge/delete-cookies-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-zinc-800/50 border border-zinc-700/50 rounded-lg p-4 text-center hover:border-cyan-500/50 transition-colors"
+              >
+                <span className="text-cyan-400">Edge</span>
+              </a>
+            </div>
+          </section>
+
+          {/* Update preferences */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('updatePreferencesTitle')}
+            </h2>
+            <p className="text-zinc-300">{t('updatePreferencesDesc')}</p>
+          </section>
+
+          {/* Contact */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('contactTitle')}
+            </h2>
+            <p className="text-zinc-300 mb-2">{t('contactDesc')}</p>
+            <a
+              href="mailto:contact@youtube-analytics.com"
+              className="text-cyan-400 hover:text-cyan-300 transition-colors"
+            >
+              contact@youtube-analytics.com
+            </a>
           </section>
         </div>
       </main>
