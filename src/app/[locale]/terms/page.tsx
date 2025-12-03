@@ -111,6 +111,36 @@ export default async function TermsPage({ params }: Props) {
             </ul>
           </section>
 
+          {/* Advertising */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('adsTitle')}
+            </h2>
+            <p className="text-zinc-300 mb-4">{t('adsDesc')}</p>
+            <p className="text-zinc-400">{t('adsDisclaimer')}</p>
+          </section>
+
+          {/* Donations and Premium */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('donationsTitle')}
+            </h2>
+            <p className="text-zinc-300 mb-4">{t('donationsDesc')}</p>
+            <p className="text-zinc-300 mb-4">{t('donationsBenefits')}</p>
+            <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
+              <p className="text-amber-300 font-medium">{t('donationsNoRefund')}</p>
+            </div>
+          </section>
+
+          {/* Affiliate links */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('affiliateTitle')}
+            </h2>
+            <p className="text-zinc-300 mb-4">{t('affiliateDesc')}</p>
+            <p className="text-zinc-400">{t('affiliateTransparency')}</p>
+          </section>
+
           {/* Intellectual property */}
           <section className="mb-10">
             <h2 className="text-xl font-semibold text-zinc-100 mb-4">

@@ -26,24 +26,34 @@ function getSupabaseAdmin() {
   });
 }
 
-// Find user by email
+// Find user by email (primary or verified secondary)
 async function findUserByEmail(email: string): Promise<string | null> {
   const supabase = getSupabaseAdmin();
+  const normalizedEmail = email.toLowerCase().trim();
 
-  const { data } = await supabase
-    .from('auth.users')
-    .select('id')
-    .eq('email', email)
-    .single();
-
-  // If direct query doesn't work, try through admin API
-  if (!data) {
-    const { data: users } = await supabase.auth.admin.listUsers();
-    const user = users?.users?.find((u) => u.email === email);
-    return user?.id || null;
+  // 1. First, try to find by primary email through admin API
+  const { data: users } = await supabase.auth.admin.listUsers();
+  const user = users?.users?.find(
+    (u) => u.email?.toLowerCase() === normalizedEmail
+  );
+  if (user) {
+    return user.id;
   }
 
-  return data?.id || null;
+  // 2. If not found, check for verified secondary email in profiles
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('secondary_email', normalizedEmail)
+    .eq('secondary_email_verified', true)
+    .single();
+
+  if (profile) {
+    console.log('Found user via secondary email:', normalizedEmail);
+    return profile.id;
+  }
+
+  return null;
 }
 
 // Save donation to database
@@ -170,17 +180,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log('Processing Ko-fi webhook:', {
-      type: payload.type,
-      from: payload.from_name,
-      amount: payload.amount,
-      currency: payload.currency,
-      email: payload.email,
-      message_id: payload.message_id,
-    });
-
     // Try to find user by email
     const userId = await findUserByEmail(payload.email);
+
+    // Log webhook processing (without PII for GDPR compliance)
+    console.log('Processing Ko-fi webhook:', {
+      type: payload.type,
+      amount: payload.amount,
+      currency: payload.currency,
+      message_id: payload.message_id,
+      user_linked: !!userId,
+    });
 
     // Save donation
     const { duplicate } = await saveDonation(payload, userId);

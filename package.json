@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "tunnel": "cloudflared tunnel --url http://localhost:3000"
   },
   "dependencies": {
     "@supabase/ssr": "^0.8.0",
@@ -22,7 +23,8 @@
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-type-animation": "^3.2.0",
-    "recharts": "^3.5.1"
+    "recharts": "^3.5.1",
+    "resend": "^6.5.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

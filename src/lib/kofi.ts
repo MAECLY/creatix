@@ -96,7 +96,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       canExportCsv: true,
       canExportPdf: false,
       extendedHistory: true,
-      noAds: false,
+      noAds: true,
     },
   },
   vip: {

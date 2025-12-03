@@ -6,6 +6,7 @@ import { geistSans, geistMono } from '../layout';
 import CookieBanner from '@/components/CookieBanner';
 import Footer from '@/components/Footer';
 import KofiWidget from '@/components/KofiWidget';
+import { AdSocialBarWrapper } from '@/components/ads';
 import { generatePageMetadata, generateJsonLd, generateOrganizationJsonLd } from '@/lib/seo';
 
 type Props = {
@@ -76,6 +77,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           <Footer />
           <CookieBanner />
           <KofiWidget />
+          <AdSocialBarWrapper />
         </NextIntlClientProvider>
       </body>
     </html>

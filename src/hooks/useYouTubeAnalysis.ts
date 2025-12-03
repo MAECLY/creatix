@@ -17,6 +17,7 @@ export interface AnalysisState {
   steps: ProgressStep[];
   error: string | null;
   data: AnalyticsData | null;
+  limitReached: boolean;
 }
 
 const initialSteps: ProgressStep[] = [
@@ -35,6 +36,7 @@ export function useYouTubeAnalysis() {
     steps: initialSteps,
     error: null,
     data: null,
+    limitReached: false,
   });
 
   const analyze = useCallback(async (url: string) => {
@@ -46,6 +48,7 @@ export function useYouTubeAnalysis() {
       steps: initialSteps.map(s => ({ ...s, status: 'pending' })),
       error: null,
       data: null,
+      limitReached: false,
     });
 
     try {
@@ -54,6 +57,20 @@ export function useYouTubeAnalysis() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url }),
       });
+
+      // Handle rate limit (429) - anonymous user limit reached
+      if (response.status === 429) {
+        const errorData = await response.json();
+        if (errorData.error === 'limit_reached') {
+          setState(prev => ({
+            ...prev,
+            loading: false,
+            limitReached: true,
+            error: null,
+          }));
+          return;
+        }
+      }
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -131,12 +148,21 @@ export function useYouTubeAnalysis() {
       steps: initialSteps,
       error: null,
       data: null,
+      limitReached: false,
     });
+  }, []);
+
+  const resetLimit = useCallback(() => {
+    setState(prev => ({
+      ...prev,
+      limitReached: false,
+    }));
   }, []);
 
   return {
     ...state,
     analyze,
     reset,
+    resetLimit,
   };
 }

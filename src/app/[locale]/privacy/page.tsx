@@ -93,6 +93,10 @@ export default async function PrivacyPage({ params }: Props) {
                 <span className="text-cyan-400 mt-1">•</span>
                 <span className="text-zinc-300">{t('dataSession')}</span>
               </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('dataPremium')}</span>
+              </li>
             </ul>
           </section>
 
@@ -115,10 +119,44 @@ export default async function PrivacyPage({ params }: Props) {
                 <span className="text-cyan-400 mt-1">•</span>
                 <span className="text-zinc-300">{t('howWeUse3')}</span>
               </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('howWeUse4')}</span>
+              </li>
             </ul>
             <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-4">
               <p className="text-cyan-300 font-medium">{t('howWeUseNoSell')}</p>
             </div>
+          </section>
+
+          {/* Third Party Services */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('thirdPartyTitle')}
+            </h2>
+            <p className="text-zinc-400 mb-4">{t('thirdPartyIntro')}</p>
+            <ul className="space-y-3">
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('thirdPartyAds')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('thirdPartyKofi')}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">•</span>
+                <span className="text-zinc-300">{t('thirdPartySupabase')}</span>
+              </li>
+            </ul>
+          </section>
+
+          {/* Affiliate Links */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('affiliateTitle')}
+            </h2>
+            <p className="text-zinc-300">{t('affiliateDesc')}</p>
           </section>
 
           {/* Storage */}

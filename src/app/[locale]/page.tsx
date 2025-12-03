@@ -20,6 +20,9 @@ import FeaturesSection from '@/components/home/FeaturesSection';
 import HowItWorks from '@/components/home/HowItWorks';
 import ExampleChannels from '@/components/home/ExampleChannels';
 import ExportButtons from '@/components/ExportButtons';
+import RegistrationPromptModal from '@/components/RegistrationPromptModal';
+import { AdsterraBanner, AdsterraNative, AdWrapper } from '@/components/ads';
+import { X } from 'lucide-react';
 
 type TabType = 'overview' | 'monthly' | 'yearly' | 'top' | 'all';
 
@@ -38,7 +41,7 @@ export default function Home() {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [lastAnalyzedUrl, setLastAnalyzedUrl] = useState('');
 
-  const { loading, progress, steps, error, data, analyze } = useYouTubeAnalysis();
+  const { loading, progress, steps, error, data, analyze, reset, limitReached, resetLimit } = useYouTubeAnalysis();
   const {
     history,
     isAuthenticated,
@@ -86,6 +89,13 @@ export default function Home() {
     analyze(searchUrl);
   };
 
+  const handleClear = () => {
+    setUrl('');
+    setLastAnalyzedUrl('');
+    setActiveTab('overview');
+    reset();
+  };
+
   const tabs: { id: TabType; label: string }[] = [
     { id: 'overview', label: tTabs('overview') },
     { id: 'monthly', label: tTabs('monthly') },
@@ -104,14 +114,26 @@ export default function Home() {
         {/* Search Form */}
         <form onSubmit={handleSubmit} className={`max-w-2xl mx-auto ${isAuthenticated && history.length > 0 && !loading && !data ? 'mb-6' : 'mb-12'}`}>
           <div className="flex flex-col sm:flex-row gap-4">
-            <input
-              type="text"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder={tHome('placeholder')}
-              className="flex-1 px-6 py-4 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all"
-              disabled={loading}
-            />
+            <div className="relative flex-1">
+              <input
+                type="text"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder={tHome('placeholder')}
+                className="w-full px-6 py-4 pr-12 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all"
+                disabled={loading}
+              />
+              {(url || data) && !loading && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-zinc-500 hover:text-zinc-300 transition-colors"
+                  aria-label="Clear"
+                >
+                  <X size={20} />
+                </button>
+              )}
+            </div>
             <button
               type="submit"
               disabled={loading || !url}
@@ -129,6 +151,18 @@ export default function Home() {
             onSelectChannel={handleSelectFromHistory}
             onViewAll={() => setShowHistoryModal(true)}
           />
+        )}
+
+        {/* Ad Banner - Below search form */}
+        {!loading && (
+          <AdWrapper>
+            <AdsterraBanner
+              adKey={process.env.NEXT_PUBLIC_ADSTERRA_BANNER_KEY || ''}
+              width={728}
+              height={90}
+              className="my-6"
+            />
+          </AdWrapper>
         )}
 
         {/* Loading Progress */}
@@ -330,6 +364,15 @@ export default function Home() {
         {!data && !loading && !error && (
           <>
             <FeaturesSection />
+
+            {/* Native Ad between sections */}
+            <AdWrapper>
+              <AdsterraNative
+                adKey={process.env.NEXT_PUBLIC_ADSTERRA_NATIVE_KEY || ''}
+                className="my-8 max-w-4xl mx-auto"
+              />
+            </AdWrapper>
+
             <HowItWorks />
             <ExampleChannels onSelectChannel={(channelUrl) => {
               setUrl(channelUrl);
@@ -352,6 +395,12 @@ export default function Home() {
           onSelectChannel={handleSelectFromHistory}
         />
       )}
+
+      {/* Registration Prompt Modal - for anonymous users who hit the limit */}
+      <RegistrationPromptModal
+        isOpen={limitReached}
+        onClose={resetLimit}
+      />
     </div>
   );
 }

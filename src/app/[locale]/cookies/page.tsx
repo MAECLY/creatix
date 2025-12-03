@@ -117,7 +117,7 @@ export default async function CookiesPage({ params }: Props) {
             </div>
 
             {/* Functional cookies */}
-            <div className="bg-zinc-800/50 border border-zinc-700/50 rounded-xl p-6">
+            <div className="bg-zinc-800/50 border border-zinc-700/50 rounded-xl p-6 mb-4">
               <h3 className="text-lg font-medium text-zinc-100 mb-2">
                 {t('functionalTitle')}
               </h3>
@@ -151,6 +151,39 @@ export default async function CookiesPage({ params }: Props) {
                   </tbody>
                 </table>
               </div>
+            </div>
+
+            {/* Advertising cookies */}
+            <div className="bg-zinc-800/50 border border-zinc-700/50 rounded-xl p-6">
+              <h3 className="text-lg font-medium text-zinc-100 mb-2">
+                {t('advertisingTitle')}
+              </h3>
+              <p className="text-zinc-400 mb-4">{t('advertisingDesc')}</p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-zinc-700">
+                      <th className="text-left py-2 text-zinc-300 font-medium">
+                        {t('tableHeader')}
+                      </th>
+                      <th className="text-left py-2 text-zinc-300 font-medium">
+                        {t('tablePurpose')}
+                      </th>
+                      <th className="text-left py-2 text-zinc-300 font-medium">
+                        {t('tableDuration')}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="border-b border-zinc-700/50">
+                      <td className="py-3 text-zinc-100">{t('cookieAdsterra')}</td>
+                      <td className="py-3 text-zinc-400">{t('cookieAdsterraPurpose')}</td>
+                      <td className="py-3 text-zinc-400">{t('cookieAdsterraDuration')}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-zinc-500 text-sm mt-4 italic">{t('advertisingNote')}</p>
             </div>
           </section>
 
