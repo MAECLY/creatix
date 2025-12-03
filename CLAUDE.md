@@ -9,24 +9,26 @@ YouTube Analytics Profiles is a Next.js 16 web application that provides analyti
 ## Development Commands
 
 ```bash
-npm run dev      # Start development server
-npm run build    # Production build
-npm run start    # Start production server
-npm run lint     # Run ESLint
-npm run tunnel   # Cloudflare tunnel to expose localhost (requires cloudflared)
+npm run dev       # Start development server (Turbopack)
+npm run build     # Production build
+npm run start     # Start production server
+npm run lint      # Run ESLint
+npm run typecheck # TypeScript type checking
+npm run tunnel    # Cloudflare tunnel to expose localhost (requires cloudflared)
 ```
 
 ## Architecture
 
 ### Tech Stack
-- **Framework**: Next.js 16 with App Router
+- **Framework**: Next.js 16 with App Router + Turbopack
 - **Language**: TypeScript (strict mode)
 - **Styling**: Tailwind CSS 4
 - **Auth**: Supabase Auth (email/password + Google OAuth)
-- **Database**: Supabase
+- **Database**: Supabase (PostgreSQL)
 - **Charts**: Recharts
 - **i18n**: next-intl (locales: es, en)
 - **Animations**: Framer Motion
+- **Email**: Resend (transactional emails)
 - **Export**: jspdf, papaparse
 
 ### Internationalization (i18n)
@@ -35,16 +37,35 @@ npm run tunnel   # Cloudflare tunnel to expose localhost (requires cloudflared)
 - Default locale: `es`
 - Translation files: `src/messages/{locale}.json`
 - Routing config: `src/i18n/routing.ts`
-- Use `useTranslations()` hook in components
+- Use `useTranslations()` hook in client components
+- Use `getTranslations()` in server components
+
+### Component Structure
+
+```
+src/components/
+├── shared/
+│   ├── layout/      # Header, Footer, Logo, LanguageSwitcher
+│   ├── premium/     # PremiumGate, KofiWidget
+│   ├── cookies/     # CookieBanner, CookieSettings
+│   └── modals/      # RegistrationPromptModal
+├── home/
+│   ├── analytics/   # Charts, VideoTable, TopVideos, StatCard
+│   └── history/     # SearchHistoryDropdown, SearchHistoryModal
+├── support/         # PricingCard, FAQSection
+├── auth/            # Auth-related components
+└── ads/             # AdsterraBanner, AdsterraNative
+```
 
 ### Key Directories
 
-- `src/app/[locale]/` - Localized pages (home, auth, profile, etc.)
-- `src/app/api/` - API routes (youtube, webhooks)
-- `src/components/` - React components
+- `src/app/[locale]/` - Localized pages (home, auth, profile, support, etc.)
+- `src/app/api/` - API routes (youtube, webhooks, verify-secondary-email)
+- `src/components/` - React components (organized by feature/page)
 - `src/hooks/` - Custom React hooks
 - `src/lib/` - Utilities and client libraries
-- `src/messages/` - i18n translation files
+- `src/messages/` - i18n translation files (es.json, en.json)
+- `supabase/migrations/` - Database migrations
 
 ### Custom Hooks
 
@@ -69,6 +90,17 @@ npm run tunnel   # Cloudflare tunnel to expose localhost (requires cloudflared)
 - Tiers: free, supporter ($3+), pro ($10+), vip ($25+)
 - Configuration: `src/lib/kofi.ts`
 - Features per tier: analysis limits, CSV/PDF export, channel comparison
+- Secondary email linking for donation verification
+
+### Database Tables (Supabase)
+
+- `profiles` - User profiles with secondary email support
+- `donations` - Ko-fi donation records
+- `user_premium` - Premium status and tier tracking
+- `analysis_usage` - Rate limiting (IP addresses anonymized after 30 days)
+- `search_history` - User search history
+- `channel_handle_cache` - Cached channel handle → ID mappings
+- `privacy_cleanup_log` - GDPR compliance audit log
 
 ### Environment Variables
 
@@ -78,14 +110,25 @@ YOUTUBE_API_KEY=                  # YouTube Data API v3 key
 NEXT_PUBLIC_SUPABASE_URL=         # Supabase project URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY=    # Supabase anonymous key
 
-# For Ko-fi webhooks
+# For Ko-fi webhooks and admin operations
 KOFI_VERIFICATION_TOKEN=          # Ko-fi webhook verification token
-SUPABASE_SERVICE_ROLE_KEY=        # Supabase service role key (admin operations)
+SUPABASE_SERVICE_ROLE_KEY=        # Supabase service role key
+
+# For transactional emails
+RESEND_API_KEY=                   # Resend API key
 ```
 
 ### Path Aliases
 
 `@/*` maps to `./src/*` (configured in tsconfig.json)
+
+### Privacy Compliance
+
+The app is GDPR, CCPA, and PIPEDA compliant:
+- Cookie consent with granular options (essential, functional, analytics, advertising)
+- IP address anonymization after 30 days (`cleanup_old_ip_addresses()` SQL function)
+- "Do Not Sell" link for CCPA compliance
+- Data retention policies documented in Privacy Policy
 
 ## Legacy Directory
 
