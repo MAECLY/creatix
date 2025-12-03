@@ -338,6 +338,25 @@ export default function ProfileContent({ user, profile }: ProfileContentProps) {
               )}
             </div>
 
+            {/* Account Info - moved up */}
+            <div className="bg-zinc-800/50 rounded-xl p-4 mb-4 border border-zinc-700/30">
+              <h3 className="text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">{t('accountInfo')}</h3>
+              <div className="space-y-1 text-xs">
+                <p className="text-zinc-500 truncate">
+                  <span className="text-zinc-400">ID:</span> {user.id.slice(0, 8)}...
+                </p>
+                <p className="text-zinc-500">
+                  <span className="text-zinc-400">{t('provider')}:</span> {user.app_metadata?.provider || 'email'}
+                </p>
+                {user.last_sign_in_at && (
+                  <p className="text-zinc-500">
+                    <span className="text-zinc-400">{t('lastAccess')}:</span>{' '}
+                    {format(new Date(user.last_sign_in_at), locale === 'es' ? "dd MMM" : "MMM dd", { locale: dateLocale })}
+                  </p>
+                )}
+              </div>
+            </div>
+
             {/* Quick Links */}
             <nav className="space-y-1 mb-6">
               <button
@@ -376,32 +395,10 @@ export default function ProfileContent({ user, profile }: ProfileContentProps) {
               </Link>
             </nav>
 
-            {/* Spacer */}
-            <div className="flex-1" />
-
-            {/* Account Info */}
-            <div className="bg-zinc-800/50 rounded-xl p-4 mb-4 border border-zinc-700/30">
-              <h3 className="text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">{t('accountInfo')}</h3>
-              <div className="space-y-1 text-xs">
-                <p className="text-zinc-500 truncate">
-                  <span className="text-zinc-400">ID:</span> {user.id.slice(0, 8)}...
-                </p>
-                <p className="text-zinc-500">
-                  <span className="text-zinc-400">{t('provider')}:</span> {user.app_metadata?.provider || 'email'}
-                </p>
-                {user.last_sign_in_at && (
-                  <p className="text-zinc-500">
-                    <span className="text-zinc-400">{t('lastAccess')}:</span>{' '}
-                    {format(new Date(user.last_sign_in_at), locale === 'es' ? "dd MMM" : "MMM dd", { locale: dateLocale })}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Logout */}
+            {/* Logout - with spacing from bottom for Ko-fi widget */}
             <button
               onClick={handleLogout}
-              className="w-full px-4 py-3 bg-zinc-700/50 text-zinc-300 font-medium rounded-xl hover:bg-red-500/20 hover:text-red-400 transition-all"
+              className="w-full px-4 py-3 bg-zinc-700/50 text-zinc-300 font-medium rounded-xl hover:bg-red-500/20 hover:text-red-400 transition-all mb-20"
             >
               {t('logout')}
             </button>
