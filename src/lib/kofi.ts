@@ -1,0 +1,212 @@
+// Ko-fi Webhook Types and Utilities
+
+export type KofiPaymentType = 'Donation' | 'Subscription' | 'Commission' | 'Shop Order';
+
+export interface KofiWebhookPayload {
+  verification_token: string;
+  message_id: string;
+  timestamp: string;
+  type: KofiPaymentType;
+  is_public: boolean;
+  from_name: string;
+  message: string | null;
+  amount: string;
+  url: string;
+  email: string;
+  currency: string;
+  is_subscription_payment: boolean;
+  is_first_subscription_payment: boolean;
+  kofi_transaction_id: string;
+  shop_items: KofiShopItem[] | null;
+  tier_name: string | null;
+  shipping: KofiShipping | null;
+}
+
+export interface KofiShopItem {
+  direct_link_code: string;
+  variation_name: string;
+  quantity: number;
+}
+
+export interface KofiShipping {
+  full_name: string;
+  street_address: string;
+  city: string;
+  state_or_province: string;
+  postal_code: string;
+  country: string;
+  country_code: string;
+  telephone: string;
+}
+
+// Premium Tiers
+export type PremiumTier = 'free' | 'supporter' | 'pro' | 'vip';
+
+export interface TierConfig {
+  name: PremiumTier;
+  minAmount: number;
+  durationDays: number;
+  features: PremiumFeatures;
+}
+
+export interface PremiumFeatures {
+  maxChannelsToCompare: number;
+  analysisPerDay: number; // -1 = unlimited
+  canExportCsv: boolean;
+  canExportPdf: boolean;
+  extendedHistory: boolean;
+  noAds: boolean;
+}
+
+// Tier configurations
+export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
+  free: {
+    name: 'free',
+    minAmount: 0,
+    durationDays: 0,
+    features: {
+      maxChannelsToCompare: 0,
+      analysisPerDay: 5,
+      canExportCsv: false,
+      canExportPdf: false,
+      extendedHistory: false,
+      noAds: false,
+    },
+  },
+  supporter: {
+    name: 'supporter',
+    minAmount: 3,
+    durationDays: 30,
+    features: {
+      maxChannelsToCompare: 2,
+      analysisPerDay: 25,
+      canExportCsv: false,
+      canExportPdf: false,
+      extendedHistory: false,
+      noAds: false,
+    },
+  },
+  pro: {
+    name: 'pro',
+    minAmount: 10,
+    durationDays: 30,
+    features: {
+      maxChannelsToCompare: 5,
+      analysisPerDay: -1, // unlimited
+      canExportCsv: true,
+      canExportPdf: false,
+      extendedHistory: true,
+      noAds: false,
+    },
+  },
+  vip: {
+    name: 'vip',
+    minAmount: 25,
+    durationDays: 90,
+    features: {
+      maxChannelsToCompare: 5,
+      analysisPerDay: -1, // unlimited
+      canExportCsv: true,
+      canExportPdf: true,
+      extendedHistory: true,
+      noAds: true,
+    },
+  },
+};
+
+// Get tier based on donation amount
+export function getTierFromAmount(amount: number): PremiumTier {
+  if (amount >= TIER_CONFIG.vip.minAmount) return 'vip';
+  if (amount >= TIER_CONFIG.pro.minAmount) return 'pro';
+  if (amount >= TIER_CONFIG.supporter.minAmount) return 'supporter';
+  return 'free';
+}
+
+// Get duration in days based on amount
+export function getDurationFromAmount(amount: number): number {
+  const tier = getTierFromAmount(amount);
+  // Small donations (<$3) get 7 days
+  if (amount < TIER_CONFIG.supporter.minAmount && amount > 0) return 7;
+  return TIER_CONFIG[tier].durationDays;
+}
+
+// Get features for a tier
+export function getFeaturesForTier(tier: PremiumTier): PremiumFeatures {
+  return TIER_CONFIG[tier].features;
+}
+
+// Check if user has access to a feature
+export function hasFeature(
+  tier: PremiumTier,
+  feature: keyof PremiumFeatures
+): boolean {
+  const features = getFeaturesForTier(tier);
+  const value = features[feature];
+
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number') return value !== 0;
+  return false;
+}
+
+// Parse Ko-fi webhook data from form-urlencoded
+export function parseKofiWebhookData(formData: FormData): KofiWebhookPayload | null {
+  try {
+    const dataString = formData.get('data');
+    if (!dataString || typeof dataString !== 'string') {
+      return null;
+    }
+    return JSON.parse(dataString) as KofiWebhookPayload;
+  } catch {
+    return null;
+  }
+}
+
+// Validate verification token
+export function isValidKofiToken(token: string): boolean {
+  const expectedToken = process.env.KOFI_VERIFICATION_TOKEN;
+  if (!expectedToken) {
+    console.error('KOFI_VERIFICATION_TOKEN not configured');
+    return false;
+  }
+  return token === expectedToken;
+}
+
+// Database types
+export interface Donation {
+  id: string;
+  kofi_transaction_id: string;
+  message_id: string;
+  email: string;
+  from_name: string | null;
+  amount: number;
+  currency: string;
+  message: string | null;
+  type: KofiPaymentType;
+  is_subscription_payment: boolean;
+  is_first_subscription_payment: boolean;
+  tier_name: string | null;
+  is_public: boolean;
+  user_id: string | null;
+  created_at: string;
+}
+
+export interface UserPremium {
+  id: string;
+  user_id: string;
+  is_premium: boolean;
+  premium_until: string | null;
+  total_donated: number;
+  donation_count: number;
+  tier: PremiumTier;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AnalysisUsage {
+  id: string;
+  user_id: string | null;
+  ip_address: string | null;
+  date: string;
+  count: number;
+  created_at: string;
+}

@@ -1,0 +1,142 @@
+'use client';
+
+import { useState, useCallback } from 'react';
+import { AnalyticsData } from '@/lib/youtube';
+
+export interface ProgressStep {
+  id: number;
+  label: string;
+  status: 'pending' | 'in_progress' | 'completed';
+  detail?: string;
+}
+
+export interface AnalysisState {
+  loading: boolean;
+  progress: number;
+  currentStep: number;
+  steps: ProgressStep[];
+  error: string | null;
+  data: AnalyticsData | null;
+}
+
+const initialSteps: ProgressStep[] = [
+  { id: 1, label: 'Buscando canal...', status: 'pending' },
+  { id: 2, label: 'Obteniendo informacion del canal...', status: 'pending' },
+  { id: 3, label: 'Cargando lista de videos...', status: 'pending' },
+  { id: 4, label: 'Descargando estadisticas...', status: 'pending' },
+  { id: 5, label: 'Generando analiticas...', status: 'pending' },
+];
+
+export function useYouTubeAnalysis() {
+  const [state, setState] = useState<AnalysisState>({
+    loading: false,
+    progress: 0,
+    currentStep: 0,
+    steps: initialSteps,
+    error: null,
+    data: null,
+  });
+
+  const analyze = useCallback(async (url: string) => {
+    // Reset state
+    setState({
+      loading: true,
+      progress: 0,
+      currentStep: 0,
+      steps: initialSteps.map(s => ({ ...s, status: 'pending' })),
+      error: null,
+      data: null,
+    });
+
+    try {
+      const response = await fetch('/api/youtube', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Error al obtener datos');
+      }
+
+      const reader = response.body?.getReader();
+      if (!reader) {
+        throw new Error('No se pudo iniciar la lectura del stream');
+      }
+
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+
+              if (data.type === 'progress') {
+                setState(prev => ({
+                  ...prev,
+                  progress: data.progress,
+                  currentStep: data.step,
+                  steps: prev.steps.map(s => ({
+                    ...s,
+                    status: s.id < data.step ? 'completed'
+                          : s.id === data.step ? 'in_progress'
+                          : 'pending',
+                    detail: s.id === data.step ? data.detail : s.detail,
+                  })),
+                }));
+              } else if (data.type === 'complete') {
+                setState(prev => ({
+                  ...prev,
+                  loading: false,
+                  progress: 100,
+                  currentStep: 6,
+                  steps: prev.steps.map(s => ({ ...s, status: 'completed' })),
+                  data: data.data,
+                }));
+              } else if (data.type === 'error') {
+                throw new Error(data.message);
+              }
+            } catch (parseError) {
+              // Skip invalid JSON
+              console.error('Error parsing SSE data:', parseError);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      setState(prev => ({
+        ...prev,
+        loading: false,
+        error: err instanceof Error ? err.message : 'Error desconocido',
+      }));
+    }
+  }, []);
+
+  const reset = useCallback(() => {
+    setState({
+      loading: false,
+      progress: 0,
+      currentStep: 0,
+      steps: initialSteps,
+      error: null,
+      data: null,
+    });
+  }, []);
+
+  return {
+    ...state,
+    analyze,
+    reset,
+  };
+}

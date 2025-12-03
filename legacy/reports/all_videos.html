@@ -1,0 +1,2828 @@
+
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Todos los Videos - YouTube</title>
+        
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1, h2, h3 { margin-bottom: 20px; }
+        h1 {
+            font-size: 2.5em;
+            text-align: center;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #48dbfb;
+            border-bottom: 2px solid #48dbfb;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(90deg, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label { color: #aaa; margin-top: 10px; font-size: 0.9em; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        th {
+            background: rgba(72, 219, 251, 0.2);
+            color: #48dbfb;
+            font-weight: 600;
+        }
+        tr:hover { background: rgba(255,255,255,0.05); }
+        .chart-container {
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+        .bar-row { display: flex; align-items: center; gap: 15px; }
+        .bar-label { width: 100px; text-align: right; font-size: 0.9em; color: #aaa; }
+        .bar-container { flex: 1; background: rgba(255,255,255,0.1); border-radius: 5px; height: 30px; }
+        .bar {
+            height: 100%;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57);
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+            font-size: 0.85em;
+            font-weight: bold;
+            min-width: fit-content;
+        }
+        .bar-value { width: 80px; text-align: right; color: #48dbfb; }
+        nav {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        nav a {
+            color: #48dbfb;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #48dbfb;
+            border-radius: 25px;
+            transition: all 0.3s;
+        }
+        nav a:hover, nav a.active {
+            background: #48dbfb;
+            color: #1a1a2e;
+        }
+        .video-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .video-title { flex: 1; }
+        .video-meta { display: flex; gap: 20px; color: #aaa; font-size: 0.9em; }
+        .trend-up { color: #2ecc71; }
+        .trend-down { color: #e74c3c; }
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #666;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+    
+        <style>
+            .filter-container {
+                background: rgba(255,255,255,0.05);
+                padding: 20px;
+                border-radius: 10px;
+                margin-bottom: 20px;
+            }
+            .filter-container input {
+                padding: 10px 15px;
+                border: 1px solid rgba(255,255,255,0.2);
+                background: rgba(255,255,255,0.1);
+                color: #fff;
+                border-radius: 5px;
+                width: 300px;
+                font-size: 1em;
+            }
+            .filter-container input::placeholder { color: #888; }
+        </style>
+        <script>
+            function filterTable() {
+                const input = document.getElementById('searchInput');
+                const filter = input.value.toLowerCase();
+                const table = document.getElementById('videosTable');
+                const rows = table.getElementsByTagName('tr');
+
+                for (let i = 1; i < rows.length; i++) {
+                    const title = rows[i].cells[1].textContent.toLowerCase();
+                    rows[i].style.display = title.includes(filter) ? '' : 'none';
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Todos los Videos (327)</h1>
+            
+    <nav>
+        <a href="index.html">Resumen</a>
+        <a href="monthly.html">Mensual</a>
+        <a href="yearly.html">Anual</a>
+        <a href="top_videos.html">Top Videos</a>
+        <a href="all_videos.html">Todos los Videos</a>
+    </nav>
+    
+
+            <div class="filter-container">
+                <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Buscar por título...">
+            </div>
+
+            <table id="videosTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Título</th>
+                        <th>Vistas</th>
+                        <th>Duración</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+    
+                    <tr>
+                        <td>1</td>
+                        <td>Lynae Y Mornye NO SON Lo Que La Gente Esperaba</td>
+                        <td>12.0K</td>
+                        <td>9:37</td>
+                        <td>30/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>2</td>
+                        <td>EXPLOTA WUWA! KURO REVELA TODA LA 3.0</td>
+                        <td>12.0K</td>
+                        <td>19:31</td>
+                        <td>27/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>3</td>
+                        <td>Los MEJORES y PEORES Personajes en la 2.8 de Wuthering Waves</td>
+                        <td>11.0K</td>
+                        <td>19:46</td>
+                        <td>25/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>4</td>
+                        <td>HOYO VIENE CON UN NUEVO JUEGO PARA CONQUISTAR</td>
+                        <td>7.6K</td>
+                        <td>13:00</td>
+                        <td>23/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>5</td>
+                        <td>Me Gasto TODO para Tirar por Chisa...</td>
+                        <td>7.8K</td>
+                        <td>8:59</td>
+                        <td>22/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>6</td>
+                        <td>LA TRISTE REALIDAD SOBRE CHISA…</td>
+                        <td>20.0K</td>
+                        <td>26:40</td>
+                        <td>21/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>7</td>
+                        <td>CHISA ROMPERÁ RECORDS EN WUTHERING WAVES</td>
+                        <td>9.2K</td>
+                        <td>8:53</td>
+                        <td>19/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>8</td>
+                        <td>CHISA ESTÁ ROTÍSIMA Y SU KIT ES UNA LOCURA!</td>
+                        <td>13.0K</td>
+                        <td>15:58</td>
+                        <td>17/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>9</td>
+                        <td>CHISA PUEDE CAMBIARLO TODO! Modifican el Combate</td>
+                        <td>9.5K</td>
+                        <td>10:06</td>
+                        <td>17/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>10</td>
+                        <td>FINALMENTE UN CAMBIO! La 2.8 de Wuthering Waves se ve DECENTE</td>
+                        <td>10.0K</td>
+                        <td>29:15</td>
+                        <td>17/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>11</td>
+                        <td>Zenless Zone Zero Acaba de MEJORAR UN MONTON</td>
+                        <td>11.0K</td>
+                        <td>16:20</td>
+                        <td>17/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>12</td>
+                        <td>TODO ESTA POR CAMBIAR! MEJORES Personajes en la 2.7 Wuthering Waves</td>
+                        <td>13.0K</td>
+                        <td>26:57</td>
+                        <td>10/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>13</td>
+                        <td>LE TIRO TODO A QIUYUAN Y SALVO LA CUENTA</td>
+                        <td>8.1K</td>
+                        <td>10:30</td>
+                        <td>03/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>14</td>
+                        <td>UNA COMPLETA DECEPCIÓN... La Verdad Sobre Qiuyuan</td>
+                        <td>15.0K</td>
+                        <td>21:48</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>15</td>
+                        <td>QIUYUAN SERÁ EL PERSONAJE MÁS SKIPEADO DE WUWA</td>
+                        <td>9.3K</td>
+                        <td>8:14</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>16</td>
+                        <td>Por Qué DEBERÍAS JUGAR Chaos Zero Nightmare</td>
+                        <td>11.0K</td>
+                        <td>24:44</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>17</td>
+                        <td>WuWa NECESITA Más Contenido Como Este</td>
+                        <td>7.9K</td>
+                        <td>11:54</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>18</td>
+                        <td>TODOS los Problemas de Wuthering Waves...</td>
+                        <td>25.0K</td>
+                        <td>3:38:41</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>19</td>
+                        <td>LA REVELACION DE BULING LO PUEDE CAMBIAR TODO</td>
+                        <td>12.0K</td>
+                        <td>9:37</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>20</td>
+                        <td>EL PERSONAJE MÁS ESPERADO! Chisa Drip Marketing 2.8</td>
+                        <td>13.0K</td>
+                        <td>10:44</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>21</td>
+                        <td>SE JUNTARON LOS VENGADORES! WuWa Historia 2.7</td>
+                        <td>9.7K</td>
+                        <td>50:46</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>22</td>
+                        <td>QIUYUAN ES UNA LOCURA Y ESTA A OTRO NIVEL!</td>
+                        <td>20.0K</td>
+                        <td>14:31</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>23</td>
+                        <td>Muchas Gracias Wuthering Waves.</td>
+                        <td>11.0K</td>
+                        <td>12:05</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>24</td>
+                        <td>UN DPS INCOMPRENDIDO! La Verdad Sobre Galbrena...</td>
+                        <td>24.0K</td>
+                        <td>25:50</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>25</td>
+                        <td>La Comunidad de Wuthering Waves EN LLAMAS por la 2.7</td>
+                        <td>21.0K</td>
+                        <td>17:26</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>26</td>
+                        <td>Será Galbrena Puro Humo?</td>
+                        <td>7.1K</td>
+                        <td>8:31</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>27</td>
+                        <td>Kuro Revela TODO Sobre Galbrena</td>
+                        <td>14.0K</td>
+                        <td>12:17</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>28</td>
+                        <td>Zenless Zone Zero SUPERA a Wuthering Waves</td>
+                        <td>21.0K</td>
+                        <td>13:04</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>29</td>
+                        <td>La PEOR Cuenta de WuWa... y Como la Arreglé por $0</td>
+                        <td>12.0K</td>
+                        <td>10:48</td>
+                        <td>01/11/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>30</td>
+                        <td>Comienza el Problema del POWERCREEP en WuWa?</td>
+                        <td>17.0K</td>
+                        <td>18:46</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>31</td>
+                        <td>Un Poco Decepcionante... | Todo Lo Nuevo en la 2.7 de WuWa</td>
+                        <td>15.0K</td>
+                        <td>32:04</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>32</td>
+                        <td>EL META CAMBIA! Los MEJORES Personajes 2.6 de Wuthering Waves</td>
+                        <td>17.0K</td>
+                        <td>22:18</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>33</td>
+                        <td>FINALMENTE ANANTA REVELA SU GAMEPLAY SORPRESA!</td>
+                        <td>14.0K</td>
+                        <td>14:53</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>34</td>
+                        <td>Las PEORES Tiradas por Iuno</td>
+                        <td>11.0K</td>
+                        <td>9:45</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>35</td>
+                        <td>UN POCO SOBREVALORADA? La Verdad Sobre Iuno...</td>
+                        <td>20.0K</td>
+                        <td>26:27</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>36</td>
+                        <td>LA NUEVA TORRE ES LO QUE MÁS NECESITA WUWA</td>
+                        <td>14.0K</td>
+                        <td>20:19</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>37</td>
+                        <td>IUNO ES IMPOSIBLE DE SKIPEAR...</td>
+                        <td>12.0K</td>
+                        <td>8:59</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>38</td>
+                        <td>Gasto TODO para Armar LA MEJOR Iuno de Wuthering Waves</td>
+                        <td>11.0K</td>
+                        <td>14:16</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>39</td>
+                        <td>Kuro Despide a la Actriz de Voz de Rover</td>
+                        <td>15.0K</td>
+                        <td>11:42</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>40</td>
+                        <td>Me Gasté TODO en una SUPER PC para Wuthering Waves</td>
+                        <td>17.0K</td>
+                        <td>19:18</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>41</td>
+                        <td>FINALMENTE KURO LO HACE! Qiuyuan Drip Marketing 2.7</td>
+                        <td>10.0K</td>
+                        <td>9:01</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>42</td>
+                        <td>Este Gacha es una LOCURA! Vale La Pena Girls Frontline 2: Exilum?</td>
+                        <td>5.0K</td>
+                        <td>12:57</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>43</td>
+                        <td>LO QUE TODOS ESPERABAMOS! Galbrena Drip Marketing 2.7</td>
+                        <td>11.0K</td>
+                        <td>8:26</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>44</td>
+                        <td>El "Cambio" al Endgame Olas Clamantes NO CAMBIA NADA</td>
+                        <td>11.0K</td>
+                        <td>15:04</td>
+                        <td>02/10/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>45</td>
+                        <td>Lograron lo Imposible! Genshin 6.0 INJUGABLE para F2P</td>
+                        <td>17.0K</td>
+                        <td>11:47</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>46</td>
+                        <td>Me Gasto TODO por Augusta &amp; Carlotta y Me Arruinan</td>
+                        <td>13.0K</td>
+                        <td>13:13</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>47</td>
+                        <td>IUNO REALMENTE ESTA A OTRO NIVEL</td>
+                        <td>13.0K</td>
+                        <td>14:17</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>48</td>
+                        <td>Augusta es BUENÍSIMA pero Tiene un Problema GIGANTE</td>
+                        <td>19.0K</td>
+                        <td>26:04</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>49</td>
+                        <td>Shorekeeper Pierde Valor? Por Quien Tirar en la 2.6 de WuWa</td>
+                        <td>14.0K</td>
+                        <td>16:58</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>50</td>
+                        <td>WUWA ACABA DE SUPERARSE CON EL TRAILER DE AUGUSTA</td>
+                        <td>9.2K</td>
+                        <td>10:47</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>51</td>
+                        <td>POWERCREEP EN ARMAS! Es el Arma de Augusta Must Pull?</td>
+                        <td>8.4K</td>
+                        <td>9:49</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>52</td>
+                        <td>EL KIT DE AUGUSTA ES IRREAL...</td>
+                        <td>11.0K</td>
+                        <td>16:28</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>53</td>
+                        <td>KURO INTRODUCE NUEVAS ARMAS! Valen la Pena?</td>
+                        <td>8.6K</td>
+                        <td>13:04</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>54</td>
+                        <td>LA VERSIÓN QUE MÁS CAMBIA A WUWA! Todo lo Nuevo en la 2.6</td>
+                        <td>11.0K</td>
+                        <td>9:14</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>55</td>
+                        <td>La 2.6 de WuWa se ve Muy Bien pero hay UN Problema...</td>
+                        <td>14.0K</td>
+                        <td>40:52</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>56</td>
+                        <td>Por Qué NO DEBERÍAS Tirar por Cantarella y Brant</td>
+                        <td>9.4K</td>
+                        <td>14:51</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>57</td>
+                        <td>LO MEJOR ESTA POR EMPEZAR! WuWa 2.6 Trailer</td>
+                        <td>11.0K</td>
+                        <td>11:57</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>58</td>
+                        <td>Esto Puede ser MUY MALO para el Futuro de Wuthering Waves</td>
+                        <td>15.0K</td>
+                        <td>15:02</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>59</td>
+                        <td>Wuthering Waves NECESITA un Cambio...</td>
+                        <td>22.0K</td>
+                        <td>14:45</td>
+                        <td>02/09/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>60</td>
+                        <td>UN PERSONAJE MUY CLAVE PARA WUWA! Iuno Drip Marketing 2.6</td>
+                        <td>12.0K</td>
+                        <td>8:16</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>61</td>
+                        <td>KURO TRAE GAMEPLAY EXCLUSIVO DE AUGUSTA E IUNO</td>
+                        <td>21.0K</td>
+                        <td>14:15</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>62</td>
+                        <td>KURO CONFIRMA EL PRIMER PERSONAJE! Augusta Drip Marketing 2.6</td>
+                        <td>17.0K</td>
+                        <td>9:19</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>63</td>
+                        <td>MUY FUERTE PERO TIENE UN PROBLEMA... La Verdad Sobre Phrolova</td>
+                        <td>14.0K</td>
+                        <td>24:05</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>64</td>
+                        <td>ESTO ES UNA COMPLETA LOCURA! Tiradas de Phrolova</td>
+                        <td>11.0K</td>
+                        <td>9:07</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>65</td>
+                        <td>Quizás NO DEBERÍAS Tirar por Phrolova en la 2.5</td>
+                        <td>18.0K</td>
+                        <td>14:25</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>66</td>
+                        <td>Es Phrolova el Personaje Menos Esperado de Wuthering Waves?</td>
+                        <td>9.0K</td>
+                        <td>9:13</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>67</td>
+                        <td>WUWA ESTA CAMBIANDO Y EL KIT DE PHROLOVA ES LA PRUEBA</td>
+                        <td>14.0K</td>
+                        <td>12:32</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>68</td>
+                        <td>"La 2.5 de Wuthering Waves es Decepcionante"</td>
+                        <td>12.0K</td>
+                        <td>14:28</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>69</td>
+                        <td>Las Mejoras de la 2.5 de WuWa LO CAMBIAN TODO</td>
+                        <td>15.0K</td>
+                        <td>37:13</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>70</td>
+                        <td>Este Gacha tiene MUCHO POTENCIAL pero... Neverness to Everness</td>
+                        <td>9.3K</td>
+                        <td>26:15</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>71</td>
+                        <td>EL META EMPIEZA A CAMBIAR! Los MEJORES Personajes 2.4 de Wuthering Waves</td>
+                        <td>25.0K</td>
+                        <td>19:46</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>72</td>
+                        <td>Los PEORES ERRORES que Cometes en el Endgame de WuWa</td>
+                        <td>21.0K</td>
+                        <td>16:34</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>73</td>
+                        <td>Esto es una LOCURA! Le Tiro TODO a Lupa y Sale Bien...</td>
+                        <td>10.0K</td>
+                        <td>13:10</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>74</td>
+                        <td>ES MUY BUENA, con un Grande Pero... | La verdad Sobre Lupa</td>
+                        <td>18.0K</td>
+                        <td>26:01</td>
+                        <td>03/08/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>75</td>
+                        <td>LUPA ES EL MEJOR PERSONAJE DE WUWA...</td>
+                        <td>12.0K</td>
+                        <td>9:11</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>76</td>
+                        <td>Me Gasto TODO para Armar LA MEJOR Lupa de TODAS</td>
+                        <td>16.0K</td>
+                        <td>16:15</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>77</td>
+                        <td>La Manera DEFINITIVA de Farmear y Subir Ecos en Wuthering Waves</td>
+                        <td>34.0K</td>
+                        <td>18:17</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>78</td>
+                        <td>EL MEJOR Evento de Wuthering Waves Finalmente Regresa</td>
+                        <td>10.0K</td>
+                        <td>19:25</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>79</td>
+                        <td>Se BURLABAN de él y Terminó Siendo CLAVE...</td>
+                        <td>13.0K</td>
+                        <td>17:20</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>80</td>
+                        <td>LA MEJORA DE LA HISTORIA ES IRREAL! Mejores Momentos 2.4</td>
+                        <td>8.8K</td>
+                        <td>44:32</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>81</td>
+                        <td>KURO REVELA EL PRIMER PERSONAJE! Phrolova Drip Marketing 2.5</td>
+                        <td>22.0K</td>
+                        <td>8:46</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>82</td>
+                        <td>Genshin Sacó a su MEJOR Personaje Skirk y me SORPRENDIÓ</td>
+                        <td>10.0K</td>
+                        <td>20:52</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>83</td>
+                        <td>ARRUINÉ TODO para Armar a LA MEJOR Cartethyia...</td>
+                        <td>13.0K</td>
+                        <td>12:17</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>84</td>
+                        <td>Es Este el Holograma MÁS FÁCIL de Todos?</td>
+                        <td>8.5K</td>
+                        <td>9:03</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>85</td>
+                        <td>Kuro Acaba de Implementar EL MEJOR Cambio Sorpresa</td>
+                        <td>25.0K</td>
+                        <td>8:28</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>86</td>
+                        <td>Tenemos al Nuevo MEJOR DPS de Wuthering Waves</td>
+                        <td>18.0K</td>
+                        <td>20:03</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>87</td>
+                        <td>LUPA ES UNA BESTIALIDAD Y SU KIT ES OTRO NIVEL</td>
+                        <td>25.0K</td>
+                        <td>15:59</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>88</td>
+                        <td>NO PUEDE SER... Las PEORES Tiradas por Cartethyia</td>
+                        <td>14.0K</td>
+                        <td>11:59</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>89</td>
+                        <td>Es una ABSOLUTA INSANIDAD Pero... | La Verdad Sobre Cartethyia</td>
+                        <td>27.0K</td>
+                        <td>27:40</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>90</td>
+                        <td>ES IMPOSIBLE SKIPEARLA! Showcase de Cartethyia</td>
+                        <td>8.1K</td>
+                        <td>10:33</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>91</td>
+                        <td>Cartethyia está ROTÍSIMA y su Kit es una LOCURA</td>
+                        <td>21.0K</td>
+                        <td>16:45</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>92</td>
+                        <td>La 5.7 de Genshin Impact es PURO HUMO</td>
+                        <td>9.7K</td>
+                        <td>11:15</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>93</td>
+                        <td>El Nuevo Modo TCG de Wuthering Waves se ve Bien</td>
+                        <td>10.0K</td>
+                        <td>11:01</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>94</td>
+                        <td>WUWA YA NO LO OCULTA! LAS MEJORES SKINS EN LA 2.4</td>
+                        <td>11.0K</td>
+                        <td>9:24</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>95</td>
+                        <td>Genshin Impact Vuelve a BURLARSE de sus Jugadores</td>
+                        <td>19.0K</td>
+                        <td>10:53</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>96</td>
+                        <td>Las MEJORES y PEORES Armas en Wuthering Waves 2.3</td>
+                        <td>29.0K</td>
+                        <td>21:25</td>
+                        <td>04/07/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>97</td>
+                        <td>KURO SORPRENDE A TODOS con la 2.4 de Wuthering Waves</td>
+                        <td>20.0K</td>
+                        <td>28:29</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>98</td>
+                        <td>Trailer OFICIAL SORPRESA de Cartethyia y la 2.4?</td>
+                        <td>12.0K</td>
+                        <td>10:32</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>99</td>
+                        <td>NUEVO META? Los MEJORES Personajes en la 2.3 de Wuthering Waves</td>
+                        <td>28.0K</td>
+                        <td>24:50</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>100</td>
+                        <td>La Nueva Region de WuWa es una Locura...</td>
+                        <td>10.0K</td>
+                        <td>11:55</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>101</td>
+                        <td>ESTO ES UNA LOCURA! Tirar por Ciaccona era Clave...</td>
+                        <td>13.0K</td>
+                        <td>11:40</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>102</td>
+                        <td>"ESTE PERSONAJE NO SIRVE" La verdad Sobre Ciaccona...</td>
+                        <td>25.0K</td>
+                        <td>29:18</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>103</td>
+                        <td>Quizás NO DEBERÍAS Tirar por la Fase 2 del Aniversario</td>
+                        <td>36.0K</td>
+                        <td>21:05</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>104</td>
+                        <td>Se Viene un Cambio de Personajes a Wuthering Waves?</td>
+                        <td>13.0K</td>
+                        <td>10:48</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>105</td>
+                        <td>ARRUINO Mi Cuenta para Armar LA PEOR Ciaccona</td>
+                        <td>15.0K</td>
+                        <td>16:37</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>106</td>
+                        <td>Los MEJORES Personajes de Jugar en Wuthering Waves</td>
+                        <td>21.0K</td>
+                        <td>20:48</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>107</td>
+                        <td>El Neverness to Everness REVIVE con un Nuevo Anuncio</td>
+                        <td>9.2K</td>
+                        <td>8:24</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>108</td>
+                        <td>Hay Personajes NECESARIOS en Wuthering Waves?</td>
+                        <td>26.0K</td>
+                        <td>10:33</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>109</td>
+                        <td>ESTE GACHA VIENE A CAMBIAR LA INDUSTRIA! Silver Palace</td>
+                        <td>25.0K</td>
+                        <td>19:48</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>110</td>
+                        <td>KURO ACABA DE LEAKEAR OFICIALMENTE A CARTETHYIA!</td>
+                        <td>26.0K</td>
+                        <td>11:07</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>111</td>
+                        <td>UN NUEVO GACHA PVP! Vale la Pena Etheria Restart?</td>
+                        <td>19.0K</td>
+                        <td>21:56</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>112</td>
+                        <td>KURO REVELA OTRO PERSONAJE NUNCA VISTO! Lupa Drip Marketing 2.4</td>
+                        <td>18.0K</td>
+                        <td>13:29</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>113</td>
+                        <td>LO QUE TODO EL MUNDO ESPERABA! Cartethyia Drip Marketing 2.4</td>
+                        <td>16.0K</td>
+                        <td>11:43</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>114</td>
+                        <td>EL HATE a Wuthering Waves en Steam es una Locura</td>
+                        <td>16.0K</td>
+                        <td>15:07</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>115</td>
+                        <td>EL MEJOR Contenido del Aniversario de WuWa</td>
+                        <td>22.0K</td>
+                        <td>19:41</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>116</td>
+                        <td>NACE EL NUEVO MEJOR EQUIPO! Pero Tiene un PROBLEMA...</td>
+                        <td>18.0K</td>
+                        <td>13:41</td>
+                        <td>04/06/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>117</td>
+                        <td>ESTO ES INCREÍBLE! Las Tiradas más LOCAS de Zani</td>
+                        <td>17.0K</td>
+                        <td>9:58</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>118</td>
+                        <td>POWERCREEP EN WUWA? La Verdad Sobre Zani</td>
+                        <td>32.0K</td>
+                        <td>29:16</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>119</td>
+                        <td>El Kit de Zani es un COMPLETO DESASTRE</td>
+                        <td>18.0K</td>
+                        <td>14:12</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>120</td>
+                        <td>ZANI REALMENTE ESTÁ A OTRO NIVEL!</td>
+                        <td>12.0K</td>
+                        <td>11:18</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>121</td>
+                        <td>Quizás NO DEBERÍAS Tirar por la Fase 1 del Aniversario</td>
+                        <td>38.0K</td>
+                        <td>16:52</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>122</td>
+                        <td>ARRUINÉ Mi Cuenta para Armar la MEJOR ZANI...</td>
+                        <td>22.0K</td>
+                        <td>15:21</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>123</td>
+                        <td>Fui ATACADO por el Jugador de Genshin más Inteligente</td>
+                        <td>21.0K</td>
+                        <td>14:37</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>124</td>
+                        <td>Kuro se DISCULPA por el Aniversario y NOS PREMIA</td>
+                        <td>31.0K</td>
+                        <td>9:03</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>125</td>
+                        <td>El Aniversario de Wuthering Waves Fue Una DECEPCIÓN...</td>
+                        <td>36.0K</td>
+                        <td>21:11</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>126</td>
+                        <td>Por Qué NO DEBERÍAS Skipear el Rerun de Shorekeeper</td>
+                        <td>22.0K</td>
+                        <td>12:13</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>127</td>
+                        <td>El Endgame en Wuthering Waves es Cada Vez Más Fácil</td>
+                        <td>9.4K</td>
+                        <td>12:44</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>128</td>
+                        <td>UN GACHA SORPRESA? Chasing Kaleidorider</td>
+                        <td>10.0K</td>
+                        <td>11:41</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>129</td>
+                        <td>GRANDE SORPRESA! Vale La Pena el Gacha Black Beacon?</td>
+                        <td>13.0K</td>
+                        <td>21:03</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>130</td>
+                        <td>Wuthering Waves Esta Siendo REPORTADO! Nueva Polémica</td>
+                        <td>17.0K</td>
+                        <td>11:19</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>131</td>
+                        <td>Este es el Contenido que MÁS NECESITA Wuthering Waves</td>
+                        <td>12.0K</td>
+                        <td>23:01</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>132</td>
+                        <td>CANTARELLA SUBE? Los Mejores Personajes en la 2.2 de Wuthering Waves</td>
+                        <td>37.0K</td>
+                        <td>16:55</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>133</td>
+                        <td>EL MEJOR Evento Hasta la Fecha en Wuthering Waves</td>
+                        <td>15.0K</td>
+                        <td>25:51</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>134</td>
+                        <td>Los Mejores Dupes de Todo WuWa? $1 vs $1000 Cantarella</td>
+                        <td>11.0K</td>
+                        <td>12:36</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>135</td>
+                        <td>La MEJOR de TODO Wuthering Waves REVELADA - Zani Drip Marketing 2.3</td>
+                        <td>15.0K</td>
+                        <td>8:31</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>136</td>
+                        <td>La Nueva Torre de la 2.2 es la MÁS Facil Hasta Ahora</td>
+                        <td>14.0K</td>
+                        <td>19:19</td>
+                        <td>05/05/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>137</td>
+                        <td>El Nuevo Holograma de WuWa es de los MEJORES</td>
+                        <td>10.0K</td>
+                        <td>11:31</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>138</td>
+                        <td>Kuro "SALVÓ" al Nuevo Modo Endgame Olas Clamantes</td>
+                        <td>10.0K</td>
+                        <td>13:58</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>139</td>
+                        <td>LA HISTORIA DE WUWA SE FUE A OTRO NIVEL - Wuthering Waves 2.2 Historia Completa</td>
+                        <td>15.0K</td>
+                        <td>3:44:55</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>140</td>
+                        <td>UNA COMPLETA DECEPCIÓN? La Verdad Sobre Cantarella</td>
+                        <td>29.0K</td>
+                        <td>27:22</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>141</td>
+                        <td>La Situación con Cantarella es una LOCURA</td>
+                        <td>19.0K</td>
+                        <td>10:47</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>142</td>
+                        <td>El Rover Aero Esta ROTÍSIMO a Futuro...</td>
+                        <td>10.0K</td>
+                        <td>12:50</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>143</td>
+                        <td>5 ESTRELLAS GRATIS! La 2.2 de WuWa LO CAMBIA TODO</td>
+                        <td>27.0K</td>
+                        <td>14:07</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>144</td>
+                        <td>EL PEOR Reinicio del Nuevo Endgame en Wuthering Waves</td>
+                        <td>13.0K</td>
+                        <td>18:24</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>145</td>
+                        <td>Como SALVAR a Genshin Impact de la MEDIOCRIDAD</td>
+                        <td>17.0K</td>
+                        <td>18:43</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>146</td>
+                        <td>Los CAMBIOS que Wuthering Waves NECESITA</td>
+                        <td>9.5K</td>
+                        <td>12:06</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>147</td>
+                        <td>Los MEJORES Trailer de Personajes en Wuthering Waves</td>
+                        <td>7.3K</td>
+                        <td>32:52</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>148</td>
+                        <td>EL NUEVO MEJOR SUBDPS? La Verdad Sobre Brant</td>
+                        <td>13.0K</td>
+                        <td>25:18</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>149</td>
+                        <td>La PEOR Tierlist de WuWa Vuelve Pero AÚN PEOR</td>
+                        <td>10.0K</td>
+                        <td>11:02</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>150</td>
+                        <td>Por Qué NO DEBERÍAS Skipear el Rerun de Changli</td>
+                        <td>19.0K</td>
+                        <td>10:59</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>151</td>
+                        <td>La Nueva Torre de Adversidad es DEMASIADO FÁCIL</td>
+                        <td>9.8K</td>
+                        <td>23:47</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>152</td>
+                        <td>LOS MEJORES Equipos Para CADA Personaje en Wuthering Waves</td>
+                        <td>41.0K</td>
+                        <td>16:28</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>153</td>
+                        <td>El NERF a Brant es un PROBLEMA</td>
+                        <td>8.7K</td>
+                        <td>12:01</td>
+                        <td>05/04/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>154</td>
+                        <td>El Personaje MÁS POLÉMICO en Wuthering Waves - Cantarella</td>
+                        <td>14.0K</td>
+                        <td>12:07</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>155</td>
+                        <td>Es Este EL PEOR Evento de Wuthering Waves?</td>
+                        <td>9.0K</td>
+                        <td>14:45</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>156</td>
+                        <td>Tribe Nine ES EL NUEVO Zenless Zone Zero</td>
+                        <td>7.7K</td>
+                        <td>23:41</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>157</td>
+                        <td>Es Este el PEOR Holograma Hasta la Fecha?</td>
+                        <td>11.0K</td>
+                        <td>16:42</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>158</td>
+                        <td>Esta es la PEOR Tierlist de Wuthering Waves</td>
+                        <td>19.0K</td>
+                        <td>16:44</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>159</td>
+                        <td>Me Gaste TODO en mi Cuenta para los Ecos de BRANT...</td>
+                        <td>15.0K</td>
+                        <td>20:40</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>160</td>
+                        <td>Duet Night Abyss es Algo ESPECIAL para Gachas</td>
+                        <td>10.0K</td>
+                        <td>14:57</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>161</td>
+                        <td>Las MEJORES Armas Hasta la 2.1 de Wuthering Waves</td>
+                        <td>32.0K</td>
+                        <td>18:24</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>162</td>
+                        <td>Es Brant una BASURA de Personaje Como Dicen?</td>
+                        <td>14.0K</td>
+                        <td>14:05</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>163</td>
+                        <td>Es el Nuevo Endgame Semanal HATEADO de Más?</td>
+                        <td>11.0K</td>
+                        <td>18:13</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>164</td>
+                        <td>El Nuevo Rover Destrucción Está ROTO</td>
+                        <td>10.0K</td>
+                        <td>17:14</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>165</td>
+                        <td>Los Personajes con Más Valor en Wuthering Waves 2.1</td>
+                        <td>18.0K</td>
+                        <td>19:44</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>166</td>
+                        <td>Es el Nuevo Endgame Demasiado DIFÍCIL para F2P?</td>
+                        <td>15.0K</td>
+                        <td>29:39</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>167</td>
+                        <td>NO LA USES MAL! La MEJOR Guia de Phoebe - Combo, Build &amp; Equipos</td>
+                        <td>17.0K</td>
+                        <td>13:04</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>168</td>
+                        <td>MEJOR QUE JINHSI? La Verdad Sobre Phoebe</td>
+                        <td>17.0K</td>
+                        <td>22:39</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>169</td>
+                        <td>Genshin Impact es Una Burla y Ahora lo Quieren Arreglar...</td>
+                        <td>17.0K</td>
+                        <td>11:55</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>170</td>
+                        <td>Un Nuevo Tipo de Personaje? TODO Sobre Phoebe | Kit Completo</td>
+                        <td>7.2K</td>
+                        <td>8:44</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>171</td>
+                        <td>El Nuevo Combate y Modo Lo Cambian TODO</td>
+                        <td>10.0K</td>
+                        <td>14:38</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>172</td>
+                        <td>La 2.1 de Wuthering Waves se ve BIEN Pero Hay UN Problema</td>
+                        <td>17.0K</td>
+                        <td>11:28</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>173</td>
+                        <td>El MEJOR Personaje F2P en Wuthering Waves</td>
+                        <td>16.0K</td>
+                        <td>10:01</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>174</td>
+                        <td>Es La Torre de Adversidad 2.1 Muy Difícil?</td>
+                        <td>10.0K</td>
+                        <td>20:57</td>
+                        <td>06/03/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>175</td>
+                        <td>Esto Podría ARRUINAR el Contenido en Wuthering Waves</td>
+                        <td>17.0K</td>
+                        <td>8:49</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>176</td>
+                        <td>Son las Armas 5* Necesarias en Wuthering Waves?</td>
+                        <td>19.0K</td>
+                        <td>8:19</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>177</td>
+                        <td>Los Personajes con Más Valor en Wuthering Waves 2.0</td>
+                        <td>26.0K</td>
+                        <td>19:23</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>178</td>
+                        <td>El Peor 5* Promocional de Wuthering Waves</td>
+                        <td>14.0K</td>
+                        <td>18:48</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>179</td>
+                        <td>Los Haters de Wuthering Waves Estan Fuera de Control</td>
+                        <td>15.0K</td>
+                        <td>13:56</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>180</td>
+                        <td>Porque NO DEBERÍAS Tirar por Roccia</td>
+                        <td>14.0K</td>
+                        <td>8:58</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>181</td>
+                        <td>GRAN SORPRESA? Primeras Impresiones de Arknights Endfield Beta</td>
+                        <td>11.0K</td>
+                        <td>11:49</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>182</td>
+                        <td>EL MEJOR Balance en un Juego Gacha</td>
+                        <td>14.0K</td>
+                        <td>8:31</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>183</td>
+                        <td>EL MEJOR Drip Marketing de Wuthering Waves</td>
+                        <td>13.0K</td>
+                        <td>9:03</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>184</td>
+                        <td>La Torre de Adversidad MÁS POLÉMICA en Wuthering Waves</td>
+                        <td>19.0K</td>
+                        <td>10:23</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>185</td>
+                        <td>Estan los Nuevos Ecos de Rinascita ROTISIMOS?</td>
+                        <td>32.0K</td>
+                        <td>10:09</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>186</td>
+                        <td>NO LA USES MAL! La Mejor Rotación de Carlotta | Guia de Combos, Rotaciones, Kit y Equipos</td>
+                        <td>27.0K</td>
+                        <td>12:50</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>187</td>
+                        <td>LA MEJOR Manera de EMPEZAR en Wuthering Waves</td>
+                        <td>87.0K</td>
+                        <td>13:39</td>
+                        <td>04/02/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>188</td>
+                        <td>La Actuación de Voz NO PARA DE MEJORAR</td>
+                        <td>6.8K</td>
+                        <td>12:30</td>
+                        <td>05/01/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>189</td>
+                        <td>El Evento más POLÉMICO de Wuthering Waves</td>
+                        <td>24.0K</td>
+                        <td>8:10</td>
+                        <td>05/01/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>190</td>
+                        <td>Un Nuevo ESTÁNDAR para Gachas | Todo lo Nuevo de la Versión 2.0</td>
+                        <td>13.0K</td>
+                        <td>10:32</td>
+                        <td>05/01/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>191</td>
+                        <td>Kuro dijo BASTA y nos Adelantan Cosas</td>
+                        <td>10.0K</td>
+                        <td>9:08</td>
+                        <td>05/01/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>192</td>
+                        <td>Kuro no Para de MEJORAR con Wuthering Waves</td>
+                        <td>21.0K</td>
+                        <td>8:52</td>
+                        <td>05/01/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>193</td>
+                        <td>SIGUE YINLIN SIENDO EL MEJOR SUBDPS DEL JUEGO?</td>
+                        <td>10.0K</td>
+                        <td>9:44</td>
+                        <td>05/01/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>194</td>
+                        <td>Project Mugen REVIVIÓ y se ve MUY BIEN | Ananta</td>
+                        <td>11.0K</td>
+                        <td>8:22</td>
+                        <td>05/01/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>195</td>
+                        <td>El Comienzo del POWERCREEP? Una Nueva Generación de Personajes</td>
+                        <td>11.0K</td>
+                        <td>8:56</td>
+                        <td>05/01/2025</td>
+                    </tr>
+        
+                    <tr>
+                        <td>196</td>
+                        <td>Wuthering Waves Está A PUNTO de CAMBIAR</td>
+                        <td>24.0K</td>
+                        <td>8:57</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>197</td>
+                        <td>LA 2.0 ES PEAK WUTHERING WAVES! 5 PERONAJES NUEVOS!</td>
+                        <td>14.0K</td>
+                        <td>8:41</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>198</td>
+                        <td>NUEVA INFORMACION DE LA 2.0! SE VIENE LA PISTOLERA? | Wuthering Waves</td>
+                        <td>6.7K</td>
+                        <td>5:30</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>199</td>
+                        <td>TIRADAS GRATIS! KURO SE GANÓ EL JUEGO DEL AÑO</td>
+                        <td>9.8K</td>
+                        <td>5:10</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>200</td>
+                        <td>EL DPS MÁS ROTO! $1 vs $1000 Camellya</td>
+                        <td>8.1K</td>
+                        <td>14:07</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>201</td>
+                        <td>NO LA USES MAL! La Mejor Rotación de Camellya | Guia de Combos, Rotaciones, Kit</td>
+                        <td>28.0K</td>
+                        <td>8:10</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>202</td>
+                        <td>EL TRAILER DE CAMELLYA ES UN POCO... | Camellya Preview de Resonador</td>
+                        <td>6.2K</td>
+                        <td>8:57</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>203</td>
+                        <td>KURO CAMBIA EL VALOR DE LAS ARMAS 5 ESTRELLAS</td>
+                        <td>22.0K</td>
+                        <td>8:11</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>204</td>
+                        <td>ES EL ARMA DE CAMELLYA MUST PULL? Wuthering Waves</td>
+                        <td>16.0K</td>
+                        <td>9:24</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>205</td>
+                        <td>NO LA ARMES MAL! La Mejor Guia de Camellya | Wuthering Waves</td>
+                        <td>27.0K</td>
+                        <td>8:50</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>206</td>
+                        <td>DOBLE RERUN CONFIRMADO! LA 1.4 SE PONE MEJOR! Trailer 1.4 Wuthering Waves</td>
+                        <td>13.0K</td>
+                        <td>9:15</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>207</td>
+                        <td>NUEVO MODO PERMANENTE Y SKINS! Notas de Desarrollador 1.4 de Wuthering Waves</td>
+                        <td>8.7K</td>
+                        <td>6:29</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>208</td>
+                        <td>KURO FINALMENTE IMPLEMENTA CAMBIOS | Wuthering Waves 1.4</td>
+                        <td>14.0K</td>
+                        <td>8:03</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>209</td>
+                        <td>JINHSI PERDIÓ VALOR? Tier List Actualizada 1.3 de Wuthering Waves</td>
+                        <td>20.0K</td>
+                        <td>16:53</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>210</td>
+                        <td>El DPS más INFRAVALORADO de WUWA | Por que NADIE Juega Chixia</td>
+                        <td>26.0K</td>
+                        <td>11:57</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>211</td>
+                        <td>KURO NO PARA DE MEJORAR! Youhu Ya No Es Un "Problema" | Wuthering Waves</td>
+                        <td>10.0K</td>
+                        <td>5:03</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>212</td>
+                        <td>EL MEJOR DPS? Deberias Tirar En El Rerun De JIYAN? | Wuthering Waves</td>
+                        <td>16.0K</td>
+                        <td>9:47</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>213</td>
+                        <td>EL MEJOR Cooperativo En Gachas</td>
+                        <td>12.0K</td>
+                        <td>8:53</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>214</td>
+                        <td>CAMELLYA ESTA ROTISIMA! Todo Sobre Sus HABILIDADES | Wuthering Waves</td>
+                        <td>20.0K</td>
+                        <td>6:38</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>215</td>
+                        <td>INTENTÉ LA NUEVA TORRE DE ADVERSIDAD...</td>
+                        <td>8.0K</td>
+                        <td>8:56</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>216</td>
+                        <td>TIENES Que Empezar A Ahorrar AHORA! | Wuthering Waves</td>
+                        <td>12.0K</td>
+                        <td>6:39</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>217</td>
+                        <td>LA 1.3 ES EL MEJOR PARCHE DE WUTHERING WAVES</td>
+                        <td>8.9K</td>
+                        <td>9:32</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>218</td>
+                        <td>ESTO ES EL FINAL DE WUTHERING WAVES...</td>
+                        <td>15.0K</td>
+                        <td>8:28</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>219</td>
+                        <td>NO LO HAGAS! VALE LA PENA EL ARMA DE SHOREKEEPER? | Wuthering Waves</td>
+                        <td>16.0K</td>
+                        <td>9:12</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>220</td>
+                        <td>RERUN CONFIRMADO Y NUEVO MODO! 1.3 El Parche Mas Grande | Wuthering Waves</td>
+                        <td>12.0K</td>
+                        <td>9:48</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>221</td>
+                        <td>DEBERIAS Skipear A Shorekeeper Por Camellya? | Wuthering Waves</td>
+                        <td>16.0K</td>
+                        <td>7:05</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>222</td>
+                        <td>NO LA ARMES MAL! | La Mejor Guia de Shorekeeper | Wuthering Waves</td>
+                        <td>29.0K</td>
+                        <td>10:57</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>223</td>
+                        <td>SE VIENE FUERTE! | TODO LO NUEVO En la 1.3 de Wuthering Waves</td>
+                        <td>10.0K</td>
+                        <td>6:52</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>224</td>
+                        <td>EL MEJOR MOMENTO Para Empezar Wuthering Waves</td>
+                        <td>34.0K</td>
+                        <td>11:40</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>225</td>
+                        <td>Finalmente KUROGAMES LO HACE... | Wuthering Waves</td>
+                        <td>10.0K</td>
+                        <td>5:07</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>226</td>
+                        <td>Que Pasó Con Project Mugen? | El Gacha Mas Hypeado | Ananta</td>
+                        <td>41.0K</td>
+                        <td>9:31</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>227</td>
+                        <td>ELIGE BIEN! NUEVO PERSONAJE PARA LA 1.4! | Wuthering Waves</td>
+                        <td>10.0K</td>
+                        <td>5:39</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>228</td>
+                        <td>Esto Es Un GRAN PROBLEMA Para Wuthering Waves</td>
+                        <td>8.6K</td>
+                        <td>8:16</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>229</td>
+                        <td>USALO BIEN! Guia de Xiangli Yao | Wuthering Waves</td>
+                        <td>13.0K</td>
+                        <td>5:27</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>230</td>
+                        <td>NO HAGAS ESTO! VALE LA PENA EL ARMA DE XIANGLI YAO? | Wuthering Waves</td>
+                        <td>11.0K</td>
+                        <td>8:05</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>231</td>
+                        <td>NO LO ARMES MAL! La Mejor Build Para Xiangli Yao| Wuthering Waves</td>
+                        <td>10.0K</td>
+                        <td>7:00</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>232</td>
+                        <td>LA SHOREKEEPER TIENE UN PROBLEMA... | Wuthering Waves</td>
+                        <td>11.0K</td>
+                        <td>9:54</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>233</td>
+                        <td>LA 1.3 SE VIENE FUERTE! El Mejor Parche Hasta Ahora? | Wuthering Waves</td>
+                        <td>5.9K</td>
+                        <td>4:52</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>234</td>
+                        <td>EL ARMA DE LA SHOREKEEPER ESTA ROTISIMA? HAZ ESTO AHORA | Wuthering Waves</td>
+                        <td>7.0K</td>
+                        <td>6:16</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>235</td>
+                        <td>La MEJOR Actualizacion En Wuthering Waves PERO...</td>
+                        <td>6.1K</td>
+                        <td>8:06</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>236</td>
+                        <td>XIANGLI YAO DEJA OBSOLETO A CALCHARO? KURO LA CAGA? | Wuthering waves</td>
+                        <td>5.9K</td>
+                        <td>5:50</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>237</td>
+                        <td>LA SHOREKEEPER ESTA ROTISIMA! HAZ ESTO AHORA | Wuthering Waves</td>
+                        <td>14.0K</td>
+                        <td>5:27</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>238</td>
+                        <td>Wuthering Waves TIENE Que Hacer Esto AHORA!</td>
+                        <td>6.6K</td>
+                        <td>7:29</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>239</td>
+                        <td>Genshin Impact 5.0 MATARÁ a Wuthering Waves?</td>
+                        <td>6.0K</td>
+                        <td>9:16</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>240</td>
+                        <td>Es ZHEZHI Realmente Un SKIP? | Wuthering Waves</td>
+                        <td>4.2K</td>
+                        <td>6:07</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>241</td>
+                        <td>Se Vienen Los Rerun En Wuthering Waves?</td>
+                        <td>3.0K</td>
+                        <td>3:47</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>242</td>
+                        <td>TIENES Que Saber Esto ANTES de sacar a ZHEZHI | Wuthering Waves</td>
+                        <td>5.0K</td>
+                        <td>4:43</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>243</td>
+                        <td>EL NIVEL 70 NO LO CAMBIA NADA! | Wuthering Waves 70 Drops</td>
+                        <td>4.3K</td>
+                        <td>5:21</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>244</td>
+                        <td>Este NERF es PREOCUPANTE... | Wuthering Waves</td>
+                        <td>4.5K</td>
+                        <td>3:42</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>245</td>
+                        <td>OTRO 5 ESTRELLAS GRATIS MAS? | Wuthering waves 1.2 MEJORAS</td>
+                        <td>4.4K</td>
+                        <td>3:24</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>246</td>
+                        <td>ELIGE BIEN! ESTOS NUEVOS PERSONAJES LO CAMBIAN TODO</td>
+                        <td>5.3K</td>
+                        <td>3:29</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>247</td>
+                        <td>Wuthering Waves ME PIDIO Que ARREGLE el Juego</td>
+                        <td>2.9K</td>
+                        <td>12:08</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>248</td>
+                        <td>NIVEL 60 ME CAMBIO LA VIDA | Wuthering Waves</td>
+                        <td>4.2K</td>
+                        <td>7:06</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>249</td>
+                        <td>CUALES 5 ESTRELLAS SON BUENOS A FUTURO? | Wuthering waves</td>
+                        <td>4.2K</td>
+                        <td>8:14</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>250</td>
+                        <td>Esto es PREOCUPANTE para Wuthering Waves</td>
+                        <td>7.1K</td>
+                        <td>6:09</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>251</td>
+                        <td>POR ESTO NO TE PASAS LA TORRE! Evita estos ERRORES | Guia de ToA</td>
+                        <td>13.0K</td>
+                        <td>11:00</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>252</td>
+                        <td>NO COMETAS ESTE ERROR ANTES DE NIVEL 60 | Guia de Energia Wuthering Waves</td>
+                        <td>27.0K</td>
+                        <td>5:18</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>253</td>
+                        <td>Y POR QUE NO LAS DOS?</td>
+                        <td>1.6K</td>
+                        <td>4:16</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>254</td>
+                        <td>MAS FUERTE QUE JINHSI?? | Changli Primeras Impresiones</td>
+                        <td>3.5K</td>
+                        <td>5:55</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>255</td>
+                        <td>NO LA USES MAL! La Mejor Guia de Changli | Wuthering Waves</td>
+                        <td>9.4K</td>
+                        <td>6:29</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>256</td>
+                        <td>Es CHANGLI Realmente Un SKIP? | Wuthering Waves</td>
+                        <td>7.8K</td>
+                        <td>6:14</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>257</td>
+                        <td>Este Nuevo Gacha Se Ve BUENISIMO | Neverness to Everness</td>
+                        <td>2.9K</td>
+                        <td>8:50</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>258</td>
+                        <td>TIENES Que Hacer Esto ANTES de CHANGLI | Wuthering Waves</td>
+                        <td>5.0K</td>
+                        <td>5:19</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>259</td>
+                        <td>Me Gaste TODO por Ellen y Me Quede POBRE | Zenless Zone Zero Tiradas</td>
+                        <td>4.0K</td>
+                        <td>10:40</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>260</td>
+                        <td>Llego El Momento De Hablar Sobre El Futuro...</td>
+                        <td>3.7K</td>
+                        <td>8:58</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>261</td>
+                        <td>CHANGLI ES MUY BUENA Y HACE MUCHO DAÑO!</td>
+                        <td>5.4K</td>
+                        <td>6:27</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>262</td>
+                        <td>Esto PODRIA SALVAR a Zenless Zone Zero</td>
+                        <td>2.0K</td>
+                        <td>4:34</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>263</td>
+                        <td>TODO A CHANGLI | NUEVOS PERSONAJES de Wuthering Waves 1.2</td>
+                        <td>2.4K</td>
+                        <td>5:26</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>264</td>
+                        <td>Esto CAMBIARÁ Tu Manera de Jugar Wuthering Waves</td>
+                        <td>6.5K</td>
+                        <td>8:06</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>265</td>
+                        <td>NO PUEDE SER... | Primeras Impresiones de Zenless Zone Zero</td>
+                        <td>4.9K</td>
+                        <td>11:51</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>266</td>
+                        <td>Deberias jugar Zenless Zone Zero?</td>
+                        <td>3.8K</td>
+                        <td>5:40</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>267</td>
+                        <td>Esto es REALMENTE TRISTE | Wuthering Waves nivel 60 DROPS</td>
+                        <td>6.6K</td>
+                        <td>13:33</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>268</td>
+                        <td>ME GASTE TODO PARA CHANGLI Y PASO ESTO...</td>
+                        <td>4.9K</td>
+                        <td>12:22</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>269</td>
+                        <td>COMO JUGAR JINHSI MODO FACIL | Wuthering Waves Guia</td>
+                        <td>7.2K</td>
+                        <td>6:20</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>270</td>
+                        <td>TENIA RAZON SOBRE EL POWERCREEP... | Wuthering Waves</td>
+                        <td>6.8K</td>
+                        <td>9:58</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>271</td>
+                        <td>180 TIRADAS GRATIS? Zenless Zone Zero se ve BIEN | ZZZ 1.0 Programa Especial</td>
+                        <td>3.2K</td>
+                        <td>31:48</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>272</td>
+                        <td>DEBERIAS SACAR A JINHSI? Primeras Impresiones</td>
+                        <td>4.1K</td>
+                        <td>6:41</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>273</td>
+                        <td>QUE TAN LEJOS LLEGUE EN LA 1.0 SIENDO F2P? | Wuthering Waves</td>
+                        <td>3.8K</td>
+                        <td>13:02</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>274</td>
+                        <td>POWERCREEP EN WUTHERING WAVES?</td>
+                        <td>4.7K</td>
+                        <td>5:58</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>275</td>
+                        <td>LA 1.1 DE WUTHERING WAVES SE VE BUENISIMA!</td>
+                        <td>3.3K</td>
+                        <td>8:09</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>276</td>
+                        <td>SOBRE EL DIRECTO DEL PARCHE 1.1 | Wuthering Waves</td>
+                        <td>3.5K</td>
+                        <td>4:13</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>277</td>
+                        <td>TIENES que hacer esto ANTES de JINHSI | Wuthering Waves</td>
+                        <td>3.9K</td>
+                        <td>4:54</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>278</td>
+                        <td>CUANTOS SALDRAN? | TODOS LOS PROXIMOS GACHAS!</td>
+                        <td>3.6K</td>
+                        <td>23:54</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>279</td>
+                        <td>MEJORAS DE ECO? 🔥PARCHE 1.1 NOTICIAS OFICIALES | Wuthering Waves 1.1</td>
+                        <td>4.5K</td>
+                        <td>6:43</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>280</td>
+                        <td>Esto es REALMENTE INCREIBLE... | Wuthering Waves</td>
+                        <td>4.9K</td>
+                        <td>8:43</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>281</td>
+                        <td>MEJORA TU CUENTA x10 HACIENDO ESTO | Wuthering Waves Guia</td>
+                        <td>6.4K</td>
+                        <td>8:36</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>282</td>
+                        <td>ROVER es GOD en Esto | Mephis NO-HIT Wuthering Waves</td>
+                        <td>1.9K</td>
+                        <td>3:45</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>283</td>
+                        <td>DOMINA a Yinlin FACIL y RAPIDO | Wuthering Waves Guia</td>
+                        <td>5.1K</td>
+                        <td>9:28</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>284</td>
+                        <td>LA TORRE ENDGAME ESTA UN POCO... | Wuthering Waves TdA/ToA</td>
+                        <td>6.5K</td>
+                        <td>11:41</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>285</td>
+                        <td>NO COMETAS ESTE ERROR CON LOS ECOS | Wuthering Waves</td>
+                        <td>3.6K</td>
+                        <td>5:08</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>286</td>
+                        <td>QUE FARMEAR ANTES Y DESPUES DE 40 | Wuthering Waves Guia de Energia</td>
+                        <td>21.0K</td>
+                        <td>7:11</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>287</td>
+                        <td>TIENES QUE FARMEAR ESTO AHORA | Wuthering Waves</td>
+                        <td>8.4K</td>
+                        <td>6:04</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>288</td>
+                        <td>ANTES DE QUE TIRES POR YINLIN | Wuthering Waves</td>
+                        <td>5.0K</td>
+                        <td>4:08</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>289</td>
+                        <td>TIENES que hacer esto ANTES de YINLIN | Wuthering Waves</td>
+                        <td>9.5K</td>
+                        <td>5:32</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>290</td>
+                        <td>LA GUIA de COMO ARMAR TUS EQUIPOS Wuthering Waves</td>
+                        <td>4.3K</td>
+                        <td>9:09</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>291</td>
+                        <td>🔥10 TIRADAS GRATIS y YINLIN VIENE ANTES🔥 Wuthering Waves</td>
+                        <td>4.5K</td>
+                        <td>6:07</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>292</td>
+                        <td>"EL PROTA ROVER ES MALO" Ok... | Wuthering Waves</td>
+                        <td>3.0K</td>
+                        <td>5:04</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>293</td>
+                        <td>NO LA CAGUES! COMO MEJORAR LOS ECOS | Guia Wuthering Waves</td>
+                        <td>26.0K</td>
+                        <td>10:49</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>294</td>
+                        <td>ESTO ES UN PROBLEMA en Wuthering Waves</td>
+                        <td>5.8K</td>
+                        <td>8:30</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>295</td>
+                        <td>EL PROTA ROVER ESTA ROTISIMO! ARMALO AHORA | Wuthering Waves</td>
+                        <td>9.8K</td>
+                        <td>6:26</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>296</td>
+                        <td>COMO HACER DAÑO MASIVO Wuthering Waves</td>
+                        <td>7.2K</td>
+                        <td>5:29</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>297</td>
+                        <td>ESTO ES WUTHERING WAVES</td>
+                        <td>2.8K</td>
+                        <td>12:07</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>298</td>
+                        <td>CONSIGUE ESTA ESPADA GRATIS AHORA Wuthering Waves</td>
+                        <td>10.0K</td>
+                        <td>3:28</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>299</td>
+                        <td>SUBE RAPIDISIMO EL NIVEL DE UNION | Guia Wuthering Waves</td>
+                        <td>34.0K</td>
+                        <td>4:03</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>300</td>
+                        <td>HAZ ESTO AHORA PARA MUCHOS MATERIALES Wuthering Waves</td>
+                        <td>8.1K</td>
+                        <td>4:18</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>301</td>
+                        <td>OTRO 5 ESTRELLAS GRATIS A ELECCION!!! Wuthering Waves</td>
+                        <td>6.1K</td>
+                        <td>2:52</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>302</td>
+                        <td>SOBRE LOS PROBLEMAS DE Wuthering Waves...</td>
+                        <td>13.0K</td>
+                        <td>8:04</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>303</td>
+                        <td>COMO USAR LA ENERGIA AL PRINCIPIO Wuthering Waves</td>
+                        <td>9.9K</td>
+                        <td>3:53</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>304</td>
+                        <td>QUE ARMA 4 ESTRELLAS GRATIS ELEGIR Wuthering Waves</td>
+                        <td>14.0K</td>
+                        <td>5:58</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>305</td>
+                        <td>NO COMETAS ESTE ERROR AL EMPEZAR Wuthering Waves</td>
+                        <td>32.0K</td>
+                        <td>4:41</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>306</td>
+                        <td>MAS PULLS GRATIS Y SELECTOR 5 ESTRELLAS Wuthering Waves 1.0</td>
+                        <td>9.4K</td>
+                        <td>5:11</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>307</td>
+                        <td>LA HISTORIA en Wuthering Waves...</td>
+                        <td>5.4K</td>
+                        <td>5:10</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>308</td>
+                        <td>POR QUIEN VOY A TIRAR EN Wuthering Waves</td>
+                        <td>8.5K</td>
+                        <td>4:12</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>309</td>
+                        <td>NO COMETAS ESTE ERROR AL TIRAR Wuthering Waves</td>
+                        <td>17.0K</td>
+                        <td>4:42</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>310</td>
+                        <td>COMO CONSEGUIR LOS MEJORES ECOS RAPIDO Wuthering Waves</td>
+                        <td>15.0K</td>
+                        <td>5:42</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>311</td>
+                        <td>POR QUE VOY A SER FULL F2P en Wuthering Waves</td>
+                        <td>9.6K</td>
+                        <td>4:36</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>312</td>
+                        <td>WUTHERING WAVES FINALMENTE LO LOGRA</td>
+                        <td>7.9K</td>
+                        <td>0:49</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>313</td>
+                        <td>LA MEJOR ARMA 5 ESTRELLAS GRATIS PARA ELEGIR Wuthering Waves</td>
+                        <td>27.0K</td>
+                        <td>5:54</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>314</td>
+                        <td>LOS MEJORES 4 ⭐ ESTRELLAS F2P Wuthering Waves</td>
+                        <td>18.0K</td>
+                        <td>8:03</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>315</td>
+                        <td>COMO COMENZAR en Wuthering Waves | Guia de Principiantes</td>
+                        <td>34.0K</td>
+                        <td>13:50</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>316</td>
+                        <td>COMO CONSEGUIR 240 PULLS F2P Wuthering Waves</td>
+                        <td>17.0K</td>
+                        <td>8:40</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>317</td>
+                        <td>CUAL 5 ESTRELLAS DEBERIAS ELEGIR? Wuthering Waves</td>
+                        <td>24.0K</td>
+                        <td>7:46</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>318</td>
+                        <td>QUE TAN F2P ES Wuthering Waves???</td>
+                        <td>39.0K</td>
+                        <td>8:11</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>319</td>
+                        <td>CUAL ECO ELEGIR EN EL EVENTO? Wuthering Waves</td>
+                        <td>20.0K</td>
+                        <td>5:18</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>320</td>
+                        <td>TODO SOBRE EL SISTEMA DE ECOS Wuthering Waves</td>
+                        <td>15.0K</td>
+                        <td>9:00</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>321</td>
+                        <td>TODO SOBRE EL NUEVO EVENTO de Wuthering Waves</td>
+                        <td>7.5K</td>
+                        <td>6:35</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>322</td>
+                        <td>COMO FUNCIONA EL MULTIJUGADOR? Wuthering Waves</td>
+                        <td>49.0K</td>
+                        <td>5:57</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>323</td>
+                        <td>TODO SOBRE EL SISTEMA GACHA de Wuthering Waves</td>
+                        <td>25.0K</td>
+                        <td>9:15</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>324</td>
+                        <td>QUE PERSONAJES SON LOS MAS FUERTES? Wuthering Waves</td>
+                        <td>15.0K</td>
+                        <td>8:49</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>325</td>
+                        <td>SELECTOR DE 5 ESTRELLAS EN Wuthering Waves??? ADIOS REROLL</td>
+                        <td>3.9K</td>
+                        <td>2:26</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>326</td>
+                        <td>EL COMBATE de Wuthering Waves EXPLICADO</td>
+                        <td>15.0K</td>
+                        <td>10:59</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                    <tr>
+                        <td>327</td>
+                        <td>Deberias jugar a Wuthering Waves?</td>
+                        <td>6.6K</td>
+                        <td>4:27</td>
+                        <td>01/12/2024</td>
+                    </tr>
+        
+                </tbody>
+            </table>
+
+            <footer>
+                <p>Reporte generado el 1 de diciembre de 2025</p>
+            </footer>
+        </div>
+    </body>
+    </html>
+    

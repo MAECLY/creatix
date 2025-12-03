@@ -1,0 +1,221 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
+import {
+  parseKofiWebhookData,
+  isValidKofiToken,
+  getTierFromAmount,
+  getDurationFromAmount,
+  type KofiWebhookPayload,
+} from '@/lib/kofi';
+
+// Create Supabase admin client for webhook operations
+// Uses service role key to bypass RLS
+function getSupabaseAdmin() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    throw new Error('Missing Supabase configuration');
+  }
+
+  return createClient(supabaseUrl, serviceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+}
+
+// Find user by email
+async function findUserByEmail(email: string): Promise<string | null> {
+  const supabase = getSupabaseAdmin();
+
+  const { data } = await supabase
+    .from('auth.users')
+    .select('id')
+    .eq('email', email)
+    .single();
+
+  // If direct query doesn't work, try through admin API
+  if (!data) {
+    const { data: users } = await supabase.auth.admin.listUsers();
+    const user = users?.users?.find((u) => u.email === email);
+    return user?.id || null;
+  }
+
+  return data?.id || null;
+}
+
+// Save donation to database
+async function saveDonation(
+  payload: KofiWebhookPayload,
+  userId: string | null
+) {
+  const supabase = getSupabaseAdmin();
+
+  const { error } = await supabase.from('donations').insert({
+    kofi_transaction_id: payload.kofi_transaction_id,
+    message_id: payload.message_id,
+    email: payload.email,
+    from_name: payload.from_name,
+    amount: parseFloat(payload.amount),
+    currency: payload.currency,
+    message: payload.message,
+    type: payload.type,
+    is_subscription_payment: payload.is_subscription_payment,
+    is_first_subscription_payment: payload.is_first_subscription_payment,
+    tier_name: payload.tier_name,
+    is_public: payload.is_public,
+    user_id: userId,
+  });
+
+  if (error) {
+    // If it's a duplicate, that's okay (idempotency)
+    if (error.code === '23505') {
+      console.log('Donation already processed:', payload.message_id);
+      return { duplicate: true };
+    }
+    throw error;
+  }
+
+  return { duplicate: false };
+}
+
+// Update user premium status
+async function updateUserPremium(userId: string, amount: number) {
+  const supabase = getSupabaseAdmin();
+  const tier = getTierFromAmount(amount);
+  const durationDays = getDurationFromAmount(amount);
+
+  // Check if user already has premium record
+  const { data: existing } = await supabase
+    .from('user_premium')
+    .select('*')
+    .eq('user_id', userId)
+    .single();
+
+  if (!existing) {
+    // Create new premium record
+    const premiumUntil = new Date();
+    premiumUntil.setDate(premiumUntil.getDate() + durationDays);
+
+    await supabase.from('user_premium').insert({
+      user_id: userId,
+      is_premium: true,
+      premium_until: premiumUntil.toISOString(),
+      total_donated: amount,
+      donation_count: 1,
+      tier,
+    });
+  } else {
+    // Update existing record - extend premium
+    const currentPremiumUntil = existing.premium_until
+      ? new Date(existing.premium_until)
+      : new Date();
+    const baseDate =
+      currentPremiumUntil > new Date() ? currentPremiumUntil : new Date();
+    baseDate.setDate(baseDate.getDate() + durationDays);
+
+    // Determine best tier (keep highest)
+    const tierRank = { free: 0, supporter: 1, pro: 2, vip: 3 };
+    const currentTierRank = tierRank[existing.tier as keyof typeof tierRank] || 0;
+    const newTierRank = tierRank[tier] || 0;
+    const bestTier = newTierRank >= currentTierRank ? tier : existing.tier;
+
+    await supabase
+      .from('user_premium')
+      .update({
+        is_premium: true,
+        premium_until: baseDate.toISOString(),
+        total_donated: (existing.total_donated || 0) + amount,
+        donation_count: (existing.donation_count || 0) + 1,
+        tier: bestTier,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', userId);
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    // Ko-fi sends data as application/x-www-form-urlencoded
+    const contentType = request.headers.get('content-type') || '';
+
+    if (!contentType.includes('application/x-www-form-urlencoded')) {
+      console.error('Invalid content type:', contentType);
+      return NextResponse.json(
+        { error: 'Invalid content type' },
+        { status: 400 }
+      );
+    }
+
+    // Parse form data
+    const formData = await request.formData();
+    const payload = parseKofiWebhookData(formData);
+
+    if (!payload) {
+      console.error('Failed to parse Ko-fi webhook data');
+      return NextResponse.json(
+        { error: 'Invalid payload' },
+        { status: 400 }
+      );
+    }
+
+    // Verify token
+    if (!isValidKofiToken(payload.verification_token)) {
+      console.error('Invalid Ko-fi verification token');
+      return NextResponse.json(
+        { error: 'Invalid verification token' },
+        { status: 401 }
+      );
+    }
+
+    console.log('Processing Ko-fi webhook:', {
+      type: payload.type,
+      from: payload.from_name,
+      amount: payload.amount,
+      currency: payload.currency,
+      email: payload.email,
+      message_id: payload.message_id,
+    });
+
+    // Try to find user by email
+    const userId = await findUserByEmail(payload.email);
+
+    // Save donation
+    const { duplicate } = await saveDonation(payload, userId);
+
+    // If not a duplicate and we have a user, update their premium status
+    // Note: The database trigger will also handle this, but we do it here
+    // as a backup and for immediate response
+    if (!duplicate && userId) {
+      await updateUserPremium(userId, parseFloat(payload.amount));
+      console.log('Updated premium status for user:', userId);
+    }
+
+    // Return success (Ko-fi expects 200)
+    return NextResponse.json({
+      success: true,
+      message: duplicate ? 'Already processed' : 'Donation recorded',
+      user_linked: !!userId,
+    });
+  } catch (error) {
+    console.error('Ko-fi webhook error:', error);
+
+    // Still return 200 to prevent Ko-fi from retrying
+    // Log the error for debugging
+    return NextResponse.json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+}
+
+// Health check endpoint
+export async function GET() {
+  return NextResponse.json({
+    status: 'ok',
+    endpoint: 'Ko-fi Webhook',
+    timestamp: new Date().toISOString(),
+  });
+}
