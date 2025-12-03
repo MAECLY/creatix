@@ -10,7 +10,7 @@ import { es, enUS } from 'date-fns/locale';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
 import { usePremium, useAnalysisLimit } from '@/hooks/usePremium';
 import { useTranslations, useLocale } from 'next-intl';
-import SearchHistoryModal from '@/components/SearchHistoryModal';
+import SearchHistoryModal from '@/components/home/history/SearchHistoryModal';
 
 interface Profile {
   id: string;

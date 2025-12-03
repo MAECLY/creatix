@@ -1,8 +1,8 @@
 'use client';
 
 import { usePremium } from '@/hooks/usePremium';
-import PricingCard from '@/components/pricing/PricingCard';
-import FAQSection from '@/components/pricing/FAQSection';
+import PricingCard from '@/components/support/PricingCard';
+import FAQSection from '@/components/support/FAQSection';
 import { type PremiumTier } from '@/lib/kofi';
 
 const tiers: PremiumTier[] = ['free', 'supporter', 'pro', 'vip'];

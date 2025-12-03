@@ -3,9 +3,9 @@ import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { geistSans, geistMono } from '../layout';
-import CookieBanner from '@/components/CookieBanner';
-import Footer from '@/components/Footer';
-import KofiWidget from '@/components/KofiWidget';
+import CookieBanner from '@/components/shared/cookies/CookieBanner';
+import Footer from '@/components/shared/layout/Footer';
+import KofiWidget from '@/components/shared/premium/KofiWidget';
 import { AdSocialBarWrapper } from '@/components/ads';
 import { generatePageMetadata, generateJsonLd, generateOrganizationJsonLd } from '@/lib/seo';
 

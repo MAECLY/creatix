@@ -7,7 +7,7 @@ import { User } from '@supabase/supabase-js';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from './LanguageSwitcher';
 import Logo from './Logo';
-import { PremiumBadge } from './PremiumGate';
+import { PremiumBadge } from '@/components/shared/premium/PremiumGate';
 import { usePremium } from '@/hooks/usePremium';
 import { type PremiumTier } from '@/lib/kofi';
 

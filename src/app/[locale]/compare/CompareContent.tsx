@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
-import Header from '@/components/Header';
-import PremiumGate from '@/components/PremiumGate';
+import Header from '@/components/shared/layout/Header';
+import PremiumGate from '@/components/shared/premium/PremiumGate';
 import { type PremiumTier } from '@/lib/kofi';
 
 interface ChannelInput {

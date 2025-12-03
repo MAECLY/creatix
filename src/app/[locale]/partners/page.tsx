@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { generatePageMetadata } from '@/lib/seo';
 import { Link } from '@/i18n/routing';
-import Header from '@/components/Header';
+import Header from '@/components/shared/layout/Header';
 import { Coffee, Globe, ExternalLink, Gamepad2 } from 'lucide-react';
 
 type Props = {
