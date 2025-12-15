@@ -17,6 +17,19 @@ npm run typecheck # TypeScript type checking
 npm run tunnel    # Cloudflare tunnel to expose localhost (requires cloudflared)
 ```
 
+## Post-Change Verification
+
+**IMPORTANT:** After making any code changes, always run the following checks before committing:
+
+```bash
+npm run lint      # Check for ESLint errors/warnings
+npm run typecheck # Verify TypeScript types
+npm run build     # Ensure production build succeeds
+npm run audit     # Check for security vulnerabilities
+```
+
+All checks must pass before pushing changes. The CI pipeline will also run these automatically on PRs.
+
 ## Architecture
 
 ### Tech Stack
