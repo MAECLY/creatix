@@ -64,7 +64,7 @@ export function MonthlyBarChart({ data, dataKey, title, color = '#06b6d4' }: Mon
               borderRadius: '8px',
             }}
             labelStyle={{ color: '#e5e7eb' }}
-            formatter={(value: number) => [formatValue(value), dataKey === 'count' ? 'Videos' : 'Views']}
+            formatter={(value) => [formatValue(value as number), dataKey === 'count' ? 'Videos' : 'Views']}
           />
           <Bar dataKey={dataKey} fill={color} radius={[4, 4, 0, 0]} />
         </BarChart>
@@ -123,7 +123,7 @@ export function YearlyBarChart({ data }: YearlyChartProps) {
               borderRadius: '8px',
             }}
             labelStyle={{ color: '#e5e7eb' }}
-            formatter={(value: number) => [formatValue(value), 'Vistas']}
+            formatter={(value) => [formatValue(value as number), 'Vistas']}
           />
           <Bar dataKey="views" fill="#8b5cf6" radius={[4, 4, 0, 0]} name="Vistas" />
         </BarChart>
@@ -167,7 +167,7 @@ export function ViewsTrendChart({ data }: TrendChartProps) {
               borderRadius: '8px',
             }}
             labelStyle={{ color: '#e5e7eb' }}
-            formatter={(value: number) => [formatValue(value), 'Promedio']}
+            formatter={(value) => [formatValue(value as number), 'Promedio']}
           />
           <Line
             type="monotone"
@@ -233,7 +233,7 @@ export function YearDistributionPie({ data }: YearDistributionProps) {
               border: '1px solid #374151',
               borderRadius: '8px',
             }}
-            formatter={(value: number) => [`${value} videos`, '']}
+            formatter={(value) => [`${value as number} videos`, '']}
           />
         </PieChart>
       </ResponsiveContainer>
