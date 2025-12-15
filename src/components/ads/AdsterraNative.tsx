@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 interface AdsterraNativeProps {
   adKey: string;
+  domain?: string;
   className?: string;
 }
 
@@ -19,6 +20,7 @@ function NativeAdPlaceholder() {
 
 export default function AdsterraNative({
   adKey,
+  domain = 'pl28265921.effectivegatecpm.com',
   className = ''
 }: AdsterraNativeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -31,7 +33,7 @@ export default function AdsterraNative({
     if (containerRef.current && !containerRef.current.querySelector('script')) {
       const script = document.createElement('script');
       script.async = true;
-      script.src = `//www.highperformanceformat.com/${adKey}/invoke.js`;
+      script.src = `https://${domain}/${adKey}/invoke.js`;
       script.dataset.cfasync = 'false';
 
       script.onload = () => {
@@ -46,7 +48,7 @@ export default function AdsterraNative({
     return () => {
       scriptLoaded.current = false;
     };
-  }, [adKey]);
+  }, [adKey, domain]);
 
   if (!adKey) return null;
 

@@ -36,10 +36,18 @@ export default function AdsterraBanner({
     if (!adKey || scriptLoaded.current) return;
 
     if (containerRef.current && !containerRef.current.querySelector('script')) {
+      // Set atOptions before loading the script
+      (window as unknown as { atOptions: object }).atOptions = {
+        key: adKey,
+        format: 'iframe',
+        height: height,
+        width: width,
+        params: {}
+      };
+
       const script = document.createElement('script');
-      script.async = true;
-      script.src = `//www.highperformanceformat.com/${adKey}/invoke.js`;
-      script.dataset.cfasync = 'false';
+      script.type = 'text/javascript';
+      script.src = `https://www.highperformanceformat.com/${adKey}/invoke.js`;
 
       script.onload = () => {
         // Give ad time to render
@@ -53,7 +61,7 @@ export default function AdsterraBanner({
     return () => {
       scriptLoaded.current = false;
     };
-  }, [adKey]);
+  }, [adKey, width, height]);
 
   if (!adKey) return null;
 

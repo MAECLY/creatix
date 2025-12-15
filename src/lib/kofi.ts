@@ -56,6 +56,25 @@ export interface PremiumFeatures {
   canExportPdf: boolean;
   extendedHistory: boolean;
   noAds: boolean;
+  // Phase 1: Supporter features
+  thumbnailPreviewer: boolean;
+  shortsBreakdown: boolean;
+  uploadScheduleAnalysis: boolean;
+  engagementScore: boolean;
+  // Phase 2: Pro features
+  historicalTracking: boolean;
+  benchmarking: boolean;
+  relatedChannels: boolean;
+  titleAnalysis: boolean;
+  tagAnalysis: boolean;
+  viralDetection: boolean;
+  categoryPerformance: boolean;
+  // Phase 3: VIP features
+  monetizationInsights: boolean;
+  scheduledReports: boolean;
+  commentAnalysis: boolean;
+  channelHealthScore: boolean;
+  growthPrediction: boolean;
 }
 
 // Subscription duration (35 days = 30 days + 5 day buffer for payment delays)
@@ -74,6 +93,25 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       canExportPdf: false,
       extendedHistory: false,
       noAds: false,
+      // Phase 1: Supporter features
+      thumbnailPreviewer: false,
+      shortsBreakdown: false,
+      uploadScheduleAnalysis: false,
+      engagementScore: false,
+      // Phase 2: Pro features
+      historicalTracking: false,
+      benchmarking: false,
+      relatedChannels: false,
+      titleAnalysis: false,
+      tagAnalysis: false,
+      viralDetection: false,
+      categoryPerformance: false,
+      // Phase 3: VIP features
+      monetizationInsights: false,
+      scheduledReports: false,
+      commentAnalysis: false,
+      channelHealthScore: false,
+      growthPrediction: false,
     },
   },
   supporter: {
@@ -87,6 +125,25 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       canExportPdf: false,
       extendedHistory: false,
       noAds: false,
+      // Phase 1: Supporter features
+      thumbnailPreviewer: true,
+      shortsBreakdown: true,
+      uploadScheduleAnalysis: true,
+      engagementScore: true,
+      // Phase 2: Pro features
+      historicalTracking: false,
+      benchmarking: false,
+      relatedChannels: false,
+      titleAnalysis: false,
+      tagAnalysis: false,
+      viralDetection: false,
+      categoryPerformance: false,
+      // Phase 3: VIP features
+      monetizationInsights: false,
+      scheduledReports: false,
+      commentAnalysis: false,
+      channelHealthScore: false,
+      growthPrediction: false,
     },
   },
   pro: {
@@ -100,6 +157,25 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       canExportPdf: false,
       extendedHistory: true,
       noAds: true,
+      // Phase 1: Supporter features
+      thumbnailPreviewer: true,
+      shortsBreakdown: true,
+      uploadScheduleAnalysis: true,
+      engagementScore: true,
+      // Phase 2: Pro features ⭐
+      historicalTracking: true,
+      benchmarking: true,
+      relatedChannels: true,
+      titleAnalysis: true,
+      tagAnalysis: true,
+      viralDetection: true,
+      categoryPerformance: true,
+      // Phase 3: VIP features
+      monetizationInsights: false,
+      scheduledReports: false,
+      commentAnalysis: false,
+      channelHealthScore: false,
+      growthPrediction: false,
     },
   },
   vip: {
@@ -113,6 +189,25 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       canExportPdf: true,
       extendedHistory: true,
       noAds: true,
+      // Phase 1: Supporter features
+      thumbnailPreviewer: true,
+      shortsBreakdown: true,
+      uploadScheduleAnalysis: true,
+      engagementScore: true,
+      // Phase 2: Pro features
+      historicalTracking: true,
+      benchmarking: true,
+      relatedChannels: true,
+      titleAnalysis: true,
+      tagAnalysis: true,
+      viralDetection: true,
+      categoryPerformance: true,
+      // Phase 3: VIP features ⭐
+      monetizationInsights: true,
+      scheduledReports: true,
+      commentAnalysis: true,
+      channelHealthScore: true,
+      growthPrediction: true,
     },
   },
 };

@@ -174,8 +174,8 @@ export default function Home() {
           <AdWrapper>
             <AdsterraBanner
               adKey={process.env.NEXT_PUBLIC_ADSTERRA_BANNER_KEY || ''}
-              width={728}
-              height={90}
+              width={300}
+              height={250}
               className="my-6"
             />
           </AdWrapper>

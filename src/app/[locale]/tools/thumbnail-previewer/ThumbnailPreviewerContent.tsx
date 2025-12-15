@@ -1,0 +1,268 @@
+'use client';
+
+import { useCallback, useMemo } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useTranslations } from 'next-intl';
+import { useThumbnailPreviewer } from '@/hooks/useThumbnailPreviewer';
+import {
+  ThumbnailInput,
+  DevicePreviewGrid,
+  DownloadOptions,
+  ThumbnailComparison,
+  SearchResultMockup,
+} from '@/components/tools/thumbnail-previewer';
+import type { PremiumTier } from '@/lib/kofi';
+
+interface ThumbnailPreviewerContentProps {
+  hasAccess: boolean;
+  tier: PremiumTier;
+}
+
+type Tab = 'preview' | 'compare' | 'download' | 'mockup';
+
+const TABS: { id: Tab; icon: React.ReactNode }[] = [
+  {
+    id: 'preview',
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'compare',
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'download',
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+      </svg>
+    ),
+  },
+  {
+    id: 'mockup',
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+      </svg>
+    ),
+  },
+];
+
+export default function ThumbnailPreviewerContent({
+  hasAccess,
+  tier,
+}: ThumbnailPreviewerContentProps) {
+  const t = useTranslations('tools.thumbnailPreviewer');
+
+  const {
+    thumbnail,
+    loading,
+    error,
+    activeTab,
+    comparisons,
+    loadFromUrl,
+    loadFromFile,
+    setActiveTab,
+    reset,
+    addComparison,
+    removeComparison,
+    getCurrentThumbnailUrl,
+  } = useThumbnailPreviewer();
+
+  const currentUrl = getCurrentThumbnailUrl();
+
+  const handleTabChange = useCallback((tab: Tab) => {
+    setActiveTab(tab);
+  }, [setActiveTab]);
+
+  // Premium gate
+  if (!hasAccess) {
+    return (
+      <div className="container mx-auto px-4 py-8 max-w-4xl">
+        <Link
+          href="/tools"
+          className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+          Back to Tools
+        </Link>
+
+        <div className="text-center py-16">
+          <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
+            <svg className="w-10 h-10 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h2 className="text-2xl font-bold text-white mb-4">
+            Premium Feature
+          </h2>
+          <p className="text-zinc-400 mb-8 max-w-md mx-auto">
+            The Thumbnail Previewer is available for Supporter tier and above.
+            Support the project to unlock this tool!
+          </p>
+          <Link
+            href="/support"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium rounded-lg transition-all"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            Support on Ko-fi
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8 max-w-6xl">
+      {/* Back Link */}
+      <Link
+        href="/tools"
+        className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
+      >
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+        </svg>
+        Back to Tools
+      </Link>
+
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-center gap-3 mb-2">
+          <h1 className="text-3xl md:text-4xl font-bold text-white">
+            {t('title')}
+          </h1>
+          <span className="px-2 py-1 bg-gradient-to-r from-cyan-600/20 to-blue-600/20 border border-cyan-500/30 rounded text-xs font-medium text-cyan-400">
+            {t('badge')}
+          </span>
+        </div>
+        <p className="text-zinc-400">{t('description')}</p>
+      </div>
+
+      {/* Input Section */}
+      <div className="mb-8 p-6 bg-zinc-900 rounded-xl border border-zinc-800">
+        <ThumbnailInput
+          onUrlSubmit={loadFromUrl}
+          onFileUpload={loadFromFile}
+          loading={loading}
+          error={error}
+        />
+      </div>
+
+      {/* Results Section */}
+      {thumbnail && currentUrl && (
+        <div className="space-y-6">
+          {/* Current Thumbnail Preview */}
+          <div className="p-4 bg-zinc-900 rounded-xl border border-zinc-800">
+            <div className="flex items-center gap-4">
+              <div className="relative w-40 aspect-video rounded-lg overflow-hidden flex-shrink-0">
+                <Image
+                  src={currentUrl}
+                  alt="Current thumbnail"
+                  fill
+                  className="object-cover"
+                  unoptimized
+                />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm text-zinc-400">
+                  {thumbnail.videoId ? `Video ID: ${thumbnail.videoId}` : 'Custom Image'}
+                </p>
+                <p className="text-xs text-zinc-500 mt-1">
+                  Available resolutions: {thumbnail.availableResolutions.join(', ')}
+                </p>
+              </div>
+              <button
+                onClick={reset}
+                className="p-2 text-zinc-500 hover:text-red-400 transition-colors"
+                title="Clear"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          {/* Tabs */}
+          <div className="flex gap-2 border-b border-zinc-800 pb-2">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => handleTabChange(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-t-lg font-medium text-sm transition-all ${
+                  activeTab === tab.id
+                    ? 'bg-zinc-800 text-cyan-400 border-b-2 border-cyan-500'
+                    : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50'
+                }`}
+              >
+                {tab.icon}
+                {t(tab.id)}
+              </button>
+            ))}
+          </div>
+
+          {/* Tab Content */}
+          <div className="p-6 bg-zinc-900 rounded-xl border border-zinc-800">
+            {activeTab === 'preview' && (
+              <DevicePreviewGrid thumbnailUrl={currentUrl} />
+            )}
+
+            {activeTab === 'compare' && (
+              <ThumbnailComparison
+                mainThumbnail={{ url: currentUrl, label: 'Main' }}
+                comparisons={comparisons}
+                onAddComparison={addComparison}
+                onRemoveComparison={removeComparison}
+              />
+            )}
+
+            {activeTab === 'download' && (
+              <DownloadOptions
+                videoId={thumbnail.videoId}
+                customImage={thumbnail.customImage}
+                availableResolutions={thumbnail.availableResolutions}
+              />
+            )}
+
+            {activeTab === 'mockup' && (
+              <SearchResultMockup thumbnailUrl={currentUrl} />
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Empty State */}
+      {!thumbnail && !loading && (
+        <div className="text-center py-16 text-zinc-500">
+          <svg
+            className="w-16 h-16 mx-auto mb-4 opacity-50"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1.5}
+              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
+          </svg>
+          <p>Enter a YouTube video URL or upload an image to get started.</p>
+        </div>
+      )}
+    </div>
+  );
+}

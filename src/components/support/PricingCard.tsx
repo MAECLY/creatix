@@ -57,6 +57,64 @@ export default function PricingCard({
         : t('features.noCompare'),
       included: features.maxChannelsToCompare > 0,
     },
+    // Phase 1: Supporter features
+    {
+      text: t('features.shortsBreakdown'),
+      included: features.shortsBreakdown,
+      highlight: tier === 'supporter',
+    },
+    {
+      text: t('features.uploadSchedule'),
+      included: features.uploadScheduleAnalysis,
+      highlight: tier === 'supporter',
+    },
+    {
+      text: t('features.engagementScore'),
+      included: features.engagementScore,
+      highlight: tier === 'supporter',
+    },
+    // Phase 2: Pro features
+    {
+      text: t('features.titleAnalysis'),
+      included: features.titleAnalysis,
+      highlight: tier === 'pro',
+    },
+    {
+      text: t('features.tagAnalysis'),
+      included: features.tagAnalysis,
+      highlight: tier === 'pro',
+    },
+    {
+      text: t('features.viralDetection'),
+      included: features.viralDetection,
+      highlight: tier === 'pro',
+    },
+    {
+      text: t('features.categoryPerformance'),
+      included: features.categoryPerformance,
+      highlight: tier === 'pro',
+    },
+    {
+      text: t('features.historicalTracking'),
+      included: features.historicalTracking,
+      highlight: tier === 'pro',
+    },
+    // Phase 3: VIP features
+    {
+      text: t('features.channelHealthScore'),
+      included: features.channelHealthScore,
+      highlight: tier === 'vip',
+    },
+    {
+      text: t('features.growthPrediction'),
+      included: features.growthPrediction,
+      highlight: tier === 'vip',
+    },
+    {
+      text: t('features.monetization'),
+      included: features.monetizationInsights,
+      highlight: tier === 'vip',
+    },
     {
       text: t('features.exportCsv'),
       included: features.canExportCsv,
@@ -64,10 +122,6 @@ export default function PricingCard({
     {
       text: t('features.exportPdf'),
       included: features.canExportPdf,
-    },
-    {
-      text: features.extendedHistory ? t('features.extendedHistory') : t('features.basicHistory'),
-      included: features.extendedHistory,
     },
     {
       text: features.noAds ? t('features.noAds') : t('features.withAds'),

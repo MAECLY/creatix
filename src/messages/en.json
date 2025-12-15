@@ -12,7 +12,8 @@
     "login": "Sign In",
     "register": "Sign Up",
     "profile": "My Profile",
-    "logout": "Sign Out"
+    "logout": "Sign Out",
+    "tools": "Tools"
   },
   "home": {
     "title": "Analyze any channel",
@@ -241,6 +242,7 @@
     "github": "GitHub",
     "support": "Support",
     "partners": "Partners",
+    "tools": "Tools",
     "copyright": "© {year} YouTube Analytics."
   },
   "cookieBanner": {
@@ -602,7 +604,47 @@
       "pdf": "Export to PDF",
       "downloading": "Downloading...",
       "success": "Export completed!"
-    }
+    },
+    "shortsBreakdown": "Shorts vs Long-form Analysis",
+    "shorts": "Shorts",
+    "standard": "Standard",
+    "longForm": "Long-form",
+    "videoDistribution": "Video Distribution",
+    "avgViewsByFormat": "Avg Views by Format",
+    "avgViews": "Avg Views",
+    "views": "views",
+    "uploadSchedule": "Upload Schedule Analysis",
+    "bestDay": "Best Day",
+    "bestHour": "Best Hour",
+    "consistency": "Consistency",
+    "viewsByDay": "Average Views by Day",
+    "uploads": "Uploads",
+    "engagementScore": "Engagement Score",
+    "likeRatio": "Like Ratio",
+    "commentRatio": "Comment Ratio",
+    "avgLikes": "Avg Likes",
+    "avgComments": "Avg Comments",
+    "rating_excellent": "Excellent",
+    "rating_good": "Good",
+    "rating_average": "Average",
+    "rating_low": "Low",
+    "monetization": "Monetization Intelligence",
+    "partnerEligible": "YouTube Partner Program Eligible",
+    "partnerNotEligible": "Not Yet Eligible for Partner Program",
+    "subscribers": "Subscribers",
+    "watchHours": "Watch Hours (Est.)",
+    "estimatedRevenue": "Estimated Ad Revenue",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "revenueByFormat": "Revenue by Format",
+    "revenue": "Revenue",
+    "sponsorshipPotential": "Sponsorship Potential",
+    "sponsorship_very_high": "Very High",
+    "sponsorship_high": "High",
+    "sponsorship_medium": "Medium",
+    "sponsorship_low": "Low",
+    "estimatedRate": "Est. Rate/Video",
+    "monetizationDisclaimer": "* Estimates are approximations based on industry averages. Actual revenue varies by niche, geography, and other factors."
   },
   "registration": {
     "modalTitle": "Create your free account!",
@@ -636,7 +678,18 @@
       "basicHistory": "Basic history",
       "noAds": "No ads",
       "withAds": "With ads",
-      "basicFeatures": "Basic features"
+      "basicFeatures": "Basic features",
+      "shortsBreakdown": "Shorts vs Long-form analysis",
+      "uploadSchedule": "Upload schedule insights",
+      "engagementScore": "Engagement score",
+      "titleAnalysis": "Title pattern analysis",
+      "tagAnalysis": "Tag effectiveness analysis",
+      "viralDetection": "Viral video detection",
+      "categoryPerformance": "Category performance",
+      "historicalTracking": "Historical growth tracking",
+      "channelHealthScore": "Channel health score",
+      "growthPrediction": "Growth predictions",
+      "monetization": "Monetization intelligence"
     },
     "faq": {
       "title": "Frequently Asked Questions",
@@ -654,6 +707,60 @@
     "recommended": "Recommended",
     "bestValue": "Best Value",
     "popular": "Popular"
+  },
+  "tools": {
+    "title": "Tools",
+    "subtitle": "Premium tools for YouTube creators",
+    "thumbnailPreviewer": {
+      "title": "Thumbnail Previewer",
+      "description": "Preview how your thumbnail will look on different devices",
+      "badge": "SUPPORTER",
+      "inputLabel": "Video URL or upload your image",
+      "inputPlaceholder": "https://youtube.com/watch?v=...",
+      "uploadButton": "Upload image",
+      "uploadHint": "PNG, JPG or WEBP. Max 5MB",
+      "orDivider": "or",
+      "preview": "Preview",
+      "compare": "Compare",
+      "download": "Download",
+      "mockup": "A/B Mockup",
+      "devices": {
+        "mobile": "Mobile",
+        "tablet": "Tablet",
+        "desktop": "Desktop",
+        "tv": "TV"
+      },
+      "resolutions": {
+        "default": "Low (120×90)",
+        "mqdefault": "Medium (320×180)",
+        "hqdefault": "High (480×360)",
+        "sddefault": "SD (640×480)",
+        "maxresdefault": "HD (1280×720)"
+      },
+      "downloadAll": "Download all resolutions",
+      "downloadSelected": "Download selected",
+      "comparison": {
+        "title": "Side-by-side Comparison",
+        "addThumbnail": "Add thumbnail",
+        "removeThumbnail": "Remove",
+        "thumbnail": "Thumbnail"
+      },
+      "mockup": {
+        "title": "Search Results Simulator",
+        "subtitle": "See how your thumbnail would look in YouTube search results",
+        "channelName": "Channel name",
+        "videoTitle": "Video title",
+        "views": "views",
+        "uploadedAgo": "ago"
+      },
+      "errors": {
+        "invalidUrl": "Invalid video URL",
+        "loadError": "Error loading thumbnail",
+        "uploadError": "Error uploading image",
+        "fileTooLarge": "File too large (max 5MB)",
+        "invalidFormat": "Unsupported format. Use PNG, JPG or WEBP"
+      }
+    }
   },
   "partners": {
     "title": "Partners",

@@ -175,12 +175,17 @@ async function getAllVideosFromPlaylist(
       const videoIds = data.items.map((item: { contentDetails: { videoId: string } }) => item.contentDetails.videoId).join(',');
 
       const videoDetails = await fetchFromYouTube('videos', {
-        part: 'contentDetails,statistics',
+        part: 'contentDetails,statistics,snippet',
         id: videoIds,
       });
 
       const detailsMap = new Map();
-      videoDetails.items?.forEach((item: { id: string; contentDetails: { duration: string }; statistics: { viewCount: string; likeCount: string; commentCount: string } }) => {
+      videoDetails.items?.forEach((item: {
+        id: string;
+        contentDetails: { duration: string };
+        statistics: { viewCount: string; likeCount: string; commentCount: string };
+        snippet?: { tags?: string[]; categoryId?: string };
+      }) => {
         detailsMap.set(item.id, item);
       });
 
@@ -202,6 +207,9 @@ async function getAllVideosFromPlaylist(
             viewCount: parseInt(details.statistics?.viewCount || '0', 10),
             likeCount: parseInt(details.statistics?.likeCount || '0', 10),
             commentCount: parseInt(details.statistics?.commentCount || '0', 10),
+            // Premium feature data
+            tags: details.snippet?.tags || [],
+            categoryId: details.snippet?.categoryId || '',
           });
         }
       });

@@ -4,9 +4,13 @@ import { useEffect, useRef } from 'react';
 
 interface AdsterraSocialBarProps {
   adKey: string;
+  domain?: string;
 }
 
-export default function AdsterraSocialBar({ adKey }: AdsterraSocialBarProps) {
+export default function AdsterraSocialBar({
+  adKey,
+  domain = 'pl28265989.effectivegatecpm.com'
+}: AdsterraSocialBarProps) {
   const scriptLoaded = useRef(false);
 
   useEffect(() => {
@@ -15,10 +19,12 @@ export default function AdsterraSocialBar({ adKey }: AdsterraSocialBarProps) {
     // Social Bar script is added to document body
     const existingScript = document.querySelector(`script[src*="${adKey}"]`);
     if (!existingScript) {
+      // Build the path from the key (e.g., "936b95..." -> "93/6b/95/")
+      const pathPrefix = `${adKey.slice(0, 2)}/${adKey.slice(2, 4)}/${adKey.slice(4, 6)}/`;
+
       const script = document.createElement('script');
-      script.async = true;
-      script.src = `//www.highperformanceformat.com/${adKey}/invoke.js`;
-      script.dataset.cfasync = 'false';
+      script.type = 'text/javascript';
+      script.src = `https://${domain}/${pathPrefix}${adKey}.js`;
       document.body.appendChild(script);
       scriptLoaded.current = true;
     }
@@ -31,7 +37,7 @@ export default function AdsterraSocialBar({ adKey }: AdsterraSocialBarProps) {
       }
       scriptLoaded.current = false;
     };
-  }, [adKey]);
+  }, [adKey, domain]);
 
   // Social Bar renders itself, no container needed
   return null;
