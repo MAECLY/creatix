@@ -10,6 +10,10 @@ concurrency:
   group: bundle-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   analyze:
     name: Analyze Bundle

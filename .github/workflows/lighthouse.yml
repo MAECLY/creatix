@@ -8,6 +8,10 @@ concurrency:
   group: lighthouse-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   lighthouse:
     name: Lighthouse Audit
