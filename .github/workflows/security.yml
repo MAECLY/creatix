@@ -84,6 +84,12 @@ jobs:
           echo "Critical vulnerabilities found!"
           exit 1
 
+      - name: Notify Vercel
+        if: always()
+        uses: vercel/repository-dispatch/actions/status@v1
+        with:
+          name: 'Vercel - youtube-analytics-profiles: security'
+
   codeql:
     name: CodeQL Analysis
     runs-on: ubuntu-latest
