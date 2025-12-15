@@ -2,12 +2,14 @@
 
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
-import { Link2, Zap, BarChart3 } from 'lucide-react';
+import { Link2, Search, Zap, BarChart3, Download } from 'lucide-react';
 
 const steps = [
   { key: 'step1', icon: Link2 },
-  { key: 'step2', icon: Zap },
-  { key: 'step3', icon: BarChart3 },
+  { key: 'step2', icon: Search },
+  { key: 'step3', icon: Zap },
+  { key: 'step4', icon: BarChart3 },
+  { key: 'step5', icon: Download },
 ];
 
 export default function HowItWorks() {
@@ -34,7 +36,7 @@ export default function HowItWorks() {
         {/* Connection line */}
         <div className="hidden md:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-zinc-700 to-transparent -translate-y-1/2 z-0" />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 relative z-10">
           {steps.map((step, index) => {
             const Icon = step.icon;
             return (

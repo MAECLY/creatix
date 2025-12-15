@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, KeyboardEvent, ClipboardEvent, useEffect } from 'react';
+import { useRef, KeyboardEvent, ClipboardEvent, useEffect } from 'react';
 
 interface VerificationCodeInputProps {
   length?: number;
@@ -19,7 +19,6 @@ export default function VerificationCodeInput({
   error,
   autoFocus = false,
 }: VerificationCodeInputProps) {
-  const [focused, setFocused] = useState(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   // Split value into array of digits
@@ -96,8 +95,6 @@ export default function VerificationCodeInput({
             onChange={(e) => handleChange(index, e.target.value)}
             onKeyDown={(e) => handleKeyDown(index, e)}
             onPaste={handlePaste}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
             disabled={disabled}
             className={`w-11 h-14 text-center text-xl font-mono font-bold bg-zinc-900 border rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
               error ? 'border-red-500' : 'border-zinc-700'

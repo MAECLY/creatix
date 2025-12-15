@@ -2,6 +2,7 @@
 
 import { usePremium } from '@/hooks/usePremium';
 import PricingCard from '@/components/support/PricingCard';
+import ComparisonTable from '@/components/support/ComparisonTable';
 import FAQSection from '@/components/support/FAQSection';
 import { type PremiumTier } from '@/lib/kofi';
 
@@ -59,6 +60,11 @@ export default function SupportContent() {
           </a>{' '}
           - Secure payments
         </p>
+      </div>
+
+      {/* Comparison Table */}
+      <div className="mb-12">
+        <ComparisonTable currentTier={currentTier} />
       </div>
 
       {/* FAQ Section */}
