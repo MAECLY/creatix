@@ -1,7 +1,5 @@
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
-
 export const alt = 'YouTube Analytics - Analyze any YouTube channel';
 export const size = {
   width: 1200,
