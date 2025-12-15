@@ -210,7 +210,57 @@
     "createPasswordButton": "Crear contraseña",
     "passwordCreated": "Contraseña creada. Ahora puedes iniciar sesión con email y contraseña.",
     "passwordsNoMatch": "Las contraseñas no coinciden",
-    "passwordMinLength": "La contraseña debe tener al menos 6 caracteres"
+    "passwordMinLength": "La contraseña debe tener al menos 6 caracteres",
+    "nav": {
+      "settings": "Configuración",
+      "security": "Seguridad",
+      "premium": "Premium"
+    },
+    "password": {
+      "change": "Cambiar contraseña",
+      "create": "Crear contraseña",
+      "new": "Nueva contraseña",
+      "confirm": "Confirmar contraseña",
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "strength": {
+        "veryWeak": "Muy débil",
+        "weak": "Débil",
+        "fair": "Regular",
+        "good": "Buena",
+        "strong": "Muy fuerte"
+      },
+      "requirements": {
+        "minLength": "Mínimo 8 caracteres",
+        "uppercase": "Una mayúscula",
+        "number": "Un número",
+        "special": "Un símbolo (!@#$...)",
+        "needTwo": "Necesitas al menos 2 de los anteriores"
+      },
+      "verification": {
+        "sending": "Enviando código...",
+        "sent": "Código enviado a {email}",
+        "enter": "Ingresa el código de 6 dígitos",
+        "verify": "Verificar y cambiar",
+        "resend": "Reenviar código",
+        "expires": "Expira en 10 minutos"
+      },
+      "success": "Contraseña actualizada correctamente",
+      "errors": {
+        "tooWeak": "La contraseña no cumple los requisitos",
+        "mismatch": "Las contraseñas no coinciden",
+        "invalidCode": "Código inválido",
+        "codeExpired": "Código expirado"
+      }
+    },
+    "settings": {
+      "title": "Configuración",
+      "description": "Gestiona tu información personal y preferencias"
+    },
+    "security": {
+      "title": "Seguridad",
+      "description": "Gestiona tu contraseña y opciones de seguridad"
+    }
   },
   "yearly": {
     "videos": "Videos",

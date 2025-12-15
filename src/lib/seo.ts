@@ -88,7 +88,7 @@ export function generateOrganizationJsonLd() {
     '@type': 'Organization',
     name: 'YouTube Analytics',
     url: baseUrl,
-    logo: `${baseUrl}/og-default.png`,
+    logo: `${baseUrl}/opengraph-image`,
     sameAs: [
       'https://ko-fi.com/migelangelec',
     ],

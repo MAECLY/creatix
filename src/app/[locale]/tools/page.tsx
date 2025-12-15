@@ -1,13 +1,23 @@
-import { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
+import { generatePageMetadata } from '@/lib/seo';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('tools');
-  return {
-    title: t('title'),
-    description: t('subtitle'),
-  };
+type Props = {
+  params: Promise<{ locale: string }>;
+};
+
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'tools' });
+
+  return generatePageMetadata({
+    title: `${t('title')} - YouTube Analytics`,
+    description: locale === 'es'
+      ? 'Herramientas premium para creadores de YouTube. Previsualizador de miniaturas y más.'
+      : 'Premium tools for YouTube creators. Thumbnail previewer and more.',
+    locale,
+    path: '/tools',
+  });
 }
 
 export default async function ToolsPage() {

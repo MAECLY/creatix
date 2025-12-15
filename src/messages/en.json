@@ -210,7 +210,57 @@
     "createPasswordButton": "Create password",
     "passwordCreated": "Password created. You can now log in with email and password.",
     "passwordsNoMatch": "Passwords do not match",
-    "passwordMinLength": "Password must be at least 6 characters"
+    "passwordMinLength": "Password must be at least 6 characters",
+    "nav": {
+      "settings": "Settings",
+      "security": "Security",
+      "premium": "Premium"
+    },
+    "password": {
+      "change": "Change password",
+      "create": "Create password",
+      "new": "New password",
+      "confirm": "Confirm password",
+      "show": "Show",
+      "hide": "Hide",
+      "strength": {
+        "veryWeak": "Very weak",
+        "weak": "Weak",
+        "fair": "Fair",
+        "good": "Good",
+        "strong": "Very strong"
+      },
+      "requirements": {
+        "minLength": "Minimum 8 characters",
+        "uppercase": "One uppercase letter",
+        "number": "One number",
+        "special": "One symbol (!@#$...)",
+        "needTwo": "You need at least 2 of the above"
+      },
+      "verification": {
+        "sending": "Sending code...",
+        "sent": "Code sent to {email}",
+        "enter": "Enter the 6-digit code",
+        "verify": "Verify and change",
+        "resend": "Resend code",
+        "expires": "Expires in 10 minutes"
+      },
+      "success": "Password updated successfully",
+      "errors": {
+        "tooWeak": "Password does not meet requirements",
+        "mismatch": "Passwords do not match",
+        "invalidCode": "Invalid code",
+        "codeExpired": "Code expired"
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Manage your personal information and preferences"
+    },
+    "security": {
+      "title": "Security",
+      "description": "Manage your password and security options"
+    }
   },
   "yearly": {
     "videos": "Videos",
