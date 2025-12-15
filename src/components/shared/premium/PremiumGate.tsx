@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/routing';
 import { usePremium } from '@/hooks/usePremium';
 import { type PremiumTier, type PremiumFeatures, TIER_CONFIG } from '@/lib/kofi';
 
@@ -147,12 +148,12 @@ function UpgradePrompt({ feature, requiredTier, minChannels }: UpgradePromptProp
           {t('supportButton')} ({info.price}+)
         </a>
 
-        <a
+        <Link
           href="/about#support"
           className="inline-flex items-center gap-2 px-6 py-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-medium rounded-xl transition-colors"
         >
           {t('learnMore')}
-        </a>
+        </Link>
       </div>
 
       <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-2xl">

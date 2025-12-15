@@ -45,6 +45,7 @@ export default function SearchHistoryModal({
 
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Animation delay pattern for modal visibility
       setIsVisible(true);
     } else {
       const timer = setTimeout(() => setIsVisible(false), 200);

@@ -14,6 +14,7 @@ export default function CookieBanner() {
   useEffect(() => {
     // Only show banner if user hasn't consented yet
     if (!hasConsented()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Hydration-safe localStorage check
       setShowBanner(true);
     }
   }, []);
