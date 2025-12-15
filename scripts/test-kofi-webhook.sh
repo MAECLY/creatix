@@ -12,6 +12,11 @@
 #   --local   Send to localhost:3000 instead of production
 #   --sub     Simulate a subscription payment
 
+# Load environment variables from .env.local if it exists
+if [ -f ".env.local" ]; then
+  export $(grep -v '^#' .env.local | grep KOFI_VERIFICATION_TOKEN | xargs)
+fi
+
 # Configuration
 TEST_EMAIL="migueltuxd@gmail.com"
 TEST_NAME="Test User"
