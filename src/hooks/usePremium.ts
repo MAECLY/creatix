@@ -19,6 +19,11 @@ interface UsePremiumState {
   donationCount: number;
   features: PremiumFeatures;
   daysRemaining: number | null;
+  // Subscription fields
+  hasActiveSubscription: boolean;
+  subscriptionTier: PremiumTier | null;
+  subscriptionStartedAt: Date | null;
+  isSubscriber: boolean;
 }
 
 interface UsePremiumReturn extends UsePremiumState {
@@ -38,6 +43,11 @@ export function usePremium(): UsePremiumReturn {
     donationCount: 0,
     features: TIER_CONFIG.free.features,
     daysRemaining: null,
+    // Subscription fields
+    hasActiveSubscription: false,
+    subscriptionTier: null,
+    subscriptionStartedAt: null,
+    isSubscriber: false,
   });
 
   const fetchPremiumStatus = useCallback(async () => {
@@ -58,6 +68,10 @@ export function usePremium(): UsePremiumReturn {
         donationCount: 0,
         features: TIER_CONFIG.free.features,
         daysRemaining: null,
+        hasActiveSubscription: false,
+        subscriptionTier: null,
+        subscriptionStartedAt: null,
+        isSubscriber: false,
       });
       return;
     }
@@ -79,6 +93,10 @@ export function usePremium(): UsePremiumReturn {
         donationCount: 0,
         features: TIER_CONFIG.free.features,
         daysRemaining: null,
+        hasActiveSubscription: false,
+        subscriptionTier: null,
+        subscriptionStartedAt: null,
+        isSubscriber: false,
       });
       return;
     }
@@ -103,6 +121,15 @@ export function usePremium(): UsePremiumReturn {
       );
     }
 
+    // Check if subscription is still active (payment within 40 days)
+    const lastPayment = premium.last_subscription_payment
+      ? new Date(premium.last_subscription_payment)
+      : null;
+    const subscriptionActive =
+      premium.has_active_subscription &&
+      lastPayment &&
+      lastPayment > new Date(Date.now() - 40 * 24 * 60 * 60 * 1000);
+
     setState({
       loading: false,
       isPremium: isActive,
@@ -112,6 +139,13 @@ export function usePremium(): UsePremiumReturn {
       donationCount: premium.donation_count || 0,
       features: getFeaturesForTier(tier),
       daysRemaining,
+      // Subscription fields
+      hasActiveSubscription: subscriptionActive ?? false,
+      subscriptionTier: premium.subscription_tier as PremiumTier | null,
+      subscriptionStartedAt: premium.subscription_started_at
+        ? new Date(premium.subscription_started_at)
+        : null,
+      isSubscriber: subscriptionActive ?? false,
     });
   }, []);
 

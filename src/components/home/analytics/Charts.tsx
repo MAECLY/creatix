@@ -209,7 +209,19 @@ export function YearDistributionPie({ data }: YearDistributionProps) {
             outerRadius={100}
             paddingAngle={5}
             dataKey="value"
-            label={({ name, percent }) => `${name ?? ''}: ${((percent ?? 0) * 100).toFixed(0)}%`}
+            label={({ name, percent, x, y }) => (
+              <text
+                x={x}
+                y={y}
+                fill="#e5e7eb"
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize={12}
+              >
+                {`${name ?? ''}: ${((percent ?? 0) * 100).toFixed(0)}%`}
+              </text>
+            )}
+            labelLine={{ stroke: '#9ca3af' }}
           >
             {chartData.map((_, index) => (
               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />

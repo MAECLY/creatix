@@ -199,7 +199,17 @@
     "removeConfirm": "¿Estás seguro de que quieres eliminar el email secundario?",
     "attemptsRemaining": "{count} intentos restantes",
     "rateLimitWait": "Espera {minutes} minutos para enviar otro código",
-    "maxAttemptsExceeded": "Demasiados intentos, solicita un nuevo código"
+    "maxAttemptsExceeded": "Demasiados intentos, solicita un nuevo código",
+    "activeSubscription": "Suscripción Activa",
+    "subscriberSince": "Suscriptor desde {date}",
+    "createPassword": "Crear contraseña",
+    "createPasswordHint": "Agrega una contraseña para poder iniciar sesión sin Google",
+    "newPassword": "Nueva contraseña",
+    "confirmPassword": "Confirmar contraseña",
+    "createPasswordButton": "Crear contraseña",
+    "passwordCreated": "Contraseña creada. Ahora puedes iniciar sesión con email y contraseña.",
+    "passwordsNoMatch": "Las contraseñas no coinciden",
+    "passwordMinLength": "La contraseña debe tener al menos 6 caracteres"
   },
   "yearly": {
     "videos": "Videos",
@@ -212,7 +222,10 @@
     "channelNotFound": "Canal no encontrado",
     "invalidUrl": "URL de canal inválida",
     "apiError": "Error al obtener datos de YouTube",
-    "unknownError": "Error desconocido"
+    "unknownError": "Error desconocido",
+    "emptyUrl": "Por favor ingresa una URL de YouTube",
+    "notYouTubeUrl": "Por favor ingresa una URL de YouTube válida",
+    "invalidChannelFormat": "Formato de URL no soportado. Prueba: youtube.com/@canal o youtube.com/channel/UC..."
   },
   "footer": {
     "navigation": "Navegación",

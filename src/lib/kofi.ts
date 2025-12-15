@@ -58,6 +58,9 @@ export interface PremiumFeatures {
   noAds: boolean;
 }
 
+// Subscription duration (35 days = 30 days + 5 day buffer for payment delays)
+export const SUBSCRIPTION_DURATION_DAYS = 35;
+
 // Tier configurations
 export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
   free: {
@@ -200,6 +203,11 @@ export interface UserPremium {
   tier: PremiumTier;
   created_at: string;
   updated_at: string;
+  // Subscription fields
+  has_active_subscription: boolean;
+  subscription_tier: PremiumTier | null;
+  subscription_started_at: string | null;
+  last_subscription_payment: string | null;
 }
 
 export interface AnalysisUsage {

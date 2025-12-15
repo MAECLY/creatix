@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { formatNumber, formatDuration } from '@/lib/youtube';
 import { useYouTubeAnalysis } from '@/hooks/useYouTubeAnalysis';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
+import { useUrlValidation } from '@/hooks/useUrlValidation';
 import StatsCard from '@/components/home/analytics/StatsCard';
 import { MonthlyBarChart, YearlyBarChart, ViewsTrendChart, YearDistributionPie } from '@/components/home/analytics/Charts';
 import TopVideos from '@/components/home/analytics/TopVideos';
@@ -35,6 +36,7 @@ export default function Home() {
   const tTopVideos = useTranslations('topVideos');
   const tYearly = useTranslations('yearly');
   const tCommon = useTranslations('common');
+  const tErrors = useTranslations('errors');
 
   const [url, setUrl] = useState('');
   const [activeTab, setActiveTab] = useState<TabType>('overview');
@@ -42,6 +44,7 @@ export default function Home() {
   const [lastAnalyzedUrl, setLastAnalyzedUrl] = useState('');
 
   const { loading, progress, steps, error, data, analyze, reset, limitReached, resetLimit } = useYouTubeAnalysis();
+  const { validationState, errorKey, validateRealTime, validateFull, reset: resetValidation } = useUrlValidation();
   const {
     history,
     isAuthenticated,
@@ -77,10 +80,9 @@ export default function Home() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (url) {
-      setLastAnalyzedUrl(url);
-      analyze(url);
-    }
+    if (!url || !validateFull(url)) return;
+    setLastAnalyzedUrl(url);
+    analyze(url);
   };
 
   const handleSelectFromHistory = (searchUrl: string) => {
@@ -94,6 +96,7 @@ export default function Home() {
     setLastAnalyzedUrl('');
     setActiveTab('overview');
     reset();
+    resetValidation();
   };
 
   const tabs: { id: TabType; label: string }[] = [
@@ -118,9 +121,19 @@ export default function Home() {
               <input
                 type="text"
                 value={url}
-                onChange={(e) => setUrl(e.target.value)}
+                onChange={(e) => {
+                  const newUrl = e.target.value;
+                  setUrl(newUrl);
+                  validateRealTime(newUrl);
+                }}
                 placeholder={tHome('placeholder')}
-                className="w-full px-6 py-4 pr-12 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all"
+                className={`w-full px-6 py-4 pr-12 bg-zinc-800 border rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 transition-all ${
+                  validationState === 'valid'
+                    ? 'border-green-500 focus:border-green-500 focus:ring-green-500/20'
+                    : validationState === 'invalid'
+                    ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
+                    : 'border-zinc-700 focus:border-cyan-500 focus:ring-cyan-500/20'
+                }`}
                 disabled={loading}
               />
               {(url || data) && !loading && (
@@ -142,6 +155,9 @@ export default function Home() {
               {loading ? tHome('analyzing') : tHome('analyze')}
             </button>
           </div>
+          {validationState === 'invalid' && errorKey && (
+            <p className="mt-2 text-sm text-red-400">{tErrors(errorKey)}</p>
+          )}
         </form>
 
         {/* Search History Dropdown - Only show when authenticated and not loading/showing results */}

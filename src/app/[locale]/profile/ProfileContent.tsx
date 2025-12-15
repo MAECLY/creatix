@@ -46,6 +46,14 @@ export default function ProfileContent({ user, profile }: ProfileContentProps) {
   const [secondaryEmailError, setSecondaryEmailError] = useState<string | null>(null);
   const [secondaryEmailSuccess, setSecondaryEmailSuccess] = useState<string | null>(null);
   const [rateLimitCountdown, setRateLimitCountdown] = useState(0);
+
+  // Password creation state (for Google users)
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordLoading, setPasswordLoading] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSuccess, setPasswordSuccess] = useState(false);
+  const isGoogleUser = user.app_metadata?.provider === 'google';
   const router = useRouter();
   const t = useTranslations('profile');
   const locale = useLocale();
@@ -60,7 +68,11 @@ export default function ProfileContent({ user, profile }: ProfileContentProps) {
     donationCount,
     features,
     daysRemaining,
-    loading: premiumLoading
+    loading: premiumLoading,
+    // Subscription fields
+    hasActiveSubscription,
+    subscriptionStartedAt,
+    isSubscriber,
   } = usePremium();
   const { remaining, limit } = useAnalysisLimit();
 
@@ -253,6 +265,37 @@ export default function ProfileContent({ user, profile }: ProfileContentProps) {
     }
   };
 
+  // Handle password creation for Google users
+  const handleCreatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordError(null);
+
+    if (newPassword.length < 6) {
+      setPasswordError(t('passwordMinLength'));
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError(t('passwordsNoMatch'));
+      return;
+    }
+
+    setPasswordLoading(true);
+    const supabase = createClient();
+
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword
+    });
+
+    if (error) {
+      setPasswordError(error.message);
+    } else {
+      setPasswordSuccess(true);
+      setNewPassword('');
+      setConfirmPassword('');
+    }
+    setPasswordLoading(false);
+  };
+
   const displayName = fullName || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Usuario';
   const displayAvatar = avatarUrl || user.user_metadata?.avatar_url;
   const createdAt = profile?.created_at || user.created_at;
@@ -441,6 +484,17 @@ export default function ProfileContent({ user, profile }: ProfileContentProps) {
               {/* Premium info */}
               {isPremium && (
                 <div className="mb-4 p-4 bg-gradient-to-r from-cyan-500/10 to-blue-600/10 rounded-xl border border-cyan-500/20">
+                  {/* Subscription badge */}
+                  {isSubscriber && (
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="flex items-center gap-1.5 px-2.5 py-1 bg-green-500/10 text-green-400 text-xs font-medium rounded-full border border-green-500/20">
+                        <svg className="w-3 h-3 animate-pulse" fill="currentColor" viewBox="0 0 8 8">
+                          <circle cx="4" cy="4" r="3" />
+                        </svg>
+                        {t('activeSubscription')}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-4 text-sm">
                     {daysRemaining !== null && (
                       <div>
@@ -457,7 +511,14 @@ export default function ProfileContent({ user, profile }: ProfileContentProps) {
                   </div>
                   {premiumUntil && (
                     <p className="text-zinc-500 text-sm mt-2">
-                      {t('expiresOn', { date: format(premiumUntil, locale === 'es' ? "d 'de' MMMM 'de' yyyy" : 'MMMM d, yyyy', { locale: dateLocale }) })}
+                      {isSubscriber
+                        ? (locale === 'es' ? 'Próxima renovación' : 'Next renewal') + ': ' + format(premiumUntil, locale === 'es' ? "d 'de' MMMM 'de' yyyy" : 'MMMM d, yyyy', { locale: dateLocale })
+                        : t('expiresOn', { date: format(premiumUntil, locale === 'es' ? "d 'de' MMMM 'de' yyyy" : 'MMMM d, yyyy', { locale: dateLocale }) })}
+                    </p>
+                  )}
+                  {isSubscriber && subscriptionStartedAt && (
+                    <p className="text-zinc-500 text-sm mt-1">
+                      {t('subscriberSince', { date: format(subscriptionStartedAt, locale === 'es' ? "MMMM 'de' yyyy" : 'MMMM yyyy', { locale: dateLocale }) })}
                     </p>
                   )}
                   <p className="text-green-400 text-sm mt-2">{t('thankYou')}</p>
@@ -731,6 +792,79 @@ export default function ProfileContent({ user, profile }: ProfileContentProps) {
                 </button>
               </form>
             </div>
+
+            {/* Create Password Card - Only for Google users */}
+            {isGoogleUser && !passwordSuccess && (
+              <div className="bg-zinc-800/50 rounded-2xl border border-zinc-700/50 p-6">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center">
+                    <svg className="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                  </div>
+                  <h3 className="text-lg font-semibold text-zinc-200">
+                    {t('createPassword')}
+                  </h3>
+                </div>
+                <p className="text-zinc-500 text-sm mb-4">
+                  {t('createPasswordHint')}
+                </p>
+
+                <form onSubmit={handleCreatePassword} className="space-y-4">
+                  <div>
+                    <input
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full px-4 py-3 bg-zinc-700 border border-zinc-600 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20"
+                      placeholder={t('newPassword')}
+                      minLength={6}
+                    />
+                  </div>
+                  <div>
+                    <input
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="w-full px-4 py-3 bg-zinc-700 border border-zinc-600 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20"
+                      placeholder={t('confirmPassword')}
+                      minLength={6}
+                    />
+                  </div>
+
+                  {passwordError && (
+                    <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm">
+                      {passwordError}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={passwordLoading || !newPassword || !confirmPassword}
+                    className="w-full px-4 py-3 bg-gradient-to-r from-blue-500 to-cyan-600 text-white font-semibold rounded-xl hover:from-blue-600 hover:to-cyan-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  >
+                    {passwordLoading ? t('saving') : t('createPasswordButton')}
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {/* Password Created Success */}
+            {isGoogleUser && passwordSuccess && (
+              <div className="bg-zinc-800/50 rounded-2xl border border-green-500/30 p-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
+                    <svg className="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-zinc-200">{t('createPassword')}</h3>
+                    <p className="text-green-400 text-sm">{t('passwordCreated')}</p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Mobile Quick Links */}
             <div className="lg:hidden">

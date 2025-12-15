@@ -5,6 +5,7 @@ import {
   isValidKofiToken,
   getTierFromAmount,
   getDurationFromAmount,
+  SUBSCRIPTION_DURATION_DAYS,
   type KofiWebhookPayload,
 } from '@/lib/kofi';
 
@@ -92,10 +93,21 @@ async function saveDonation(
 }
 
 // Update user premium status
-async function updateUserPremium(userId: string, amount: number) {
+async function updateUserPremium(
+  userId: string,
+  amount: number,
+  isSubscription: boolean,
+  isFirstSubscription: boolean
+) {
   const supabase = getSupabaseAdmin();
   const tier = getTierFromAmount(amount);
-  const durationDays = getDurationFromAmount(amount);
+
+  // Use different duration for subscriptions vs one-time donations
+  const durationDays = isSubscription
+    ? SUBSCRIPTION_DURATION_DAYS
+    : getDurationFromAmount(amount);
+
+  const now = new Date();
 
   // Check if user already has premium record
   const { data: existing } = await supabase
@@ -116,6 +128,11 @@ async function updateUserPremium(userId: string, amount: number) {
       total_donated: amount,
       donation_count: 1,
       tier,
+      // Subscription fields
+      has_active_subscription: isSubscription,
+      subscription_tier: isSubscription ? tier : null,
+      subscription_started_at: isFirstSubscription ? now.toISOString() : null,
+      last_subscription_payment: isSubscription ? now.toISOString() : null,
     });
   } else {
     // Update existing record - extend premium
@@ -132,16 +149,30 @@ async function updateUserPremium(userId: string, amount: number) {
     const newTierRank = tierRank[tier] || 0;
     const bestTier = newTierRank >= currentTierRank ? tier : existing.tier;
 
+    // Build update object
+    const updateData: Record<string, unknown> = {
+      is_premium: true,
+      premium_until: baseDate.toISOString(),
+      total_donated: (existing.total_donated || 0) + amount,
+      donation_count: (existing.donation_count || 0) + 1,
+      tier: bestTier,
+      updated_at: now.toISOString(),
+    };
+
+    // Handle subscription updates
+    if (isSubscription) {
+      updateData.has_active_subscription = true;
+      updateData.subscription_tier = tier;
+      updateData.last_subscription_payment = now.toISOString();
+
+      if (isFirstSubscription) {
+        updateData.subscription_started_at = now.toISOString();
+      }
+    }
+
     await supabase
       .from('user_premium')
-      .update({
-        is_premium: true,
-        premium_until: baseDate.toISOString(),
-        total_donated: (existing.total_donated || 0) + amount,
-        donation_count: (existing.donation_count || 0) + 1,
-        tier: bestTier,
-        updated_at: new Date().toISOString(),
-      })
+      .update(updateData)
       .eq('user_id', userId);
   }
 }
@@ -199,8 +230,16 @@ export async function POST(request: NextRequest) {
     // Note: The database trigger will also handle this, but we do it here
     // as a backup and for immediate response
     if (!duplicate && userId) {
-      await updateUserPremium(userId, parseFloat(payload.amount));
-      console.log('Updated premium status for user:', userId);
+      await updateUserPremium(
+        userId,
+        parseFloat(payload.amount),
+        payload.is_subscription_payment,
+        payload.is_first_subscription_payment
+      );
+      console.log('Updated premium status for user:', userId, {
+        isSubscription: payload.is_subscription_payment,
+        isFirstSubscription: payload.is_first_subscription_payment,
+      });
     }
 
     // Return success (Ko-fi expects 200)
