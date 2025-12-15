@@ -67,7 +67,7 @@ export function usePremium(): UsePremiumReturn {
       .from('user_premium')
       .select('*')
       .eq('user_id', user.id)
-      .single();
+      .maybeSingle();
 
     if (!premiumData) {
       setState({
@@ -173,7 +173,7 @@ export function usePremium(): UsePremiumReturn {
       .select('count')
       .eq('user_id', user.id)
       .eq('date', today)
-      .single();
+      .maybeSingle();
 
     const used = data?.count || 0;
     return Math.max(0, limit - used);
@@ -219,7 +219,7 @@ export function useAnalysisLimit() {
         .select('count')
         .eq('user_id', user.id)
         .eq('date', today)
-        .single();
+        .maybeSingle();
 
       const used = data?.count || 0;
       setRemaining(Math.max(0, limit - used));
@@ -251,7 +251,7 @@ export function useAnalysisLimit() {
         .select('id, count')
         .eq('user_id', user.id)
         .eq('date', today)
-        .single();
+        .maybeSingle();
 
       if (existing) {
         await supabase
