@@ -24,6 +24,7 @@ export default function AdsterraSocialBar({
 
       const script = document.createElement('script');
       script.type = 'text/javascript';
+      script.dataset.adName = 'ADSTERRA_SOCIAL';
       script.src = `https://${domain}/${pathPrefix}${adKey}.js`;
       document.body.appendChild(script);
       scriptLoaded.current = true;

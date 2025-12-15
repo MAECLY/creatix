@@ -108,7 +108,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800">
+    <main className="min-h-screen bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800">
       <Header />
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Hero */}
@@ -126,6 +126,7 @@ export default function Home() {
                   setUrl(newUrl);
                   validateRealTime(newUrl);
                 }}
+                aria-label={tHome('placeholder')}
                 placeholder={tHome('placeholder')}
                 className={`w-full px-6 py-4 pr-12 bg-zinc-800 border rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 transition-all ${
                   validationState === 'valid'
@@ -417,6 +418,6 @@ export default function Home() {
         isOpen={limitReached}
         onClose={resetLimit}
       />
-    </div>
+    </main>
   );
 }

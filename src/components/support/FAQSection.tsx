@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { generateFAQJsonLd } from '@/lib/seo';
 
 interface FAQItem {
   question: string;
@@ -24,8 +25,16 @@ export default function FAQSection() {
     setOpenIndex(openIndex === index ? null : index);
   };
 
+  const faqJsonLd = generateFAQJsonLd(faqs);
+
   return (
     <section className="mt-16">
+      {/* FAQ Schema JSON-LD */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+
       <h2 className="text-2xl font-bold text-zinc-100 text-center mb-8">
         {t('title')}
       </h2>
@@ -38,6 +47,8 @@ export default function FAQSection() {
           >
             <button
               onClick={() => toggleFAQ(index)}
+              aria-expanded={openIndex === index}
+              aria-controls={`faq-answer-${index}`}
               className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-800/50 transition-colors"
             >
               <span className="font-medium text-zinc-200">{faq.question}</span>
@@ -48,6 +59,7 @@ export default function FAQSection() {
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
@@ -59,6 +71,9 @@ export default function FAQSection() {
             </button>
 
             <div
+              id={`faq-answer-${index}`}
+              role="region"
+              aria-labelledby={`faq-question-${index}`}
               className={`overflow-hidden transition-all duration-300 ${
                 openIndex === index ? 'max-h-48' : 'max-h-0'
               }`}

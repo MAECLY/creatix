@@ -1,0 +1,140 @@
+name: Bundle Analysis
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: bundle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze Bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and analyze
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_BASE_URL: https://youtube-analytics-profiles.vercel.app
+          ANALYZE: true
+
+      - name: Get bundle stats
+        id: bundle_stats
+        run: |
+          # Get the size of the .next folder
+          TOTAL_SIZE=$(du -sh .next | cut -f1)
+
+          # Get JS bundle sizes
+          JS_SIZE=$(find .next -name "*.js" -type f -exec du -ch {} + | grep total$ | cut -f1)
+
+          # Get static folder size
+          STATIC_SIZE=$(du -sh .next/static 2>/dev/null | cut -f1 || echo "0")
+
+          echo "total=$TOTAL_SIZE" >> $GITHUB_OUTPUT
+          echo "js=$JS_SIZE" >> $GITHUB_OUTPUT
+          echo "static=$STATIC_SIZE" >> $GITHUB_OUTPUT
+
+      - name: Download base bundle stats
+        if: github.event_name == 'pull_request'
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: bundle-analysis.yml
+          branch: main
+          name: bundle-stats
+          path: base-stats
+        continue-on-error: true
+
+      - name: Compare bundle sizes
+        if: github.event_name == 'pull_request'
+        id: compare
+        run: |
+          if [ -f base-stats/stats.json ]; then
+            BASE_TOTAL=$(cat base-stats/stats.json | jq -r '.total')
+            CURRENT_TOTAL="${{ steps.bundle_stats.outputs.total }}"
+            echo "base_total=$BASE_TOTAL" >> $GITHUB_OUTPUT
+            echo "has_base=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_base=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Save bundle stats
+        run: |
+          mkdir -p bundle-stats
+          echo '{
+            "total": "${{ steps.bundle_stats.outputs.total }}",
+            "js": "${{ steps.bundle_stats.outputs.js }}",
+            "static": "${{ steps.bundle_stats.outputs.static }}"
+          }' > bundle-stats/stats.json
+
+      - name: Upload bundle stats
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-stats
+          path: bundle-stats/stats.json
+          retention-days: 90
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const total = '${{ steps.bundle_stats.outputs.total }}';
+            const js = '${{ steps.bundle_stats.outputs.js }}';
+            const staticSize = '${{ steps.bundle_stats.outputs.static }}';
+            const hasBase = '${{ steps.compare.outputs.has_base }}' === 'true';
+            const baseTotal = '${{ steps.compare.outputs.base_total }}';
+
+            let body = '## Bundle Size Report\n\n';
+            body += '| Metric | Size |\n';
+            body += '| --- | --- |\n';
+            body += `| Total Build | ${total} |\n`;
+            body += `| JavaScript | ${js} |\n`;
+            body += `| Static Assets | ${staticSize} |\n\n`;
+
+            if (hasBase) {
+              body += `**Base branch (main):** ${baseTotal}\n`;
+            }
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+
+            const botComment = comments.find(comment =>
+              comment.user.type === 'Bot' &&
+              comment.body.includes('## Bundle Size Report')
+            );
+
+            if (botComment) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: botComment.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body
+              });
+            }

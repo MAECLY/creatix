@@ -1,5 +1,14 @@
 import { Suspense } from 'react';
+import { Metadata } from 'next';
 import RegisterForm from './RegisterForm';
+
+export const metadata: Metadata = {
+  title: 'Register - YouTube Analytics',
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function RegisterPage() {
   return (

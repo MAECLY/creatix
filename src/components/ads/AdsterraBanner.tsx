@@ -66,7 +66,7 @@ export default function AdsterraBanner({
   if (!adKey) return null;
 
   return (
-    <div className={`flex justify-center ${className}`}>
+    <div className={`flex justify-center ${className}`} data-ad-name="ADSTERRA_BANNER">
       <div
         ref={containerRef}
         className="relative"

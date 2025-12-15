@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { useRouter, Link } from '@/i18n/routing';
 import { createClient } from '@/lib/supabase/client';
 import { User } from '@supabase/supabase-js';
@@ -80,14 +81,20 @@ export default function Header() {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
+                aria-expanded={dropdownOpen}
+                aria-haspopup="true"
+                aria-label="User menu"
                 className="flex items-center gap-2 p-1 rounded-full hover:bg-zinc-800 transition-colors"
               >
                 <div className="relative">
                   {avatarUrl ? (
-                    <img
+                    <Image
                       src={avatarUrl}
                       alt={displayName}
+                      width={32}
+                      height={32}
                       className="w-8 h-8 rounded-full"
+                      unoptimized
                     />
                   ) : (
                     <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-sm font-bold">
@@ -116,7 +123,11 @@ export default function Header() {
 
               {/* Dropdown */}
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-zinc-800 border border-zinc-700 rounded-xl shadow-lg overflow-hidden">
+                <nav
+                  role="menu"
+                  aria-label="User navigation"
+                  className="absolute right-0 mt-2 w-56 bg-zinc-800 border border-zinc-700 rounded-xl shadow-lg overflow-hidden"
+                >
                   <div className="p-3 border-b border-zinc-700">
                     <div className="flex items-center justify-between">
                       <p className="text-sm font-medium text-zinc-200 truncate">
@@ -245,7 +256,7 @@ export default function Header() {
                       {t('logout')}
                     </button>
                   </div>
-                </div>
+                </nav>
               )}
             </div>
           ) : (

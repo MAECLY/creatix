@@ -53,7 +53,7 @@ export default function AdsterraNative({
   if (!adKey) return null;
 
   return (
-    <div className={`w-full ${className}`}>
+    <div className={`w-full ${className}`} data-ad-name="ADSTERRA_NATIVE">
       <div ref={containerRef} className="relative min-h-[60px]">
         {!adLoaded && (
           <div className="absolute inset-0">

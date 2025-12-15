@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://youtube-analytics.com';
+const defaultOgImage = `${baseUrl}/og-default.png`;
 
 export function generatePageMetadata({
   title,
@@ -17,6 +18,7 @@ export function generatePageMetadata({
 }): Metadata {
   const url = `${baseUrl}/${locale}${path}`;
   const alternateLocale = locale === 'es' ? 'en' : 'es';
+  const image = ogImage || defaultOgImage;
 
   return {
     title,
@@ -38,13 +40,18 @@ export function generatePageMetadata({
       locale: locale === 'es' ? 'es_ES' : 'en_US',
       alternateLocale: alternateLocale === 'es' ? 'es_ES' : 'en_US',
       type: 'website',
-      images: ogImage ? [{ url: ogImage, width: 1200, height: 630 }] : undefined,
+      images: [{
+        url: image,
+        width: 1200,
+        height: 630,
+        alt: title,
+      }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ogImage ? [ogImage] : undefined,
+      images: [{ url: image, alt: title }],
     },
     robots: {
       index: true,
@@ -80,7 +87,42 @@ export function generateOrganizationJsonLd() {
     '@type': 'Organization',
     name: 'YouTube Analytics',
     url: baseUrl,
-    logo: `${baseUrl}/logo.png`,
+    logo: `${baseUrl}/og-default.png`,
+    sameAs: [
+      'https://ko-fi.com/migelangelec',
+    ],
+  };
+}
+
+export function generateBreadcrumbJsonLd(
+  items: { name: string; url: string }[]
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
+export function generateFAQJsonLd(
+  faqs: { question: string; answer: string }[]
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
   };
 }
 

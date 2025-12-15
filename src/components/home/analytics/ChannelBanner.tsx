@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { formatNumber } from '@/lib/youtube';
 
 interface ChannelBannerProps {
@@ -47,10 +48,13 @@ export default function ChannelBanner({
     <div className="flex items-center justify-between gap-4 mb-8 p-6 bg-zinc-800/50 rounded-2xl border border-zinc-700/50">
       <div className="flex items-center gap-4">
         {channel.thumbnailUrl && (
-          <img
+          <Image
             src={channel.thumbnailUrl}
             alt={channel.title}
+            width={80}
+            height={80}
             className="w-20 h-20 rounded-full"
+            unoptimized
           />
         )}
         <div>
