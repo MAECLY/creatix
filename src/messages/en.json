@@ -577,11 +577,27 @@
     "subtitle": "Powerful tools to analyze any YouTube channel",
     "stats": {
       "title": "Complete Statistics",
-      "description": "Videos, views, likes, comments and content duration"
+      "description": "Videos, views, likes, comments, and content duration"
     },
     "charts": {
       "title": "Interactive Charts",
       "description": "Visualize monthly and yearly trends with dynamic charts"
+    },
+    "export": {
+      "title": "Export Data",
+      "description": "Download your analysis in CSV or PDF format"
+    },
+    "thumbnail": {
+      "title": "Thumbnail Previewer",
+      "description": "Preview thumbnails on different devices and resolutions"
+    },
+    "compare": {
+      "title": "Compare Channels",
+      "description": "Compare statistics between multiple YouTube channels"
+    },
+    "premium": {
+      "title": "Premium Features",
+      "description": "Unlock advanced analytics, no limits, no ads"
     },
     "history": {
       "title": "Search History",
@@ -594,18 +610,26 @@
   },
   "howItWorks": {
     "title": "How it works",
-    "subtitle": "Analyze any channel in 3 simple steps",
+    "subtitle": "Analyze any channel in 5 simple steps",
     "step1": {
       "title": "Paste the URL",
       "description": "Copy the URL of any YouTube channel"
     },
     "step2": {
-      "title": "Automatic Analysis",
-      "description": "We process all channel videos"
+      "title": "Identification",
+      "description": "We automatically detect the channel by URL, handle, or ID"
     },
     "step3": {
+      "title": "Complete Analysis",
+      "description": "We process all channel videos in real time"
+    },
+    "step4": {
       "title": "View Results",
-      "description": "Explore detailed statistics and charts"
+      "description": "Explore detailed statistics and interactive charts"
+    },
+    "step5": {
+      "title": "Export & Share",
+      "description": "Download reports in CSV or PDF to share"
     }
   },
   "examples": {
@@ -756,7 +780,22 @@
     },
     "recommended": "Recommended",
     "bestValue": "Best Value",
-    "popular": "Popular"
+    "popular": "Popular",
+    "table": {
+      "title": "Plan Comparison",
+      "feature": "Feature",
+      "price": "Price",
+      "duration": "Duration",
+      "analysisPerDay": "Analysis per day",
+      "compareChannels": "Compare channels",
+      "thumbnailPreviewer": "Thumbnail Previewer",
+      "noAds": "No ads"
+    },
+    "thumbnailPreviewer": {
+      "title": "Thumbnail Previewer",
+      "description": "Preview thumbnails on YouTube",
+      "notIncluded": "Not included in this plan"
+    }
   },
   "tools": {
     "title": "Tools",

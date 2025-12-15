@@ -583,6 +583,22 @@
       "title": "Gráficos Interactivos",
       "description": "Visualiza tendencias mensuales y anuales con gráficos dinámicos"
     },
+    "export": {
+      "title": "Exportar Datos",
+      "description": "Descarga tus análisis en formato CSV o PDF"
+    },
+    "thumbnail": {
+      "title": "Thumbnail Previewer",
+      "description": "Previsualiza miniaturas en diferentes dispositivos y resoluciones"
+    },
+    "compare": {
+      "title": "Comparar Canales",
+      "description": "Compara estadísticas entre múltiples canales de YouTube"
+    },
+    "premium": {
+      "title": "Funciones Premium",
+      "description": "Desbloquea análisis avanzados, sin límites ni anuncios"
+    },
     "history": {
       "title": "Historial de Búsquedas",
       "description": "Guarda tus canales favoritos y accede a análisis anteriores"
@@ -594,18 +610,26 @@
   },
   "howItWorks": {
     "title": "Cómo funciona",
-    "subtitle": "Analiza cualquier canal en 3 simples pasos",
+    "subtitle": "Analiza cualquier canal en 5 simples pasos",
     "step1": {
       "title": "Pega la URL",
       "description": "Copia la URL de cualquier canal de YouTube"
     },
     "step2": {
-      "title": "Análisis Automático",
-      "description": "Procesamos todos los videos del canal"
+      "title": "Identificación",
+      "description": "Detectamos el canal automáticamente por URL, handle o ID"
     },
     "step3": {
+      "title": "Análisis Completo",
+      "description": "Procesamos todos los videos del canal en tiempo real"
+    },
+    "step4": {
       "title": "Visualiza Resultados",
-      "description": "Explora estadísticas y gráficos detallados"
+      "description": "Explora estadísticas detalladas y gráficos interactivos"
+    },
+    "step5": {
+      "title": "Exporta y Comparte",
+      "description": "Descarga reportes en CSV o PDF para compartir"
     }
   },
   "examples": {
@@ -756,7 +780,22 @@
     },
     "recommended": "Recomendado",
     "bestValue": "Mejor Valor",
-    "popular": "Popular"
+    "popular": "Popular",
+    "table": {
+      "title": "Comparacion de planes",
+      "feature": "Caracteristica",
+      "price": "Precio",
+      "duration": "Duracion",
+      "analysisPerDay": "Analisis por dia",
+      "compareChannels": "Comparar canales",
+      "thumbnailPreviewer": "Thumbnail Previewer",
+      "noAds": "Sin anuncios"
+    },
+    "thumbnailPreviewer": {
+      "title": "Thumbnail Previewer",
+      "description": "Previsualiza thumbnails en YouTube",
+      "notIncluded": "No incluido en este plan"
+    }
   },
   "tools": {
     "title": "Herramientas",
