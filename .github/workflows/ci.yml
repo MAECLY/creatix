@@ -30,12 +30,6 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
-      - name: Notify Vercel
-        if: always()
-        uses: vercel/repository-dispatch/actions/status@v1
-        with:
-          name: 'Vercel - youtube-analytics-profiles: lint'
-
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest
@@ -54,12 +48,6 @@ jobs:
 
       - name: Run TypeScript compiler
         run: npm run typecheck
-
-      - name: Notify Vercel
-        if: always()
-        uses: vercel/repository-dispatch/actions/status@v1
-        with:
-          name: 'Vercel - youtube-analytics-profiles: typecheck'
 
   build:
     name: Build
@@ -91,9 +79,3 @@ jobs:
           name: build-output
           path: .next
           retention-days: 1
-
-      - name: Notify Vercel
-        if: always()
-        uses: vercel/repository-dispatch/actions/status@v1
-        with:
-          name: 'Vercel - youtube-analytics-profiles: build'

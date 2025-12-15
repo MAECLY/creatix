@@ -12,6 +12,14 @@ interface VideoTableProps {
 type SortKey = 'publishedAt' | 'viewCount' | 'durationSeconds' | 'title';
 type SortOrder = 'asc' | 'desc';
 
+function SortIcon({ active, order }: { active: boolean; order: SortOrder }) {
+  return (
+    <span className={`ml-1 ${active ? 'text-cyan-400' : 'text-zinc-600'}`}>
+      {active ? (order === 'asc' ? '↑' : '↓') : '↕'}
+    </span>
+  );
+}
+
 export default function VideoTable({ videos }: VideoTableProps) {
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('publishedAt');
@@ -67,12 +75,6 @@ export default function VideoTable({ videos }: VideoTableProps) {
     }
     setCurrentPage(1);
   };
-
-  const SortIcon = ({ active, order }: { active: boolean; order: SortOrder }) => (
-    <span className={`ml-1 ${active ? 'text-cyan-400' : 'text-zinc-600'}`}>
-      {active ? (order === 'asc' ? '↑' : '↓') : '↕'}
-    </span>
-  );
 
   return (
     <div className="bg-zinc-800/50 rounded-2xl border border-zinc-700/50 overflow-hidden">

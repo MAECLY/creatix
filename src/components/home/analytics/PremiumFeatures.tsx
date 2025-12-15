@@ -109,7 +109,7 @@ export function ShortsBreakdownCard({ data }: ShortsBreakdownCardProps) {
                   border: '1px solid #374151',
                   borderRadius: '8px',
                 }}
-                formatter={(value: number) => [`${value} videos`, '']}
+                formatter={(value) => [`${value as number} videos`, '']}
               />
             </PieChart>
           </ResponsiveContainer>
@@ -129,7 +129,7 @@ export function ShortsBreakdownCard({ data }: ShortsBreakdownCardProps) {
                   border: '1px solid #374151',
                   borderRadius: '8px',
                 }}
-                formatter={(value: number) => [formatValue(value), t('avgViews')]}
+                formatter={(value) => [formatValue(value as number), t('avgViews')]}
               />
               <Bar dataKey="views" radius={[0, 4, 4, 0]}>
                 {barData.map((entry, index) => (
@@ -247,8 +247,8 @@ export function UploadScheduleCard({ data }: UploadScheduleCardProps) {
                 border: '1px solid #374151',
                 borderRadius: '8px',
               }}
-              formatter={(value: number, name: string) => [
-                formatValue(value),
+              formatter={(value, name) => [
+                formatValue(value as number),
                 name === 'views' ? t('avgViews') : t('uploads'),
               ]}
             />
@@ -455,7 +455,7 @@ export function MonetizationInsightsCard({ data }: MonetizationInsightsCardProps
                   border: '1px solid #374151',
                   borderRadius: '8px',
                 }}
-                formatter={(value: number) => [`$${value.toFixed(2)}`, t('revenue')]}
+                formatter={(value) => [`$${(value as number).toFixed(2)}`, t('revenue')]}
               />
             </PieChart>
           </ResponsiveContainer>

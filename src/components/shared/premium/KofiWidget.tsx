@@ -8,9 +8,9 @@ export default function KofiWidget() {
       src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"
       strategy="lazyOnload"
       onLoad={() => {
-        // @ts-ignore
+        // @ts-expect-error - Ko-fi widget adds kofiWidgetOverlay to window
         if (window.kofiWidgetOverlay) {
-          // @ts-ignore
+          // @ts-expect-error - Ko-fi widget adds kofiWidgetOverlay to window
           window.kofiWidgetOverlay.draw('migelangelec', {
             type: 'floating-chat',
             'floating-chat.donateButton.text': 'Support Us',

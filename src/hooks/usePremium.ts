@@ -150,6 +150,7 @@ export function usePremium(): UsePremiumReturn {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching on mount
     fetchPremiumStatus();
   }, [fetchPremiumStatus]);
 
@@ -267,6 +268,7 @@ export function useAnalysisLimit() {
   }, [features.analysisPerDay]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching on mount
     checkLimit();
   }, [checkLimit]);
 

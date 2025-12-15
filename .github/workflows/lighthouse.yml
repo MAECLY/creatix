@@ -8,6 +8,10 @@ concurrency:
   group: lighthouse-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   lighthouse:
     name: Lighthouse Audit
@@ -47,24 +51,33 @@ jobs:
             const fs = require('fs');
             const results = JSON.parse(fs.readFileSync('.lighthouseci/manifest.json'));
 
-            let comment = '## Lighthouse Report\n\n';
+            const formatScore = (score) => {
+              const percent = Math.round(score * 100);
+              const emoji = percent >= 90 ? '🟢' : percent >= 50 ? '🟡' : '🔴';
+              return `${emoji} ${percent}`;
+            };
+
+            const getPageName = (url) => {
+              const path = new URL(url).pathname;
+              return path || '/';
+            };
+
+            let comment = '## 🚀 Lighthouse Report\n\n';
+            comment += '| Page | Performance | Accessibility | Best Practices | SEO |\n';
+            comment += '|:-----|:-----------:|:-------------:|:--------------:|:---:|\n';
 
             for (const result of results) {
               const { url, summary } = result;
-              const formatScore = (score) => {
-                const percent = Math.round(score * 100);
-                const emoji = percent >= 90 ? '🟢' : percent >= 50 ? '🟡' : '🔴';
-                return `${emoji} ${percent}`;
-              };
-
-              comment += `### ${url}\n\n`;
-              comment += '| Category | Score |\n';
-              comment += '| --- | --- |\n';
-              comment += `| Performance | ${formatScore(summary.performance)} |\n`;
-              comment += `| Accessibility | ${formatScore(summary.accessibility)} |\n`;
-              comment += `| Best Practices | ${formatScore(summary['best-practices'])} |\n`;
-              comment += `| SEO | ${formatScore(summary.seo)} |\n\n`;
+              const page = getPageName(url);
+              comment += `| ${page} | ${formatScore(summary.performance)} | ${formatScore(summary.accessibility)} | ${formatScore(summary['best-practices'])} | ${formatScore(summary.seo)} |\n`;
             }
+
+            comment += '\n<details>\n<summary>📊 Score Thresholds</summary>\n\n';
+            comment += '- 🟢 **Pass** (≥90)\n';
+            comment += '- 🟡 **Warning** (50-89)\n';
+            comment += '- 🔴 **Fail** (<50)\n\n';
+            comment += '**Required minimums:** Accessibility ≥90%, SEO ≥80%\n';
+            comment += '</details>';
 
             core.setOutput('comment', comment);
 
