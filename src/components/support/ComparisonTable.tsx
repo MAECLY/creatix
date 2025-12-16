@@ -47,9 +47,20 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
         pro: TIER_CONFIG.pro.features.maxChannelsToCompare,
         vip: TIER_CONFIG.vip.features.maxChannelsToCompare,
       },
+      isHighlight: true,
     },
     {
       key: 'thumbnailPreviewer',
+      values: {
+        free: TIER_CONFIG.free.features.thumbnailPreviewer,
+        supporter: TIER_CONFIG.supporter.features.thumbnailPreviewer,
+        pro: TIER_CONFIG.pro.features.thumbnailPreviewer,
+        vip: TIER_CONFIG.vip.features.thumbnailPreviewer,
+      },
+      isHighlight: true,
+    },
+    {
+      key: 'trendingThumbnails',
       values: {
         free: TIER_CONFIG.free.features.thumbnailPreviewer,
         supporter: TIER_CONFIG.supporter.features.thumbnailPreviewer,
@@ -120,6 +131,7 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
         pro: TIER_CONFIG.pro.features.titleAnalysis,
         vip: TIER_CONFIG.vip.features.titleAnalysis,
       },
+      isHighlight: true,
     },
     {
       key: 'tagAnalysis',
@@ -129,6 +141,17 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
         pro: TIER_CONFIG.pro.features.tagAnalysis,
         vip: TIER_CONFIG.vip.features.tagAnalysis,
       },
+      isHighlight: true,
+    },
+    {
+      key: 'revenueCalculator',
+      values: {
+        free: TIER_CONFIG.free.features.monetizationInsights,
+        supporter: TIER_CONFIG.supporter.features.monetizationInsights,
+        pro: TIER_CONFIG.pro.features.monetizationInsights,
+        vip: TIER_CONFIG.vip.features.monetizationInsights,
+      },
+      isHighlight: true,
     },
     {
       key: 'viralDetection',
@@ -197,6 +220,7 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
       analysisPerDay: t('table.analysisPerDay'),
       compareChannels: t('table.compareChannels'),
       thumbnailPreviewer: t('table.thumbnailPreviewer'),
+      trendingThumbnails: t('table.trendingThumbnails'),
       shortsBreakdown: t('features.shortsBreakdown'),
       engagementScore: t('features.engagementScore'),
       uploadSchedule: t('features.uploadSchedule'),
@@ -205,6 +229,7 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
       exportPdf: t('features.exportPdf'),
       titleAnalysis: t('features.titleAnalysis'),
       tagAnalysis: t('features.tagAnalysis'),
+      revenueCalculator: t('table.revenueCalculator'),
       viralDetection: t('features.viralDetection'),
       channelHealthScore: t('features.channelHealthScore'),
       growthPrediction: t('features.growthPrediction'),

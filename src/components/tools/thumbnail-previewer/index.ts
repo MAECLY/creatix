@@ -5,3 +5,7 @@ export { default as DevicePreviewGrid } from './DevicePreviewGrid';
 export { default as DownloadOptions } from './DownloadOptions';
 export { default as ThumbnailComparison } from './ThumbnailComparison';
 export { default as SearchResultMockup } from './SearchResultMockup';
+export { default as ColorSwatch } from './ColorSwatch';
+export { default as ColorPaletteAnalyzer } from './ColorPaletteAnalyzer';
+export { default as CroppingPreview } from './CroppingPreview';
+export { default as ThumbnailAnalyzer } from './ThumbnailAnalyzer';

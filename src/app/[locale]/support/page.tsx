@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { generatePageMetadata } from '@/lib/seo';
 import { Link } from '@/i18n/routing';
@@ -71,7 +72,13 @@ export default async function SupportPage({ params }: Props) {
         </div>
 
         {/* Pricing Cards */}
-        <SupportContent />
+        <Suspense fallback={
+          <div className="flex justify-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-2 border-cyan-500 border-t-transparent" />
+          </div>
+        }>
+          <SupportContent />
+        </Suspense>
       </main>
     </div>
   );

@@ -109,6 +109,8 @@ export function ShortsBreakdownCard({ data }: ShortsBreakdownCardProps) {
                   border: '1px solid #374151',
                   borderRadius: '8px',
                 }}
+                labelStyle={{ color: '#e5e7eb' }}
+                itemStyle={{ color: '#e5e7eb' }}
                 formatter={(value) => [`${value as number} videos`, '']}
               />
             </PieChart>
@@ -129,6 +131,8 @@ export function ShortsBreakdownCard({ data }: ShortsBreakdownCardProps) {
                   border: '1px solid #374151',
                   borderRadius: '8px',
                 }}
+                labelStyle={{ color: '#e5e7eb' }}
+                itemStyle={{ color: '#e5e7eb' }}
                 formatter={(value) => [formatValue(value as number), t('avgViews')]}
               />
               <Bar dataKey="views" radius={[0, 4, 4, 0]}>
@@ -247,6 +251,8 @@ export function UploadScheduleCard({ data }: UploadScheduleCardProps) {
                 border: '1px solid #374151',
                 borderRadius: '8px',
               }}
+              labelStyle={{ color: '#e5e7eb' }}
+              itemStyle={{ color: '#e5e7eb' }}
               formatter={(value, name) => [
                 formatValue(value as number),
                 name === 'views' ? t('avgViews') : t('uploads'),
@@ -455,6 +461,8 @@ export function MonetizationInsightsCard({ data }: MonetizationInsightsCardProps
                   border: '1px solid #374151',
                   borderRadius: '8px',
                 }}
+                labelStyle={{ color: '#e5e7eb' }}
+                itemStyle={{ color: '#e5e7eb' }}
                 formatter={(value) => [`$${(value as number).toFixed(2)}`, t('revenue')]}
               />
             </PieChart>

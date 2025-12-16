@@ -20,12 +20,23 @@ export async function generateMetadata({ params }: Props) {
   });
 }
 
-export default async function ToolsPage() {
+type BadgeType = 'SUPPORTER' | 'PRO' | 'VIP';
+
+const badgeStyles: Record<BadgeType, string> = {
+  SUPPORTER: 'from-cyan-600/20 to-blue-600/20 border-cyan-500/30 text-cyan-400',
+  PRO: 'from-purple-600/20 to-pink-600/20 border-purple-500/30 text-purple-400',
+  VIP: 'from-amber-600/20 to-orange-600/20 border-amber-500/30 text-amber-400',
+};
+
+export default async function ToolsPage({ params }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations('tools');
 
-  const tools = [
+  const tools: { id: string; translationKey: string; href: string; icon: React.ReactNode; badge: BadgeType }[] = [
     {
       id: 'thumbnail-previewer',
+      translationKey: 'thumbnailPreviewer',
       href: '/tools/thumbnail-previewer',
       icon: (
         <svg
@@ -39,6 +50,111 @@ export default async function ToolsPage() {
             strokeLinejoin="round"
             strokeWidth={1.5}
             d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+          />
+        </svg>
+      ),
+      badge: 'SUPPORTER',
+    },
+    {
+      id: 'trending-thumbnails',
+      translationKey: 'trendingThumbnails',
+      href: '/tools/trending-thumbnails',
+      icon: (
+        <svg
+          className="w-8 h-8"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+          />
+        </svg>
+      ),
+      badge: 'SUPPORTER',
+    },
+    {
+      id: 'title-generator',
+      translationKey: 'titleGenerator',
+      href: '/tools/title-generator',
+      icon: (
+        <svg
+          className="w-8 h-8"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+          />
+        </svg>
+      ),
+      badge: 'SUPPORTER',
+    },
+    {
+      id: 'tags-extractor',
+      translationKey: 'tagsExtractor',
+      href: '/tools/tags-extractor',
+      icon: (
+        <svg
+          className="w-8 h-8"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+          />
+        </svg>
+      ),
+      badge: 'PRO',
+    },
+    {
+      id: 'revenue-calculator',
+      translationKey: 'revenueCalculator',
+      href: '/tools/revenue-calculator',
+      icon: (
+        <svg
+          className="w-8 h-8"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+      ),
+      badge: 'VIP',
+    },
+    {
+      id: 'channel-compare',
+      translationKey: 'channelCompare',
+      href: '/compare',
+      icon: (
+        <svg
+          className="w-8 h-8"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
           />
         </svg>
       ),
@@ -89,18 +205,18 @@ export default async function ToolsPage() {
               <div className="p-3 bg-zinc-800 rounded-lg text-cyan-500 group-hover:bg-cyan-500/20 transition-colors">
                 {tool.icon}
               </div>
-              <span className="px-2 py-1 bg-gradient-to-r from-cyan-600/20 to-blue-600/20 border border-cyan-500/30 rounded text-xs font-medium text-cyan-400">
+              <span className={`px-2 py-1 bg-gradient-to-r border rounded text-xs font-medium ${badgeStyles[tool.badge]}`}>
                 {tool.badge}
               </span>
             </div>
             <h2 className="text-xl font-semibold text-white mb-2 group-hover:text-cyan-400 transition-colors">
-              {t(`thumbnailPreviewer.title`)}
+              {t(`${tool.translationKey}.title`)}
             </h2>
             <p className="text-zinc-400 text-sm">
-              {t(`thumbnailPreviewer.description`)}
+              {t(`${tool.translationKey}.description`)}
             </p>
             <div className="mt-4 flex items-center gap-2 text-sm text-cyan-500">
-              <span>Open tool</span>
+              <span>{t('openTool')}</span>
               <svg
                 className="w-4 h-4 group-hover:translate-x-1 transition-transform"
                 fill="none"
@@ -138,10 +254,10 @@ export default async function ToolsPage() {
             </div>
           </div>
           <h2 className="text-xl font-semibold text-zinc-500 mb-2">
-            More tools coming soon
+            {t('comingSoon')}
           </h2>
           <p className="text-zinc-600 text-sm">
-            We&apos;re working on more tools to help YouTube creators.
+            {t('comingSoonDesc')}
           </p>
         </div>
       </div>

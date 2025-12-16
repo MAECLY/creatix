@@ -1,0 +1,389 @@
+'use client';
+
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Play, Check, Copy, TrendingUp, Users, Eye, Video } from 'lucide-react';
+
+type BadgeType = 'SUPPORTER' | 'PRO' | 'VIP';
+
+interface AboutDemoProps {
+  toolKey: string;
+  requiredTier: BadgeType;
+  demoTitle: string;
+  demoDescription: string;
+}
+
+const tierColors: Record<BadgeType, { text: string; bg: string; border: string }> = {
+  SUPPORTER: {
+    text: 'text-cyan-400',
+    bg: 'bg-cyan-500/20',
+    border: 'border-cyan-500/30',
+  },
+  PRO: {
+    text: 'text-purple-400',
+    bg: 'bg-purple-500/20',
+    border: 'border-purple-500/30',
+  },
+  VIP: {
+    text: 'text-amber-400',
+    bg: 'bg-amber-500/20',
+    border: 'border-amber-500/30',
+  },
+};
+
+// Demo: Thumbnail Previewer - Search mockup
+function DemoSearchMockup() {
+  const [title, setTitle] = useState('10 Tips to Grow Your YouTube Channel Fast');
+
+  return (
+    <div className="space-y-4">
+      <input
+        type="text"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        className="w-full px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-500"
+        placeholder="Edit title..."
+      />
+      <div className="bg-zinc-800 rounded-lg p-4 flex gap-4">
+        <div className="w-40 h-24 bg-gradient-to-br from-red-500 to-pink-600 rounded-lg flex items-center justify-center">
+          <Play className="w-10 h-10 text-white" />
+        </div>
+        <div className="flex-1">
+          <h4 className="text-white font-medium line-clamp-2 mb-1">{title}</h4>
+          <p className="text-zinc-500 text-sm">YT Creator • 125K views • 2 days ago</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Demo: Trending Thumbnails - Grid
+function DemoTrendingGrid({ colors }: { colors: typeof tierColors.SUPPORTER }) {
+  const thumbnails = [
+    { category: 'Gaming', views: '1.2M' },
+    { category: 'Music', views: '5.4M' },
+    { category: 'Tech', views: '890K' },
+    { category: 'Vlogs', views: '2.1M' },
+  ];
+
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {thumbnails.map((thumb, i) => (
+        <motion.div
+          key={i}
+          whileHover={{ scale: 1.03 }}
+          className="relative group cursor-pointer"
+        >
+          <div
+            className={`aspect-video rounded-lg ${
+              i === 0
+                ? 'bg-gradient-to-br from-purple-600 to-blue-600'
+                : i === 1
+                  ? 'bg-gradient-to-br from-red-500 to-orange-500'
+                  : i === 2
+                    ? 'bg-gradient-to-br from-green-500 to-emerald-600'
+                    : 'bg-gradient-to-br from-pink-500 to-rose-600'
+            }`}
+          />
+          <span
+            className={`absolute top-2 right-2 px-2 py-0.5 text-xs font-medium rounded ${colors.bg} ${colors.text}`}
+          >
+            {thumb.category}
+          </span>
+          <div className="absolute bottom-2 left-2 flex items-center gap-1 text-white text-xs bg-black/60 px-1.5 py-0.5 rounded">
+            <Eye className="w-3 h-3" />
+            {thumb.views}
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+// Demo: Title Generator - Pattern Analysis
+function DemoPatternAnalysis() {
+  const titles = [
+    { text: '10 TIPS to DOUBLE Your Views', patterns: ['number', 'caps'] },
+    { text: 'Why I Quit My Job to Be a YouTuber', patterns: ['story'] },
+    { text: 'How to Edit Videos FAST! (2024 Tutorial)', patterns: ['howTo', 'year'] },
+  ];
+
+  const patternStyles: Record<string, string> = {
+    number: 'text-cyan-400 font-bold',
+    caps: 'text-yellow-400 font-bold',
+    story: 'text-pink-400',
+    howTo: 'text-green-400',
+    year: 'text-purple-400',
+  };
+
+  return (
+    <div className="space-y-3">
+      {titles.map((item, i) => (
+        <motion.div
+          key={i}
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: i * 0.1 }}
+          className="p-3 bg-zinc-800 rounded-lg"
+        >
+          <p className="text-zinc-300 text-sm">
+            {item.text.split(' ').map((word, j) => {
+              const isNumber = /^\d+$/.test(word);
+              const isCaps = word === word.toUpperCase() && word.length > 2;
+              const isYear = /^\(?20\d{2}\)?$/.test(word);
+              const style = isNumber
+                ? patternStyles.number
+                : isCaps
+                  ? patternStyles.caps
+                  : isYear
+                    ? patternStyles.year
+                    : '';
+              return (
+                <span key={j} className={style}>
+                  {word}{' '}
+                </span>
+              );
+            })}
+          </p>
+          <div className="flex gap-2 mt-2">
+            {item.patterns.map((p) => (
+              <span key={p} className="text-xs px-2 py-0.5 bg-zinc-700 rounded text-zinc-400">
+                {p}
+              </span>
+            ))}
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+// Demo: Tags Extractor - Clickable tags
+function DemoTagsCloud({ colors }: { colors: typeof tierColors.SUPPORTER }) {
+  const [copiedTag, setCopiedTag] = useState<string | null>(null);
+  const tags = [
+    'youtube tips',
+    'grow channel',
+    'algorithm',
+    'thumbnails',
+    'SEO',
+    'viral',
+    'subscribers',
+    'monetization',
+  ];
+
+  const handleCopy = (tag: string) => {
+    setCopiedTag(tag);
+    setTimeout(() => setCopiedTag(null), 1500);
+  };
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {tags.map((tag) => (
+        <motion.button
+          key={tag}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => handleCopy(tag)}
+          className={`px-3 py-1.5 rounded-full text-sm transition-all ${
+            copiedTag === tag
+              ? `${colors.bg} ${colors.text} ${colors.border} border`
+              : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
+          }`}
+        >
+          {copiedTag === tag ? (
+            <span className="flex items-center gap-1">
+              <Check className="w-3 h-3" /> Copied!
+            </span>
+          ) : (
+            <span className="flex items-center gap-1">
+              <Copy className="w-3 h-3 opacity-50" /> {tag}
+            </span>
+          )}
+        </motion.button>
+      ))}
+    </div>
+  );
+}
+
+// Demo: Revenue Calculator - Mini calculator
+function DemoMiniCalculator({ colors }: { colors: typeof tierColors.SUPPORTER }) {
+  const [views, setViews] = useState(100000);
+  const [country, setCountry] = useState('US');
+
+  const cpmRates: Record<string, number> = { US: 4.5, UK: 3.8, ES: 1.5, MX: 0.8, IN: 0.3 };
+  const cpm = cpmRates[country] || 2;
+  const revenue = (views / 1000) * cpm;
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <label className="text-sm text-zinc-400 mb-1 block">Monthly Views</label>
+        <input
+          type="range"
+          min="10000"
+          max="1000000"
+          step="10000"
+          value={views}
+          onChange={(e) => setViews(Number(e.target.value))}
+          className="w-full accent-cyan-500"
+        />
+        <p className={`text-lg font-medium ${colors.text}`}>{views.toLocaleString()} views</p>
+      </div>
+      <div>
+        <label className="text-sm text-zinc-400 mb-1 block">Primary Audience</label>
+        <select
+          value={country}
+          onChange={(e) => setCountry(e.target.value)}
+          className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-white"
+        >
+          <option value="US">United States</option>
+          <option value="UK">United Kingdom</option>
+          <option value="ES">Spain</option>
+          <option value="MX">Mexico</option>
+          <option value="IN">India</option>
+        </select>
+      </div>
+      <div className={`p-4 rounded-lg ${colors.bg} ${colors.border} border`}>
+        <p className="text-zinc-400 text-sm">Estimated Monthly Revenue</p>
+        <p className={`text-2xl font-bold ${colors.text}`}>
+          ${revenue.toFixed(0)} - ${(revenue * 1.5).toFixed(0)}
+        </p>
+        <p className="text-xs text-zinc-500 mt-1">CPM: ${cpm.toFixed(2)}</p>
+      </div>
+    </div>
+  );
+}
+
+// Demo: Channel Compare - Mini comparison
+function DemoCompareCards() {
+  const channels = [
+    { name: 'Channel A', subs: 250000, views: 45000000, videos: 320 },
+    { name: 'Channel B', subs: 180000, views: 62000000, videos: 580 },
+  ];
+
+  const maxSubs = Math.max(...channels.map((c) => c.subs));
+  const maxViews = Math.max(...channels.map((c) => c.views));
+
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      {channels.map((channel, i) => (
+        <motion.div
+          key={i}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.2 }}
+          className="p-4 bg-zinc-800 rounded-lg"
+        >
+          <h4 className="text-white font-medium mb-3">{channel.name}</h4>
+
+          <div className="space-y-3">
+            <div>
+              <div className="flex justify-between text-xs text-zinc-400 mb-1">
+                <span className="flex items-center gap-1">
+                  <Users className="w-3 h-3" /> Subs
+                </span>
+                <span>{(channel.subs / 1000).toFixed(0)}K</span>
+              </div>
+              <div className="h-2 bg-zinc-700 rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(channel.subs / maxSubs) * 100}%` }}
+                  transition={{ delay: 0.5 + i * 0.2, duration: 0.8 }}
+                  className={`h-full ${i === 0 ? 'bg-cyan-500' : 'bg-purple-500'}`}
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs text-zinc-400 mb-1">
+                <span className="flex items-center gap-1">
+                  <Eye className="w-3 h-3" /> Views
+                </span>
+                <span>{(channel.views / 1000000).toFixed(0)}M</span>
+              </div>
+              <div className="h-2 bg-zinc-700 rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(channel.views / maxViews) * 100}%` }}
+                  transition={{ delay: 0.7 + i * 0.2, duration: 0.8 }}
+                  className={`h-full ${i === 0 ? 'bg-cyan-500' : 'bg-purple-500'}`}
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs text-zinc-400 mb-1">
+                <span className="flex items-center gap-1">
+                  <Video className="w-3 h-3" /> Videos
+                </span>
+                <span>{channel.videos}</span>
+              </div>
+              <div className="h-2 bg-zinc-700 rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(channel.videos / Math.max(...channels.map((c) => c.videos))) * 100}%` }}
+                  transition={{ delay: 0.9 + i * 0.2, duration: 0.8 }}
+                  className={`h-full ${i === 0 ? 'bg-cyan-500' : 'bg-purple-500'}`}
+                />
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+// Main component
+export default function AboutDemo({ toolKey, requiredTier, demoTitle, demoDescription }: AboutDemoProps) {
+  const colors = tierColors[requiredTier];
+
+  const renderDemo = () => {
+    switch (toolKey) {
+      case 'thumbnailPreviewer':
+        return <DemoSearchMockup />;
+      case 'trendingThumbnails':
+        return <DemoTrendingGrid colors={colors} />;
+      case 'titleGenerator':
+        return <DemoPatternAnalysis />;
+      case 'tagsExtractor':
+        return <DemoTagsCloud colors={colors} />;
+      case 'revenueCalculator':
+        return <DemoMiniCalculator colors={colors} />;
+      case 'channelCompare':
+        return <DemoCompareCards />;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <section className="py-12">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+        className="text-center mb-8"
+      >
+        <div className={`inline-flex items-center gap-2 px-3 py-1 mb-4 rounded-full ${colors.bg} ${colors.border} border`}>
+          <TrendingUp className={`w-4 h-4 ${colors.text}`} />
+          <span className={`text-sm font-medium ${colors.text}`}>Demo</span>
+        </div>
+        <h2 className="text-2xl md:text-3xl font-bold text-zinc-100 mb-2">{demoTitle}</h2>
+        <p className="text-zinc-400">{demoDescription}</p>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ delay: 0.2, duration: 0.5 }}
+        className={`p-6 bg-zinc-900 rounded-2xl border ${colors.border}`}
+      >
+        {renderDemo()}
+      </motion.div>
+    </section>
+  );
+}

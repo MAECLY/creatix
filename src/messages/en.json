@@ -13,7 +13,9 @@
     "register": "Sign Up",
     "profile": "My Profile",
     "logout": "Sign Out",
-    "tools": "Tools"
+    "tools": "Tools",
+    "viewAllTools": "View all tools",
+    "pricing": "Pricing"
   },
   "home": {
     "title": "Analyze any channel",
@@ -260,6 +262,24 @@
     "security": {
       "title": "Security",
       "description": "Manage your password and security options"
+    },
+    "premiumFeatures": {
+      "basic": "Basic Features",
+      "tools": "Premium Tools",
+      "analytics": "Advanced Analytics",
+      "thumbnailPreviewer": "Thumbnail Previewer",
+      "trendingThumbnails": "Trending Thumbnails",
+      "titleGenerator": "Title Generator",
+      "tagsExtractor": "Tags Extractor",
+      "revenueCalculator": "Revenue Calculator Pro",
+      "shortsBreakdown": "Shorts vs Long Analysis",
+      "uploadSchedule": "Upload Schedule",
+      "engagementScore": "Engagement Score",
+      "monetization": "Monetization Insights",
+      "extendedHistory": "Extended History",
+      "supporterPlus": "Supporter+",
+      "proPlus": "Pro+",
+      "vipOnly": "VIP"
     }
   },
   "yearly": {
@@ -276,7 +296,8 @@
     "unknownError": "Unknown error",
     "emptyUrl": "Please enter a YouTube URL",
     "notYouTubeUrl": "Please enter a valid YouTube URL",
-    "invalidChannelFormat": "URL format not supported. Try: youtube.com/@channel or youtube.com/channel/UC..."
+    "invalidChannelFormat": "URL format not supported. Try: youtube.com/@channel or youtube.com/channel/UC...",
+    "duplicateChannel": "This channel is already added to the comparison"
   },
   "footer": {
     "navigation": "Navigation",
@@ -587,9 +608,9 @@
       "title": "Export Data",
       "description": "Download your analysis in CSV or PDF format"
     },
-    "thumbnail": {
-      "title": "Thumbnail Previewer",
-      "description": "Preview thumbnails on different devices and resolutions"
+    "tools": {
+      "title": "Creator Tools",
+      "description": "Thumbnail previewer, title generator, tags extractor & more"
     },
     "compare": {
       "title": "Compare Channels",
@@ -670,7 +691,18 @@
       "minChannels": "Add at least 2 channels to compare",
       "results": "Comparison Results",
       "metrics": "Metrics",
-      "channel": "Channel"
+      "channel": "Channel",
+      "sidebar": {
+        "title": "Your Channels",
+        "bookmarked": "Saved",
+        "recent": "Recent",
+        "noHistory": "No channels in your history",
+        "noHistorySubtitle": "Search for channels on the homepage to build your list",
+        "signIn": "Sign in to see your history",
+        "clickToAdd": "Click to add",
+        "clickToRemove": "Click to remove",
+        "alreadyAdded": "Already added"
+      }
     },
     "export": {
       "title": "Export Data",
@@ -789,17 +821,32 @@
       "analysisPerDay": "Analysis per day",
       "compareChannels": "Compare channels",
       "thumbnailPreviewer": "Thumbnail Previewer",
+      "trendingThumbnails": "Trending Thumbnails",
+      "revenueCalculator": "Revenue Calculator Pro",
       "noAds": "No ads"
     },
     "thumbnailPreviewer": {
       "title": "Thumbnail Previewer",
       "description": "Preview thumbnails on YouTube",
       "notIncluded": "Not included in this plan"
+    },
+    "toolsHighlight": {
+      "creatorTools": "Creator Tools Suite",
+      "creatorToolsDesc": "Thumbnail previewer, trending thumbnails & title generator",
+      "tagsExtractor": "Tags Extractor",
+      "tagsExtractorDesc": "Extract & analyze video tags for SEO optimization",
+      "revenueCalculator": "Revenue Calculator Pro",
+      "revenueCalculatorDesc": "Detailed earnings analysis, projections & sponsorship rates",
+      "noTools": "Premium Tools",
+      "upgradeForTools": "Upgrade to access creator tools"
     }
   },
   "tools": {
     "title": "Tools",
     "subtitle": "Premium tools for YouTube creators",
+    "openTool": "Open tool",
+    "comingSoon": "More tools coming soon",
+    "comingSoonDesc": "We're working on more tools to help YouTube creators.",
     "thumbnailPreviewer": {
       "title": "Thumbnail Previewer",
       "description": "Preview how your thumbnail will look on different devices",
@@ -809,10 +856,10 @@
       "uploadButton": "Upload image",
       "uploadHint": "PNG, JPG or WEBP. Max 5MB",
       "orDivider": "or",
-      "preview": "Preview",
-      "compare": "Compare",
-      "download": "Download",
-      "mockup": "A/B Mockup",
+      "previewTab": "Preview",
+      "compareTab": "Compare",
+      "downloadTab": "Download",
+      "mockupTab": "Mockup",
       "devices": {
         "mobile": "Mobile",
         "tablet": "Tablet",
@@ -826,6 +873,7 @@
         "sddefault": "SD (640×480)",
         "maxresdefault": "HD (1280×720)"
       },
+      "download": "Download",
       "downloadAll": "Download all resolutions",
       "downloadSelected": "Download selected",
       "comparison": {
@@ -848,7 +896,443 @@
         "uploadError": "Error uploading image",
         "fileTooLarge": "File too large (max 5MB)",
         "invalidFormat": "Unsupported format. Use PNG, JPG or WEBP"
+      },
+      "colorsTab": "Colors",
+      "croppingTab": "Cropping",
+      "analyzerTab": "Score",
+      "colorPalette": {
+        "title": "Color Palette Analysis",
+        "analyzing": "Analyzing colors...",
+        "noThumbnail": "Load a thumbnail to analyze its colors",
+        "retry": "Try again",
+        "colorAnalysisFailed": "Error analyzing colors",
+        "dominantColors": "Dominant Colors",
+        "themePreview": "Theme Preview",
+        "darkTheme": "Dark Theme",
+        "lightTheme": "Light Theme",
+        "overallScore": "Overall Score",
+        "recommendations": "Recommendations",
+        "sampleTitle": "How I Increased My Views 10x in 30 Days",
+        "copied": "Copied!",
+        "clickToCopy": "Click to copy",
+        "recommendations": {
+          "dominantLowContrast": "Your dominant color has low contrast on both YouTube themes. Consider using brighter or more vibrant colors.",
+          "poorDarkModeVisibility": "Your thumbnail may be hard to see on dark mode. Add some bright accent colors.",
+          "poorLightModeVisibility": "Your thumbnail may blend into the white background on light mode. Add some darker elements.",
+          "lowOverallContrast": "Low overall contrast. Use more vibrant colors to stand out in search results.",
+          "considerBrighterColors": "Consider using brighter colors for better visibility on dark mode (most users).",
+          "considerDarkerColors": "Consider using darker accent colors for light mode visibility.",
+          "addMoreColorVariety": "Adding more color variety could make your thumbnail more eye-catching.",
+          "thumbnailTooDark": "Your thumbnail is very dark. Add bright elements to attract attention.",
+          "thumbnailTooLight": "Your thumbnail is very light. Add some contrast with darker colors.",
+          "goodColorBalance": "Great color balance! Your thumbnail should stand out on both dark and light themes."
+        }
+      },
+      "croppingPreview": {
+        "title": "Cropping Preview",
+        "noThumbnail": "Load a thumbnail to see how it appears in different contexts",
+        "showSafeZones": "Show safe zones",
+        "contexts": {
+          "searchMobile": "Mobile Search",
+          "searchMobileDesc": "Full-width on mobile search results",
+          "searchDesktop": "Desktop Search",
+          "searchDesktopDesc": "Smaller in desktop search sidebar",
+          "sidebar": "Sidebar Suggestions",
+          "sidebarDesc": "Tiny in recommended videos",
+          "homeFeed": "Home Feed",
+          "homeFeedDesc": "Medium size on homepage",
+          "endScreen": "End Screen",
+          "endScreenDesc": "Video end screen cards",
+          "notification": "Notification",
+          "notificationDesc": "Push notifications on mobile"
+        },
+        "tips": {
+          "title": "Pro Tips",
+          "tip1": "Keep text and important elements in the center 80% (safe zone)",
+          "tip2": "Test how your thumbnail looks at the smallest size (sidebar)",
+          "tip3": "Avoid placing critical information near the edges - it may be cropped"
+        }
+      },
+      "analyzer": {
+        "title": "Thumbnail Analyzer",
+        "noThumbnail": "Load a thumbnail to analyze its clickability",
+        "analyzing": "Analyzing thumbnail...",
+        "retry": "Try again",
+        "analysisError": "Error analyzing thumbnail",
+        "overallScore": "Clickability Score",
+        "breakdown": "Score Breakdown",
+        "recommendations": "Recommendations",
+        "rating": {
+          "excellent": "Excellent",
+          "good": "Good",
+          "average": "Average",
+          "poor": "Needs Improvement"
+        },
+        "categories": {
+          "contrast": "Contrast",
+          "colorVibrancy": "Color Vibrancy",
+          "sharpness": "Sharpness",
+          "themeVisibility": "Theme Visibility",
+          "composition": "Composition"
+        },
+        "recommendations": {
+          "increaseContrast": "Increase the contrast between elements to make text and subjects stand out more.",
+          "addVibrantColors": "Add more vibrant, saturated colors to catch viewers' attention in the feed.",
+          "improveSharpness": "Use a higher resolution or sharper image. Blurry thumbnails reduce clicks.",
+          "improveThemeVisibility": "Improve visibility on YouTube's dark and light themes by adjusting color contrast.",
+          "improveComposition": "Center important elements and ensure balanced brightness across the image.",
+          "greatThumbnail": "Great thumbnail! Your image has good contrast, vibrant colors, and should perform well."
+        }
       }
+    },
+    "trendingThumbnails": {
+      "title": "Trending Thumbnails",
+      "description": "Explore trending YouTube thumbnails for inspiration",
+      "badge": "SUPPORTER",
+      "backToTools": "Back to Tools",
+      "category": "Category",
+      "region": "Region",
+      "search": "Search",
+      "analyze": "Analyze",
+      "views": "views",
+      "retry": "Try again",
+      "noResults": "No trending videos found for this region/category",
+      "premiumRequired": {
+        "title": "Premium Feature",
+        "description": "The Trending Thumbnails Explorer is available for Supporter tier and above.",
+        "cta": "Support on Ko-fi"
+      },
+      "errors": {
+        "fetchError": "Error fetching trending videos"
+      },
+      "categories": {
+        "all": "All Categories",
+        "filmAnimation": "Film & Animation",
+        "music": "Music",
+        "petsAnimals": "Pets & Animals",
+        "sports": "Sports",
+        "gaming": "Gaming",
+        "peopleBlogs": "People & Blogs",
+        "comedy": "Comedy",
+        "entertainment": "Entertainment",
+        "newsPolitics": "News & Politics",
+        "howtoStyle": "How-to & Style",
+        "education": "Education",
+        "scienceTech": "Science & Technology"
+      },
+      "regions": {
+        "us": "United States",
+        "gb": "United Kingdom",
+        "ca": "Canada",
+        "au": "Australia",
+        "de": "Germany",
+        "fr": "France",
+        "es": "Spain",
+        "mx": "Mexico",
+        "br": "Brazil",
+        "jp": "Japan",
+        "kr": "South Korea",
+        "in": "India"
+      }
+    },
+    "tagsExtractor": {
+      "title": "Tags Extractor",
+      "description": "Extract and analyze YouTube video tags to improve SEO",
+      "badge": "PRO",
+      "backToTools": "Back to Tools",
+      "singleTab": "Single Video",
+      "channelTab": "Channel Analysis",
+      "inputLabelSingle": "YouTube video URL",
+      "inputLabelChannel": "YouTube channel URL",
+      "inputPlaceholderSingle": "https://youtube.com/watch?v=...",
+      "inputPlaceholderChannel": "https://youtube.com/@channel",
+      "extractButton": "Extract Tags",
+      "analyzeButton": "Analyze Channel",
+      "extracting": "Extracting...",
+      "analyzing": "Analyzing...",
+      "noTags": "This video has no tags",
+      "copyAll": "Copy All Tags",
+      "copySingle": "Click to copy",
+      "copied": "Copied!",
+      "showMore": "Show {count} more",
+      "showLess": "Show less",
+      "exportCsv": "Export to CSV",
+      "exportTxt": "Export to TXT",
+      "videoTags": "Video Tags",
+      "tagsCount": "tags",
+      "views": "views",
+      "videos": "videos",
+      "videosAnalyzed": "videos analyzed",
+      "showing": "Showing",
+      "of": "of",
+      "currentTier": "Current tier",
+      "stats": {
+        "totalTags": "Total Unique Tags",
+        "avgPerVideo": "Average Tags/Video",
+        "videosWithTags": "Videos with Tags",
+        "videosWithoutTags": "Videos without Tags",
+        "usedIn": "Used in",
+        "avgViews": "Avg. Views",
+        "percentage": "Percentage"
+      },
+      "sections": {
+        "topTags": "Most Used Tags",
+        "effectiveness": "Tag Effectiveness",
+        "recommendations": "Recommendations"
+      },
+      "effectiveness": {
+        "tag": "Tag",
+        "usageCount": "Times Used",
+        "avgViews": "Avg Views per Use"
+      },
+      "effectivenessDescription": "Tags with at least 3 uses, sorted by average views per video",
+      "noEffectivenessData": "Not enough data (tags need 3+ uses)",
+      "errors": {
+        "invalidUrl": "Please enter a valid YouTube URL",
+        "videoNotFound": "Video not found",
+        "channelNotFound": "Channel not found",
+        "apiError": "Error fetching data. Please try again.",
+        "noAccess": "PRO tier required",
+        "Authentication required": "Please log in to use this tool",
+        "PRO tier required": "PRO tier required to use this tool",
+        "Invalid YouTube video URL": "Invalid YouTube video URL",
+        "Video not found": "Video not found"
+      },
+      "premiumRequired": {
+        "title": "PRO Feature",
+        "description": "The Tags Extractor is available for Pro tier and above. Upgrade to unlock advanced tag analysis!",
+        "cta": "Upgrade to Pro"
+      },
+      "empty": {
+        "title": "Enter a URL to get started",
+        "subtitle": "Extract tags from a single video or analyze tags across an entire channel"
+      }
+    },
+    "titleGenerator": {
+      "title": "Title Generator",
+      "description": "Analyze your channel's title patterns and optimize your next video title",
+      "badge": "SUPPORTER",
+      "backToTools": "Back to Tools",
+      "inputLabel": "Enter channel URL to analyze titles",
+      "inputPlaceholder": "https://youtube.com/@channel",
+      "analyzeButton": "Analyze",
+      "analyzing": "Analyzing...",
+      "videosAnalyzed": "videos analyzed",
+      "analyzeAnother": "Analyze another",
+      "currentTier": "Current tier",
+      "views": "views",
+      "tabs": {
+        "patterns": "Patterns",
+        "templates": "Templates",
+        "checker": "Title Checker"
+      },
+      "stats": {
+        "videosAnalyzed": "Videos Analyzed",
+        "avgLength": "Avg. Length",
+        "optimalLength": "Optimal Length",
+        "avgViews": "Avg. Views"
+      },
+      "sections": {
+        "patterns": "Title Patterns",
+        "powerWords": "Power Words",
+        "topTitles": "Top Performing Titles",
+        "recommendations": "Recommendations"
+      },
+      "patterns": {
+        "numbers": "With Numbers",
+        "questions": "Question Titles",
+        "emojis": "With Emojis",
+        "colons": "With Colons",
+        "brackets": "With Brackets",
+        "count": "Count",
+        "avgViews": "Avg. Views",
+        "betterThanAvg": "{percent}% better than average",
+        "sameAsAvg": "Same as average",
+        "belowAvg": "{percent}% below average"
+      },
+      "templates": {
+        "description": "These templates are based on your channel's best-performing title structures",
+        "noTemplates": "No Templates Found",
+        "noTemplatesDescription": "Analyze a channel with more videos to generate title templates",
+        "videos": "videos",
+        "avgViews": "avg. views",
+        "copy": "Copy",
+        "copied": "Copied!",
+        "examples": "Examples",
+        "confidence": {
+          "high": "High",
+          "medium": "Medium",
+          "low": "Low"
+        }
+      },
+      "checker": {
+        "inputLabel": "Enter your video title",
+        "inputPlaceholder": "Type your title here...",
+        "enterTitle": "Enter a title to check",
+        "lengthOptimal": "Length is in optimal range",
+        "lengthShort": "Title is too short",
+        "lengthLong": "Title may be truncated",
+        "calculating": "Calculating score...",
+        "emptyTitle": "Check Your Title",
+        "emptyDescription": "Enter a draft title above to get a score and personalized suggestions based on your channel's data",
+        "score": {
+          "title": "Title Score",
+          "excellent": "Excellent",
+          "good": "Good",
+          "average": "Average",
+          "needsWork": "Needs Work"
+        },
+        "suggestions": {
+          "title": "Suggestions"
+        },
+        "tips": {
+          "title": "Quick Tips",
+          "length": "Optimal length for your channel: {min}-{max} characters",
+          "keywords": "Put important keywords at the beginning",
+          "frontload": "YouTube truncates titles after ~60 characters",
+          "numbersWork": "Numbers work well on your channel!"
+        }
+      },
+      "errors": {
+        "invalidUrl": "Please enter a valid channel URL",
+        "loadError": "Error loading channel data",
+        "noVideos": "This channel has no public videos"
+      },
+      "premiumRequired": {
+        "title": "SUPPORTER Feature",
+        "description": "The Title Generator is available for Supporter tier and above. Upgrade to unlock data-driven title optimization!",
+        "cta": "Upgrade to Supporter"
+      },
+      "empty": {
+        "title": "Enter a channel URL to get started",
+        "subtitle": "We'll analyze the channel's video titles and show you what patterns work best"
+      }
+    },
+    "revenueCalculator": {
+      "title": "Revenue Calculator Pro",
+      "description": "Calculate your potential YouTube earnings with detailed CPM estimates, projections, and sponsorship analysis.",
+      "backToTools": "Back to Tools",
+      "currentTier": "Current tier",
+      "tabs": {
+        "calculator": "Calculator",
+        "analysis": "Channel Analysis"
+      },
+      "calculator": {
+        "inputs": "Revenue Inputs",
+        "monthlyViews": "Monthly Views",
+        "country": "Primary Audience Country",
+        "niche": "Channel Niche",
+        "formatMix": "Content Format Mix",
+        "shortsDesc": "Videos under 60 seconds",
+        "regularDesc": "Videos 1-20 minutes",
+        "longDesc": "Videos over 20 minutes (mid-roll ads)",
+        "seasonality": "Include Seasonality",
+        "seasonalityDesc": "Adjust for Q4 peaks and Q1 lows",
+        "calculate": "Calculate Revenue",
+        "estimatedRevenue": "Estimated Revenue",
+        "monthly": "Monthly",
+        "yearly": "Yearly",
+        "noResult": "Configure and Calculate",
+        "noResultDesc": "Adjust the sliders and click calculate to see your estimated revenue"
+      },
+      "formats": {
+        "shorts": "Shorts",
+        "regular": "Regular Videos",
+        "long": "Long-form"
+      },
+      "niches": {
+        "finance": "Finance & Investing",
+        "business": "Business & Marketing",
+        "tech": "Technology & Reviews",
+        "education": "Education & Tutorials",
+        "health": "Health & Fitness",
+        "travel": "Travel & Adventure",
+        "food": "Food & Cooking",
+        "lifestyle": "Lifestyle & Vlogs",
+        "sports": "Sports & Fitness",
+        "news": "News & Politics",
+        "gaming": "Gaming",
+        "entertainment": "Entertainment",
+        "music": "Music",
+        "other": "Other / General"
+      },
+      "breakdown": {
+        "title": "CPM Breakdown",
+        "baseCPM": "Base CPM",
+        "country": "Country Factor",
+        "niche": "Niche Factor",
+        "format": "Format Factor",
+        "seasonal": "Seasonal Factor",
+        "adjustedCPM": "Adjusted CPM",
+        "note": "CPM values are estimates based on industry averages. Actual earnings may vary based on audience demographics, ad types, and content quality."
+      },
+      "analysis": {
+        "settings": "Analysis Settings",
+        "audienceCountry": "Primary Audience Country",
+        "channelNiche": "Channel Niche",
+        "inputLabel": "Channel URL",
+        "placeholder": "https://youtube.com/@channelname",
+        "analyze": "Analyze Revenue",
+        "analyzing": "Analyzing...",
+        "hint": "Enter a YouTube channel URL to analyze its revenue potential",
+        "emptyTitle": "Analyze Any Channel",
+        "emptyDesc": "Enter a channel URL above to get detailed revenue estimates, projections, and sponsorship rate cards.",
+        "analyzeAnother": "Analyze Another",
+        "estimatedMonthly": "Est. Monthly Revenue",
+        "avgViewsMonth": "Avg Views/Month",
+        "avgPerVideo": "Avg per video",
+        "growth": "View Growth",
+        "vsLastMonth": "vs. last month",
+        "formatDistribution": "Content Format Distribution",
+        "insights": "Revenue Insights"
+      },
+      "projections": {
+        "title": "Revenue Projections",
+        "growthRate": "growth rate",
+        "views": "views",
+        "note": "Projections based on current growth rate and seasonal adjustments"
+      },
+      "sponsorship": {
+        "title": "Sponsorship Rate Card",
+        "basedOn": "Based on {basis}",
+        "integration": "Integration (30-60s)",
+        "integrationDesc": "Brand mention within your regular content",
+        "dedicated": "Dedicated Video",
+        "dedicatedDesc": "Full video sponsored by brand",
+        "shortMention": "Quick Mention (15s)",
+        "shortMentionDesc": "Brief shoutout or product placement",
+        "na": "N/A",
+        "disclaimer": "Rates are estimates based on subscriber count and engagement. Actual rates depend on niche, audience demographics, and negotiation."
+      },
+      "insights": {
+        "insightGrowthPositive": "Strong Growth",
+        "insightGrowthPositiveDesc": "Your channel is growing significantly month over month",
+        "insightGrowthNegative": "Declining Views",
+        "insightGrowthNegativeDesc": "Views have decreased compared to previous months",
+        "insightShortsHeavy": "Shorts-Heavy Content",
+        "insightShortsHeavyDesc": "Shorts have lower RPM - consider more long-form content for better revenue",
+        "insightLongForm": "Strong Long-form",
+        "insightLongFormDesc": "Long videos with mid-roll ads earn more per view",
+        "insightHighEngagement": "High Engagement",
+        "insightHighEngagementDesc": "Great view-to-subscriber ratio indicates loyal audience",
+        "insightLowEngagement": "Low Engagement",
+        "insightLowEngagementDesc": "Consider strategies to improve viewer retention",
+        "insightHighCPM": "Premium Niche",
+        "insightHighCPMDesc": "Your content category commands higher ad rates",
+        "insightConsistent": "Consistent Uploads",
+        "insightConsistentDesc": "Regular uploads help maintain audience and ad revenue",
+        "insightInfrequent": "Infrequent Uploads",
+        "insightInfrequentDesc": "More frequent uploads could increase monthly revenue"
+      },
+      "premiumRequired": {
+        "title": "VIP Feature",
+        "description": "The Revenue Calculator Pro is available exclusively for VIP members. Upgrade to unlock detailed earnings analysis, projections, and sponsorship rate cards.",
+        "cta": "Upgrade to VIP"
+      }
+    },
+    "channelCompare": {
+      "title": "Compare Channels",
+      "description": "Compare statistics between multiple YouTube channels side by side"
     }
   },
   "partners": {
@@ -868,6 +1352,292 @@
       "title": "Lootbar Gaming",
       "description": "Buy skins, items and coins for your favorite games at amazing prices. Exclusive deals for gamers.",
       "button": "Go to Lootbar"
+    }
+  },
+  "comparePage": {
+    "channelCard": {
+      "top": "TOP",
+      "subscribers": "Subscribers",
+      "videos": "Videos",
+      "totalViews": "Total Views",
+      "channelAge": "Channel Age",
+      "avgViews": "Avg Views",
+      "engagement": "Engagement",
+      "uploadMonth": "Upload/mo",
+      "explosiveGrowth": "Explosive Growth",
+      "growing": "Growing",
+      "declining": "Declining",
+      "stable": "Stable"
+    },
+    "metricsTable": {
+      "title": "Detailed Metrics Comparison",
+      "subtitle": "Side-by-side comparison of key performance indicators",
+      "metric": "Metric",
+      "diff": "Diff",
+      "winner": "Winner",
+      "tie": "Tie",
+      "wins": "wins",
+      "subscribers": "Subscribers",
+      "totalVideos": "Total Videos",
+      "totalViews": "Total Views",
+      "avgViewsVideo": "Avg Views/Video",
+      "engagementRate": "Engagement Rate",
+      "uploadFrequency": "Upload Frequency",
+      "channelAge": "Channel Age",
+      "shortsPercent": "Shorts %"
+    },
+    "charts": {
+      "subscribersComparison": "Subscribers Comparison",
+      "totalViewsComparison": "Total Views Comparison",
+      "performanceComparison": "Performance Comparison",
+      "viewsDistribution": "Views Distribution",
+      "avgViewsPerVideo": "Average Views per Video",
+      "views": "views",
+      "subscribers": "Subscribers",
+      "totalViews": "Total Views",
+      "engagement": "Engagement",
+      "uploadFreq": "Upload Freq.",
+      "avgViews": "Avg Views"
+    },
+    "shortsBreakdown": {
+      "title": "Shorts vs Long-form Analysis",
+      "subtitle": "Compare content strategy and performance by video type",
+      "shorts": "Shorts",
+      "longForm": "Long-form",
+      "shortsAvg": "Shorts Avg",
+      "longAvg": "Long Avg",
+      "shortsEng": "Shorts Eng.",
+      "longEng": "Long Eng.",
+      "contentDistribution": "Content Distribution",
+      "avgViewsByType": "Average Views by Content Type",
+      "keyInsights": "Key Insights",
+      "highestShortsFocus": "has the highest Shorts focus",
+      "mostViewsShorts": "gets the most views on Shorts",
+      "bestLongForm": "performs best on long-form content"
+    },
+    "monetization": {
+      "title": "Monetization Insights",
+      "subtitle": "Estimated revenue, sponsor potential, and channel health",
+      "estMonthlyRevenue": "Est. Monthly Revenue",
+      "estRpm": "Est. RPM",
+      "sponsorPotential": "Sponsor Potential",
+      "healthScore": "Health Score",
+      "trend": "Trend",
+      "predictedSubs": "Predicted Subs in 6 months",
+      "channelHealthComparison": "Channel Health Comparison",
+      "basedOnConsistency": "Based on upload consistency, engagement, growth trend, and viral content",
+      "estMonthlyRevenueRange": "Estimated Monthly Revenue Range",
+      "min": "Min",
+      "max": "Max",
+      "avg": "Avg",
+      "estimatesBasedOnRpm": "Estimates based on RPM rates for channel category and engagement",
+      "uploadConsistencyScore": "Upload Consistency Score",
+      "higherConsistency": "Higher consistency = predictable upload schedule = better audience retention",
+      "monetizationInsights": "Monetization Insights",
+      "revenueDisclaimer": "Revenue estimates are approximations based on public data and industry averages.",
+      "revenueDisclaimer2": "Actual earnings may vary significantly based on audience demographics, ad types, and other factors.",
+      "veryHigh": "Very High",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "explosiveGrowth": "Explosive Growth",
+      "growing": "Growing",
+      "declining": "Declining",
+      "stable": "Stable",
+      "hasHighestRevenue": "has the highest estimated revenue",
+      "hasHighestRpm": "has the highest RPM",
+      "hasBestSponsor": "has the best sponsor potential",
+      "hasHighestHealth": "has the highest health score",
+      "hasBestGrowth": "has the best growth trend",
+      "hasMostConsistent": "has the most consistent uploads"
+    },
+    "titleAnalysis": {
+      "title": "Title Pattern Analysis",
+      "subtitle": "Compare title strategies and optimization patterns",
+      "avgTitleLength": "Average Title Length",
+      "optimalLength": "Optimal title length: 40-60 characters for YouTube search",
+      "titlePatternUsage": "Title Pattern Usage (%)",
+      "emojis": "Emojis",
+      "numbers": "Numbers",
+      "allCaps": "ALL CAPS",
+      "emojisTip": "Titles with emojis tend to attract more attention",
+      "numbersTip": "Numbers in titles (e.g., \"Top 10\") increase CTR",
+      "capsTip": "Capital words create emphasis and urgency",
+      "mostUsedWords": "Most Used Words in Titles",
+      "titleOptimizationTips": "Title Optimization Tips",
+      "usesLongestTitles": "uses the longest titles",
+      "emojisCtrTip": "Channels using emojis frequently may see 10-15% higher CTR",
+      "numbersPerformTip": "Numbers in titles (Top 10, 5 Ways, etc.) perform well on YouTube",
+      "keepUnder60": "Keep titles under 60 characters to avoid truncation in search results",
+      "characters": "characters",
+      "avgLength": "Avg Length",
+      "usage": "Usage"
+    },
+    "export": {
+      "exportCsv": "Export CSV",
+      "exportPdf": "Export PDF (Coming Soon)"
+    },
+    "upsell": {
+      "unlockTitleAnalysis": "Unlock Title Pattern Analysis",
+      "titleAnalysisDesc": "Discover what makes titles perform best - emoji usage, numbers, capitalization patterns, and common words that drive clicks.",
+      "upgradeToPro": "Upgrade to Pro",
+      "unlockMonetization": "Unlock Monetization Insights",
+      "monetizationDesc": "Get estimated monthly revenue, sponsor potential analysis, channel health scores, and 6-month growth predictions.",
+      "upgradeToVip": "Upgrade to VIP"
+    }
+  },
+  "toolsAbout": {
+    "backToTools": "Back to Tools",
+    "whatIs": "What is it?",
+    "whatFor": "What is it for?",
+    "howItWorks": "How does it work?",
+    "whatCanYouDo": "What can you do with this?",
+    "accessTool": "Access this tool",
+    "signInToAccess": "Sign in to access",
+    "viewPlans": "View {tier}+ Plans",
+    "learnMore": "What is this tool?",
+    "requiresTier": "This tool requires {tier} tier or higher",
+    "stepperTitle": "How does it work?",
+    "featuresTitle": "Features",
+    "thumbnailPreviewer": {
+      "title": "Thumbnail Previewer",
+      "subtitle": "Preview your thumbnails like a pro",
+      "description": "Preview how your YouTube thumbnails look across different devices and contexts",
+      "typeAnimationPhrases": "in mobile search|on desktop|in dark mode|in suggested",
+      "whatIs": "A visual tool that lets you see exactly how your thumbnail will appear in YouTube search results, suggested videos, and across different devices (mobile, tablet, desktop, TV).",
+      "steps": {
+        "step1": { "title": "Upload or paste URL", "description": "Load your thumbnail or paste a video URL" },
+        "step2": { "title": "Preview", "description": "See the search results mockup" },
+        "step3": { "title": "Analyze colors", "description": "Check palette and contrast" },
+        "step4": { "title": "Test cropping", "description": "Different contexts and devices" },
+        "step5": { "title": "Get score", "description": "Clickability rating" }
+      },
+      "features": {
+        "feature1": { "icon": "compare", "title": "Compare designs", "description": "Side-by-side multiple thumbnails" },
+        "feature2": { "icon": "eye", "title": "Detect issues", "description": "Readability on small screens" },
+        "feature3": { "icon": "palette", "title": "Optimize colors", "description": "Light and dark YouTube themes" },
+        "feature4": { "icon": "download", "title": "Download", "description": "All YouTube resolutions" },
+        "feature5": { "icon": "chart", "title": "Improve CTR", "description": "Data-driven decisions" },
+        "feature6": { "icon": "sparkles", "title": "Clickability score", "description": "Score and recommendations" }
+      },
+      "demoTitle": "Try the previewer",
+      "demoDescription": "Edit the title and see how it would look on YouTube"
+    },
+    "trendingThumbnails": {
+      "title": "Trending Thumbnails",
+      "subtitle": "Discover what thumbnails are working",
+      "description": "Explore trending YouTube thumbnails for inspiration and discover what works",
+      "typeAnimationPhrases": "in Gaming|in Music|in Tech|in Vlogs",
+      "whatIs": "An explorer that shows you thumbnails from currently trending videos on YouTube, filtered by region and category.",
+      "steps": {
+        "step1": { "title": "Select region", "description": "US, UK, Spain and more" },
+        "step2": { "title": "Choose category", "description": "Gaming, Music, Tech, etc." },
+        "step3": { "title": "Browse thumbnails", "description": "Navigate trending videos" },
+        "step4": { "title": "Analyze in detail", "description": "Click to see more" }
+      },
+      "features": {
+        "feature1": { "icon": "trending", "title": "Always updated", "description": "Real-time trending data" },
+        "feature2": { "icon": "globe", "title": "Multi-region", "description": "Explore trends by country" },
+        "feature3": { "icon": "eye", "title": "Detailed view", "description": "Analyze each thumbnail deeply" },
+        "feature4": { "icon": "sparkles", "title": "Inspiration", "description": "Discover successful visual patterns" },
+        "feature5": { "icon": "search", "title": "Advanced filters", "description": "By category and region" },
+        "feature6": { "icon": "zap", "title": "Quick access", "description": "Open in Thumbnail Previewer" }
+      },
+      "demoTitle": "Trending preview",
+      "demoDescription": "This is how trending thumbnails look in different categories"
+    },
+    "titleGenerator": {
+      "title": "Title Generator",
+      "subtitle": "Optimize your titles with real data",
+      "description": "Analyze your channel's title patterns and optimize your next videos with real data",
+      "typeAnimationPhrases": "with numbers|with questions|with emojis|with power words",
+      "whatIs": "An analyzer that examines the titles across your channel to identify patterns, successful formulas, and optimization opportunities.",
+      "steps": {
+        "step1": { "title": "Enter URL", "description": "Your YouTube channel" },
+        "step2": { "title": "Title analysis", "description": "We examine all your videos" },
+        "step3": { "title": "See patterns", "description": "Numbers, emojis, power words" },
+        "step4": { "title": "Score titles", "description": "Evaluate new ideas" }
+      },
+      "features": {
+        "feature1": { "icon": "chart", "title": "Pattern analysis", "description": "Identify what works on your channel" },
+        "feature2": { "icon": "zap", "title": "Power words", "description": "Urgency, curiosity, value, emotion" },
+        "feature3": { "icon": "file", "title": "Templates", "description": "Based on your best videos" },
+        "feature4": { "icon": "sparkles", "title": "Title scorer", "description": "Score before publishing" },
+        "feature5": { "icon": "compare", "title": "Compare approaches", "description": "A/B test titles" },
+        "feature6": { "icon": "trending", "title": "Trends", "description": "Patterns that get more views" }
+      },
+      "demoTitle": "Pattern analysis",
+      "demoDescription": "See how we detect patterns in titles"
+    },
+    "tagsExtractor": {
+      "title": "Tags Extractor",
+      "subtitle": "Improve your SEO with effective tags",
+      "description": "Extract and analyze YouTube video tags to improve your SEO",
+      "typeAnimationPhrases": "from any video|from competitors|with high effectiveness|for better ranking",
+      "whatIs": "A powerful tool that extracts tags from any YouTube video and analyzes tag effectiveness across channels.",
+      "steps": {
+        "step1": { "title": "Enter URL", "description": "Video or YouTube channel" },
+        "step2": { "title": "Extract tags", "description": "All tags instantly" },
+        "step3": { "title": "Analyze effectiveness", "description": "Correlation with views" },
+        "step4": { "title": "Export data", "description": "CSV or TXT" }
+      },
+      "features": {
+        "feature1": { "icon": "tag", "title": "Bulk extraction", "description": "From individual videos or channels" },
+        "feature2": { "icon": "chart", "title": "Effectiveness analysis", "description": "Which tags get more views" },
+        "feature3": { "icon": "copy", "title": "One-click copy", "description": "Copy tag sets easily" },
+        "feature4": { "icon": "download", "title": "Export data", "description": "CSV and TXT available" },
+        "feature5": { "icon": "search", "title": "Find gaps", "description": "Tags you're missing" },
+        "feature6": { "icon": "users", "title": "Spy competition", "description": "See what tags others use" }
+      },
+      "demoTitle": "Try extraction",
+      "demoDescription": "Click any tag to copy it"
+    },
+    "revenueCalculator": {
+      "title": "Revenue Calculator Pro",
+      "subtitle": "Estimate your earnings with precision",
+      "description": "Calculate your potential YouTube earnings with detailed CPM estimates and projections",
+      "typeAnimationPhrases": "by country|by niche|by format|with projections",
+      "whatIs": "An advanced calculator that estimates YouTube ad revenue based on views, audience location, niche, and content type with detailed breakdowns.",
+      "steps": {
+        "step1": { "title": "Enter views", "description": "Monthly or total" },
+        "step2": { "title": "Select country", "description": "Your audience location" },
+        "step3": { "title": "Choose niche", "description": "Directly affects CPM" },
+        "step4": { "title": "See estimated CPM", "description": "With adjustment factors" },
+        "step5": { "title": "Projections", "description": "Monthly and annual" }
+      },
+      "features": {
+        "feature1": { "icon": "dollar", "title": "CPM by country", "description": "Updated AdSense data" },
+        "feature2": { "icon": "chart", "title": "By niche", "description": "Finance, Tech, Gaming and more" },
+        "feature3": { "icon": "trending", "title": "Projections", "description": "Future growth" },
+        "feature4": { "icon": "compare", "title": "Shorts vs Long", "description": "Compare formats" },
+        "feature5": { "icon": "users", "title": "Sponsorships", "description": "Recommended rates" },
+        "feature6": { "icon": "sparkles", "title": "Detailed breakdown", "description": "Understand each factor" }
+      },
+      "demoTitle": "Quick calculator",
+      "demoDescription": "Adjust views and country to see estimates"
+    },
+    "channelCompare": {
+      "title": "Channel Compare",
+      "subtitle": "Benchmark against your competition",
+      "description": "Compare multiple YouTube channels side by side with detailed analytics",
+      "typeAnimationPhrases": "subscribers|total views|upload frequency|growth",
+      "whatIs": "A comparison tool that lets you analyze multiple YouTube channels simultaneously, showing key metrics and trends side by side.",
+      "steps": {
+        "step1": { "title": "Add channels", "description": "2-5 channels by URL" },
+        "step2": { "title": "Comparison", "description": "Metrics side by side" },
+        "step3": { "title": "Analyze trends", "description": "Growth patterns" },
+        "step4": { "title": "Get insights", "description": "What they do differently" }
+      },
+      "features": {
+        "feature1": { "icon": "compare", "title": "Side-by-side", "description": "Up to 5 channels at once" },
+        "feature2": { "icon": "trending", "title": "Trends", "description": "Historical growth" },
+        "feature3": { "icon": "chart", "title": "Key metrics", "description": "Subs, views, engagement" },
+        "feature4": { "icon": "search", "title": "Content gaps", "description": "Opportunities you're missing" },
+        "feature5": { "icon": "zap", "title": "Frequency", "description": "Compare schedules" },
+        "feature6": { "icon": "sparkles", "title": "Insights", "description": "Learn from the best" }
+      },
+      "demoTitle": "Comparison preview",
+      "demoDescription": "This is how two channel metrics compare"
     }
   }
 }

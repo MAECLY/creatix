@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { usePremium } from '@/hooks/usePremium';
 import PricingCard from '@/components/support/PricingCard';
 import ComparisonTable from '@/components/support/ComparisonTable';
@@ -10,6 +12,34 @@ const tiers: PremiumTier[] = ['free', 'supporter', 'pro', 'vip'];
 
 export default function SupportContent() {
   const { tier: currentTier, loading } = usePremium();
+  const searchParams = useSearchParams();
+  const [highlightedTier, setHighlightedTier] = useState<PremiumTier | null>(null);
+
+  // Read highlight param and scroll to the tier
+  useEffect(() => {
+    const highlight = searchParams.get('highlight');
+    if (highlight && tiers.includes(highlight as PremiumTier)) {
+      const tierToHighlight = highlight as PremiumTier;
+
+      // Use requestAnimationFrame to schedule state update after render
+      requestAnimationFrame(() => {
+        setHighlightedTier(tierToHighlight);
+      });
+
+      // Scroll to the highlighted tier after a short delay
+      setTimeout(() => {
+        const element = document.getElementById(`pricing-tier-${tierToHighlight}`);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 300);
+
+      // Remove highlight animation after 5 seconds
+      setTimeout(() => {
+        setHighlightedTier(null);
+      }, 5000);
+    }
+  }, [searchParams]);
 
   if (loading) {
     return (
@@ -29,6 +59,7 @@ export default function SupportContent() {
             tier={tier}
             isCurrentPlan={tier === currentTier}
             isHighlighted={tier === 'pro'}
+            isAnimatedHighlight={tier === highlightedTier}
           />
         ))}
       </div>

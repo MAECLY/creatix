@@ -31,9 +31,9 @@ export default async function ComparePage({ params }: Props) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Redirect to login if not authenticated
+  // Redirect to about page if not authenticated
   if (!user) {
-    redirect('/auth/login?redirectTo=/compare');
+    redirect('/compare/about');
   }
 
   // Get premium status
@@ -51,6 +51,11 @@ export default async function ComparePage({ params }: Props) {
 
   // Determine max channels based on tier
   const maxChannels = tier === 'vip' || tier === 'pro' ? 5 : tier === 'supporter' ? 2 : 0;
+
+  // Redirect to support page with highlight if no access (free users)
+  if (maxChannels === 0) {
+    redirect('/support?highlight=supporter&tool=channelCompare');
+  }
 
   return (
     <CompareContent

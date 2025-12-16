@@ -7,12 +7,14 @@ interface PricingCardProps {
   tier: PremiumTier;
   isCurrentPlan: boolean;
   isHighlighted?: boolean;
+  isAnimatedHighlight?: boolean;
 }
 
 export default function PricingCard({
   tier,
   isCurrentPlan,
   isHighlighted = false,
+  isAnimatedHighlight = false,
 }: PricingCardProps) {
   const t = useTranslations('support');
   const config = TIER_CONFIG[tier];
@@ -75,16 +77,59 @@ export default function PricingCard({
     },
   ];
 
-  // Has thumbnail previewer (supporter+)
-  const hasThumbnailPreviewer = features.thumbnailPreviewer;
+  // Get tools highlight info based on tier
+  const getToolsInfo = () => {
+    if (tier === 'vip') {
+      return {
+        title: t('toolsHighlight.revenueCalculator'),
+        description: t('toolsHighlight.revenueCalculatorDesc'),
+        gradient: 'from-purple-500/10 to-pink-500/10',
+        border: 'border-purple-500/20',
+        iconColor: 'text-purple-400',
+        icon: (
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        ),
+      };
+    }
+    if (tier === 'pro') {
+      return {
+        title: t('toolsHighlight.tagsExtractor'),
+        description: t('toolsHighlight.tagsExtractorDesc'),
+        gradient: 'from-blue-500/10 to-blue-600/10',
+        border: 'border-blue-500/20',
+        iconColor: 'text-blue-400',
+        icon: (
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+        ),
+      };
+    }
+    if (tier === 'supporter') {
+      return {
+        title: t('toolsHighlight.creatorTools'),
+        description: t('toolsHighlight.creatorToolsDesc'),
+        gradient: 'from-cyan-500/10 to-blue-500/10',
+        border: 'border-cyan-500/20',
+        iconColor: 'text-cyan-400',
+        icon: (
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        ),
+      };
+    }
+    return null;
+  };
+
+  const toolsInfo = getToolsInfo();
 
   return (
     <div
+      id={`pricing-tier-${tier}`}
       className={`relative flex flex-col rounded-2xl border-2 ${
-        isHighlighted
+        isHighlighted || isAnimatedHighlight
           ? `${style.border} bg-zinc-800/80 scale-105 shadow-xl shadow-blue-500/10`
           : 'border-zinc-700/50 bg-zinc-800/50'
-      } ${isCurrentPlan ? 'ring-2 ring-cyan-500 ring-offset-2 ring-offset-zinc-900' : ''} p-6 transition-all hover:scale-[1.02]`}
+      } ${isCurrentPlan ? 'ring-2 ring-cyan-500 ring-offset-2 ring-offset-zinc-900' : ''} ${
+        isAnimatedHighlight ? 'animate-pulse-highlight ring-2 ring-cyan-400 ring-offset-2 ring-offset-zinc-900' : ''
+      } p-6 transition-all hover:scale-[1.02]`}
     >
       {/* Highlighted badge */}
       {isHighlighted && (
@@ -148,26 +193,26 @@ export default function PricingCard({
         </div>
       </div>
 
-      {/* Thumbnail Previewer Highlight */}
-      {hasThumbnailPreviewer ? (
-        <div className="mb-4 p-3 rounded-xl bg-gradient-to-r from-cyan-500/10 to-blue-500/10 border border-cyan-500/20">
+      {/* Tools Highlight */}
+      {toolsInfo ? (
+        <div className={`mb-4 p-3 rounded-xl bg-gradient-to-r ${toolsInfo.gradient} border ${toolsInfo.border}`}>
           <div className="flex items-center gap-2 mb-1">
-            <svg className="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            <svg className={`w-5 h-5 ${toolsInfo.iconColor}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              {toolsInfo.icon}
             </svg>
-            <span className="text-sm font-semibold text-cyan-400">{t('thumbnailPreviewer.title')}</span>
+            <span className={`text-sm font-semibold ${toolsInfo.iconColor}`}>{toolsInfo.title}</span>
           </div>
-          <p className="text-xs text-zinc-400">{t('thumbnailPreviewer.description')}</p>
+          <p className="text-xs text-zinc-400">{toolsInfo.description}</p>
         </div>
       ) : (
         <div className="mb-4 p-3 rounded-xl bg-zinc-800/50 border border-zinc-700/30">
           <div className="flex items-center gap-2 mb-1">
             <svg className="w-5 h-5 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             </svg>
-            <span className="text-sm font-medium text-zinc-500">{t('thumbnailPreviewer.title')}</span>
+            <span className="text-sm font-medium text-zinc-500">{t('toolsHighlight.noTools')}</span>
           </div>
-          <p className="text-xs text-zinc-600">{t('thumbnailPreviewer.notIncluded')}</p>
+          <p className="text-xs text-zinc-600">{t('toolsHighlight.upgradeForTools')}</p>
         </div>
       )}
 
