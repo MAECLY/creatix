@@ -1,27 +1,33 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
+import { motion, AnimatePresence } from 'framer-motion';
 import Header from '@/components/shared/layout/Header';
 import PremiumGate from '@/components/shared/premium/PremiumGate';
-import { type PremiumTier } from '@/lib/kofi';
+import {
+  ChannelCard,
+  ComparisonCharts,
+  MetricsTable,
+  ShortsBreakdown,
+  TitleAnalysis,
+  MonetizationCard,
+  CompareSidebar,
+  ChannelInput,
+} from '@/components/compare';
+import { EnhancedChannelData } from '@/types/compare';
+import { type PremiumTier, hasFeature, getFeaturesForTier } from '@/lib/kofi';
+import { useCompareValidation } from '@/hooks/useCompareValidation';
+import { useSearchHistory } from '@/hooks/useSearchHistory';
+import { Plus, BarChart3, Loader2, ArrowLeft, FileDown, FileText, History, X } from 'lucide-react';
 
-interface ChannelInput {
+interface ChannelInputData {
   id: string;
   url: string;
   loading: boolean;
-  data: ChannelData | null;
+  data: EnhancedChannelData | null;
   error: string | null;
-}
-
-interface ChannelData {
-  id: string;
-  title: string;
-  thumbnailUrl: string;
-  subscriberCount: number;
-  videoCount: number;
-  viewCount: number;
 }
 
 interface CompareContentProps {
@@ -33,12 +39,93 @@ interface CompareContentProps {
 export default function CompareContent({ maxChannels, isPremium, tier }: CompareContentProps) {
   const t = useTranslations('premium');
   const tCommon = useTranslations('common');
-  const [channels, setChannels] = useState<ChannelInput[]>([
+  const tAbout = useTranslations('toolsAbout');
+  const [channels, setChannels] = useState<ChannelInputData[]>([
     { id: '1', url: '', loading: false, data: null, error: null },
     { id: '2', url: '', loading: false, data: null, error: null },
   ]);
+
+  const { isAuthenticated, fetchHistory, addToHistory } = useSearchHistory();
+  const { validateChannel, validateAllForSubmit, getValidation } = useCompareValidation();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchHistory();
+    }
+  }, [isAuthenticated, fetchHistory]);
   const [comparing, setComparing] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const [showSidebar, setShowSidebar] = useState(false);
+
+  const currentTier = tier as PremiumTier;
+  const features = getFeaturesForTier(currentTier);
+
+  const addChannel = useCallback(() => {
+    if (channels.length < maxChannels) {
+      setChannels([
+        ...channels,
+        { id: String(Date.now()), url: '', loading: false, data: null, error: null },
+      ]);
+    }
+  }, [channels, maxChannels]);
+
+  const removeChannel = useCallback((id: string) => {
+    if (channels.length > 2) {
+      setChannels(channels.filter((c) => c.id !== id));
+    }
+  }, [channels]);
+
+  const updateChannelUrl = useCallback((id: string, url: string) => {
+    setChannels((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, url, error: null } : c))
+    );
+    const allChannels = channels.map((c) =>
+      c.id === id ? { id: c.id, url } : { id: c.id, url: c.url }
+    );
+    validateChannel(id, url, allChannels);
+  }, [channels, validateChannel]);
+
+  const handleSidebarSelect = useCallback((url: string) => {
+    const emptySlot = channels.find((c) => !c.url.trim());
+    if (emptySlot) {
+      updateChannelUrl(emptySlot.id, url);
+      return;
+    }
+
+    if (channels.length < maxChannels) {
+      const newId = String(Date.now());
+      setChannels((prev) => [
+        ...prev,
+        { id: newId, url, loading: false, data: null, error: null },
+      ]);
+      const allChannels = [...channels, { id: newId, url }].map((c) => ({
+        id: c.id,
+        url: c.url,
+      }));
+      validateChannel(newId, url, allChannels);
+    }
+  }, [channels, maxChannels, updateChannelUrl, validateChannel]);
+
+  const handleSidebarDeselect = useCallback((url: string) => {
+    const normalizedUrl = url.toLowerCase().replace(/\/$/, '').trim();
+    const channelToRemove = channels.find(
+      (c) => c.url.toLowerCase().replace(/\/$/, '').trim() === normalizedUrl
+    );
+
+    if (channelToRemove && channels.length > 2) {
+      // Remove the channel if we have more than 2
+      setChannels((prev) => prev.filter((c) => c.id !== channelToRemove.id));
+    } else if (channelToRemove) {
+      // Clear the URL if we only have 2 channels (minimum)
+      setChannels((prev) =>
+        prev.map((c) =>
+          c.id === channelToRemove.id
+            ? { ...c, url: '', data: null, error: null }
+            : c
+        )
+      );
+    }
+  }, [channels]);
 
   // If not premium, show upgrade prompt
   if (!isPremium || maxChannels === 0) {
@@ -50,9 +137,7 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
             href="/"
             className="inline-flex items-center text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
           >
-            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
+            <ArrowLeft className="w-4 h-4 mr-2" />
             {tCommon('back')}
           </Link>
 
@@ -64,32 +149,11 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
     );
   }
 
-  const addChannel = () => {
-    if (channels.length < maxChannels) {
-      setChannels([
-        ...channels,
-        { id: String(Date.now()), url: '', loading: false, data: null, error: null },
-      ]);
-    }
-  };
-
-  const removeChannel = (id: string) => {
-    if (channels.length > 2) {
-      setChannels(channels.filter((c) => c.id !== id));
-    }
-  };
-
-  const updateChannelUrl = (id: string, url: string) => {
-    setChannels(
-      channels.map((c) => (c.id === id ? { ...c, url, error: null } : c))
-    );
-  };
-
-  const fetchChannelData = async (url: string): Promise<ChannelData> => {
-    const response = await fetch('/api/youtube/channel', {
+  const fetchChannelData = async (url: string): Promise<EnhancedChannelData> => {
+    const response = await fetch('/api/youtube/channel/compare', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url }),
+      body: JSON.stringify({ url, tier: currentTier }),
     });
 
     if (!response.ok) {
@@ -101,9 +165,8 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
   };
 
   const handleCompare = async () => {
-    // Validate all URLs are filled
-    const emptyChannels = channels.filter((c) => !c.url.trim());
-    if (emptyChannels.length > 0) {
+    const channelData = channels.map((c) => ({ id: c.id, url: c.url }));
+    if (!validateAllForSubmit(channelData)) {
       return;
     }
 
@@ -130,23 +193,96 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
     setChannels(updatedChannels);
     setComparing(false);
     setShowResults(true);
+
+    // Save successful channels to history
+    for (const channel of updatedChannels) {
+      if (channel.data) {
+        await addToHistory({
+          channel_id: channel.data.id,
+          channel_title: channel.data.title,
+          channel_thumbnail_url: channel.data.thumbnailUrl,
+          subscriber_count: channel.data.subscriberCount,
+          video_count: channel.data.videoCount,
+          search_url: channel.url,
+        });
+      }
+    }
   };
 
   const validResults = channels.filter((c) => c.data !== null);
+  const channelData = validResults.map((c) => c.data as EnhancedChannelData);
+
+  // Determine winner based on overall metrics
+  const getOverallWinner = (): number | null => {
+    if (channelData.length < 2) return null;
+    let maxScore = -1;
+    let winnerIndex = -1;
+
+    channelData.forEach((ch, i) => {
+      const score =
+        ch.subscriberCount / 1_000_000 +
+        ch.viewCount / 10_000_000 +
+        ch.engagementRate * 10 +
+        ch.uploadFrequency;
+      if (score > maxScore) {
+        maxScore = score;
+        winnerIndex = i;
+      }
+    });
+
+    return winnerIndex >= 0 ? winnerIndex : null;
+  };
+
+  const handleExportCSV = () => {
+    if (channelData.length === 0) return;
+
+    const headers = [
+      'Channel',
+      'Subscribers',
+      'Videos',
+      'Views',
+      'Avg Views/Video',
+      'Engagement Rate',
+      'Upload Frequency',
+      'Shorts %',
+      'Channel Age (months)',
+    ];
+
+    const rows = channelData.map((ch) => [
+      ch.title,
+      ch.subscriberCount,
+      ch.videoCount,
+      ch.viewCount,
+      ch.avgViewsPerVideo,
+      ch.engagementRate.toFixed(2),
+      ch.uploadFrequency.toFixed(1),
+      ch.shortsPercentage,
+      ch.channelAgeMonths,
+    ]);
+
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `channel-comparison-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const winner = getOverallWinner();
 
   return (
     <div className="min-h-screen bg-zinc-900">
       <Header />
 
-      <main className="max-w-6xl mx-auto px-4 py-12">
+      <main className="container mx-auto px-4 py-12 max-w-5xl">
         {/* Back link */}
         <Link
           href="/"
           className="inline-flex items-center text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
         >
-          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
+          <ArrowLeft className="w-4 h-4 mr-2" />
           {tCommon('back')}
         </Link>
 
@@ -155,45 +291,54 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
           <h1 className="text-3xl md:text-4xl font-bold text-zinc-100 mb-2">
             {t('compare.title')}
           </h1>
-          <p className="text-zinc-400">
-            {t('compare.subtitle')}
-          </p>
-          <p className="text-sm text-cyan-400 mt-2">
-            {t('compare.maxChannels', { max: maxChannels })}
-          </p>
+          <p className="text-zinc-400">{t('compare.subtitle')}</p>
+          <div className="flex items-center gap-4 mt-2">
+            <span className="text-sm text-cyan-400">
+              {t('compare.maxChannels', { max: maxChannels })}
+            </span>
+            <span
+              className={`text-xs px-2 py-0.5 rounded-full ${
+                currentTier === 'vip'
+                  ? 'bg-amber-500/20 text-amber-300'
+                  : currentTier === 'pro'
+                  ? 'bg-violet-500/20 text-violet-300'
+                  : 'bg-cyan-500/20 text-cyan-300'
+              }`}
+            >
+              {currentTier.toUpperCase()}
+            </span>
+          </div>
+          <Link
+            href="/compare/about"
+            className="inline-flex items-center gap-1 mt-2 text-sm text-zinc-500 hover:text-cyan-400 transition-colors"
+          >
+            {tAbout('learnMore')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </Link>
         </div>
 
         {/* Channel inputs */}
         <div className="space-y-4 mb-8">
-          {channels.map((channel, index) => (
-            <div key={channel.id} className="flex items-center gap-3">
-              <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full text-white text-sm font-bold">
-                {index + 1}
-              </span>
-              <input
-                type="url"
-                value={channel.url}
-                onChange={(e) => updateChannelUrl(channel.id, e.target.value)}
-                placeholder="https://youtube.com/@channel"
-                className="flex-1 px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 transition-colors"
-                disabled={comparing}
-              />
-              {channels.length > 2 && (
-                <button
-                  onClick={() => removeChannel(channel.id)}
-                  className="p-2 text-zinc-500 hover:text-red-400 transition-colors"
+          <AnimatePresence>
+            {channels.map((channel, index) => {
+              const validation = getValidation(channel.id);
+              return (
+                <ChannelInput
+                  key={channel.id}
+                  id={channel.id}
+                  index={index}
+                  url={channel.url}
+                  onChange={(url) => updateChannelUrl(channel.id, url)}
+                  onRemove={channels.length > 2 ? () => removeChannel(channel.id) : undefined}
+                  validationState={validation.validationState}
+                  errorKey={validation.errorKey}
                   disabled={comparing}
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              )}
-              {channel.error && (
-                <span className="text-sm text-red-400">{channel.error}</span>
-              )}
-            </div>
-          ))}
+                />
+              );
+            })}
+          </AnimatePresence>
         </div>
 
         {/* Actions */}
@@ -204,9 +349,7 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
               disabled={comparing}
               className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-xl text-zinc-300 transition-colors disabled:opacity-50"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
+              <Plus className="w-5 h-5" />
               {t('compare.addChannel')}
             </button>
           )}
@@ -218,111 +361,154 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
           >
             {comparing ? (
               <>
-                <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                </svg>
+                <Loader2 className="w-5 h-5 animate-spin" />
                 {t('compare.analyzing')}
               </>
             ) : (
               <>
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
+                <BarChart3 className="w-5 h-5" />
                 {t('compare.analyze')}
               </>
             )}
           </button>
+
+          {/* History toggle button */}
+          {isAuthenticated && (
+            <button
+              onClick={() => setShowSidebar(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-xl text-zinc-300 transition-colors"
+            >
+              <History className="w-5 h-5" />
+              {t('compare.sidebar.title')}
+            </button>
+          )}
+
+          {/* Export buttons */}
+          {showResults && validResults.length >= 2 && (
+            <>
+              {features.canExportCsv && (
+                <button
+                  onClick={handleExportCSV}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-xl text-zinc-300 transition-colors"
+                >
+                  <FileDown className="w-5 h-5" />
+                  Export CSV
+                </button>
+              )}
+              {features.canExportPdf && (
+                <button
+                  disabled
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-500 cursor-not-allowed"
+                >
+                  <FileText className="w-5 h-5" />
+                  Export PDF (Coming Soon)
+                </button>
+              )}
+            </>
+          )}
         </div>
 
         {/* Results */}
-        {showResults && validResults.length >= 2 && (
-          <div className="mt-12">
-            <h2 className="text-2xl font-bold text-zinc-100 mb-6">
-              {t('compare.results')}
-            </h2>
+        <AnimatePresence>
+          {showResults && validResults.length >= 2 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="space-y-8"
+            >
+              <h2 className="text-2xl font-bold text-zinc-100">{t('compare.results')}</h2>
 
-            {/* Channel cards */}
-            <div className={`grid gap-4 mb-8 ${validResults.length === 2 ? 'grid-cols-2' : validResults.length === 3 ? 'grid-cols-3' : validResults.length === 4 ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-5'}`}>
-              {validResults.map((channel) => (
-                <div
-                  key={channel.id}
-                  className="p-4 bg-zinc-800/50 border border-zinc-700/50 rounded-xl text-center"
-                >
-                  {channel.data?.thumbnailUrl && (
-                    <img
-                      src={channel.data.thumbnailUrl}
-                      alt={channel.data.title}
-                      className="w-16 h-16 rounded-full mx-auto mb-3"
-                    />
-                  )}
-                  <h3 className="font-semibold text-zinc-100 truncate">
-                    {channel.data?.title}
-                  </h3>
+              {/* Channel cards */}
+              <div
+                className={`grid gap-4 ${
+                  channelData.length === 2
+                    ? 'grid-cols-1 md:grid-cols-2'
+                    : channelData.length === 3
+                    ? 'grid-cols-1 md:grid-cols-3'
+                    : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'
+                }`}
+              >
+                {channelData.map((channel, index) => (
+                  <ChannelCard
+                    key={channel.id}
+                    channel={channel}
+                    index={index}
+                    isWinner={winner === index}
+                  />
+                ))}
+              </div>
+
+              {/* Comparison Charts */}
+              <ComparisonCharts channels={channelData} />
+
+              {/* Detailed Metrics Table */}
+              <MetricsTable channels={channelData} />
+
+              {/* Shorts Breakdown (Supporter+) */}
+              {hasFeature(currentTier, 'shortsBreakdown') && (
+                <ShortsBreakdown channels={channelData} />
+              )}
+
+              {/* Title Analysis (Pro+) */}
+              {hasFeature(currentTier, 'titleAnalysis') && (
+                <TitleAnalysis channels={channelData} />
+              )}
+
+              {/* Monetization Insights (VIP) */}
+              {hasFeature(currentTier, 'monetizationInsights') && (
+                <MonetizationCard channels={channelData} />
+              )}
+
+              {/* Upsell sections for lower tiers */}
+              {!hasFeature(currentTier, 'titleAnalysis') && (
+                <div className="bg-gradient-to-r from-violet-500/10 to-purple-500/10 rounded-2xl p-6 border border-violet-500/20">
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="text-xs bg-violet-500/20 text-violet-300 px-2 py-0.5 rounded-full">
+                      PRO
+                    </span>
+                    <h3 className="text-lg font-semibold text-zinc-100">
+                      Unlock Title Pattern Analysis
+                    </h3>
+                  </div>
+                  <p className="text-zinc-400 text-sm mb-4">
+                    Discover what makes titles perform best - emoji usage, numbers, capitalization
+                    patterns, and common words that drive clicks.
+                  </p>
+                  <Link
+                    href="/support"
+                    className="inline-flex items-center text-sm text-violet-400 hover:text-violet-300 transition-colors"
+                  >
+                    Upgrade to Pro &rarr;
+                  </Link>
                 </div>
-              ))}
-            </div>
+              )}
 
-            {/* Comparison table */}
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-zinc-700">
-                    <th className="text-left py-3 px-4 text-zinc-400 font-medium">
-                      {t('compare.metrics')}
-                    </th>
-                    {validResults.map((channel) => (
-                      <th key={channel.id} className="text-center py-3 px-4 text-zinc-400 font-medium">
-                        {channel.data?.title}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-b border-zinc-800">
-                    <td className="py-3 px-4 text-zinc-300">Subscribers</td>
-                    {validResults.map((channel) => (
-                      <td key={channel.id} className="text-center py-3 px-4 text-zinc-100 font-medium">
-                        {formatNumber(channel.data?.subscriberCount || 0)}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr className="border-b border-zinc-800">
-                    <td className="py-3 px-4 text-zinc-300">Videos</td>
-                    {validResults.map((channel) => (
-                      <td key={channel.id} className="text-center py-3 px-4 text-zinc-100 font-medium">
-                        {formatNumber(channel.data?.videoCount || 0)}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr className="border-b border-zinc-800">
-                    <td className="py-3 px-4 text-zinc-300">Total Views</td>
-                    {validResults.map((channel) => (
-                      <td key={channel.id} className="text-center py-3 px-4 text-zinc-100 font-medium">
-                        {formatNumber(channel.data?.viewCount || 0)}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr className="border-b border-zinc-800">
-                    <td className="py-3 px-4 text-zinc-300">Avg Views/Video</td>
-                    {validResults.map((channel) => {
-                      const avg = channel.data?.videoCount
-                        ? Math.round(
-                            (channel.data?.viewCount || 0) / channel.data.videoCount
-                          )
-                        : 0;
-                      return (
-                        <td key={channel.id} className="text-center py-3 px-4 text-zinc-100 font-medium">
-                          {formatNumber(avg)}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+              {!hasFeature(currentTier, 'monetizationInsights') && (
+                <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-2xl p-6 border border-amber-500/20">
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">
+                      VIP
+                    </span>
+                    <h3 className="text-lg font-semibold text-zinc-100">
+                      Unlock Monetization Insights
+                    </h3>
+                  </div>
+                  <p className="text-zinc-400 text-sm mb-4">
+                    Get estimated monthly revenue, sponsor potential analysis, channel health
+                    scores, and 6-month growth predictions.
+                  </p>
+                  <Link
+                    href="/support"
+                    className="inline-flex items-center text-sm text-amber-400 hover:text-amber-300 transition-colors"
+                  >
+                    Upgrade to VIP &rarr;
+                  </Link>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* No results message */}
         {showResults && validResults.length < 2 && (
@@ -331,19 +517,17 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
           </div>
         )}
       </main>
+
+      {/* Sidebar with channel suggestions */}
+      <CompareSidebar
+        isOpen={showSidebar}
+        onClose={() => setShowSidebar(false)}
+        onSelectChannel={handleSidebarSelect}
+        onDeselectChannel={handleSidebarDeselect}
+        selectedUrls={channels.map((c) => c.url).filter(Boolean)}
+        maxChannels={maxChannels}
+        currentCount={channels.length}
+      />
     </div>
   );
-}
-
-function formatNumber(num: number): string {
-  if (num >= 1_000_000_000) {
-    return (num / 1_000_000_000).toFixed(1) + 'B';
-  }
-  if (num >= 1_000_000) {
-    return (num / 1_000_000).toFixed(1) + 'M';
-  }
-  if (num >= 1_000) {
-    return (num / 1_000).toFixed(1) + 'K';
-  }
-  return num.toLocaleString();
 }

@@ -14,7 +14,7 @@ import {
   readFileAsDataUrl,
 } from '@/lib/thumbnail';
 
-type PreviewTab = 'preview' | 'compare' | 'download' | 'mockup';
+type PreviewTab = 'mockup' | 'download' | 'colors' | 'cropping' | 'analyzer';
 
 interface UseThumbnailPreviewerReturn {
   // State
@@ -47,7 +47,7 @@ export function useThumbnailPreviewer(): UseThumbnailPreviewerReturn {
   const [error, setError] = useState<string | null>(null);
   const [selectedResolution, setSelectedResolution] =
     useState<ThumbnailResolutionKey>('hqdefault');
-  const [activeTab, setActiveTab] = useState<PreviewTab>('preview');
+  const [activeTab, setActiveTab] = useState<PreviewTab>('mockup');
   const [comparisons, setComparisons] = useState<ThumbnailComparison[]>([]);
 
   const loadFromUrl = useCallback(async (url: string) => {
@@ -136,7 +136,7 @@ export function useThumbnailPreviewer(): UseThumbnailPreviewerReturn {
     setThumbnail(null);
     setError(null);
     setSelectedResolution('hqdefault');
-    setActiveTab('preview');
+    setActiveTab('mockup');
   }, []);
 
   const getCurrentThumbnailUrl = useCallback(() => {

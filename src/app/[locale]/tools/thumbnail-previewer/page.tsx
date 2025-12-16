@@ -31,9 +31,9 @@ export default async function ThumbnailPreviewerPage({ params }: Props) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Redirect to login if not authenticated
+  // Redirect to about page if not authenticated
   if (!user) {
-    redirect('/auth/login?redirectTo=/tools/thumbnail-previewer');
+    redirect('/tools/thumbnail-previewer/about');
   }
 
   // Get premium status
@@ -52,6 +52,11 @@ export default async function ThumbnailPreviewerPage({ params }: Props) {
 
   // Check if user has access to thumbnail previewer (supporter+)
   const hasAccess = tier === 'supporter' || tier === 'pro' || tier === 'vip';
+
+  // Redirect to support page with highlight if no access
+  if (!hasAccess) {
+    redirect('/support?highlight=supporter&tool=thumbnailPreviewer');
+  }
 
   return (
     <ThumbnailPreviewerContent hasAccess={hasAccess} tier={tier} />

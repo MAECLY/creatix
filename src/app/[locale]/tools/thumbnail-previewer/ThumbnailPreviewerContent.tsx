@@ -1,16 +1,18 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useThumbnailPreviewer } from '@/hooks/useThumbnailPreviewer';
 import {
   ThumbnailInput,
-  DevicePreviewGrid,
   DownloadOptions,
-  ThumbnailComparison,
   SearchResultMockup,
+  ColorPaletteAnalyzer,
+  CroppingPreview,
+  ThumbnailAnalyzer,
 } from '@/components/tools/thumbnail-previewer';
 import type { PremiumTier } from '@/lib/kofi';
 
@@ -19,28 +21,21 @@ interface ThumbnailPreviewerContentProps {
   tier: PremiumTier;
 }
 
-type Tab = 'preview' | 'compare' | 'download' | 'mockup';
+type Tab = 'mockup' | 'download' | 'colors' | 'cropping' | 'analyzer';
 
-const TABS: { id: Tab; icon: React.ReactNode }[] = [
+const TABS: { id: Tab; labelKey: string; icon: React.ReactNode }[] = [
   {
-    id: 'preview',
+    id: 'mockup',
+    labelKey: 'mockupTab',
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-      </svg>
-    ),
-  },
-  {
-    id: 'compare',
-    icon: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
       </svg>
     ),
   },
   {
     id: 'download',
+    labelKey: 'downloadTab',
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -48,10 +43,29 @@ const TABS: { id: Tab; icon: React.ReactNode }[] = [
     ),
   },
   {
-    id: 'mockup',
+    id: 'colors',
+    labelKey: 'colorsTab',
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+      </svg>
+    ),
+  },
+  {
+    id: 'cropping',
+    labelKey: 'croppingTab',
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'analyzer',
+    labelKey: 'analyzerTab',
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
       </svg>
     ),
   },
@@ -62,6 +76,9 @@ export default function ThumbnailPreviewerContent({
   tier,
 }: ThumbnailPreviewerContentProps) {
   const t = useTranslations('tools.thumbnailPreviewer');
+  const tAbout = useTranslations('toolsAbout');
+  const searchParams = useSearchParams();
+  const videoIdParam = searchParams.get('v');
 
   const {
     thumbnail,
@@ -77,6 +94,14 @@ export default function ThumbnailPreviewerContent({
     removeComparison,
     getCurrentThumbnailUrl,
   } = useThumbnailPreviewer();
+
+  // Auto-load thumbnail from URL parameter
+  useEffect(() => {
+    if (videoIdParam && !thumbnail && !loading && hasAccess) {
+      const youtubeUrl = `https://www.youtube.com/watch?v=${videoIdParam}`;
+      loadFromUrl(youtubeUrl);
+    }
+  }, [videoIdParam, thumbnail, loading, loadFromUrl, hasAccess]);
 
   const currentUrl = getCurrentThumbnailUrl();
 
@@ -149,6 +174,15 @@ export default function ThumbnailPreviewerContent({
           </span>
         </div>
         <p className="text-zinc-400">{t('description')}</p>
+        <Link
+          href="/tools/thumbnail-previewer/about"
+          className="inline-flex items-center gap-1 mt-2 text-sm text-zinc-500 hover:text-cyan-400 transition-colors"
+        >
+          {tAbout('learnMore')}
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </Link>
       </div>
 
       {/* Input Section */}
@@ -209,20 +243,16 @@ export default function ThumbnailPreviewerContent({
                 }`}
               >
                 {tab.icon}
-                {t(tab.id)}
+                {t(tab.labelKey)}
               </button>
             ))}
           </div>
 
           {/* Tab Content */}
           <div className="p-6 bg-zinc-900 rounded-xl border border-zinc-800">
-            {activeTab === 'preview' && (
-              <DevicePreviewGrid thumbnailUrl={currentUrl} />
-            )}
-
-            {activeTab === 'compare' && (
-              <ThumbnailComparison
-                mainThumbnail={{ url: currentUrl, label: 'Main' }}
+            {activeTab === 'mockup' && (
+              <SearchResultMockup
+                thumbnailUrl={currentUrl}
                 comparisons={comparisons}
                 onAddComparison={addComparison}
                 onRemoveComparison={removeComparison}
@@ -237,8 +267,16 @@ export default function ThumbnailPreviewerContent({
               />
             )}
 
-            {activeTab === 'mockup' && (
-              <SearchResultMockup thumbnailUrl={currentUrl} />
+            {activeTab === 'colors' && (
+              <ColorPaletteAnalyzer thumbnailUrl={currentUrl} />
+            )}
+
+            {activeTab === 'cropping' && (
+              <CroppingPreview thumbnailUrl={currentUrl} />
+            )}
+
+            {activeTab === 'analyzer' && (
+              <ThumbnailAnalyzer thumbnailUrl={currentUrl} />
             )}
           </div>
         </div>

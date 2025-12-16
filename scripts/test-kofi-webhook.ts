@@ -65,7 +65,7 @@ function createPayload(
     tierName?: string;
   } = {}
 ) {
-  const { isSubscription = false, isFirstSubscription = false, tierName = null } = options;
+  const { isSubscription = false, isFirstSubscription = false, tierName = undefined } = options;
 
   return {
     verification_token: process.env.KOFI_VERIFICATION_TOKEN || 'test-token',
@@ -188,7 +188,7 @@ async function main() {
   const payload = createPayload(amount, {
     isSubscription,
     isFirstSubscription: isSubscription,
-    tierName: isSubscription ? tierName : null,
+    tierName: isSubscription ? tierName : undefined,
   });
 
   const result = await sendWebhook(url, payload);

@@ -134,7 +134,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       historicalTracking: false,
       benchmarking: false,
       relatedChannels: false,
-      titleAnalysis: false,
+      titleAnalysis: true, // Title Generator is Supporter+
       tagAnalysis: false,
       viralDetection: false,
       categoryPerformance: false,

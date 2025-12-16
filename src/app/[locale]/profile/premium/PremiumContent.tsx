@@ -101,58 +101,162 @@ export default function PremiumContent() {
         )}
 
         {/* Features grid */}
-        <div className="mb-4">
-          <p className="text-zinc-400 text-sm mb-3">{t('featuresIncluded')}</p>
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-            {/* Analysis per day */}
-            <div className="flex items-center gap-2 text-sm p-3 bg-zinc-700/30 rounded-lg">
-              <span className={features.analysisPerDay === -1 ? 'text-green-400 text-lg' : 'text-cyan-400 text-lg'}>
-                {features.analysisPerDay === -1 ? '∞' : features.analysisPerDay}
-              </span>
-              <span className="text-zinc-400">{t('analysisPerDay')}</span>
-            </div>
+        <div className="mb-4 space-y-4">
+          {/* Basic Features */}
+          <div>
+            <p className="text-zinc-400 text-sm mb-2 font-medium">{t('premiumFeatures.basic')}</p>
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
+              {/* Analysis per day */}
+              <div className="flex items-center gap-2 text-sm p-3 bg-zinc-700/30 rounded-lg">
+                <span className={features.analysisPerDay === -1 ? 'text-green-400 text-lg' : 'text-cyan-400 text-lg'}>
+                  {features.analysisPerDay === -1 ? '∞' : features.analysisPerDay}
+                </span>
+                <span className="text-zinc-400">{t('analysisPerDay')}</span>
+              </div>
 
-            {/* Compare channels */}
-            <div className="flex items-center gap-2 text-sm p-3 bg-zinc-700/30 rounded-lg">
-              {features.maxChannelsToCompare > 0 ? (
-                <>
-                  <svg className="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span className="text-zinc-400">{t('compareChannels', { count: features.maxChannelsToCompare })}</span>
-                </>
-              ) : (
-                <>
-                  <svg className="w-4 h-4 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                  <span className="text-zinc-500">{t('noCompare')}</span>
-                </>
-              )}
-            </div>
+              {/* Compare channels */}
+              <div className="flex items-center gap-2 text-sm p-3 bg-zinc-700/30 rounded-lg">
+                {features.maxChannelsToCompare > 0 ? (
+                  <>
+                    <svg className="w-4 h-4 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span className="text-zinc-400 truncate">{t('compareChannels', { count: features.maxChannelsToCompare })}</span>
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-4 h-4 text-zinc-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                    <span className="text-zinc-500">{t('noCompare')}</span>
+                  </>
+                )}
+              </div>
 
-            {/* Export CSV */}
-            <div className="flex items-center gap-2 text-sm p-3 bg-zinc-700/30 rounded-lg">
-              <svg className={`w-4 h-4 ${features.canExportCsv ? 'text-green-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={features.canExportCsv ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
-              </svg>
-              <span className={features.canExportCsv ? 'text-zinc-400' : 'text-zinc-500'}>{t('exportCsv')}</span>
-            </div>
+              {/* Export CSV */}
+              <div className="flex items-center gap-2 text-sm p-3 bg-zinc-700/30 rounded-lg">
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.canExportCsv ? 'text-green-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={features.canExportCsv ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
+                </svg>
+                <span className={features.canExportCsv ? 'text-zinc-400' : 'text-zinc-500'}>{t('exportCsv')}</span>
+              </div>
 
-            {/* Export PDF */}
-            <div className="flex items-center gap-2 text-sm p-3 bg-zinc-700/30 rounded-lg">
-              <svg className={`w-4 h-4 ${features.canExportPdf ? 'text-green-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={features.canExportPdf ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
-              </svg>
-              <span className={features.canExportPdf ? 'text-zinc-400' : 'text-zinc-500'}>{t('exportPdf')}</span>
-            </div>
+              {/* Export PDF */}
+              <div className="flex items-center gap-2 text-sm p-3 bg-zinc-700/30 rounded-lg">
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.canExportPdf ? 'text-green-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={features.canExportPdf ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
+                </svg>
+                <span className={features.canExportPdf ? 'text-zinc-400' : 'text-zinc-500'}>{t('exportPdf')}</span>
+              </div>
 
-            {/* No Ads */}
-            <div className="flex items-center gap-2 text-sm p-3 bg-zinc-700/30 rounded-lg col-span-2 lg:col-span-1">
-              <svg className={`w-4 h-4 ${features.noAds ? 'text-green-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={features.noAds ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
-              </svg>
-              <span className={features.noAds ? 'text-zinc-400' : 'text-zinc-500'}>{features.noAds ? t('noAds') : t('withAds')}</span>
+              {/* No Ads */}
+              <div className="flex items-center gap-2 text-sm p-3 bg-zinc-700/30 rounded-lg">
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.noAds ? 'text-green-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={features.noAds ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
+                </svg>
+                <span className={features.noAds ? 'text-zinc-400' : 'text-zinc-500'}>{features.noAds ? t('noAds') : t('withAds')}</span>
+              </div>
+
+              {/* Extended History */}
+              <div className="flex items-center gap-2 text-sm p-3 bg-zinc-700/30 rounded-lg">
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.extendedHistory ? 'text-green-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={features.extendedHistory ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
+                </svg>
+                <span className={features.extendedHistory ? 'text-zinc-400' : 'text-zinc-500'}>{t('premiumFeatures.extendedHistory')}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Premium Tools */}
+          <div>
+            <p className="text-zinc-400 text-sm mb-2 font-medium">{t('premiumFeatures.tools')}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {/* Thumbnail Previewer */}
+              <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.thumbnailPreviewer ? 'bg-cyan-500/10 border border-cyan-500/20' : 'bg-zinc-700/30'}`}>
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.thumbnailPreviewer ? 'text-cyan-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span className={features.thumbnailPreviewer ? 'text-cyan-300' : 'text-zinc-500'}>{t('premiumFeatures.thumbnailPreviewer')}</span>
+                {!features.thumbnailPreviewer && <span className="ml-auto text-xs text-cyan-500">{t('premiumFeatures.supporterPlus')}</span>}
+              </div>
+
+              {/* Trending Thumbnails */}
+              <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.thumbnailPreviewer ? 'bg-cyan-500/10 border border-cyan-500/20' : 'bg-zinc-700/30'}`}>
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.thumbnailPreviewer ? 'text-cyan-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+                <span className={features.thumbnailPreviewer ? 'text-cyan-300' : 'text-zinc-500'}>{t('premiumFeatures.trendingThumbnails')}</span>
+                {!features.thumbnailPreviewer && <span className="ml-auto text-xs text-cyan-500">{t('premiumFeatures.supporterPlus')}</span>}
+              </div>
+
+              {/* Title Generator */}
+              <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.titleAnalysis ? 'bg-cyan-500/10 border border-cyan-500/20' : 'bg-zinc-700/30'}`}>
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.titleAnalysis ? 'text-cyan-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                <span className={features.titleAnalysis ? 'text-cyan-300' : 'text-zinc-500'}>{t('premiumFeatures.titleGenerator')}</span>
+                {!features.titleAnalysis && <span className="ml-auto text-xs text-cyan-500">{t('premiumFeatures.supporterPlus')}</span>}
+              </div>
+
+              {/* Tags Extractor */}
+              <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.tagAnalysis ? 'bg-blue-500/10 border border-blue-500/20' : 'bg-zinc-700/30'}`}>
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.tagAnalysis ? 'text-blue-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+                <span className={features.tagAnalysis ? 'text-blue-300' : 'text-zinc-500'}>{t('premiumFeatures.tagsExtractor')}</span>
+                {!features.tagAnalysis && <span className="ml-auto text-xs text-blue-500">{t('premiumFeatures.proPlus')}</span>}
+              </div>
+
+              {/* Revenue Calculator */}
+              <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.monetizationInsights ? 'bg-purple-500/10 border border-purple-500/20' : 'bg-zinc-700/30'}`}>
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.monetizationInsights ? 'text-purple-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                <span className={features.monetizationInsights ? 'text-purple-300' : 'text-zinc-500'}>{t('premiumFeatures.revenueCalculator')}</span>
+                {!features.monetizationInsights && <span className="ml-auto text-xs text-purple-500">{t('premiumFeatures.vipOnly')}</span>}
+              </div>
+            </div>
+          </div>
+
+          {/* Advanced Analytics */}
+          <div>
+            <p className="text-zinc-400 text-sm mb-2 font-medium">{t('premiumFeatures.analytics')}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {/* Shorts Breakdown */}
+              <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.shortsBreakdown ? 'bg-cyan-500/10 border border-cyan-500/20' : 'bg-zinc-700/30'}`}>
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.shortsBreakdown ? 'text-cyan-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span className={features.shortsBreakdown ? 'text-cyan-300' : 'text-zinc-500'}>{t('premiumFeatures.shortsBreakdown')}</span>
+                {!features.shortsBreakdown && <span className="ml-auto text-xs text-cyan-500">{t('premiumFeatures.supporterPlus')}</span>}
+              </div>
+
+              {/* Upload Schedule */}
+              <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.uploadScheduleAnalysis ? 'bg-cyan-500/10 border border-cyan-500/20' : 'bg-zinc-700/30'}`}>
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.uploadScheduleAnalysis ? 'text-cyan-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span className={features.uploadScheduleAnalysis ? 'text-cyan-300' : 'text-zinc-500'}>{t('premiumFeatures.uploadSchedule')}</span>
+                {!features.uploadScheduleAnalysis && <span className="ml-auto text-xs text-cyan-500">{t('premiumFeatures.supporterPlus')}</span>}
+              </div>
+
+              {/* Engagement Score */}
+              <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.engagementScore ? 'bg-cyan-500/10 border border-cyan-500/20' : 'bg-zinc-700/30'}`}>
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.engagementScore ? 'text-cyan-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+                <span className={features.engagementScore ? 'text-cyan-300' : 'text-zinc-500'}>{t('premiumFeatures.engagementScore')}</span>
+                {!features.engagementScore && <span className="ml-auto text-xs text-cyan-500">{t('premiumFeatures.supporterPlus')}</span>}
+              </div>
+
+              {/* Monetization Insights */}
+              <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.monetizationInsights ? 'bg-purple-500/10 border border-purple-500/20' : 'bg-zinc-700/30'}`}>
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.monetizationInsights ? 'text-purple-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span className={features.monetizationInsights ? 'text-purple-300' : 'text-zinc-500'}>{t('premiumFeatures.monetization')}</span>
+                {!features.monetizationInsights && <span className="ml-auto text-xs text-purple-500">{t('premiumFeatures.vipOnly')}</span>}
+              </div>
             </div>
           </div>
         </div>

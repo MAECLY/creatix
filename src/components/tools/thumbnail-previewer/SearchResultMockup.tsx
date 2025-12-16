@@ -1,34 +1,101 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import type { ThumbnailComparison, ThumbnailData } from '@/types/thumbnail';
+import { extractVideoId, getThumbnailUrls, getAvailableResolutions } from '@/lib/thumbnail';
 
 interface SearchResultMockupProps {
   thumbnailUrl: string;
+  comparisons: ThumbnailComparison[];
+  onAddComparison: (thumbnail: ThumbnailData, label?: string) => void;
+  onRemoveComparison: (id: string) => void;
 }
 
-export default function SearchResultMockup({ thumbnailUrl }: SearchResultMockupProps) {
+export default function SearchResultMockup({
+  thumbnailUrl,
+  comparisons,
+  onAddComparison,
+  onRemoveComparison,
+}: SearchResultMockupProps) {
   const t = useTranslations('tools.thumbnailPreviewer.mockup');
+  const tComparison = useTranslations('tools.thumbnailPreviewer.comparison');
+  const tInput = useTranslations('tools.thumbnailPreviewer');
 
   const [title, setTitle] = useState('Amazing Video Title That Catches Your Attention');
   const [channelName, setChannelName] = useState('Your Channel Name');
   const [views, setViews] = useState('1.2M');
   const [uploadedAgo, setUploadedAgo] = useState('2 days');
 
+  // Comparison input state
+  const [compareUrl, setCompareUrl] = useState('');
+  const [loadingComparison, setLoadingComparison] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAddComparisonUrl = async () => {
+    if (!compareUrl.trim()) return;
+    setLoadingComparison(true);
+    try {
+      const videoId = extractVideoId(compareUrl);
+      if (!videoId) {
+        alert('Invalid URL');
+        return;
+      }
+      const urls = getThumbnailUrls(videoId);
+      const availableResolutions = await getAvailableResolutions(videoId);
+      onAddComparison({ videoId, urls, availableResolutions }, `Thumbnail ${comparisons.length + 2}`);
+      setCompareUrl('');
+    } catch {
+      alert('Error loading thumbnail');
+    } finally {
+      setLoadingComparison(false);
+    }
+  };
+
+  const handleComparisonFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+      onAddComparison(
+        {
+          customImage: dataUrl,
+          urls: {
+            default: dataUrl,
+            mqdefault: dataUrl,
+            hqdefault: dataUrl,
+            sddefault: dataUrl,
+            maxresdefault: dataUrl,
+          },
+          availableResolutions: ['maxresdefault'],
+        },
+        `Thumbnail ${comparisons.length + 2}`
+      );
+    };
+    reader.readAsDataURL(file);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const getThumbnailUrl = (comp: ThumbnailComparison) => {
+    if (comp.thumbnail.customImage) return comp.thumbnail.customImage;
+    return comp.thumbnail.urls.hqdefault || comp.thumbnail.urls.maxresdefault;
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      {/* Header */}
       <div>
         <h3 className="text-lg font-semibold text-zinc-200">{t('title')}</h3>
         <p className="text-sm text-zinc-400 mt-1">{t('subtitle')}</p>
       </div>
 
       {/* Editable Fields */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-zinc-800/50 rounded-lg">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 bg-zinc-800/50 rounded-lg">
         <div>
-          <label className="block text-xs text-zinc-500 mb-1">
-            {t('videoTitle')}
-          </label>
+          <label className="block text-xs text-zinc-500 mb-1">{t('videoTitle')}</label>
           <input
             type="text"
             value={title}
@@ -37,9 +104,7 @@ export default function SearchResultMockup({ thumbnailUrl }: SearchResultMockupP
           />
         </div>
         <div>
-          <label className="block text-xs text-zinc-500 mb-1">
-            {t('channelName')}
-          </label>
+          <label className="block text-xs text-zinc-500 mb-1">{t('channelName')}</label>
           <input
             type="text"
             value={channelName}
@@ -48,9 +113,7 @@ export default function SearchResultMockup({ thumbnailUrl }: SearchResultMockupP
           />
         </div>
         <div>
-          <label className="block text-xs text-zinc-500 mb-1">
-            {t('views')}
-          </label>
+          <label className="block text-xs text-zinc-500 mb-1">{t('views')}</label>
           <input
             type="text"
             value={views}
@@ -60,9 +123,7 @@ export default function SearchResultMockup({ thumbnailUrl }: SearchResultMockupP
           />
         </div>
         <div>
-          <label className="block text-xs text-zinc-500 mb-1">
-            {t('uploadedAgo')}
-          </label>
+          <label className="block text-xs text-zinc-500 mb-1">{t('uploadedAgo')}</label>
           <input
             type="text"
             value={uploadedAgo}
@@ -73,123 +134,183 @@ export default function SearchResultMockup({ thumbnailUrl }: SearchResultMockupP
         </div>
       </div>
 
-      {/* YouTube Search Results Preview */}
-      <div className="space-y-4">
-        <h4 className="text-md font-medium text-zinc-300">Desktop Search Result</h4>
-        <div className="bg-zinc-950 rounded-lg p-4 border border-zinc-800">
-          <div className="flex gap-4">
-            {/* Thumbnail */}
-            <div className="relative w-80 aspect-video flex-shrink-0 rounded-lg overflow-hidden">
-              <Image
-                src={thumbnailUrl}
-                alt="Thumbnail preview"
-                fill
-                className="object-cover"
-                unoptimized
-              />
-              {/* Duration badge */}
-              <div className="absolute bottom-1 right-1 px-1 py-0.5 bg-black/80 rounded text-white text-xs font-medium">
-                12:34
-              </div>
+      {/* Device Previews Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Mobile Preview */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 text-zinc-400 text-sm font-medium">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            Mobile
+          </div>
+          <div className="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
+            <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-3">
+              <Image src={thumbnailUrl} alt="Thumbnail" fill className="object-cover" unoptimized />
+              <div className="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/80 rounded text-white text-xs font-medium">12:34</div>
             </div>
-            {/* Info */}
-            <div className="flex-1 min-w-0">
-              <h3 className="text-white font-medium text-lg line-clamp-2 mb-1">
-                {title}
-              </h3>
-              <p className="text-zinc-400 text-sm mb-2">
-                {views} {t('views')} • {uploadedAgo} {t('uploadedAgo')}
-              </p>
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-6 h-6 bg-zinc-700 rounded-full" />
-                <span className="text-zinc-400 text-sm">{channelName}</span>
+            <div className="flex gap-3">
+              <div className="w-9 h-9 bg-zinc-700 rounded-full flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <h3 className="text-white font-medium text-sm line-clamp-2 mb-1">{title}</h3>
+                <p className="text-zinc-500 text-xs">{channelName} • {views} {t('views')} • {uploadedAgo}</p>
               </div>
-              <p className="text-zinc-500 text-sm line-clamp-2">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                Sed do eiusmod tempor incididunt ut labore...
-              </p>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Mobile Search Result */}
-      <div className="space-y-4">
-        <h4 className="text-md font-medium text-zinc-300">Mobile Search Result</h4>
-        <div className="max-w-sm bg-zinc-950 rounded-lg p-3 border border-zinc-800">
-          {/* Thumbnail */}
-          <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-3">
-            <Image
-              src={thumbnailUrl}
-              alt="Thumbnail preview"
-              fill
-              className="object-cover"
-              unoptimized
-            />
-            {/* Duration badge */}
-            <div className="absolute bottom-1 right-1 px-1 py-0.5 bg-black/80 rounded text-white text-xs font-medium">
-              12:34
-            </div>
+        {/* Desktop Preview */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 text-zinc-400 text-sm font-medium">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            Desktop
           </div>
-          {/* Info */}
-          <div className="flex gap-3">
-            <div className="w-9 h-9 bg-zinc-700 rounded-full flex-shrink-0" />
-            <div className="flex-1 min-w-0">
-              <h3 className="text-white font-medium text-sm line-clamp-2 mb-1">
-                {title}
-              </h3>
-              <p className="text-zinc-500 text-xs">
-                {channelName} • {views} {t('views')} • {uploadedAgo}
-              </p>
-            </div>
-            <button className="text-zinc-500 self-start">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Home Feed Preview */}
-      <div className="space-y-4">
-        <h4 className="text-md font-medium text-zinc-300">Home Feed Grid</h4>
-        <div className="bg-zinc-950 rounded-lg p-4 border border-zinc-800">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className={i === 1 ? '' : 'opacity-40'}>
-                {/* Thumbnail */}
-                <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-2">
-                  <Image
-                    src={thumbnailUrl}
-                    alt="Thumbnail preview"
-                    fill
-                    className="object-cover"
-                    unoptimized
-                  />
-                  <div className="absolute bottom-1 right-1 px-1 py-0.5 bg-black/80 rounded text-white text-xs font-medium">
-                    12:34
-                  </div>
+          <div className="bg-zinc-950 rounded-xl p-4 border border-zinc-800">
+            <div className="flex gap-4">
+              <div className="relative w-48 aspect-video flex-shrink-0 rounded-lg overflow-hidden">
+                <Image src={thumbnailUrl} alt="Thumbnail" fill className="object-cover" unoptimized />
+                <div className="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/80 rounded text-white text-xs font-medium">12:34</div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-white font-medium text-base line-clamp-2 mb-1">{title}</h3>
+                <p className="text-zinc-400 text-xs mb-1">{views} {t('views')} • {uploadedAgo} {t('uploadedAgo')}</p>
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="w-5 h-5 bg-zinc-700 rounded-full" />
+                  <span className="text-zinc-400 text-xs">{channelName}</span>
                 </div>
-                {/* Info */}
-                <div className="flex gap-3">
-                  <div className="w-9 h-9 bg-zinc-700 rounded-full flex-shrink-0" />
+                <p className="text-zinc-500 text-xs line-clamp-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Home Feed Grid */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-2 text-zinc-400 text-sm font-medium">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          Home Feed
+        </div>
+        <div className="bg-zinc-950 rounded-xl p-4 border border-zinc-800">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className={i === 0 ? '' : 'opacity-40'}>
+                <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-2">
+                  <Image src={thumbnailUrl} alt="Thumbnail" fill className="object-cover" unoptimized />
+                  <div className="absolute bottom-1 right-1 px-1 py-0.5 bg-black/80 rounded text-white text-[10px] font-medium">12:34</div>
+                </div>
+                <div className="flex gap-2">
+                  <div className="w-7 h-7 bg-zinc-700 rounded-full flex-shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-white font-medium text-sm line-clamp-2 mb-1">
-                      {i === 1 ? title : 'Other Video Title'}
-                    </h3>
-                    <p className="text-zinc-500 text-xs">
-                      {i === 1 ? channelName : 'Other Channel'}
-                    </p>
-                    <p className="text-zinc-500 text-xs">
-                      {i === 1 ? `${views} ${t('views')}` : '500K views'} • {i === 1 ? uploadedAgo : '1 week'} ago
-                    </p>
+                    <h3 className="text-white font-medium text-xs line-clamp-2 mb-0.5">{i === 0 ? title : 'Other Video'}</h3>
+                    <p className="text-zinc-500 text-[10px]">{i === 0 ? channelName : 'Channel'}</p>
+                    <p className="text-zinc-500 text-[10px]">{i === 0 ? views : '500K'} • {i === 0 ? uploadedAgo : '1 week'}</p>
                   </div>
                 </div>
               </div>
             ))}
           </div>
         </div>
+      </div>
+
+      {/* A/B Comparison Section */}
+      <div className="space-y-4 pt-4 border-t border-zinc-800">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-zinc-300 font-medium">
+            <svg className="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            {tComparison('title')}
+          </div>
+        </div>
+
+        {/* Add Comparison Input */}
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={compareUrl}
+            onChange={(e) => setCompareUrl(e.target.value)}
+            placeholder={tInput('inputPlaceholder')}
+            className="flex-1 px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
+          <button
+            onClick={handleAddComparisonUrl}
+            disabled={loadingComparison || !compareUrl.trim()}
+            className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-zinc-700 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
+          >
+            {loadingComparison ? '...' : tComparison('addThumbnail')}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={handleComparisonFileUpload}
+            className="hidden"
+          />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="px-4 py-2 bg-zinc-700 hover:bg-zinc-600 text-white text-sm font-medium rounded-lg transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Comparison Grid */}
+        {comparisons.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {/* Main Thumbnail */}
+            <div className="bg-zinc-800/50 rounded-xl p-3 border border-cyan-500/30">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-medium text-cyan-400">Thumbnail 1 (Main)</span>
+              </div>
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-2">
+                <Image src={thumbnailUrl} alt="Main thumbnail" fill className="object-cover" unoptimized />
+                <div className="absolute bottom-1 right-1 px-1 py-0.5 bg-black/80 rounded text-white text-xs font-medium">12:34</div>
+              </div>
+              <div className="flex gap-2">
+                <div className="w-6 h-6 bg-zinc-700 rounded-full" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-white text-xs line-clamp-1">{title}</p>
+                  <p className="text-zinc-500 text-[10px]">{channelName}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Comparison Thumbnails */}
+            {comparisons.map((comp, index) => (
+              <div key={comp.id} className="bg-zinc-800/50 rounded-xl p-3 border border-zinc-700/50 relative group">
+                <button
+                  onClick={() => onRemoveComparison(comp.id)}
+                  className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 hover:bg-red-400 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                >
+                  <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-medium text-zinc-400">{comp.label || `Thumbnail ${index + 2}`}</span>
+                </div>
+                <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-2">
+                  <Image src={getThumbnailUrl(comp)} alt="Comparison thumbnail" fill className="object-cover" unoptimized />
+                  <div className="absolute bottom-1 right-1 px-1 py-0.5 bg-black/80 rounded text-white text-xs font-medium">12:34</div>
+                </div>
+                <div className="flex gap-2">
+                  <div className="w-6 h-6 bg-zinc-700 rounded-full" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white text-xs line-clamp-1">{title}</p>
+                    <p className="text-zinc-500 text-[10px]">{channelName}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

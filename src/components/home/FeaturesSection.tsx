@@ -2,13 +2,13 @@
 
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
-import { BarChart3, LineChart, History, Globe, Download, Image, GitCompare, Crown } from 'lucide-react';
+import { BarChart3, LineChart, History, Globe, Download, Wrench, GitCompare, Crown } from 'lucide-react';
 
 const features = [
   { key: 'stats', icon: BarChart3 },
   { key: 'charts', icon: LineChart },
   { key: 'export', icon: Download },
-  { key: 'thumbnail', icon: Image },
+  { key: 'tools', icon: Wrench },
   { key: 'compare', icon: GitCompare },
   { key: 'premium', icon: Crown },
   { key: 'history', icon: History },

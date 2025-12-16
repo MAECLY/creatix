@@ -233,6 +233,8 @@ export function YearDistributionPie({ data }: YearDistributionProps) {
               border: '1px solid #374151',
               borderRadius: '8px',
             }}
+            labelStyle={{ color: '#e5e7eb' }}
+            itemStyle={{ color: '#e5e7eb' }}
             formatter={(value) => [`${value as number} videos`, '']}
           />
         </PieChart>
