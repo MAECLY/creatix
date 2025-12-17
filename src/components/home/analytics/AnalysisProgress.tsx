@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { ProgressStep } from '@/hooks/useYouTubeAnalysis';
 
 interface AnalysisProgressProps {
@@ -9,17 +10,28 @@ interface AnalysisProgressProps {
   currentStep: number;
 }
 
-const tips = [
-  "Los canales con muchos videos pueden tardar un poco mas...",
-  "Estamos analizando cada video para darte estadisticas precisas",
-  "Procesando datos de visualizaciones y engagement...",
-  "Calculando tendencias mensuales y anuales...",
-  "Preparando graficos interactivos...",
-  "Casi listo, generando el reporte final...",
-];
-
-export default function AnalysisProgress({ progress, steps, currentStep }: AnalysisProgressProps) {
+export default function AnalysisProgress({ progress, steps, currentStep: _currentStep }: AnalysisProgressProps) {
+  const t = useTranslations();
   const [currentTip, setCurrentTip] = useState(0);
+
+  // Get tips from translations
+  const tips = [
+    t('tips.tip1'),
+    t('tips.tip2'),
+    t('tips.tip3'),
+    t('tips.tip4'),
+    t('tips.tip5'),
+    t('tips.tip6'),
+  ];
+
+  // Map step labels to translation keys
+  const stepLabelMap: Record<string, string> = {
+    'searchingChannel': t('progress.searchingChannel'),
+    'gettingInfo': t('progress.gettingInfo'),
+    'loadingVideos': t('progress.loadingVideos'),
+    'downloadingStats': t('progress.downloadingStats'),
+    'generatingAnalytics': t('progress.generatingAnalytics'),
+  };
 
   // Rotate tips every 3 seconds
   useEffect(() => {
@@ -28,7 +40,7 @@ export default function AnalysisProgress({ progress, steps, currentStep }: Analy
     }, 3000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [tips.length]);
 
   return (
     <div className="max-w-lg mx-auto">
@@ -54,15 +66,15 @@ export default function AnalysisProgress({ progress, steps, currentStep }: Analy
             <div className="absolute inset-0 rounded-full bg-cyan-500/30 animate-ping" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-zinc-100">Analizando canal...</h3>
-            <p className="text-sm text-zinc-400">Esto puede tomar unos segundos</p>
+            <h3 className="text-xl font-bold text-zinc-100">{t('progress.analyzing')}</h3>
+            <p className="text-sm text-zinc-400">{t('progress.subtitle')}</p>
           </div>
         </div>
 
         {/* Progress Bar */}
         <div className="mb-6">
           <div className="flex justify-between text-sm mb-2">
-            <span className="text-zinc-400">Progreso</span>
+            <span className="text-zinc-400">{t('progress.progress')}</span>
             <span className="text-cyan-400 font-medium">{Math.round(progress)}%</span>
           </div>
           <div className="h-3 bg-zinc-700 rounded-full overflow-hidden">
@@ -114,7 +126,7 @@ export default function AnalysisProgress({ progress, steps, currentStep }: Analy
                       : 'text-zinc-500'
                   }`}
                 >
-                  {step.label}
+                  {stepLabelMap[step.label] || step.label}
                 </span>
                 {step.detail && step.status === 'in_progress' && (
                   <span className="text-xs text-zinc-500 ml-2">({step.detail})</span>

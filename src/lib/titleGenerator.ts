@@ -5,10 +5,8 @@ import type {
   PatternStats,
   LengthBucket,
   PowerWordPattern,
-  TopTitle,
   TitleTemplate,
   TitleScore,
-  ScoreBreakdown,
   TitleSuggestion,
   ScoreComponent,
 } from '@/types/titleGenerator';

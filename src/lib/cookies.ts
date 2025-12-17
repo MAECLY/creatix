@@ -12,7 +12,7 @@ export interface CookieConsent {
 
 const CONSENT_KEY = 'cookie-consent';
 
-const DEFAULT_CONSENT: CookieConsent = {
+const _DEFAULT_CONSENT: CookieConsent = {
   essential: true,
   functional: false,
   analytics: false,

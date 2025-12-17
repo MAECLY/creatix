@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useEffect } from 'react';
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { Bookmark, Clock, Plus, Check, LogIn, X } from 'lucide-react';
@@ -223,9 +224,11 @@ function ChannelItem({ entry, isSelected, canAdd, onToggle, t }: ChannelItemProp
       title={isSelected ? t('clickToRemove') : canAdd ? t('clickToAdd') : undefined}
     >
       {entry.channel_thumbnail_url ? (
-        <img
+        <Image
           src={entry.channel_thumbnail_url}
           alt={entry.channel_title}
+          width={32}
+          height={32}
           className="w-8 h-8 rounded-full object-cover flex-shrink-0"
         />
       ) : (

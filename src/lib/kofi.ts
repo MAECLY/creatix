@@ -63,6 +63,8 @@ export interface PremiumFeatures {
   engagementScore: boolean;
   // Phase 2: Pro features
   historicalTracking: boolean;
+  historicalComparison: boolean;  // Monthly historical comparison for own channel
+  historicalMonths: number;       // Max months to compare (0=disabled, 3=Pro, 12=VIP)
   benchmarking: boolean;
   relatedChannels: boolean;
   titleAnalysis: boolean;
@@ -70,6 +72,7 @@ export interface PremiumFeatures {
   viralDetection: boolean;
   categoryPerformance: boolean;
   // Phase 3: VIP features
+  historicalCrossChannel: boolean; // Historical comparison between 2 channels
   monetizationInsights: boolean;
   scheduledReports: boolean;
   commentAnalysis: boolean;
@@ -100,6 +103,8 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       engagementScore: false,
       // Phase 2: Pro features
       historicalTracking: false,
+      historicalComparison: false,
+      historicalMonths: 0,
       benchmarking: false,
       relatedChannels: false,
       titleAnalysis: false,
@@ -107,6 +112,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       viralDetection: false,
       categoryPerformance: false,
       // Phase 3: VIP features
+      historicalCrossChannel: false,
       monetizationInsights: false,
       scheduledReports: false,
       commentAnalysis: false,
@@ -132,6 +138,8 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       engagementScore: true,
       // Phase 2: Pro features
       historicalTracking: false,
+      historicalComparison: false,
+      historicalMonths: 0,
       benchmarking: false,
       relatedChannels: false,
       titleAnalysis: true, // Title Generator is Supporter+
@@ -139,6 +147,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       viralDetection: false,
       categoryPerformance: false,
       // Phase 3: VIP features
+      historicalCrossChannel: false,
       monetizationInsights: false,
       scheduledReports: false,
       commentAnalysis: false,
@@ -164,6 +173,8 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       engagementScore: true,
       // Phase 2: Pro features ⭐
       historicalTracking: true,
+      historicalComparison: true,  // Can compare months for own channel
+      historicalMonths: 3,         // Up to 3 months
       benchmarking: true,
       relatedChannels: true,
       titleAnalysis: true,
@@ -171,6 +182,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       viralDetection: true,
       categoryPerformance: true,
       // Phase 3: VIP features
+      historicalCrossChannel: false,
       monetizationInsights: false,
       scheduledReports: false,
       commentAnalysis: false,
@@ -196,6 +208,8 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       engagementScore: true,
       // Phase 2: Pro features
       historicalTracking: true,
+      historicalComparison: true,   // Can compare months for own channel
+      historicalMonths: 12,         // Up to 12 months
       benchmarking: true,
       relatedChannels: true,
       titleAnalysis: true,
@@ -203,6 +217,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       viralDetection: true,
       categoryPerformance: true,
       // Phase 3: VIP features ⭐
+      historicalCrossChannel: true, // Can compare 2 channels historically
       monetizationInsights: true,
       scheduledReports: true,
       commentAnalysis: true,

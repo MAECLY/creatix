@@ -6,7 +6,6 @@ import type {
   ThumbnailDevice,
   ThumbnailDeviceRow,
   DeviceCategory,
-  transformDeviceRow,
 } from '@/types/thumbnail';
 import { transformDeviceRow as transform } from '@/types/thumbnail';
 

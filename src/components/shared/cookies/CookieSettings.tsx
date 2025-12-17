@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { getCookieConsent, setCookieConsent, type CookieConsent } from '@/lib/cookies';
+import { getCookieConsent, setCookieConsent } from '@/lib/cookies';
 
 interface CookieSettingsProps {
   isOpen: boolean;

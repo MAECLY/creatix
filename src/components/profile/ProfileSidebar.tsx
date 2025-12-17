@@ -11,9 +11,9 @@ import { ComponentType } from 'react';
 interface ProfileSidebarProps {
   user: User;
   displayName: string;
-  displayAvatar: string | null;  // eslint-disable-line @typescript-eslint/no-unused-vars
+  displayAvatar: string | null;
   createdAt: string | null;
-  tier: PremiumTier;  // eslint-disable-line @typescript-eslint/no-unused-vars
+  tier: PremiumTier;
   premiumLoading: boolean;
   historyCount: number;
   onShowHistory: () => void;
@@ -31,9 +31,9 @@ const navItems = [
 export default function ProfileSidebar({
   user,
   displayName,
-  displayAvatar,
+  displayAvatar: _displayAvatar,
   createdAt,
-  tier,
+  tier: _tier,
   premiumLoading,
   historyCount,
   onShowHistory,

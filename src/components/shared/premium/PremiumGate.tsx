@@ -23,7 +23,7 @@ export default function PremiumGate({
   showUpgrade = true,
 }: PremiumGateProps) {
   const { loading, tier, canUseFeature, canCompareChannels } = usePremium();
-  const t = useTranslations('premium');
+  const _t = useTranslations('premium');
 
   if (loading) {
     return (
@@ -269,7 +269,7 @@ export function PremiumBadge({ tier, size = 'sm' }: PremiumBadgeProps) {
 
 // Analysis limit indicator
 export function AnalysisLimitIndicator() {
-  const { remaining, limit, loading, isPremium } = useAnalysisLimit();
+  const { remaining, limit, loading, isPremium: _isPremium } = useAnalysisLimit();
   const t = useTranslations('premium');
 
   if (loading) return null;

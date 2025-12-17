@@ -307,7 +307,7 @@ export async function PUT(request: NextRequest) {
 /**
  * DELETE - Remove secondary email
  */
-export async function DELETE(request: NextRequest) {
+export async function DELETE(_request: NextRequest) {
   try {
     // Get authenticated user
     const supabase = await createBrowserClient();

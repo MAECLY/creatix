@@ -12,7 +12,7 @@ interface ExportButtonsProps {
 
 export default function ExportButtons({ data }: ExportButtonsProps) {
   const t = useTranslations('premium.export');
-  const { canUseFeature, tier, isPremium } = usePremium();
+  const { canUseFeature, tier: _tier, isPremium: _isPremium } = usePremium();
   const [exporting, setExporting] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
 
