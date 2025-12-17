@@ -3,12 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { ChevronDown, Loader2 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
-
-interface ChannelOption {
-  channel_id: string;
-  channel_title: string;
-  channel_thumbnail: string;
-}
+import type { ChannelOption } from '@/types/historical';
 
 interface ChannelSelectorProps {
   channels: ChannelOption[];

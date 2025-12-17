@@ -3,7 +3,6 @@
 import { useState, useCallback } from 'react';
 import type {
   TagsExtractorMode,
-  TagsExtractorState,
   SingleVideoTagsResult,
   ExtendedTagAnalysis,
   TagFrequency,

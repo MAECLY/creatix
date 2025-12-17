@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { SearchHistoryEntry } from '@/hooks/useSearchHistory';
 import { formatNumber } from '@/lib/youtube';
 
@@ -215,9 +216,11 @@ export default function SearchHistoryModal({
                     className="flex-shrink-0"
                   >
                     {entry.channel_thumbnail_url ? (
-                      <img
+                      <Image
                         src={entry.channel_thumbnail_url}
                         alt={entry.channel_title}
+                        width={48}
+                        height={48}
                         className="w-12 h-12 rounded-full object-cover"
                       />
                     ) : (

@@ -14,7 +14,7 @@ export function PatternCard({
   title,
   icon,
   stats,
-  channelAvgViews,
+  channelAvgViews: _channelAvgViews,
 }: PatternCardProps) {
   const t = useTranslations('tools.titleGenerator');
 

@@ -63,18 +63,26 @@ async function getChannelByHandle(handle: string): Promise<string> {
 
   // 1. Check cache first (0 API units)
   try {
-    const { data: cached } = await supabaseAdmin
+    const { data: cached, error: cacheError } = await supabaseAdmin
       .from('channel_handle_cache')
       .select('channel_id')
       .eq('handle', normalizedHandle)
       .single();
 
+    // PGRST116 = not found (actual cache miss), anything else is a real error
+    if (cacheError && cacheError.code !== 'PGRST116') {
+      console.error(`[Cache ERROR] Failed to read cache for @${normalizedHandle}:`, cacheError);
+    }
+
     if (cached?.channel_id) {
       console.log(`[Cache HIT] Handle @${normalizedHandle} → ${cached.channel_id}`);
       return cached.channel_id;
     }
-  } catch {
-    // Cache miss, continue to API call
+
+    console.log(`[Cache MISS] Handle @${normalizedHandle} - no cached entry`);
+  } catch (error) {
+    console.error(`[Cache FAILURE] Unexpected error checking cache for @${normalizedHandle}:`, error);
+    // Continue to API call but log the real error
   }
 
   // 2. Cache miss - call YouTube API (100 units)
@@ -226,8 +234,18 @@ async function getAllVideosFromPlaylist(
 }
 
 /**
+ * Result of saving monthly snapshots
+ */
+interface SnapshotSaveResult {
+  success: boolean;
+  savedCount: number;
+  error?: string;
+}
+
+/**
  * Save monthly snapshots for historical comparison feature
  * Only saves for Pro+ users who have historicalComparison enabled
+ * Returns result status instead of silently failing
  */
 async function saveMonthlySnapshots(
   supabaseAdmin: SupabaseClient,
@@ -235,14 +253,14 @@ async function saveMonthlySnapshots(
   channelInfo: ChannelInfo,
   videos: YouTubeVideo[],
   analytics: AnalyticsData
-): Promise<void> {
+): Promise<SnapshotSaveResult> {
   try {
     // Get the last 12 months from monthlyStats
     const monthlyKeys = Object.keys(analytics.monthlyStats).sort().slice(-12);
 
     if (monthlyKeys.length === 0) {
       console.log('[Monthly Snapshots] No monthly data to save');
-      return;
+      return { success: true, savedCount: 0 };
     }
 
     // Calculate additional metrics per month for VIP features
@@ -308,12 +326,23 @@ async function saveMonthlySnapshots(
 
     if (error) {
       console.error('[Monthly Snapshots] Error saving:', error);
-    } else {
-      console.log(`[Monthly Snapshots] Saved ${snapshots.length} months for channel ${channelInfo.id}`);
+      return {
+        success: false,
+        savedCount: 0,
+        error: `Database error: ${error.message || 'Unknown error'}`
+      };
     }
+
+    console.log(`[Monthly Snapshots] Saved ${snapshots.length} months for channel ${channelInfo.id}`);
+    return { success: true, savedCount: snapshots.length };
   } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     console.error('[Monthly Snapshots] Unexpected error:', error);
-    // Don't fail the main request if snapshot saving fails
+    return {
+      success: false,
+      savedCount: 0,
+      error: `Unexpected error: ${errorMessage}`
+    };
   }
 }
 
@@ -331,12 +360,17 @@ export async function POST(request: NextRequest) {
   // For anonymous users, check IP-based limit (1/day)
   if (!user && clientIP !== 'unknown') {
     try {
-      const { data: usage } = await supabaseAdmin
+      const { data: usage, error: usageError } = await supabaseAdmin
         .from('analysis_usage')
         .select('count')
         .eq('ip_address', clientIP)
         .eq('date', today)
         .single();
+
+      // PGRST116 = not found (no usage record), anything else is a real error
+      if (usageError && usageError.code !== 'PGRST116') {
+        console.error('[Usage Check] Database error for anonymous user:', usageError);
+      }
 
       if (usage && usage.count >= ANONYMOUS_ANALYSIS_LIMIT) {
         return new Response(
@@ -350,8 +384,9 @@ export async function POST(request: NextRequest) {
           }
         );
       }
-    } catch {
-      // No usage record found, user can proceed
+    } catch (error) {
+      console.error('[Usage Check] Unexpected error for anonymous user:', error);
+      // Allow user to proceed on error
     }
   }
 
@@ -359,11 +394,16 @@ export async function POST(request: NextRequest) {
   let userTier: PremiumTier = 'free';
   if (user) {
     try {
-      const { data: userPremium } = await supabaseAdmin
+      const { data: userPremium, error: premiumError } = await supabaseAdmin
         .from('user_premium')
         .select('tier, is_premium, premium_until')
         .eq('user_id', user.id)
         .single();
+
+      // PGRST116 = not found (no premium record), anything else is a real error
+      if (premiumError && premiumError.code !== 'PGRST116') {
+        console.error(`[Premium Lookup] Database error for user ${user.id}:`, premiumError);
+      }
 
       // Check if premium is still valid
       if (userPremium?.is_premium && userPremium?.premium_until) {
@@ -372,8 +412,9 @@ export async function POST(request: NextRequest) {
           userTier = userPremium.tier as PremiumTier;
         }
       }
-    } catch {
-      // No premium record, user is free tier
+    } catch (error) {
+      console.error(`[Premium Lookup] Unexpected error for user ${user.id}:`, error);
+      // Fall back to free tier on error
     }
 
     const dailyLimit = TIER_CONFIG[userTier].features.analysisPerDay;
@@ -381,12 +422,17 @@ export async function POST(request: NextRequest) {
     // Check limit only if not unlimited (-1)
     if (dailyLimit !== -1) {
       try {
-        const { data: usage } = await supabaseAdmin
+        const { data: usage, error: usageError } = await supabaseAdmin
           .from('analysis_usage')
           .select('count')
           .eq('user_id', user.id)
           .eq('date', today)
           .single();
+
+        // PGRST116 = not found (no usage record), anything else is a real error
+        if (usageError && usageError.code !== 'PGRST116') {
+          console.error(`[Usage Check] Database error for user ${user.id}:`, usageError);
+        }
 
         if (usage && usage.count >= dailyLimit) {
           return new Response(
@@ -403,8 +449,9 @@ export async function POST(request: NextRequest) {
             }
           );
         }
-      } catch {
-        // No usage record found, user can proceed
+      } catch (error) {
+        console.error(`[Usage Check] Unexpected error for user ${user.id}:`, error);
+        // Allow user to proceed on error
       }
     }
   }
@@ -484,13 +531,23 @@ export async function POST(request: NextRequest) {
 
         // Save monthly snapshots for Pro+ users (historical comparison feature)
         if (user && TIER_CONFIG[userTier].features.historicalComparison) {
-          await saveMonthlySnapshots(
+          const snapshotResult = await saveMonthlySnapshots(
             supabaseAdmin,
             user.id,
             channelInfo,
             videos,
             analytics
           );
+
+          // Notify user if snapshot saving failed (don't fail the main request)
+          if (!snapshotResult.success) {
+            send({
+              type: 'warning',
+              code: 'SNAPSHOT_SAVE_FAILED',
+              message: 'Historical data could not be saved. Your analysis is complete but historical comparison may be incomplete.',
+              details: snapshotResult.error,
+            });
+          }
         }
 
         // Increment usage counter

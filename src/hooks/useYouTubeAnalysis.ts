@@ -20,12 +20,13 @@ export interface AnalysisState {
   limitReached: boolean;
 }
 
+// Labels are translation keys that get mapped in AnalysisProgress component
 const initialSteps: ProgressStep[] = [
-  { id: 1, label: 'Buscando canal...', status: 'pending' },
-  { id: 2, label: 'Obteniendo informacion del canal...', status: 'pending' },
-  { id: 3, label: 'Cargando lista de videos...', status: 'pending' },
-  { id: 4, label: 'Descargando estadisticas...', status: 'pending' },
-  { id: 5, label: 'Generando analiticas...', status: 'pending' },
+  { id: 1, label: 'searchingChannel', status: 'pending' },
+  { id: 2, label: 'gettingInfo', status: 'pending' },
+  { id: 3, label: 'loadingVideos', status: 'pending' },
+  { id: 4, label: 'downloadingStats', status: 'pending' },
+  { id: 5, label: 'generatingAnalytics', status: 'pending' },
 ];
 
 export function useYouTubeAnalysis() {

@@ -14,13 +14,7 @@ import {
 } from '@/components/historical';
 import { type PremiumTier, getFeaturesForTier } from '@/lib/kofi';
 import { ArrowLeft, BarChart3, Loader2, Calendar, FileDown, TrendingUp } from 'lucide-react';
-import type { MonthlySnapshot } from '@/app/api/historical/route';
-
-interface ChannelOption {
-  channel_id: string;
-  channel_title: string;
-  channel_thumbnail: string;
-}
+import type { MonthlySnapshot, ChannelOption } from '@/types/historical';
 
 interface HistoricalContentProps {
   maxMonths: number;

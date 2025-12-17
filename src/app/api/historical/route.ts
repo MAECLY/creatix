@@ -60,11 +60,20 @@ export async function GET(request: NextRequest) {
     const supabaseAdmin = getSupabaseAdmin();
     let userTier: PremiumTier = 'free';
 
-    const { data: userPremium } = await supabaseAdmin
+    const { data: userPremium, error: premiumError } = await supabaseAdmin
       .from('user_premium')
       .select('tier, is_premium, premium_until')
       .eq('user_id', user.id)
       .single();
+
+    // PGRST116 = not found (no premium record), anything else is a real error
+    if (premiumError && premiumError.code !== 'PGRST116') {
+      console.error(`[Historical API GET] Premium lookup failed for user ${user.id}:`, premiumError);
+      return NextResponse.json(
+        { error: 'database_error', message: 'Unable to verify premium status' },
+        { status: 500 }
+      );
+    }
 
     if (userPremium?.is_premium && userPremium?.premium_until) {
       const premiumUntil = new Date(userPremium.premium_until);
@@ -136,10 +145,9 @@ export async function GET(request: NextRequest) {
 }
 
 /**
- * GET /api/historical/channels
+ * POST /api/historical
  * Get list of channels that have snapshots for the current user
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function POST(_request: NextRequest) {
   try {
     // Check authentication
@@ -157,11 +165,20 @@ export async function POST(_request: NextRequest) {
     const supabaseAdmin = getSupabaseAdmin();
     let userTier: PremiumTier = 'free';
 
-    const { data: userPremium } = await supabaseAdmin
+    const { data: userPremium, error: premiumError } = await supabaseAdmin
       .from('user_premium')
       .select('tier, is_premium, premium_until')
       .eq('user_id', user.id)
       .single();
+
+    // PGRST116 = not found (no premium record), anything else is a real error
+    if (premiumError && premiumError.code !== 'PGRST116') {
+      console.error(`[Historical API POST] Premium lookup failed for user ${user.id}:`, premiumError);
+      return NextResponse.json(
+        { error: 'database_error', message: 'Unable to verify premium status' },
+        { status: 500 }
+      );
+    }
 
     if (userPremium?.is_premium && userPremium?.premium_until) {
       const premiumUntil = new Date(userPremium.premium_until);

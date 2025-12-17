@@ -73,7 +73,7 @@ const TABS: { id: Tab; labelKey: string; icon: React.ReactNode }[] = [
 
 export default function ThumbnailPreviewerContent({
   hasAccess,
-  tier,
+  tier: _tier,
 }: ThumbnailPreviewerContentProps) {
   const t = useTranslations('tools.thumbnailPreviewer');
   const tAbout = useTranslations('toolsAbout');

@@ -177,7 +177,7 @@ interface UploadScheduleCardProps {
   data: UploadScheduleAnalysis;
 }
 
-const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const _DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function UploadScheduleCard({ data }: UploadScheduleCardProps) {
   const t = useTranslations('premium');
@@ -194,7 +194,7 @@ export function UploadScheduleCard({ data }: UploadScheduleCardProps) {
     dayData[0], // Sun
   ];
 
-  const hourData = Object.entries(data.avgViewsByHour)
+  const _hourData = Object.entries(data.avgViewsByHour)
     .map(([hour, avgViews]) => ({
       hour: `${hour}:00`,
       views: Math.round(avgViews),

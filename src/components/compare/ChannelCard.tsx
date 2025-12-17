@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Users, Video, Eye, Calendar, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -67,9 +68,11 @@ export default function ChannelCard({ channel, index, isWinner }: ChannelCardPro
 
       {/* Channel header */}
       <div className="flex items-start gap-4 mb-4">
-        <img
+        <Image
           src={channel.thumbnailUrl}
           alt={channel.title}
+          width={64}
+          height={64}
           className="w-16 h-16 rounded-full border-2 border-zinc-700"
         />
         <div className="flex-1 min-w-0">

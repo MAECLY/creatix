@@ -1,12 +1,13 @@
 'use client';
 
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
-import type { MonthlySnapshot } from '@/app/api/historical/route';
+import type { MonthlySnapshot, NumericSnapshotField } from '@/types/historical';
 
 interface TrendIndicatorProps {
   label: string;
   snapshots: MonthlySnapshot[];
-  field: keyof MonthlySnapshot;
+  /** Only numeric fields are allowed for trend calculations */
+  field: NumericSnapshotField;
   suffix?: string;
 }
 

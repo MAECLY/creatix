@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { SearchHistoryEntry } from '@/hooks/useSearchHistory';
 import { formatNumber } from '@/lib/youtube';
 
@@ -55,9 +56,11 @@ export default function SearchHistoryDropdown({
             >
               {/* Channel Thumbnail */}
               {entry.channel_thumbnail_url ? (
-                <img
+                <Image
                   src={entry.channel_thumbnail_url}
                   alt={entry.channel_title}
+                  width={40}
+                  height={40}
                   className="w-10 h-10 rounded-full object-cover flex-shrink-0"
                 />
               ) : (

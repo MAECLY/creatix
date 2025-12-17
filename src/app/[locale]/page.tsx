@@ -28,7 +28,6 @@ import { X } from 'lucide-react';
 type TabType = 'overview' | 'monthly' | 'yearly' | 'top' | 'all';
 
 export default function Home() {
-  const t = useTranslations();
   const tHome = useTranslations('home');
   const tTabs = useTranslations('tabs');
   const tStats = useTranslations('stats');
