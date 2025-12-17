@@ -15,12 +15,14 @@ import {
   MonetizationCard,
   CompareSidebar,
   ChannelInput,
+  HistoricalModeToggle,
+  MonthPicker,
 } from '@/components/compare';
 import { EnhancedChannelData } from '@/types/compare';
 import { type PremiumTier, hasFeature, getFeaturesForTier } from '@/lib/kofi';
 import { useCompareValidation } from '@/hooks/useCompareValidation';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
-import { Plus, BarChart3, Loader2, ArrowLeft, FileDown, FileText, History, X } from 'lucide-react';
+import { Plus, BarChart3, Loader2, ArrowLeft, FileDown, FileText, History } from 'lucide-react';
 
 interface ChannelInputData {
   id: string;
@@ -57,8 +59,58 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
   const [showResults, setShowResults] = useState(false);
   const [showSidebar, setShowSidebar] = useState(false);
 
+  // Historical mode state (VIP only)
+  const [isHistoricalMode, setIsHistoricalMode] = useState(false);
+  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
+  const [commonMonths, setCommonMonths] = useState<string[]>([]);
+  const [loadingMonths, setLoadingMonths] = useState(false);
+
   const currentTier = tier as PremiumTier;
   const features = getFeaturesForTier(currentTier);
+  const canUseHistoricalMode = hasFeature(currentTier, 'historicalCrossChannel');
+
+  // Fetch common months when historical mode is enabled and we have channel data
+  const fetchCommonMonths = useCallback(async () => {
+    const validChannels = channels.filter(c => c.data?.id);
+    if (validChannels.length < 2 || !isHistoricalMode) {
+      setCommonMonths([]);
+      return;
+    }
+
+    setLoadingMonths(true);
+    try {
+      const channelIds = validChannels.slice(0, 2).map(c => c.data!.id).join(',');
+      const response = await fetch(`/api/historical/compare?channelIds=${channelIds}`);
+
+      if (response.ok) {
+        const data = await response.json();
+        setCommonMonths(data.commonMonths || []);
+      } else {
+        setCommonMonths([]);
+      }
+    } catch (error) {
+      console.error('Error fetching common months:', error);
+      setCommonMonths([]);
+    } finally {
+      setLoadingMonths(false);
+    }
+  }, [channels, isHistoricalMode]);
+
+  // Fetch common months when historical mode changes or channels are updated
+  useEffect(() => {
+    if (isHistoricalMode && showResults) {
+      fetchCommonMonths();
+    }
+  }, [isHistoricalMode, showResults, fetchCommonMonths]);
+
+  // Reset historical state when toggling off
+  const handleHistoricalModeToggle = useCallback((enabled: boolean) => {
+    setIsHistoricalMode(enabled);
+    if (!enabled) {
+      setSelectedMonth(null);
+      setCommonMonths([]);
+    }
+  }, []);
 
   const addChannel = useCallback(() => {
     if (channels.length < maxChannels) {
@@ -417,7 +469,42 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
               exit={{ opacity: 0, y: -20 }}
               className="space-y-8"
             >
-              <h2 className="text-2xl font-bold text-zinc-100">{t('compare.results')}</h2>
+              {/* Results header with historical mode toggle */}
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <h2 className="text-2xl font-bold text-zinc-100">{t('compare.results')}</h2>
+
+                {/* Historical mode toggle (VIP only) */}
+                {canUseHistoricalMode && channelData.length === 2 && (
+                  <div className="flex items-center gap-3">
+                    <HistoricalModeToggle
+                      isHistoricalMode={isHistoricalMode}
+                      onToggle={handleHistoricalModeToggle}
+                      disabled={comparing}
+                    />
+                    {isHistoricalMode && (
+                      <MonthPicker
+                        selectedMonth={selectedMonth}
+                        availableMonths={commonMonths}
+                        onSelect={setSelectedMonth}
+                        loading={loadingMonths}
+                        disabled={comparing}
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Historical mode info banner */}
+              {isHistoricalMode && selectedMonth && (
+                <div className="bg-amber-500/10 rounded-xl p-4 border border-amber-500/20">
+                  <p className="text-amber-300 text-sm">
+                    {t('compare.historicalMode.viewingMonth', { month: selectedMonth })}
+                  </p>
+                  <p className="text-amber-400/70 text-xs mt-1">
+                    {t('compare.historicalMode.dataNote')}
+                  </p>
+                </div>
+              )}
 
               {/* Channel cards */}
               <div

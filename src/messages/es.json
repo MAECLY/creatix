@@ -702,6 +702,15 @@
         "clickToAdd": "Clic para agregar",
         "clickToRemove": "Clic para quitar",
         "alreadyAdded": "Ya agregado"
+      },
+      "historicalMode": {
+        "current": "Actual",
+        "historical": "Histórico",
+        "loadingMonths": "Cargando meses...",
+        "noCommonMonths": "No hay meses en común",
+        "selectMonth": "Seleccionar mes",
+        "viewingMonth": "Viendo: {month}",
+        "dataNote": "Mostrando datos históricos del mes seleccionado"
       }
     },
     "export": {
@@ -1638,6 +1647,86 @@
       },
       "demoTitle": "Vista previa de comparación",
       "demoDescription": "Así se comparan las métricas de dos canales"
+    }
+  },
+  "historical": {
+    "title": "Comparación Histórica Mensual",
+    "subtitle": "Compara estadísticas de tu canal entre diferentes meses",
+    "maxMonths": "Máximo {max} meses a comparar",
+    "learnMore": "Más información",
+    "selectChannel": "Selecciona un canal",
+    "selectChannelPlaceholder": "Elige un canal de tu historial",
+    "loadingChannels": "Cargando canales...",
+    "selectMonths": "Selecciona meses a comparar",
+    "selected": "seleccionados",
+    "selectAtLeast2": "Selecciona al menos 2 meses para comparar",
+    "compare": "Comparar",
+    "comparing": "Comparando...",
+    "minMonthsError": "Selecciona al menos 2 meses para comparar",
+    "noData": "No hay datos históricos para este canal",
+    "noDataHint": "Analiza este canal para empezar a guardar datos mensuales",
+    "noChannels": "No tienes canales con datos históricos",
+    "noChannelsHint": "Analiza canales desde la página principal para empezar a guardar datos",
+    "analyzeFirst": "Analizar un canal",
+    "comparingMonths": "Comparando {count} meses",
+    "trendSummary": "Resumen de Tendencias",
+    "comparisonChart": "Gráfico de Comparación",
+    "metricsTable": "Tabla de Métricas",
+    "month": "Mes",
+    "metrics": {
+      "videos": "Videos",
+      "video_count": "Videos",
+      "totalViews": "Vistas Totales",
+      "total_views": "Vistas Totales",
+      "avgViews": "Vistas Promedio",
+      "avg_views": "Vistas Promedio",
+      "avgDuration": "Duración Promedio",
+      "shorts": "Shorts",
+      "engagement": "Engagement",
+      "engagement_rate": "Engagement",
+      "topVideo": "Top Video"
+    },
+    "vipUpsell": {
+      "title": "Desbloquea Comparación entre Canales",
+      "description": "Compara la evolución histórica de tu canal contra tus competidores mes a mes con el plan VIP.",
+      "cta": "Upgrade a VIP"
+    },
+    "about": {
+      "title": "Comparación Histórica Mensual",
+      "subtitle": "Identifica tendencias de crecimiento comparando el rendimiento de tu canal mes a mes.",
+      "features": {
+        "monthlyComparison": {
+          "title": "Comparación Mensual",
+          "description": "Selecciona hasta 12 meses y compáralos lado a lado para ver tu evolución."
+        },
+        "trendAnalysis": {
+          "title": "Análisis de Tendencias",
+          "description": "Visualiza si estás creciendo o decreciendo en videos, vistas y engagement."
+        },
+        "detailedMetrics": {
+          "title": "Métricas Detalladas",
+          "description": "Accede a estadísticas avanzadas incluyendo Shorts, duración y engagement rate."
+        },
+        "exportData": {
+          "title": "Exportar Datos",
+          "description": "Descarga tus comparaciones en CSV para análisis externo."
+        }
+      },
+      "tierComparison": {
+        "title": "Planes Disponibles",
+        "pro": {
+          "months": "Comparar hasta 3 meses",
+          "metrics": "Métricas básicas",
+          "export": "Exportar a CSV"
+        },
+        "vip": {
+          "months": "Comparar hasta 12 meses",
+          "metrics": "Métricas avanzadas (Shorts, engagement)",
+          "crossChannel": "Comparar 2 canales históricamente",
+          "export": "Exportar a CSV y PDF"
+        }
+      },
+      "cta": "Ver Planes Premium"
     }
   }
 }

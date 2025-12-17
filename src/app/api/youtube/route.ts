@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { createClient as createServerClient } from '@/lib/supabase/server';
 import {
   extractChannelId,
@@ -7,6 +7,7 @@ import {
   generateAnalytics,
   YouTubeVideo,
   ChannelInfo,
+  AnalyticsData,
 } from '@/lib/youtube';
 import { TIER_CONFIG, type PremiumTier } from '@/lib/kofi';
 
@@ -224,6 +225,98 @@ async function getAllVideosFromPlaylist(
   return videos;
 }
 
+/**
+ * Save monthly snapshots for historical comparison feature
+ * Only saves for Pro+ users who have historicalComparison enabled
+ */
+async function saveMonthlySnapshots(
+  supabaseAdmin: SupabaseClient,
+  userId: string,
+  channelInfo: ChannelInfo,
+  videos: YouTubeVideo[],
+  analytics: AnalyticsData
+): Promise<void> {
+  try {
+    // Get the last 12 months from monthlyStats
+    const monthlyKeys = Object.keys(analytics.monthlyStats).sort().slice(-12);
+
+    if (monthlyKeys.length === 0) {
+      console.log('[Monthly Snapshots] No monthly data to save');
+      return;
+    }
+
+    // Calculate additional metrics per month for VIP features
+    const monthlyVideos: Record<string, YouTubeVideo[]> = {};
+    videos.forEach((video) => {
+      const date = new Date(video.publishedAt);
+      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      if (!monthlyVideos[monthKey]) {
+        monthlyVideos[monthKey] = [];
+      }
+      monthlyVideos[monthKey].push(video);
+    });
+
+    // Prepare snapshot records
+    const snapshots = monthlyKeys.map((monthKey) => {
+      const stats = analytics.monthlyStats[monthKey];
+      const monthVids = monthlyVideos[monthKey] || [];
+
+      // Calculate shorts count (videos < 60 seconds)
+      const shortsCount = monthVids.filter(v => v.durationSeconds < 60).length;
+      const longFormCount = monthVids.filter(v => v.durationSeconds >= 60).length;
+
+      // Calculate total likes and comments
+      const totalLikes = monthVids.reduce((sum, v) => sum + v.likeCount, 0);
+      const totalComments = monthVids.reduce((sum, v) => sum + v.commentCount, 0);
+
+      // Calculate engagement rate: (likes + comments) / views * 100
+      const engagementRate = stats.totalViews > 0
+        ? ((totalLikes + totalComments) / stats.totalViews) * 100
+        : 0;
+
+      // Get top video views for the month
+      const topVideoViews = monthVids.length > 0
+        ? Math.max(...monthVids.map(v => v.viewCount))
+        : 0;
+
+      return {
+        user_id: userId,
+        channel_id: channelInfo.id,
+        channel_title: channelInfo.title,
+        channel_thumbnail: channelInfo.thumbnailUrl,
+        month_key: monthKey,
+        video_count: stats.count,
+        total_views: stats.totalViews,
+        avg_views: Math.round(stats.avgViews),
+        total_duration: stats.totalDuration,
+        avg_duration: Math.round(stats.avgDuration),
+        shorts_count: shortsCount,
+        long_form_count: longFormCount,
+        total_likes: totalLikes,
+        total_comments: totalComments,
+        engagement_rate: Math.round(engagementRate * 100) / 100, // 2 decimal places
+        top_video_views: topVideoViews,
+      };
+    });
+
+    // Upsert all snapshots (update if exists, insert if new)
+    const { error } = await supabaseAdmin
+      .from('monthly_snapshots')
+      .upsert(snapshots, {
+        onConflict: 'user_id,channel_id,month_key',
+      });
+
+    if (error) {
+      console.error('[Monthly Snapshots] Error saving:', error);
+    } else {
+      console.log(`[Monthly Snapshots] Saved ${snapshots.length} months for channel ${channelInfo.id}`);
+    }
+  } catch (error) {
+    console.error('[Monthly Snapshots] Unexpected error:', error);
+    // Don't fail the main request if snapshot saving fails
+  }
+}
+
 export async function POST(request: NextRequest) {
   // Get client IP for anonymous tracking
   const clientIP = getClientIP(request);
@@ -388,6 +481,17 @@ export async function POST(request: NextRequest) {
         // Step 5: Generate analytics
         send({ type: 'progress', step: 5, message: 'Generando analiticas...', progress: 90 });
         const analytics = generateAnalytics(channelInfo, videos);
+
+        // Save monthly snapshots for Pro+ users (historical comparison feature)
+        if (user && TIER_CONFIG[userTier].features.historicalComparison) {
+          await saveMonthlySnapshots(
+            supabaseAdmin,
+            user.id,
+            channelInfo,
+            videos,
+            analytics
+          );
+        }
 
         // Increment usage counter
         const adminClient = getSupabaseAdmin();
