@@ -5,9 +5,9 @@ import { motion } from 'framer-motion';
 
 export default function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-3 group">
-      {/* Icon Container */}
-      <div className="relative w-11 h-11">
+    <Link href="/" className="flex items-center gap-2 sm:gap-3 group">
+      {/* Icon Container - Responsive sizes */}
+      <div className="relative w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11">
         {/* Animated glow ring */}
         <motion.div
           className="absolute inset-0 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500"
@@ -23,9 +23,9 @@ export default function Logo() {
           style={{ filter: 'blur(8px)' }}
         />
 
-        {/* Orbiting particles */}
+        {/* Orbiting particles - Hidden on small screens for performance */}
         <motion.div
-          className="absolute w-2 h-2 bg-cyan-400 rounded-full"
+          className="absolute w-2 h-2 bg-cyan-400 rounded-full hidden sm:block"
           animate={{
             x: [0, 20, 0, -20, 0],
             y: [-20, 0, 20, 0, -20],
@@ -41,7 +41,7 @@ export default function Logo() {
         />
 
         <motion.div
-          className="absolute w-1.5 h-1.5 bg-purple-400 rounded-full"
+          className="absolute w-1.5 h-1.5 bg-purple-400 rounded-full hidden sm:block"
           animate={{
             x: [0, -15, 0, 15, 0],
             y: [15, 0, -15, 0, 15],
@@ -57,18 +57,18 @@ export default function Logo() {
 
         {/* Main icon */}
         <motion.div
-          className="relative w-full h-full bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-cyan-500/25"
+          className="relative w-full h-full bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg shadow-cyan-500/25"
           whileHover={{ scale: 1.1, rotate: 5 }}
           transition={{ type: "spring", stiffness: 400, damping: 10 }}
         >
           {/* Inner glow */}
-          <div className="absolute inset-0.5 bg-gradient-to-br from-white/20 to-transparent rounded-[10px]" />
+          <div className="absolute inset-0.5 bg-gradient-to-br from-white/20 to-transparent rounded-[6px] sm:rounded-[10px]" />
 
           {/* SVG Icon - Play button with chart */}
           <svg
             viewBox="0 0 32 32"
             fill="none"
-            className="w-7 h-7 relative z-10"
+            className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 relative z-10"
           >
             {/* Play button circle */}
             <circle
@@ -115,11 +115,12 @@ export default function Logo() {
         </motion.div>
       </div>
 
-      {/* Text with shimmer effect */}
+      {/* Text with shimmer effect - Responsive text sizes */}
       <div className="flex flex-col">
         <div className="relative overflow-hidden">
-          <span className="text-lg font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 bg-clip-text text-transparent leading-tight">
-            YouTube Analytics
+          <span className="text-sm sm:text-base md:text-lg font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 bg-clip-text text-transparent leading-tight">
+            <span className="sm:hidden">YT Analytics</span>
+            <span className="hidden sm:inline">YouTube Analytics</span>
           </span>
           {/* Shimmer overlay */}
           <motion.div
@@ -133,7 +134,7 @@ export default function Logo() {
             }}
           />
         </div>
-        <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-[0.2em] group-hover:text-cyan-400 transition-colors">
+        <span className="text-[8px] sm:text-[9px] md:text-[10px] font-semibold text-zinc-400 uppercase tracking-[0.15em] sm:tracking-[0.2em] group-hover:text-cyan-400 transition-colors">
           Profile
         </span>
       </div>
