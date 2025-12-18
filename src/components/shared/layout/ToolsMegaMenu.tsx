@@ -209,7 +209,7 @@ export default function ToolsMegaMenu() {
         <nav
           role="menu"
           aria-label="Tools navigation"
-          className="absolute left-0 mt-2 w-[360px] md:w-[580px] bg-zinc-800 border border-zinc-700 rounded-xl shadow-xl shadow-black/20 overflow-hidden z-50"
+          className="absolute left-0 lg:left-0 mt-2 w-[320px] md:w-[360px] lg:w-[580px] bg-zinc-800 border border-zinc-700 rounded-xl shadow-xl shadow-black/20 overflow-hidden z-50 max-h-[80vh] overflow-y-auto"
         >
           {/* Header */}
           <div className="px-4 py-3 border-b border-zinc-700 bg-zinc-800/50">
@@ -218,7 +218,7 @@ export default function ToolsMegaMenu() {
           </div>
 
           {/* Tools Grid */}
-          <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div className="p-3 grid grid-cols-1 lg:grid-cols-2 gap-2">
             {tools.map((tool) => (
               <Link
                 key={tool.id}

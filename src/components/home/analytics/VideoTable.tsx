@@ -78,9 +78,10 @@ export default function VideoTable({ videos }: VideoTableProps) {
 
   return (
     <div className="bg-zinc-800/50 rounded-2xl border border-zinc-700/50 overflow-hidden">
-      <div className="p-4 border-b border-zinc-700/50">
-        <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-          <h3 className="text-lg font-semibold text-zinc-200">
+      {/* Header with search */}
+      <div className="p-3 sm:p-4 border-b border-zinc-700/50">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between">
+          <h3 className="text-base sm:text-lg font-semibold text-zinc-200">
             Todos los Videos ({filteredAndSortedVideos.length})
           </h3>
           <input
@@ -91,12 +92,36 @@ export default function VideoTable({ videos }: VideoTableProps) {
               setSearch(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full sm:w-64 px-4 py-2 bg-zinc-700 border border-zinc-600 rounded-lg text-zinc-200 placeholder-zinc-400 focus:outline-none focus:border-cyan-500"
+            className="w-full sm:w-64 px-3 sm:px-4 py-2 bg-zinc-700 border border-zinc-600 rounded-lg text-sm text-zinc-200 placeholder-zinc-400 focus:outline-none focus:border-cyan-500"
           />
+        </div>
+
+        {/* Mobile Sort Options */}
+        <div className="flex md:hidden flex-wrap gap-2 mt-3">
+          <span className="text-xs text-zinc-400">Ordenar:</span>
+          {[
+            { key: 'publishedAt' as SortKey, label: 'Fecha' },
+            { key: 'viewCount' as SortKey, label: 'Vistas' },
+            { key: 'durationSeconds' as SortKey, label: 'Duración' },
+          ].map((item) => (
+            <button
+              key={item.key}
+              onClick={() => handleSort(item.key)}
+              className={`px-2 py-1 text-xs rounded ${
+                sortKey === item.key
+                  ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
+                  : 'bg-zinc-700 text-zinc-400 border border-zinc-600'
+              }`}
+            >
+              {item.label}
+              {sortKey === item.key && (sortOrder === 'asc' ? ' ↑' : ' ↓')}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Desktop Table View */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="bg-zinc-900/50">
@@ -165,9 +190,44 @@ export default function VideoTable({ videos }: VideoTableProps) {
         </table>
       </div>
 
+      {/* Mobile Card View */}
+      <div className="md:hidden divide-y divide-zinc-700/30">
+        {paginatedVideos.map((video, index) => (
+          <div key={video.id} className="p-3 hover:bg-zinc-700/20 transition-colors">
+            <div className="flex items-start gap-3">
+              <span className="text-xs text-zinc-500 font-medium min-w-[24px]">
+                {(currentPage - 1) * itemsPerPage + index + 1}
+              </span>
+              <div className="flex-1 min-w-0">
+                <a
+                  href={`https://youtube.com/watch?v=${video.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-zinc-200 hover:text-cyan-400 transition-colors line-clamp-2 font-medium"
+                >
+                  {video.title}
+                </a>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs">
+                  <span className="text-cyan-400 font-medium">
+                    {formatNumber(video.viewCount)} vistas
+                  </span>
+                  <span className="text-zinc-400">
+                    {formatDuration(video.durationSeconds)}
+                  </span>
+                  <span className="text-zinc-500">
+                    {format(new Date(video.publishedAt), 'dd MMM yyyy', { locale: es })}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="p-4 border-t border-zinc-700/50 flex items-center justify-between">
-          <p className="text-sm text-zinc-400">
+        <div className="p-3 sm:p-4 border-t border-zinc-700/50 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-zinc-400 text-center sm:text-left">
             Mostrando {(currentPage - 1) * itemsPerPage + 1} -{' '}
             {Math.min(currentPage * itemsPerPage, filteredAndSortedVideos.length)} de{' '}
             {filteredAndSortedVideos.length}
@@ -176,17 +236,17 @@ export default function VideoTable({ videos }: VideoTableProps) {
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="px-3 py-1 bg-zinc-700 rounded text-sm text-zinc-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-zinc-600"
+              className="px-3 py-1.5 bg-zinc-700 rounded text-xs sm:text-sm text-zinc-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-zinc-600 transition-colors"
             >
               Anterior
             </button>
-            <span className="px-3 py-1 text-sm text-zinc-400">
+            <span className="px-3 py-1.5 text-xs sm:text-sm text-zinc-400">
               {currentPage} / {totalPages}
             </span>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="px-3 py-1 bg-zinc-700 rounded text-sm text-zinc-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-zinc-600"
+              className="px-3 py-1.5 bg-zinc-700 rounded text-xs sm:text-sm text-zinc-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-zinc-600 transition-colors"
             >
               Siguiente
             </button>
