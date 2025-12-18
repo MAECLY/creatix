@@ -272,6 +272,8 @@
       "titleGenerator": "Generador de Títulos",
       "tagsExtractor": "Extractor de Tags",
       "revenueCalculator": "Calculadora de Ingresos Pro",
+      "advertisingAnalyzer": "Analizador de Publicidad",
+      "adInvestmentOptimizer": "Optimizador de Inversión",
       "shortsBreakdown": "Análisis Shorts vs Largos",
       "uploadSchedule": "Horario de Subidas",
       "engagementScore": "Puntuación de Engagement",
@@ -804,7 +806,9 @@
       "historicalTracking": "Seguimiento histórico",
       "channelHealthScore": "Score de salud del canal",
       "growthPrediction": "Predicción de crecimiento",
-      "monetization": "Inteligencia de monetización"
+      "monetization": "Inteligencia de monetización",
+      "advertisingAnalysis": "Análisis de publicidad",
+      "adInvestmentOptimizer": "Optimizador de inversión publicitaria"
     },
     "faq": {
       "title": "Preguntas Frecuentes",
@@ -832,7 +836,9 @@
       "thumbnailPreviewer": "Thumbnail Previewer",
       "trendingThumbnails": "Thumbnails Trending",
       "revenueCalculator": "Calculadora de Ingresos Pro",
-      "noAds": "Sin anuncios"
+      "noAds": "Sin anuncios",
+      "advertisingAnalyzer": "Analizador de Publicidad",
+      "adInvestmentOptimizer": "Optimizador de Inversión"
     },
     "thumbnailPreviewer": {
       "title": "Thumbnail Previewer",
@@ -1342,6 +1348,193 @@
     "channelCompare": {
       "title": "Comparar Canales",
       "description": "Compara estadísticas entre múltiples canales de YouTube lado a lado"
+    },
+    "advertisingAnalyzer": {
+      "title": "Analizador de Publicidad",
+      "description": "Analiza si deberías invertir en publicidad y detecta el uso de ads en cualquier canal",
+      "backToTools": "Volver a Herramientas",
+      "inputPlaceholder": "https://youtube.com/@canal o youtube.com/channel/UC...",
+      "analyze": "Analizar",
+      "analyzing": "Analizando...",
+      "reset": "Reiniciar",
+      "subscribers": "suscriptores",
+      "videos": "videos",
+      "currentTier": "Plan actual",
+      "tabs": {
+        "shouldAdvertise": "¿Debería Anunciar?",
+        "adDetection": "Detección de Ads",
+        "investment": "Optimizador de Inversión"
+      },
+      "emptyState": {
+        "title": "Ingresa una URL de canal",
+        "description": "Analiza cualquier canal de YouTube para obtener recomendaciones de publicidad, detectar uso de ads y optimizar tu inversión"
+      },
+      "premiumRequired": {
+        "title": "Requiere Plan PRO",
+        "description": "El Analizador de Publicidad está disponible para el plan Pro o superior. ¡Mejora para desbloquear insights basados en datos!",
+        "cta": "Mejorar a Pro"
+      },
+      "shouldAdvertise": {
+        "recommendation": {
+          "yes": "SÍ - Deberías Anunciar",
+          "no": "NO - Enfócate en Crecimiento Orgánico",
+          "conditional": "CONDICIONAL - Considera Ads Estratégicos"
+        },
+        "confidence": "Confianza",
+        "channelPhase": "Fase del Canal",
+        "growthVelocity": "Velocidad de Crecimiento",
+        "contentMarketFit": "Ajuste Contenido-Mercado",
+        "vsAverage": "vs promedio de la industria",
+        "phases": {
+          "startup": "Inicio (0-1K subs)",
+          "growth": "Crecimiento (1K-10K subs)",
+          "established": "Establecido (10K-100K subs)",
+          "mature": "Maduro (100K+ subs)"
+        },
+        "phaseDesc": {
+          "startup": "Enfócate en la calidad del contenido, los ads rara vez son rentables en esta etapa",
+          "growth": "Buen momento para ads estratégicos en contenido pilar",
+          "established": "Los ads estratégicos pueden acelerar significativamente el crecimiento",
+          "mature": "Usa ads para lanzamientos, eventos y campañas específicas"
+        },
+        "trends": {
+          "declining": "Declinando",
+          "stable": "Estable",
+          "growing": "Creciendo",
+          "accelerating": "Acelerando"
+        },
+        "fit": {
+          "poor": "Pobre",
+          "average": "Promedio",
+          "good": "Bueno",
+          "excellent": "Excelente"
+        },
+        "reasons": {
+          "reasonStartup": "Tu canal está en fase de inicio - los ads típicamente no generan ROI todavía",
+          "reasonGrowth": "Tu canal está en fase de crecimiento - buen momento para ads estratégicos",
+          "reasonEstablished": "Tu canal está establecido - los ads pueden acelerar significativamente tu crecimiento",
+          "reasonStagnant": "Tu crecimiento se ha estancado - los ads podrían ayudar a romper la barrera",
+          "reasonAccelerating": "Tu canal ya está acelerando - el crecimiento orgánico está funcionando bien",
+          "reasonExcellentFit": "Tu ajuste contenido-mercado es excelente - los ads probablemente tendrán buen ROI",
+          "reasonGoodFit": "Tu ajuste contenido-mercado es bueno - los ads podrían funcionar bien",
+          "reasonPoorFit": "Tu ajuste contenido-mercado necesita mejorar antes de invertir en ads",
+          "reasonViralCandidates": "Tienes videos con potencial viral que podrían beneficiarse de promoción"
+        },
+        "suggestions": "Sugerencias",
+        "suggestionTypes": {
+          "focusOrganic": "Enfócate en Crecimiento Orgánico",
+          "focusOrganicDesc": "En tu etapa, mejorar la calidad del contenido dará mejores resultados que los ads pagados",
+          "awarenessCampaign": "Campaña de Awareness",
+          "awarenessCampaignDesc": "Ejecuta una pequeña campaña de awareness para alcanzar nuevas audiencias",
+          "boostVideo": "Promociona Este Video",
+          "boostVideoDesc": "Este video tiene alto engagement y podría beneficiarse de promoción",
+          "improveContent": "Mejora el Contenido Primero",
+          "improveContentDesc": "Enfócate en mejorar el engagement antes de invertir en ads"
+        },
+        "priority": {
+          "high": "Alta Prioridad",
+          "medium": "Prioridad Media",
+          "low": "Baja Prioridad"
+        },
+        "estimatedBudget": "Presupuesto sugerido",
+        "estimatedROI": "ROI Estimado (por $100)",
+        "costPerSubscriber": "Costo por Suscriptor",
+        "expectedNewSubs": "Nuevos Suscriptores Esperados",
+        "per100Budget": "por $100 de presupuesto",
+        "breakEven": "Punto de Equilibrio",
+        "days": "días"
+      },
+      "adDetection": {
+        "adProbability": "Probabilidad de Uso de Ads",
+        "probability": {
+          "high": "ALTA",
+          "medium": "MEDIA",
+          "low": "BAJA"
+        },
+        "confidence": "Confianza",
+        "pattern": {
+          "organic": "Patrón de Crecimiento Orgánico",
+          "mixed": "Patrón Mixto",
+          "promoted": "Patrón de Contenido Promocionado"
+        },
+        "indicatorsDetected": "indicadores detectados",
+        "suspiciousVideos": "videos sospechosos",
+        "indicators": "Indicadores de Detección",
+        "indicatorTypes": {
+          "view_spike": "Picos de Vistas",
+          "low_engagement": "Bajo Engagement",
+          "atypical_ratio": "Ratio Vista-Sub Atípico",
+          "growth_pattern": "Patrón de Crecimiento No Orgánico",
+          "retention_estimate": "Retención Estimada"
+        },
+        "indicatorDesc": {
+          "viewSpikeDetected": "Algunos videos tienen vistas inusualmente altas comparado con el promedio",
+          "viewSpikeNormal": "No se detectaron picos de vistas inusuales",
+          "lowEngagementDetected": "Algunos videos con muchas vistas tienen muy bajo engagement",
+          "lowEngagementNormal": "El engagement es consistente con las vistas",
+          "atypicalRatioDetected": "Las vistas por suscriptor son inusualmente altas",
+          "atypicalRatioNormal": "El ratio vista-suscriptor es normal",
+          "growthPatternDetected": "El crecimiento muestra saltos repentinos típicos de contenido promocionado",
+          "growthPatternNormal": "El patrón de crecimiento parece orgánico",
+          "retentionLow": "El ratio de likes sugiere potencialmente baja retención",
+          "retentionNormal": "El engagement sugiere retención saludable"
+        },
+        "weight": "Peso",
+        "suspiciousVideosList": "Videos con Indicadores de Promoción",
+        "videoReasons": {
+          "extremeViewSpike": "Pico extremo de vistas",
+          "veryLowEngagement": "Engagement muy bajo",
+          "lowLikeRatio": "Ratio de likes bajo"
+        },
+        "vsAverage": "vs promedio",
+        "views": "Vistas",
+        "avgViews": "Promedio del Canal",
+        "engagement": "Engagement",
+        "competitorAnalysis": "Análisis de Competidores",
+        "competitorDesc": "Analiza un canal de la competencia para comparar sus patrones de uso de ads con los tuyos",
+        "competitorPlaceholder": "https://youtube.com/@competidor",
+        "analyzeCompetitor": "Analizar",
+        "analyzing": "Analizando...",
+        "subscribers": "suscriptores",
+        "competitorAnalysisComplete": "Competidor analizado exitosamente. Compara sus patrones arriba."
+      },
+      "investment": {
+        "budgetSelection": "Selecciona Tu Presupuesto",
+        "budgetDesc": "Elige cuánto quieres invertir para ver la asignación optimizada",
+        "bestVideos": "Mejores Videos para Promocionar",
+        "videoReasons": {
+          "highEngagement": "Alta tasa de engagement",
+          "goodEngagement": "Buena tasa de engagement",
+          "aboveAvgViews": "Vistas sobre el promedio",
+          "recentVideo": "Subida reciente",
+          "fairlyRecent": "Bastante reciente",
+          "highLikeRatio": "Fuerte ratio de likes"
+        },
+        "potentialScore": "Puntuación de Potencial",
+        "currentViews": "Vistas Actuales",
+        "engagement": "Engagement",
+        "suggestedBudget": "Presupuesto Sugerido",
+        "expectedROI": "ROI Esperado",
+        "budgetAllocation": "Asignación de Presupuesto Recomendada",
+        "roiProjections": "Proyecciones de ROI por Presupuesto",
+        "budget": "Presupuesto",
+        "expectedViews": "Vistas Esperadas",
+        "expectedSubs": "Subs Esperados",
+        "costPerView": "Costo/Vista",
+        "costPerSub": "Costo/Sub",
+        "breakEven": "Equilibrio",
+        "days": "días",
+        "selected": "Seleccionado",
+        "recommendations": "Recomendaciones",
+        "recMessages": {
+          "noGoodCandidates": "Ningún video cumple actualmente los criterios para promoción efectiva. Enfócate primero en crear contenido atractivo.",
+          "strongCandidate": "¡Tienes videos candidatos fuertes! Considera empezar con tu video de mayor puntuación.",
+          "lowBudgetWarning": "Con un presupuesto pequeño, enfócate en un solo video para máximo impacto.",
+          "considerSplitting": "Considera dividir tu presupuesto entre múltiples videos para mayor alcance.",
+          "buildAudienceFirst": "Con menos de 1K suscriptores, el crecimiento orgánico a menudo da mejor ROI que los ads.",
+          "promoteRecent": "Promocionar videos recientes típicamente da mejores resultados que el contenido antiguo."
+        }
+      }
     }
   },
   "partners": {
@@ -1647,6 +1840,29 @@
       },
       "demoTitle": "Vista previa de comparación",
       "demoDescription": "Así se comparan las métricas de dos canales"
+    },
+    "advertisingAnalyzer": {
+      "title": "Analizador de Publicidad",
+      "subtitle": "Optimiza tu estrategia publicitaria",
+      "description": "Analiza si deberías invertir en publicidad, detecta si otros canales usan promoción pagada y optimiza tu inversión publicitaria",
+      "typeAnimationPhrases": "¿debería anunciar?|detección de ads|optimizar ROI|análisis competitivo",
+      "whatIs": "Una herramienta integral de análisis publicitario que te ayuda a tomar decisiones informadas sobre si deberías invertir en publicidad para tu canal, detecta patrones de promoción pagada en otros canales, y te da recomendaciones personalizadas de inversión basadas en tus métricas.",
+      "steps": {
+        "step1": { "title": "Analiza tu canal", "description": "Ingresa la URL de tu canal de YouTube" },
+        "step2": { "title": "Revisa recomendación", "description": "Ve si deberías invertir en ads" },
+        "step3": { "title": "Detecta competencia", "description": "Analiza si otros usan promoción" },
+        "step4": { "title": "Optimiza inversión", "description": "Obtén plan de inversión ROI" }
+      },
+      "features": {
+        "feature1": { "icon": "chart", "title": "Análisis predictivo", "description": "Recomendación basada en tus métricas" },
+        "feature2": { "icon": "search", "title": "Detección de ads", "description": "Identifica patrones de promoción pagada" },
+        "feature3": { "icon": "trending", "title": "ROI estimado", "description": "Proyecciones de retorno de inversión" },
+        "feature4": { "icon": "compare", "title": "Análisis competitivo", "description": "Compara con otros canales" },
+        "feature5": { "icon": "zap", "title": "Videos a promocionar", "description": "Ranking de mejores candidatos" },
+        "feature6": { "icon": "sparkles", "title": "Plan de inversión", "description": "Distribución óptima del presupuesto" }
+      },
+      "demoTitle": "Análisis de ejemplo",
+      "demoDescription": "Así se ve el análisis de un canal real"
     }
   },
   "historical": {

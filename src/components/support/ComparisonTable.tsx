@@ -189,6 +189,26 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
         vip: TIER_CONFIG.vip.features.monetizationInsights,
       },
     },
+    {
+      key: 'advertisingAnalyzer',
+      values: {
+        free: TIER_CONFIG.free.features.advertisingAnalysis,
+        supporter: TIER_CONFIG.supporter.features.advertisingAnalysis,
+        pro: TIER_CONFIG.pro.features.advertisingAnalysis,
+        vip: TIER_CONFIG.vip.features.advertisingAnalysis,
+      },
+      isHighlight: true,
+    },
+    {
+      key: 'adInvestmentOptimizer',
+      values: {
+        free: TIER_CONFIG.free.features.adInvestmentOptimizer,
+        supporter: TIER_CONFIG.supporter.features.adInvestmentOptimizer,
+        pro: TIER_CONFIG.pro.features.adInvestmentOptimizer,
+        vip: TIER_CONFIG.vip.features.adInvestmentOptimizer,
+      },
+      isHighlight: true,
+    },
   ];
 
   const renderValue = (value: FeatureValue, tier: PremiumTier) => {
@@ -234,6 +254,8 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
       channelHealthScore: t('features.channelHealthScore'),
       growthPrediction: t('features.growthPrediction'),
       monetization: t('features.monetization'),
+      advertisingAnalyzer: t('table.advertisingAnalyzer'),
+      adInvestmentOptimizer: t('table.adInvestmentOptimizer'),
     };
     return labels[key] || key;
   };

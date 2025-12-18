@@ -272,6 +272,8 @@
       "titleGenerator": "Title Generator",
       "tagsExtractor": "Tags Extractor",
       "revenueCalculator": "Revenue Calculator Pro",
+      "advertisingAnalyzer": "Advertising Analyzer",
+      "adInvestmentOptimizer": "Ad Investment Optimizer",
       "shortsBreakdown": "Shorts vs Long Analysis",
       "uploadSchedule": "Upload Schedule",
       "engagementScore": "Engagement Score",
@@ -804,7 +806,9 @@
       "historicalTracking": "Historical growth tracking",
       "channelHealthScore": "Channel health score",
       "growthPrediction": "Growth predictions",
-      "monetization": "Monetization intelligence"
+      "monetization": "Monetization intelligence",
+      "advertisingAnalysis": "Advertising analysis",
+      "adInvestmentOptimizer": "Ad investment optimizer"
     },
     "faq": {
       "title": "Frequently Asked Questions",
@@ -832,6 +836,8 @@
       "thumbnailPreviewer": "Thumbnail Previewer",
       "trendingThumbnails": "Trending Thumbnails",
       "revenueCalculator": "Revenue Calculator Pro",
+      "advertisingAnalyzer": "Advertising Analyzer",
+      "adInvestmentOptimizer": "Ad Investment Optimizer",
       "noAds": "No ads"
     },
     "thumbnailPreviewer": {
@@ -1342,6 +1348,193 @@
     "channelCompare": {
       "title": "Compare Channels",
       "description": "Compare statistics between multiple YouTube channels side by side"
+    },
+    "advertisingAnalyzer": {
+      "title": "Advertising Analyzer",
+      "description": "Analyze if you should invest in advertising and detect ad usage on any channel",
+      "backToTools": "Back to Tools",
+      "inputPlaceholder": "https://youtube.com/@channel or youtube.com/channel/UC...",
+      "analyze": "Analyze",
+      "analyzing": "Analyzing...",
+      "reset": "Reset",
+      "subscribers": "subscribers",
+      "videos": "videos",
+      "currentTier": "Current tier",
+      "tabs": {
+        "shouldAdvertise": "Should I Advertise?",
+        "adDetection": "Ad Detection",
+        "investment": "Investment Optimizer"
+      },
+      "emptyState": {
+        "title": "Enter a channel URL",
+        "description": "Analyze any YouTube channel to get advertising recommendations, detect ad usage, and optimize your investment"
+      },
+      "premiumRequired": {
+        "title": "PRO Feature Required",
+        "description": "The Advertising Analyzer is available for Pro tier and above. Upgrade to unlock data-driven advertising insights!",
+        "cta": "Upgrade to Pro"
+      },
+      "shouldAdvertise": {
+        "recommendation": {
+          "yes": "YES - You Should Advertise",
+          "no": "NO - Focus on Organic Growth",
+          "conditional": "CONDITIONAL - Consider Strategic Ads"
+        },
+        "confidence": "Confidence",
+        "channelPhase": "Channel Phase",
+        "growthVelocity": "Growth Velocity",
+        "contentMarketFit": "Content-Market Fit",
+        "vsAverage": "vs industry average",
+        "phases": {
+          "startup": "Startup (0-1K subs)",
+          "growth": "Growth (1K-10K subs)",
+          "established": "Established (10K-100K subs)",
+          "mature": "Mature (100K+ subs)"
+        },
+        "phaseDesc": {
+          "startup": "Focus on content quality, ads rarely profitable at this stage",
+          "growth": "Good time for strategic ads on pillar content",
+          "established": "Strategic ads can significantly accelerate growth",
+          "mature": "Use ads for launches, events, and specific campaigns"
+        },
+        "trends": {
+          "declining": "Declining",
+          "stable": "Stable",
+          "growing": "Growing",
+          "accelerating": "Accelerating"
+        },
+        "fit": {
+          "poor": "Poor",
+          "average": "Average",
+          "good": "Good",
+          "excellent": "Excellent"
+        },
+        "reasons": {
+          "reasonStartup": "Your channel is in the startup phase - ads typically don't generate ROI yet",
+          "reasonGrowth": "Your channel is in the growth phase - good time for strategic ads",
+          "reasonEstablished": "Your channel is established - ads can accelerate your growth significantly",
+          "reasonStagnant": "Your growth has stagnated - ads could help break through",
+          "reasonAccelerating": "Your channel is already accelerating - organic growth is working well",
+          "reasonExcellentFit": "Your content-market fit is excellent - ads will likely have good ROI",
+          "reasonGoodFit": "Your content-market fit is good - ads could work well",
+          "reasonPoorFit": "Your content-market fit needs improvement before investing in ads",
+          "reasonViralCandidates": "You have videos with viral potential that could benefit from promotion"
+        },
+        "suggestions": "Suggestions",
+        "suggestionTypes": {
+          "focusOrganic": "Focus on Organic Growth",
+          "focusOrganicDesc": "At your stage, improving content quality will yield better results than paid ads",
+          "awarenessCampaign": "Awareness Campaign",
+          "awarenessCampaignDesc": "Run a small awareness campaign to reach new audiences",
+          "boostVideo": "Boost This Video",
+          "boostVideoDesc": "This video has high engagement and could benefit from promotion",
+          "improveContent": "Improve Content First",
+          "improveContentDesc": "Focus on improving engagement before investing in ads"
+        },
+        "priority": {
+          "high": "High Priority",
+          "medium": "Medium Priority",
+          "low": "Low Priority"
+        },
+        "estimatedBudget": "Suggested budget",
+        "estimatedROI": "Estimated ROI (per $100)",
+        "costPerSubscriber": "Cost per Subscriber",
+        "expectedNewSubs": "Expected New Subscribers",
+        "per100Budget": "per $100 budget",
+        "breakEven": "Break-even Time",
+        "days": "days"
+      },
+      "adDetection": {
+        "adProbability": "Ad Usage Probability",
+        "probability": {
+          "high": "HIGH",
+          "medium": "MEDIUM",
+          "low": "LOW"
+        },
+        "confidence": "Confidence",
+        "pattern": {
+          "organic": "Organic Growth Pattern",
+          "mixed": "Mixed Pattern",
+          "promoted": "Promoted Content Pattern"
+        },
+        "indicatorsDetected": "indicators detected",
+        "suspiciousVideos": "suspicious videos",
+        "indicators": "Detection Indicators",
+        "indicatorTypes": {
+          "view_spike": "View Spikes",
+          "low_engagement": "Low Engagement",
+          "atypical_ratio": "Atypical View-to-Sub Ratio",
+          "growth_pattern": "Non-Organic Growth Pattern",
+          "retention_estimate": "Estimated Retention"
+        },
+        "indicatorDesc": {
+          "viewSpikeDetected": "Some videos have unusually high views compared to average",
+          "viewSpikeNormal": "No unusual view spikes detected",
+          "lowEngagementDetected": "Some high-view videos have very low engagement",
+          "lowEngagementNormal": "Engagement is consistent with views",
+          "atypicalRatioDetected": "Views per subscriber is unusually high",
+          "atypicalRatioNormal": "View-to-subscriber ratio is normal",
+          "growthPatternDetected": "Growth shows sudden jumps typical of promoted content",
+          "growthPatternNormal": "Growth pattern appears organic",
+          "retentionLow": "Like ratio suggests potentially low retention",
+          "retentionNormal": "Engagement suggests healthy retention"
+        },
+        "weight": "Weight",
+        "suspiciousVideosList": "Videos with Promotion Indicators",
+        "videoReasons": {
+          "extremeViewSpike": "Extreme view spike",
+          "veryLowEngagement": "Very low engagement",
+          "lowLikeRatio": "Low like ratio"
+        },
+        "vsAverage": "vs average",
+        "views": "Views",
+        "avgViews": "Channel Avg",
+        "engagement": "Engagement",
+        "competitorAnalysis": "Competitor Analysis",
+        "competitorDesc": "Analyze a competitor channel to compare their ad usage patterns with yours",
+        "competitorPlaceholder": "https://youtube.com/@competitor",
+        "analyzeCompetitor": "Analyze",
+        "analyzing": "Analyzing...",
+        "subscribers": "subscribers",
+        "competitorAnalysisComplete": "Competitor analyzed successfully. Compare their patterns above."
+      },
+      "investment": {
+        "budgetSelection": "Select Your Budget",
+        "budgetDesc": "Choose how much you want to invest to see optimized allocation",
+        "bestVideos": "Best Videos to Promote",
+        "videoReasons": {
+          "highEngagement": "High engagement rate",
+          "goodEngagement": "Good engagement rate",
+          "aboveAvgViews": "Above average views",
+          "recentVideo": "Recent upload",
+          "fairlyRecent": "Fairly recent",
+          "highLikeRatio": "Strong like ratio"
+        },
+        "potentialScore": "Potential Score",
+        "currentViews": "Current Views",
+        "engagement": "Engagement",
+        "suggestedBudget": "Suggested Budget",
+        "expectedROI": "Expected ROI",
+        "budgetAllocation": "Recommended Budget Allocation",
+        "roiProjections": "ROI Projections by Budget",
+        "budget": "Budget",
+        "expectedViews": "Expected Views",
+        "expectedSubs": "Expected Subs",
+        "costPerView": "Cost/View",
+        "costPerSub": "Cost/Sub",
+        "breakEven": "Break-even",
+        "days": "days",
+        "selected": "Selected",
+        "recommendations": "Recommendations",
+        "recMessages": {
+          "noGoodCandidates": "No videos currently meet the criteria for effective promotion. Focus on creating engaging content first.",
+          "strongCandidate": "You have strong candidate videos! Consider starting with your highest-scoring video.",
+          "lowBudgetWarning": "With a small budget, focus on just one video for maximum impact.",
+          "considerSplitting": "Consider splitting your budget across multiple videos for broader reach.",
+          "buildAudienceFirst": "At under 1K subscribers, organic growth often yields better ROI than ads.",
+          "promoteRecent": "Promoting recent videos typically yields better results than older content."
+        }
+      }
     }
   },
   "partners": {
@@ -1647,6 +1840,29 @@
       },
       "demoTitle": "Comparison preview",
       "demoDescription": "This is how two channel metrics compare"
+    },
+    "advertisingAnalyzer": {
+      "title": "Advertising Analyzer",
+      "subtitle": "Make data-driven advertising decisions",
+      "description": "Analyze if you should invest in YouTube advertising and detect competitor ad usage",
+      "typeAnimationPhrases": "should I advertise?|detect ad usage|optimize ROI|boost videos",
+      "whatIs": "An intelligent analyzer that evaluates your channel's readiness for paid advertising, detects if competitors use ads, and helps you optimize your ad investment for maximum ROI.",
+      "steps": {
+        "step1": { "title": "Enter channel URL", "description": "Your channel or competitor" },
+        "step2": { "title": "Get recommendation", "description": "Should you advertise?" },
+        "step3": { "title": "Detect ad usage", "description": "Identify promoted content" },
+        "step4": { "title": "Optimize investment", "description": "Best videos to promote" }
+      },
+      "features": {
+        "feature1": { "icon": "check", "title": "Smart recommendations", "description": "Data-driven ad decisions" },
+        "feature2": { "icon": "search", "title": "Ad detection", "description": "Identify promoted videos" },
+        "feature3": { "icon": "dollar", "title": "ROI projections", "description": "Estimated returns" },
+        "feature4": { "icon": "chart", "title": "Growth analysis", "description": "Channel phase insights" },
+        "feature5": { "icon": "users", "title": "Competitor analysis", "description": "Compare ad strategies" },
+        "feature6": { "icon": "zap", "title": "Video selection", "description": "Best content to promote" }
+      },
+      "demoTitle": "See it in action",
+      "demoDescription": "Get advertising recommendations based on real channel data"
     }
   },
   "historical": {

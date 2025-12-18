@@ -215,6 +215,25 @@ export default function PremiumContent() {
                 <span className={features.monetizationInsights ? 'text-purple-300' : 'text-zinc-500'}>{t('premiumFeatures.revenueCalculator')}</span>
                 {!features.monetizationInsights && <span className="ml-auto text-xs text-purple-500">{t('premiumFeatures.vipOnly')}</span>}
               </div>
+
+              {/* Advertising Analyzer */}
+              <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.advertisingAnalysis ? 'bg-blue-500/10 border border-blue-500/20' : 'bg-zinc-700/30'}`}>
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.advertisingAnalysis ? 'text-blue-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+                </svg>
+                <span className={features.advertisingAnalysis ? 'text-blue-300' : 'text-zinc-500'}>{t('premiumFeatures.advertisingAnalyzer')}</span>
+                {!features.advertisingAnalysis && <span className="ml-auto text-xs text-blue-500">{t('premiumFeatures.proPlus')}</span>}
+              </div>
+
+              {/* Ad Investment Optimizer */}
+              <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.adInvestmentOptimizer ? 'bg-purple-500/10 border border-purple-500/20' : 'bg-zinc-700/30'}`}>
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.adInvestmentOptimizer ? 'text-purple-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span className={features.adInvestmentOptimizer ? 'text-purple-300' : 'text-zinc-500'}>{t('premiumFeatures.adInvestmentOptimizer')}</span>
+                {!features.adInvestmentOptimizer && <span className="ml-auto text-xs text-purple-500">{t('premiumFeatures.vipOnly')}</span>}
+              </div>
             </div>
           </div>
 

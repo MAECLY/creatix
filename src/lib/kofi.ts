@@ -71,6 +71,8 @@ export interface PremiumFeatures {
   tagAnalysis: boolean;
   viralDetection: boolean;
   categoryPerformance: boolean;
+  // Phase 2.5: Advertising Analysis (Pro)
+  advertisingAnalysis: boolean;   // "Should I Advertise?" + "Ad Detection"
   // Phase 3: VIP features
   historicalCrossChannel: boolean; // Historical comparison between 2 channels
   monetizationInsights: boolean;
@@ -78,6 +80,7 @@ export interface PremiumFeatures {
   commentAnalysis: boolean;
   channelHealthScore: boolean;
   growthPrediction: boolean;
+  adInvestmentOptimizer: boolean; // ROI calculator and budget optimization
 }
 
 // Subscription duration (35 days = 30 days + 5 day buffer for payment delays)
@@ -111,6 +114,8 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       tagAnalysis: false,
       viralDetection: false,
       categoryPerformance: false,
+      // Phase 2.5: Advertising Analysis
+      advertisingAnalysis: false,
       // Phase 3: VIP features
       historicalCrossChannel: false,
       monetizationInsights: false,
@@ -118,6 +123,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       commentAnalysis: false,
       channelHealthScore: false,
       growthPrediction: false,
+      adInvestmentOptimizer: false,
     },
   },
   supporter: {
@@ -146,6 +152,8 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       tagAnalysis: false,
       viralDetection: false,
       categoryPerformance: false,
+      // Phase 2.5: Advertising Analysis
+      advertisingAnalysis: false,
       // Phase 3: VIP features
       historicalCrossChannel: false,
       monetizationInsights: false,
@@ -153,6 +161,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       commentAnalysis: false,
       channelHealthScore: false,
       growthPrediction: false,
+      adInvestmentOptimizer: false,
     },
   },
   pro: {
@@ -181,6 +190,8 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       tagAnalysis: true,
       viralDetection: true,
       categoryPerformance: true,
+      // Phase 2.5: Advertising Analysis ⭐
+      advertisingAnalysis: true,   // "Should I Advertise?" + "Ad Detection"
       // Phase 3: VIP features
       historicalCrossChannel: false,
       monetizationInsights: false,
@@ -188,6 +199,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       commentAnalysis: false,
       channelHealthScore: false,
       growthPrediction: false,
+      adInvestmentOptimizer: false,
     },
   },
   vip: {
@@ -216,6 +228,8 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       tagAnalysis: true,
       viralDetection: true,
       categoryPerformance: true,
+      // Phase 2.5: Advertising Analysis
+      advertisingAnalysis: true,    // "Should I Advertise?" + "Ad Detection"
       // Phase 3: VIP features ⭐
       historicalCrossChannel: true, // Can compare 2 channels historically
       monetizationInsights: true,
@@ -223,6 +237,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       commentAnalysis: true,
       channelHealthScore: true,
       growthPrediction: true,
+      adInvestmentOptimizer: true,  // ROI calculator and budget optimization
     },
   },
 };
