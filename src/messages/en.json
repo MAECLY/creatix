@@ -15,7 +15,9 @@
     "logout": "Sign Out",
     "tools": "Tools",
     "viewAllTools": "View all tools",
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "menu": "Menu",
+    "home": "Home"
   },
   "home": {
     "title": "Analyze any channel",

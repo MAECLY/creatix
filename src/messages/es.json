@@ -15,7 +15,9 @@
     "logout": "Cerrar Sesión",
     "tools": "Herramientas",
     "viewAllTools": "Ver todas las herramientas",
-    "pricing": "Precios"
+    "pricing": "Precios",
+    "menu": "Menú",
+    "home": "Inicio"
   },
   "home": {
     "title": "Analiza cualquier canal",
