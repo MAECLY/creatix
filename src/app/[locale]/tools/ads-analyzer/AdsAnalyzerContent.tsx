@@ -1,0 +1,280 @@
+'use client';
+
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { useAdsAnalyzer } from '@/hooks/useAdsAnalyzer';
+import {
+  ROIEstimatorTab,
+  VideoSelectorTab,
+  AdsDetectorTab,
+  BudgetPlannerTab,
+} from '@/components/tools/ads-analyzer';
+import type { PremiumTier } from '@/lib/kofi';
+import type { AdsAnalyzerTab as TabType } from '@/types/ads-analyzer';
+
+interface AdsAnalyzerContentProps {
+  hasAccess: boolean;
+  tier: PremiumTier;
+}
+
+const TABS: { id: TabType; labelKey: string; icon: React.ReactNode }[] = [
+  {
+    id: 'roi',
+    labelKey: 'tabs.roi',
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'selector',
+    labelKey: 'tabs.selector',
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'detector',
+    labelKey: 'tabs.detector',
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'planner',
+    labelKey: 'tabs.planner',
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+    ),
+  },
+];
+
+export default function AdsAnalyzerContent({
+  hasAccess,
+  tier,
+}: AdsAnalyzerContentProps) {
+  const t = useTranslations('tools.adsAnalyzer');
+  const tAbout = useTranslations('toolsAbout');
+
+  const {
+    activeTab,
+    setActiveTab,
+    loading,
+    error,
+    reset,
+    // ROI Estimator
+    roiInput,
+    roiResult,
+    updateROIInput,
+    calculateROI,
+    // Video Selector
+    videoSelectorResult,
+    analyzeChannelForPromotion,
+    // Ads Detector
+    adsDetectorResult,
+    detectPaidPromotion,
+    // Budget Planner
+    budgetInput,
+    budgetResult,
+    updateBudgetInput,
+    calculateBudget,
+  } = useAdsAnalyzer();
+
+  // Premium gate
+  if (!hasAccess) {
+    return (
+      <div className="container mx-auto px-4 py-8 max-w-4xl">
+        <Link
+          href="/tools"
+          className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
+        >
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+          {t('backToTools')}
+        </Link>
+
+        <div className="text-center py-16">
+          <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
+            <svg
+              className="w-10 h-10 text-zinc-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+              />
+            </svg>
+          </div>
+          <h2 className="text-2xl font-bold text-white mb-4">
+            {t('premiumRequired.title')}
+          </h2>
+          <p className="text-zinc-400 mb-8 max-w-md mx-auto">
+            {t('premiumRequired.description')}
+          </p>
+          <Link
+            href="/support"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-medium rounded-lg transition-all"
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
+              />
+            </svg>
+            {t('premiumRequired.cta')}
+          </Link>
+          <p className="text-zinc-500 text-sm mt-4">
+            {t('currentTier')}: <span className="text-zinc-400 capitalize">{tier}</span>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8 max-w-6xl">
+      {/* Back Link */}
+      <Link
+        href="/tools"
+        className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
+      >
+        <svg
+          className="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M15 19l-7-7 7-7"
+          />
+        </svg>
+        {t('backToTools')}
+      </Link>
+
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-center gap-3 mb-4">
+          <h1 className="text-3xl md:text-4xl font-bold text-white">
+            {t('title')}
+          </h1>
+          <span className="px-2 py-1 bg-gradient-to-r from-purple-600/20 to-pink-600/20 border border-purple-500/30 rounded text-xs font-medium text-purple-400">
+            PRO
+          </span>
+        </div>
+        <p className="text-zinc-400 text-lg">{t('description')}</p>
+        <Link
+          href="/tools/ads-analyzer/about"
+          className="inline-flex items-center gap-1 mt-2 text-sm text-zinc-500 hover:text-cyan-400 transition-colors"
+        >
+          {tAbout('learnMore')}
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </Link>
+      </div>
+
+      {/* Tabs */}
+      <div className="mb-8">
+        <div className="flex flex-wrap gap-2 p-1 bg-zinc-900/50 rounded-xl border border-zinc-800">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
+                activeTab === tab.id
+                  ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/20'
+                  : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
+              }`}
+            >
+              {tab.icon}
+              <span className="hidden sm:inline">{t(tab.labelKey)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Error Display */}
+      {error && (
+        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400">
+          {error}
+        </div>
+      )}
+
+      {/* Tab Content */}
+      <div className="bg-zinc-900/50 rounded-xl border border-zinc-800 p-6">
+        {activeTab === 'roi' && (
+          <ROIEstimatorTab
+            input={roiInput}
+            result={roiResult}
+            onInputChange={updateROIInput}
+            onCalculate={calculateROI}
+          />
+        )}
+
+        {activeTab === 'selector' && (
+          <VideoSelectorTab
+            result={videoSelectorResult}
+            loading={loading}
+            onAnalyze={analyzeChannelForPromotion}
+            onReset={reset}
+          />
+        )}
+
+        {activeTab === 'detector' && (
+          <AdsDetectorTab
+            result={adsDetectorResult}
+            loading={loading}
+            onDetect={detectPaidPromotion}
+            onReset={reset}
+          />
+        )}
+
+        {activeTab === 'planner' && (
+          <BudgetPlannerTab
+            input={budgetInput}
+            result={budgetResult}
+            onInputChange={updateBudgetInput}
+            onCalculate={calculateBudget}
+          />
+        )}
+      </div>
+
+      {/* Disclaimer */}
+      <p className="text-zinc-600 text-xs mt-4 text-center">
+        {t('disclaimer')}
+      </p>
+    </div>
+  );
+}

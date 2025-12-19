@@ -15,7 +15,10 @@
     "logout": "Cerrar Sesión",
     "tools": "Herramientas",
     "viewAllTools": "Ver todas las herramientas",
-    "pricing": "Precios"
+    "pricing": "Precios",
+    "menu": "Menú",
+    "home": "Inicio",
+    "settings": "Configuración"
   },
   "home": {
     "title": "Analiza cualquier canal",
@@ -856,6 +859,16 @@
     "openTool": "Abrir herramienta",
     "comingSoon": "Más herramientas próximamente",
     "comingSoonDesc": "Estamos trabajando en más herramientas para ayudar a los creadores de YouTube.",
+    "categories": {
+      "creation": {
+        "title": "Creación",
+        "description": "Herramientas para crear contenido"
+      },
+      "analytics": {
+        "title": "Analytics",
+        "description": "Analiza y optimiza tu canal"
+      }
+    },
     "thumbnailPreviewer": {
       "title": "Previsualizador de Thumbnails",
       "description": "Previsualiza cómo se verá tu thumbnail en diferentes dispositivos",
@@ -1339,6 +1352,238 @@
         "cta": "Mejorar a VIP"
       }
     },
+    "adsAnalyzer": {
+      "title": "Analizador de Publicidad",
+      "description": "Herramientas de análisis de publicidad para YouTube Ads",
+      "backToTools": "Volver a herramientas",
+      "currentTier": "Nivel actual",
+      "disclaimer": "Las estimaciones se basan en promedios de la industria. Los resultados reales pueden variar según múltiples factores.",
+      "tabs": {
+        "roi": "Estimador ROI",
+        "selector": "Selector de Videos",
+        "detector": "Detector de Ads",
+        "planner": "Planificador"
+      },
+      "roi": {
+        "title": "Estimador de ROI",
+        "subtitle": "Estima el retorno de inversión de tu campaña de YouTube Ads",
+        "budget": "Presupuesto de campaña",
+        "objective": "Objetivo de campaña",
+        "niche": "Nicho de contenido",
+        "region": "Región objetivo",
+        "objectives": {
+          "audienceGrowth": "Crecimiento de audiencia",
+          "videoViews": "Vistas de video",
+          "websiteTraffic": "Tráfico al sitio web"
+        },
+        "regions": {
+          "us": "Estados Unidos",
+          "eu": "Europa",
+          "latam": "Latinoamérica",
+          "asia": "Asia",
+          "global": "Global"
+        },
+        "calculate": "Calcular ROI",
+        "empty": "Configura tu presupuesto y objetivo para calcular el ROI estimado",
+        "results": {
+          "title": "Resultados estimados",
+          "estimatedViews": "Vistas estimadas",
+          "estimatedClicks": "Clicks estimados",
+          "estimatedSubs": "Suscriptores estimados",
+          "estimatedROI": "ROI estimado",
+          "roiNote": "Basado en valor promedio por resultado",
+          "costPer": {
+            "views": "Costo por vista",
+            "subscribers": "Costo por suscriptor",
+            "clicks": "Costo por click"
+          },
+          "recommendations": "Recomendaciones",
+          "benchmarkUsed": "Benchmark utilizado",
+          "niche": "Nicho",
+          "region": "Región",
+          "cpvRange": "Rango CPV",
+          "regionMultiplier": "Multiplicador región"
+        },
+        "disclaimer": "Estas estimaciones se basan en promedios de la industria y pueden variar según la segmentación, calidad del contenido y competencia."
+      },
+      "selector": {
+        "title": "Selector de Videos para Promoción",
+        "subtitle": "Identifica tus mejores videos para invertir en publicidad",
+        "channelUrl": "URL del canal",
+        "placeholder": "https://youtube.com/@canal",
+        "analyze": "Analizar videos",
+        "analyzing": "Analizando...",
+        "videosAnalyzed": "videos analizados",
+        "filter": "Filtrar",
+        "filters": {
+          "all": "Todos",
+          "excellent": "Excelente",
+          "good": "Bueno+"
+        },
+        "videos": "videos",
+        "views": "vistas",
+        "likes": "likes",
+        "noResults": "No hay videos con este filtro",
+        "loadingMessage": "Analizando videos del canal para potencial de promoción...",
+        "insights": {
+          "bestFormat": "Mejor formato",
+          "avgEngagement": "Engagement promedio",
+          "topTopics": "Temas principales",
+          "noTopics": "Sin temas detectados"
+        },
+        "tiers": {
+          "excellent": "Excelente",
+          "good": "Bueno",
+          "moderate": "Moderado",
+          "poor": "Bajo"
+        },
+        "showMore": "Ver detalles",
+        "showLess": "Ocultar detalles",
+        "scoreBreakdown": "Desglose de puntuación",
+        "scores": {
+          "engagementRate": "Engagement",
+          "viewVelocity": "Velocidad de vistas",
+          "topicRelevance": "Relevancia del tema",
+          "thumbnailQuality": "Calidad de miniatura",
+          "contentLength": "Duración del contenido",
+          "recency": "Recencia"
+        },
+        "recommendations": "Por qué promocionar este video",
+        "warnings": "Consideraciones",
+        "empty": {
+          "title": "Encuentra tus mejores videos",
+          "description": "Ingresa la URL de un canal de YouTube para analizar qué videos tienen mayor potencial para promocionar con publicidad."
+        }
+      },
+      "detector": {
+        "title": "Detector de Promoción Pagada",
+        "subtitle": "Analiza si los videos de un canal tienen indicios de publicidad pagada",
+        "channelUrl": "URL del canal",
+        "channelUrlPlaceholder": "Ingresa la URL del canal de YouTube",
+        "placeholder": "https://youtube.com/@canal",
+        "detect": "Detectar promoción",
+        "detecting": "Detectando...",
+        "loadingMessage": "Analizando métricas de videos para indicadores de promoción pagada...",
+        "subscribers": "suscriptores",
+        "videosAnalyzed": "videos analizados",
+        "results": {
+          "title": "Análisis de promoción pagada",
+          "subtitle": "Videos con posibles indicios de inversión publicitaria",
+          "noFlags": "No se detectaron indicios claros de promoción pagada",
+          "videosAnalyzed": "videos analizados"
+        },
+        "assessment": {
+          "title": "Evaluación general",
+          "likely_organic": "Probablemente orgánico",
+          "mixed_signals": "Señales mixtas",
+          "likely_promoted": "Probablemente promocionado"
+        },
+        "metrics": {
+          "avgEngagement": "Engagement promedio",
+          "avgLikeRatio": "Ratio de likes promedio",
+          "avgCommentRatio": "Ratio de comentarios promedio",
+          "avgViews": "Vistas promedio/Video"
+        },
+        "flaggedVideos": "Videos marcados",
+        "noFlaggedVideos": "No se detectaron videos con indicadores de promoción",
+        "confidence": {
+          "high": "Alta confianza",
+          "medium": "Confianza media",
+          "low": "Baja confianza"
+        },
+        "indicators": {
+          "viewSpike": "Pico inusual de vistas",
+          "view_spike": "Pico de vistas",
+          "lowEngagement": "Engagement bajo vs vistas",
+          "low_engagement": "Engagement bajo",
+          "commentRatio": "Ratio de comentarios anormal",
+          "comment_ratio": "Anomalía de comentarios",
+          "likeRatio": "Ratio de likes anormal",
+          "like_ratio": "Anomalía de likes",
+          "growthMismatch": "Desajuste crecimiento/vistas",
+          "growth_mismatch": "Desajuste de crecimiento",
+          "velocity_anomaly": "Anomalía de velocidad"
+        },
+        "indicatorDescriptions": {
+          "view_spike": "Las vistas son {value}x el promedio del canal",
+          "low_engagement": "Ratio de likes bajo comparado con el promedio del canal",
+          "comment_ratio": "Ratio de comentarios muy bajo en relación a las vistas",
+          "like_ratio": "Vistas altas con likes desproporcionadamente bajos",
+          "growth_mismatch": "Crecimiento de suscriptores no coincide con las vistas",
+          "velocity_anomaly": "Velocidad de crecimiento anormalmente alta"
+        },
+        "severity": {
+          "high": "Alto",
+          "medium": "Medio",
+          "low": "Bajo"
+        },
+        "views": "vistas",
+        "likes": "likes",
+        "comments": "comentarios",
+        "more": "más",
+        "showMore": "Ver más detalles",
+        "showLess": "Ocultar detalles",
+        "allIndicators": "Todos los indicadores",
+        "value": "Valor",
+        "expected": "Esperado",
+        "disclaimer": "Esta herramienta utiliza heurísticas y puede dar falsos positivos en videos virales orgánicos. Use como referencia, no como conclusión definitiva.",
+        "empty": {
+          "title": "Detecta patrones de promoción pagada",
+          "description": "Ingresa la URL de un canal para analizar videos en busca de indicadores de promoción en YouTube"
+        }
+      },
+      "planner": {
+        "title": "Planificador de Presupuesto",
+        "subtitle": "Planifica tu inversión en YouTube Ads según tus objetivos",
+        "goalType": "Tipo de objetivo",
+        "targetAmount": "Cantidad objetivo",
+        "niche": "Nicho de contenido",
+        "region": "Región objetivo",
+        "goalTypes": {
+          "views": "Vistas",
+          "subscribers": "Suscriptores",
+          "clicks": "Clicks"
+        },
+        "calculate": "Calcular presupuesto",
+        "empty": "Define tu objetivo y cantidad para calcular el presupuesto recomendado",
+        "results": {
+          "title": "Plan de inversión",
+          "goalSummary": "Tu objetivo",
+          "estimatedBudget": "Presupuesto estimado",
+          "estimatedDuration": "Duración estimada",
+          "days": "días",
+          "dailyBudget": "Presupuesto diario",
+          "perDay": "por día",
+          "recommendedCampaign": "Tipo de campaña recomendado",
+          "strategy": "Estrategia recomendada",
+          "benchmarkUsed": "Benchmark utilizado",
+          "regionMultiplier": "Multiplicador región"
+        }
+      },
+      "niches": {
+        "finance": "Finanzas",
+        "tech": "Tecnología",
+        "gaming": "Gaming",
+        "entertainment": "Entretenimiento",
+        "education": "Educación",
+        "lifestyle": "Estilo de vida",
+        "beauty": "Belleza",
+        "fitness": "Fitness",
+        "food": "Comida",
+        "travel": "Viajes",
+        "music": "Música",
+        "news": "Noticias",
+        "sports": "Deportes",
+        "automotive": "Automotriz",
+        "pets": "Mascotas",
+        "diy": "DIY/Manualidades"
+      },
+      "premiumRequired": {
+        "title": "Función PRO",
+        "description": "El Analizador de Publicidad está disponible exclusivamente para miembros PRO. Mejora tu cuenta para desbloquear análisis completo de ROI, selector de videos y detector de promoción.",
+        "cta": "Mejorar a PRO"
+      }
+    },
     "channelCompare": {
       "title": "Comparar Canales",
       "description": "Compara estadísticas entre múltiples canales de YouTube lado a lado"
@@ -1624,6 +1869,29 @@
       },
       "demoTitle": "Calculadora rápida",
       "demoDescription": "Ajusta las vistas y país para ver estimaciones"
+    },
+    "adsAnalyzer": {
+      "title": "Analizador de Publicidad",
+      "subtitle": "Optimiza tu inversión en YouTube Ads",
+      "description": "Analiza, planifica y optimiza tus campañas de publicidad en YouTube con herramientas basadas en datos",
+      "typeAnimationPhrases": "ROI estimado|mejor video|presupuesto óptimo|detección de ads",
+      "whatIs": "Una suite completa de herramientas para analizar la publicidad en YouTube: estima el ROI de tus campañas, identifica los mejores videos para promocionar, detecta si otros canales usan ads y planifica tu presupuesto.",
+      "steps": {
+        "step1": { "title": "Elige herramienta", "description": "ROI, Selector, Detector o Planner" },
+        "step2": { "title": "Configura parámetros", "description": "Presupuesto, nicho, región" },
+        "step3": { "title": "Analiza resultados", "description": "Métricas detalladas" },
+        "step4": { "title": "Toma decisiones", "description": "Basadas en datos" }
+      },
+      "features": {
+        "feature1": { "icon": "dollar", "title": "Estimador ROI", "description": "Calcula retorno de inversión" },
+        "feature2": { "icon": "video", "title": "Selector de Videos", "description": "Mejores videos para promover" },
+        "feature3": { "icon": "search", "title": "Detector de Ads", "description": "Detecta promoción pagada" },
+        "feature4": { "icon": "chart", "title": "Planificador", "description": "Optimiza tu presupuesto" },
+        "feature5": { "icon": "globe", "title": "Multi-región", "description": "CPV por país y nicho" },
+        "feature6": { "icon": "sparkles", "title": "Benchmarks", "description": "Datos de la industria" }
+      },
+      "demoTitle": "Herramientas de análisis",
+      "demoDescription": "Explora las 4 herramientas disponibles para optimizar tu publicidad"
     },
     "channelCompare": {
       "title": "Comparar Canales",

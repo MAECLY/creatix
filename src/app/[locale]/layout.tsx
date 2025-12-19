@@ -58,7 +58,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const orgJsonLd = generateOrganizationJsonLd();
 
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
