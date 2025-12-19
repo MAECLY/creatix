@@ -12,6 +12,8 @@ interface VideoSelectorTabProps {
   onReset: () => void;
 }
 
+const VIDEOS_PER_PAGE = 6;
+
 export default function VideoSelectorTab({
   result,
   loading,
@@ -21,6 +23,7 @@ export default function VideoSelectorTab({
   const t = useTranslations('tools.adsAnalyzer.selector');
   const [channelUrl, setChannelUrl] = useState('');
   const [filter, setFilter] = useState<'all' | 'excellent' | 'good'>('all');
+  const [currentPage, setCurrentPage] = useState(1);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,6 +38,19 @@ export default function VideoSelectorTab({
     if (filter === 'good') return video.promotionTier === 'excellent' || video.promotionTier === 'good';
     return true;
   }) || [];
+
+  // Pagination
+  const totalPages = Math.ceil(filteredVideos.length / VIDEOS_PER_PAGE);
+  const paginatedVideos = filteredVideos.slice(
+    (currentPage - 1) * VIDEOS_PER_PAGE,
+    currentPage * VIDEOS_PER_PAGE
+  );
+
+  // Reset page when filter changes
+  const handleFilterChange = (newFilter: 'all' | 'excellent' | 'good') => {
+    setFilter(newFilter);
+    setCurrentPage(1);
+  };
 
   return (
     <div className="space-y-6">
@@ -135,7 +151,7 @@ export default function VideoSelectorTab({
               {(['all', 'excellent', 'good'] as const).map((f) => (
                 <button
                   key={f}
-                  onClick={() => setFilter(f)}
+                  onClick={() => handleFilterChange(f)}
                   className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                     filter === f
                       ? 'bg-purple-600 text-white'
@@ -153,10 +169,49 @@ export default function VideoSelectorTab({
 
           {/* Video List */}
           <div className="space-y-4">
-            {filteredVideos.map((video, index) => (
-              <VideoScoreCard key={video.video.id} video={video} rank={index + 1} />
+            {paginatedVideos.map((video, index) => (
+              <VideoScoreCard key={video.video.id} video={video} rank={(currentPage - 1) * VIDEOS_PER_PAGE + index + 1} />
             ))}
           </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-2 pt-4">
+              <button
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="p-2 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <div className="flex items-center gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
+                      currentPage === page
+                        ? 'bg-purple-600 text-white'
+                        : 'bg-zinc-800 text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="p-2 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          )}
 
           {filteredVideos.length === 0 && (
             <div className="text-center py-8">
