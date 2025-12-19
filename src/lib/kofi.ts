@@ -71,6 +71,7 @@ export interface PremiumFeatures {
   tagAnalysis: boolean;
   viralDetection: boolean;
   categoryPerformance: boolean;
+  adsAnalyzer: boolean;           // Ads analyzer tool (ROI, Video Selector, Detector, Budget)
   // Phase 3: VIP features
   historicalCrossChannel: boolean; // Historical comparison between 2 channels
   monetizationInsights: boolean;
@@ -111,6 +112,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       tagAnalysis: false,
       viralDetection: false,
       categoryPerformance: false,
+      adsAnalyzer: false,
       // Phase 3: VIP features
       historicalCrossChannel: false,
       monetizationInsights: false,
@@ -146,6 +148,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       tagAnalysis: false,
       viralDetection: false,
       categoryPerformance: false,
+      adsAnalyzer: false,
       // Phase 3: VIP features
       historicalCrossChannel: false,
       monetizationInsights: false,
@@ -181,6 +184,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       tagAnalysis: true,
       viralDetection: true,
       categoryPerformance: true,
+      adsAnalyzer: true,           // PRO+ feature
       // Phase 3: VIP features
       historicalCrossChannel: false,
       monetizationInsights: false,
@@ -216,6 +220,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       tagAnalysis: true,
       viralDetection: true,
       categoryPerformance: true,
+      adsAnalyzer: true,           // PRO+ feature
       // Phase 3: VIP features ⭐
       historicalCrossChannel: true, // Can compare 2 channels historically
       monetizationInsights: true,
