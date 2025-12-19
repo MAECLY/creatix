@@ -169,6 +169,15 @@ function IndicatorRow({ indicator }: { indicator: AdsIndicator }) {
     }
   };
 
+  // Get translated description with value interpolation
+  const getDescription = () => {
+    try {
+      return t(`indicatorDescriptions.${indicator.type}`, { value: indicator.value.toFixed(2) });
+    } catch {
+      return indicator.description;
+    }
+  };
+
   return (
     <div className="flex items-start gap-3 p-3 bg-zinc-800/50 rounded-lg">
       <span className={`px-2 py-0.5 rounded text-xs font-medium border ${getSeverityBadge(indicator.severity)}`}>
@@ -176,7 +185,7 @@ function IndicatorRow({ indicator }: { indicator: AdsIndicator }) {
       </span>
       <div className="flex-1">
         <p className="text-sm text-white font-medium">{t(`indicators.${indicator.type}`)}</p>
-        <p className="text-xs text-zinc-400 mt-1">{indicator.description}</p>
+        <p className="text-xs text-zinc-400 mt-1">{getDescription()}</p>
         <div className="flex gap-4 mt-2 text-xs">
           <span className="text-zinc-500">
             {t('value')}: <span className="text-zinc-300">{indicator.value.toFixed(2)}</span>

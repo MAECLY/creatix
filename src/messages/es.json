@@ -1393,9 +1393,9 @@
           "estimatedROI": "ROI estimado",
           "roiNote": "Basado en valor promedio por resultado",
           "costPer": {
-            "view": "Costo por vista",
-            "subscriber": "Costo por suscriptor",
-            "click": "Costo por click"
+            "views": "Costo por vista",
+            "subscribers": "Costo por suscriptor",
+            "clicks": "Costo por click"
           },
           "recommendations": "Recomendaciones",
           "benchmarkUsed": "Benchmark utilizado",
@@ -1503,6 +1503,14 @@
           "growthMismatch": "Desajuste crecimiento/vistas",
           "growth_mismatch": "Desajuste de crecimiento",
           "velocity_anomaly": "Anomalía de velocidad"
+        },
+        "indicatorDescriptions": {
+          "view_spike": "Las vistas son {value}x el promedio del canal",
+          "low_engagement": "Ratio de likes bajo comparado con el promedio del canal",
+          "comment_ratio": "Ratio de comentarios muy bajo en relación a las vistas",
+          "like_ratio": "Vistas altas con likes desproporcionadamente bajos",
+          "growth_mismatch": "Crecimiento de suscriptores no coincide con las vistas",
+          "velocity_anomaly": "Velocidad de crecimiento anormalmente alta"
         },
         "severity": {
           "high": "Alto",
