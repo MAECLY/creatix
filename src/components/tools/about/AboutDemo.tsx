@@ -31,6 +31,62 @@ const tierColors: Record<BadgeType, { text: string; bg: string; border: string }
   },
 };
 
+// Demo: Ads Analyzer - Ad Score Cards
+function DemoAdsAnalyzer({ colors }: { colors: typeof tierColors.SUPPORTER }) {
+  const videos = [
+    { title: 'Product Review: Best Headphones 2024', score: 92, indicators: ['disclosure', 'brand', 'affiliate'] },
+    { title: 'My Morning Routine', score: 15, indicators: [] },
+    { title: 'HONEST Review - New iPhone', score: 78, indicators: ['brand', 'review'] },
+  ];
+
+  const getScoreColor = (score: number) => {
+    if (score >= 70) return 'text-red-400';
+    if (score >= 40) return 'text-yellow-400';
+    return 'text-green-400';
+  };
+
+  const getScoreBg = (score: number) => {
+    if (score >= 70) return 'bg-red-500/20';
+    if (score >= 40) return 'bg-yellow-500/20';
+    return 'bg-green-500/20';
+  };
+
+  return (
+    <div className="space-y-3">
+      {videos.map((video, i) => (
+        <motion.div
+          key={i}
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: i * 0.15 }}
+          className="p-4 bg-zinc-800 rounded-lg flex items-center gap-4"
+        >
+          <div className={`w-14 h-14 rounded-lg ${getScoreBg(video.score)} flex items-center justify-center shrink-0`}>
+            <span className={`text-xl font-bold ${getScoreColor(video.score)}`}>{video.score}</span>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-zinc-200 text-sm font-medium truncate">{video.title}</p>
+            <div className="flex gap-1.5 mt-1.5 flex-wrap">
+              {video.indicators.length > 0 ? (
+                video.indicators.map((ind) => (
+                  <span key={ind} className={`text-xs px-2 py-0.5 rounded ${colors.bg} ${colors.text}`}>
+                    {ind}
+                  </span>
+                ))
+              ) : (
+                <span className="text-xs text-zinc-500">No ads detected</span>
+              )}
+            </div>
+          </div>
+          <div className={`px-2 py-1 rounded text-xs font-medium ${video.score >= 70 ? 'bg-red-500/20 text-red-400' : video.score >= 40 ? 'bg-yellow-500/20 text-yellow-400' : 'bg-green-500/20 text-green-400'}`}>
+            {video.score >= 70 ? 'Likely Paid' : video.score >= 40 ? 'Possible' : 'Organic'}
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 // Demo: Thumbnail Previewer - Search mockup
 function DemoSearchMockup() {
   const [title, setTitle] = useState('10 Tips to Grow Your YouTube Channel Fast');
@@ -341,6 +397,8 @@ export default function AboutDemo({ toolKey, requiredTier, demoTitle, demoDescri
 
   const renderDemo = () => {
     switch (toolKey) {
+      case 'adsAnalyzer':
+        return <DemoAdsAnalyzer colors={colors} />;
       case 'thumbnailPreviewer':
         return <DemoSearchMockup />;
       case 'trendingThumbnails':
