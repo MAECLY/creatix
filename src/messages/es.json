@@ -830,11 +830,14 @@
       "feature": "Caracteristica",
       "price": "Precio",
       "duration": "Duracion",
-      "analysisPerDay": "Analisis por dia",
-      "compareChannels": "Comparar canales",
+      "toolsSection": "Herramientas",
+      "featuresSection": "Caracteristicas",
+      "channelAnalyzer": "Analizador de Canales",
+      "compareChannels": "Comparar Canales",
       "thumbnailPreviewer": "Thumbnail Previewer",
       "trendingThumbnails": "Thumbnails Trending",
-      "revenueCalculator": "Calculadora de Ingresos Pro",
+      "adsAnalyzer": "Analizador de Ads",
+      "revenueCalculator": "Calculadora de Ingresos",
       "noAds": "Sin anuncios"
     },
     "thumbnailPreviewer": {
@@ -868,6 +871,11 @@
         "title": "Analytics",
         "description": "Analiza y optimiza tu canal"
       }
+    },
+    "channelAnalyzer": {
+      "title": "Analizador de Canales",
+      "description": "Analiza las estadísticas y rendimiento de cualquier canal de YouTube",
+      "badge": "FREE"
     },
     "thumbnailPreviewer": {
       "title": "Previsualizador de Thumbnails",
@@ -1766,6 +1774,28 @@
     "requiresTier": "Esta herramienta requiere el tier {tier} o superior",
     "stepperTitle": "¿Cómo funciona?",
     "featuresTitle": "Características",
+    "channelAnalyzer": {
+      "title": "Analizador de Canales de YouTube",
+      "subtitle": "Estadísticas completas para cualquier canal de YouTube",
+      "description": "Analiza las estadísticas y rendimiento de cualquier canal de YouTube gratis",
+      "typeAnimationPhrases": "Ver estadísticas|Tendencias mensuales|Top videos|Exportar datos",
+      "whatIs": "El Analizador de Canales es una herramienta gratuita que proporciona estadísticas completas de cualquier canal de YouTube. Ingresa la URL de un canal para ver conteo de videos, tendencias de vistas, desgloses mensuales/anuales e identificar el contenido de mejor rendimiento.",
+      "steps": {
+        "step1": { "title": "Ingresa URL del Canal", "description": "Pega cualquier URL de canal de YouTube" },
+        "step2": { "title": "Análisis en Progreso", "description": "Obtenemos todos los datos de videos" },
+        "step3": { "title": "Ver Resultados", "description": "Explora estadísticas e insights" }
+      },
+      "features": {
+        "feature1": { "icon": "chart-bar", "title": "Estadísticas Completas", "description": "Total de videos, vistas, duración promedio y más" },
+        "feature2": { "icon": "calendar", "title": "Desglose Mensual", "description": "Ve frecuencia de subida y tendencias de vistas por mes" },
+        "feature3": { "icon": "trending-up", "title": "Tendencias Anuales", "description": "Rastrea el crecimiento del canal a lo largo de los años" },
+        "feature4": { "icon": "star", "title": "Top Videos", "description": "Identifica el contenido de mejor rendimiento" },
+        "feature5": { "icon": "download", "title": "Exportar Datos", "description": "Exporta a CSV o PDF (premium)" },
+        "feature6": { "icon": "history", "title": "Historial de Búsqueda", "description": "Guarda y marca canales analizados" }
+      },
+      "demoTitle": "Pruébalo ahora",
+      "demoDescription": "Analiza cualquier canal de YouTube gratis"
+    },
     "thumbnailPreviewer": {
       "title": "Previsualizador de Thumbnails",
       "subtitle": "Previsualiza tus miniaturas como un profesional",
@@ -2058,6 +2088,8 @@
     }
   },
   "toolConnections": {
+    "discoverMore": "Descubre Más Herramientas",
+    "discoverMoreDesc": "Continúa analizando este canal con nuestras herramientas premium",
     "analyzeThumbnail": "Analizar Thumbnail",
     "analyzeThumbnailDesc": "Analiza la miniatura con mockups y análisis de colores",
     "extractTags": "Extraer Tags",
@@ -2089,9 +2121,125 @@
     "seeEarnings": "Ver Ganancias",
     "seeEarningsDesc": "Ve los ingresos estimados para este canal"
   },
+  "toolInfo": {
+    "whyUse": "Por que usar esto?",
+    "channelAnalyzer": {
+      "card1": {
+        "title": "Seguimiento del Crecimiento",
+        "description": "Monitorea tendencias de suscriptores y vistas a lo largo de meses y anos para entender la trayectoria de tu canal."
+      },
+      "card2": {
+        "title": "Benchmark de Rendimiento",
+        "description": "Compara las metricas de tu canal con tus datos historicos para identificar que esta funcionando."
+      },
+      "card3": {
+        "title": "Estrategia de Contenido",
+        "description": "Identifica tus tipos de contenido mas exitosos y horarios optimos de publicacion."
+      }
+    },
+    "compareChannels": {
+      "card1": {
+        "title": "Analisis de Competencia",
+        "description": "Compara tu canal lado a lado con competidores para identificar brechas y oportunidades."
+      },
+      "card2": {
+        "title": "Investigacion de Mercado",
+        "description": "Entiende tendencias del nicho analizando multiples canales de tu categoria simultaneamente."
+      },
+      "card3": {
+        "title": "Insights de Colaboracion",
+        "description": "Encuentra potenciales socios de colaboracion comparando tamanos de audiencia y estilos."
+      }
+    },
+    "thumbnailPreviewer": {
+      "card1": {
+        "title": "Pruebas A/B",
+        "description": "Previsualiza multiples disenos de miniaturas para ver cual destaca antes de publicar."
+      },
+      "card2": {
+        "title": "Vista de Plataforma",
+        "description": "Ve exactamente como aparecera tu miniatura en los diferentes layouts de YouTube."
+      },
+      "card3": {
+        "title": "Optimizacion de CTR",
+        "description": "Analiza contraste de colores, legibilidad del texto y jerarquia visual para maximizar clics."
+      }
+    },
+    "trendingThumbnails": {
+      "card1": {
+        "title": "Analisis de Tendencias",
+        "description": "Descubre que estilos de miniaturas estan funcionando mejor en videos trending."
+      },
+      "card2": {
+        "title": "Inspiracion de Diseno",
+        "description": "Obtén ideas frescas de creadores exitosos en diferentes nichos y categorias."
+      },
+      "card3": {
+        "title": "Reconocimiento de Patrones",
+        "description": "Identifica elementos comunes en miniaturas exitosas: colores, expresiones, layouts."
+      }
+    },
+    "titleAnalysis": {
+      "card1": {
+        "title": "Optimizacion SEO",
+        "description": "Analiza patrones de titulos que posicionan bien en busqueda de YouTube y sugeridos."
+      },
+      "card2": {
+        "title": "Patrones de Clics",
+        "description": "Aprende que formulas de titulos generan mas clics en tu nicho."
+      },
+      "card3": {
+        "title": "Impulso de Engagement",
+        "description": "Crea titulos que generen curiosidad y motiven a los espectadores a ver tu contenido."
+      }
+    },
+    "tagAnalysis": {
+      "card1": {
+        "title": "Descubribilidad",
+        "description": "Encuentra los tags mas efectivos para ayudar a YouTube a entender y recomendar tu contenido."
+      },
+      "card2": {
+        "title": "Investigacion de Keywords",
+        "description": "Descubre que palabras clave usan los videos exitosos de tu nicho."
+      },
+      "card3": {
+        "title": "Tags Competitivos",
+        "description": "Ve que tags usan tus competidores y encuentra brechas que puedas explotar."
+      }
+    },
+    "adsAnalyzer": {
+      "card1": {
+        "title": "Oportunidades de Patrocinio",
+        "description": "Identifica videos perfectos para partnerships y patrocinios de marcas."
+      },
+      "card2": {
+        "title": "Insights de Monetizacion",
+        "description": "Entiende que tipos de contenido atraen a los anunciantes que mejor pagan."
+      },
+      "card3": {
+        "title": "Estrategia de Anuncios",
+        "description": "Optimiza la estructura de tus videos para maximo revenue sin afectar retencion."
+      }
+    },
+    "revenueCalculator": {
+      "card1": {
+        "title": "Proyeccion de Ganancias",
+        "description": "Estima ingresos potenciales basados en vistas, nicho y demograficos de audiencia."
+      },
+      "card2": {
+        "title": "Analisis de CPM",
+        "description": "Entiende como diferentes tipos de contenido y nichos afectan tu potencial de ganancias."
+      },
+      "card3": {
+        "title": "Planificacion de Crecimiento",
+        "description": "Establece metas de ingresos realistas y sigue el progreso hacia hitos de monetizacion."
+      }
+    }
+  },
   "breadcrumbs": {
     "home": "Inicio",
     "tools": "Herramientas",
+    "channelAnalyzer": "Analizador de Canales",
     "thumbnailPreviewer": "Previsualizador de Miniaturas",
     "trendingThumbnails": "Miniaturas Tendencia",
     "titleGenerator": "Generador de Títulos",

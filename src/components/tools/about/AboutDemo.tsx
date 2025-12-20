@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Play, Check, Copy, TrendingUp, Users, Eye, Video } from 'lucide-react';
 
-type BadgeType = 'SUPPORTER' | 'PRO' | 'VIP';
+type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
 
 interface AboutDemoProps {
   toolKey: string;
@@ -14,6 +14,11 @@ interface AboutDemoProps {
 }
 
 const tierColors: Record<BadgeType, { text: string; bg: string; border: string }> = {
+  FREE: {
+    text: 'text-emerald-400',
+    bg: 'bg-emerald-500/20',
+    border: 'border-emerald-500/30',
+  },
   SUPPORTER: {
     text: 'text-cyan-400',
     bg: 'bg-cyan-500/20',
@@ -30,6 +35,64 @@ const tierColors: Record<BadgeType, { text: string; bg: string; border: string }
     border: 'border-amber-500/30',
   },
 };
+
+// Demo: Channel Analyzer - Stats Preview
+function DemoChannelAnalyzer({ colors }: { colors: typeof tierColors.FREE }) {
+  const stats = [
+    { label: 'Videos', value: '1,247', trend: '+12%' },
+    { label: 'Total Views', value: '45.2M', trend: '+8%' },
+    { label: 'Avg Views', value: '36.2K', trend: '+5%' },
+  ];
+
+  const monthlyData = [
+    { month: 'Oct', videos: 12, views: '1.2M' },
+    { month: 'Nov', videos: 15, views: '1.8M' },
+    { month: 'Dec', videos: 18, views: '2.1M' },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-3 gap-3">
+        {stats.map((stat, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.1 }}
+            className={`p-3 rounded-lg ${colors.bg} ${colors.border} border`}
+          >
+            <p className="text-xs text-zinc-400">{stat.label}</p>
+            <p className={`text-lg font-bold ${colors.text}`}>{stat.value}</p>
+            <p className="text-xs text-emerald-400">{stat.trend}</p>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Mini Monthly Table */}
+      <div className="bg-zinc-800 rounded-lg overflow-hidden">
+        <div className="grid grid-cols-3 gap-2 p-2 bg-zinc-700/50 text-xs text-zinc-400 font-medium">
+          <span>Month</span>
+          <span className="text-center">Videos</span>
+          <span className="text-right">Views</span>
+        </div>
+        {monthlyData.map((row, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.3 + i * 0.1 }}
+            className="grid grid-cols-3 gap-2 p-2 text-sm border-t border-zinc-700/50"
+          >
+            <span className="text-zinc-300">{row.month}</span>
+            <span className={`text-center ${colors.text}`}>{row.videos}</span>
+            <span className="text-right text-zinc-300">{row.views}</span>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 // Demo: Ads Analyzer - Ad Score Cards
 function DemoAdsAnalyzer({ colors }: { colors: typeof tierColors.SUPPORTER }) {
@@ -397,6 +460,8 @@ export default function AboutDemo({ toolKey, requiredTier, demoTitle, demoDescri
 
   const renderDemo = () => {
     switch (toolKey) {
+      case 'channelAnalyzer':
+        return <DemoChannelAnalyzer colors={colors} />;
       case 'adsAnalyzer':
         return <DemoAdsAnalyzer colors={colors} />;
       case 'thumbnailPreviewer':

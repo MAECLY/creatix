@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-type BadgeType = 'SUPPORTER' | 'PRO' | 'VIP';
+type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
 
 interface Feature {
   icon: string;
@@ -35,6 +35,10 @@ interface AboutFeaturesProps {
 }
 
 const tierColors: Record<BadgeType, { gradient: string; hoverBorder: string }> = {
+  FREE: {
+    gradient: 'from-emerald-500/20 to-green-500/20',
+    hoverBorder: 'rgba(16, 185, 129, 0.3)',
+  },
   SUPPORTER: {
     gradient: 'from-cyan-500/20 to-blue-500/20',
     hoverBorder: 'rgba(34, 211, 238, 0.3)',
@@ -50,6 +54,7 @@ const tierColors: Record<BadgeType, { gradient: string; hoverBorder: string }> =
 };
 
 const tierIconColors: Record<BadgeType, string> = {
+  FREE: 'text-emerald-400',
   SUPPORTER: 'text-cyan-400',
   PRO: 'text-purple-400',
   VIP: 'text-amber-400',

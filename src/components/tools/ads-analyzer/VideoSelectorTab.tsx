@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { VideoSelectorResult } from '@/types/ads-analyzer';
@@ -148,10 +149,13 @@ export default function VideoSelectorTab({
           <div className="p-4 bg-zinc-800/50 rounded-lg border border-zinc-700">
             <div className="flex items-center gap-4">
               {result.channelThumbnail && (
-                <img
+                <Image
                   src={result.channelThumbnail}
                   alt={result.channelTitle}
+                  width={48}
+                  height={48}
                   className="w-12 h-12 rounded-full"
+                  unoptimized
                 />
               )}
               <div className="flex-1">

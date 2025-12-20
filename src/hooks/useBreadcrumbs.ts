@@ -18,6 +18,7 @@ const routeKeyMap: Record<string, string> = {
   'tags-extractor': 'tagsExtractor',
   'ads-analyzer': 'adsAnalyzer',
   'revenue-calculator': 'revenueCalculator',
+  'channel-analyzer': 'channelAnalyzer',
   'profile': 'profile',
   'settings': 'settings',
   'security': 'security',

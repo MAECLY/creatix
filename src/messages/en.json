@@ -830,11 +830,14 @@
       "feature": "Feature",
       "price": "Price",
       "duration": "Duration",
-      "analysisPerDay": "Analysis per day",
-      "compareChannels": "Compare channels",
+      "toolsSection": "Tools",
+      "featuresSection": "Features",
+      "channelAnalyzer": "Channel Analyzer",
+      "compareChannels": "Channel Compare",
       "thumbnailPreviewer": "Thumbnail Previewer",
       "trendingThumbnails": "Trending Thumbnails",
-      "revenueCalculator": "Revenue Calculator Pro",
+      "adsAnalyzer": "Ads Analyzer",
+      "revenueCalculator": "Revenue Calculator",
       "noAds": "No ads"
     },
     "thumbnailPreviewer": {
@@ -868,6 +871,11 @@
         "title": "Analytics",
         "description": "Analyze and optimize your channel"
       }
+    },
+    "channelAnalyzer": {
+      "title": "Channel Analyzer",
+      "description": "Analyze any YouTube channel's statistics and performance",
+      "badge": "FREE"
     },
     "thumbnailPreviewer": {
       "title": "Thumbnail Previewer",
@@ -1766,6 +1774,28 @@
     "requiresTier": "This tool requires {tier} tier or higher",
     "stepperTitle": "How does it work?",
     "featuresTitle": "Features",
+    "channelAnalyzer": {
+      "title": "YouTube Channel Analyzer",
+      "subtitle": "Comprehensive analytics for any YouTube channel",
+      "description": "Analyze any YouTube channel's statistics and performance for free",
+      "typeAnimationPhrases": "View statistics|Monthly trends|Top videos|Export data",
+      "whatIs": "The Channel Analyzer is a free tool that provides comprehensive statistics for any YouTube channel. Enter a channel URL to see video counts, view trends, monthly/yearly breakdowns, and identify top-performing content.",
+      "steps": {
+        "step1": { "title": "Enter Channel URL", "description": "Paste any YouTube channel URL" },
+        "step2": { "title": "Analysis in Progress", "description": "We fetch all video data" },
+        "step3": { "title": "View Results", "description": "Explore statistics and insights" }
+      },
+      "features": {
+        "feature1": { "icon": "chart-bar", "title": "Complete Statistics", "description": "Total videos, views, average duration, and more" },
+        "feature2": { "icon": "calendar", "title": "Monthly Breakdown", "description": "See upload frequency and view trends by month" },
+        "feature3": { "icon": "trending-up", "title": "Yearly Trends", "description": "Track channel growth over the years" },
+        "feature4": { "icon": "star", "title": "Top Videos", "description": "Identify best-performing content" },
+        "feature5": { "icon": "download", "title": "Export Data", "description": "Export to CSV or PDF (premium)" },
+        "feature6": { "icon": "history", "title": "Search History", "description": "Save and bookmark analyzed channels" }
+      },
+      "demoTitle": "Try it now",
+      "demoDescription": "Analyze any YouTube channel for free"
+    },
     "thumbnailPreviewer": {
       "title": "Thumbnail Previewer",
       "subtitle": "Preview your thumbnails like a pro",
@@ -2058,6 +2088,8 @@
     }
   },
   "toolConnections": {
+    "discoverMore": "Discover More Tools",
+    "discoverMoreDesc": "Continue analyzing this channel with our premium tools",
     "analyzeThumbnail": "Analyze Thumbnail",
     "analyzeThumbnailDesc": "Analyze the thumbnail with mockups and color analysis",
     "extractTags": "Extract Tags",
@@ -2089,9 +2121,125 @@
     "seeEarnings": "See Earnings",
     "seeEarningsDesc": "View estimated revenue for this channel"
   },
+  "toolInfo": {
+    "whyUse": "Why use this?",
+    "channelAnalyzer": {
+      "card1": {
+        "title": "Track Growth Over Time",
+        "description": "Monitor subscriber and view growth trends across months and years to understand your channel's trajectory."
+      },
+      "card2": {
+        "title": "Benchmark Performance",
+        "description": "Compare your channel metrics against your historical data to identify what's working."
+      },
+      "card3": {
+        "title": "Content Strategy",
+        "description": "Identify your best-performing content types and optimal upload times for maximum reach."
+      }
+    },
+    "compareChannels": {
+      "card1": {
+        "title": "Competitor Analysis",
+        "description": "Compare your channel side-by-side with competitors to identify gaps and opportunities."
+      },
+      "card2": {
+        "title": "Market Research",
+        "description": "Understand niche trends by analyzing multiple channels in your category simultaneously."
+      },
+      "card3": {
+        "title": "Collaboration Insights",
+        "description": "Find potential collaboration partners by comparing audience sizes and content styles."
+      }
+    },
+    "thumbnailPreviewer": {
+      "card1": {
+        "title": "A/B Testing",
+        "description": "Preview multiple thumbnail designs to see which one stands out before publishing."
+      },
+      "card2": {
+        "title": "Platform Preview",
+        "description": "See exactly how your thumbnail will appear across YouTube's different layouts and devices."
+      },
+      "card3": {
+        "title": "CTR Optimization",
+        "description": "Analyze color contrast, text readability, and visual hierarchy to maximize clicks."
+      }
+    },
+    "trendingThumbnails": {
+      "card1": {
+        "title": "Trend Analysis",
+        "description": "Discover what thumbnail styles are currently performing best in trending videos."
+      },
+      "card2": {
+        "title": "Design Inspiration",
+        "description": "Get fresh ideas from successful creators across different niches and categories."
+      },
+      "card3": {
+        "title": "Pattern Recognition",
+        "description": "Identify common elements in high-performing thumbnails: colors, expressions, layouts."
+      }
+    },
+    "titleAnalysis": {
+      "card1": {
+        "title": "SEO Optimization",
+        "description": "Analyze title patterns that rank well in YouTube search and suggested videos."
+      },
+      "card2": {
+        "title": "Click-Through Patterns",
+        "description": "Learn which title formulas drive the most clicks in your niche."
+      },
+      "card3": {
+        "title": "Engagement Boost",
+        "description": "Craft titles that create curiosity and encourage viewers to watch your content."
+      }
+    },
+    "tagAnalysis": {
+      "card1": {
+        "title": "Discoverability",
+        "description": "Find the most effective tags to help YouTube understand and recommend your content."
+      },
+      "card2": {
+        "title": "Keyword Research",
+        "description": "Discover which keywords successful videos in your niche are using."
+      },
+      "card3": {
+        "title": "Competitive Tags",
+        "description": "See what tags your competitors use and find gaps you can exploit."
+      }
+    },
+    "adsAnalyzer": {
+      "card1": {
+        "title": "Sponsorship Opportunities",
+        "description": "Identify videos that would be perfect for brand partnerships and sponsorships."
+      },
+      "card2": {
+        "title": "Monetization Insights",
+        "description": "Understand which content types attract the highest-paying advertisers."
+      },
+      "card3": {
+        "title": "Ad Placement Strategy",
+        "description": "Optimize your video structure for maximum ad revenue without hurting retention."
+      }
+    },
+    "revenueCalculator": {
+      "card1": {
+        "title": "Earnings Projection",
+        "description": "Estimate potential revenue based on views, niche, and audience demographics."
+      },
+      "card2": {
+        "title": "CPM Analysis",
+        "description": "Understand how different content types and niches affect your earning potential."
+      },
+      "card3": {
+        "title": "Growth Planning",
+        "description": "Set realistic revenue goals and track progress toward monetization milestones."
+      }
+    }
+  },
   "breadcrumbs": {
     "home": "Home",
     "tools": "Tools",
+    "channelAnalyzer": "Channel Analyzer",
     "thumbnailPreviewer": "Thumbnail Previewer",
     "trendingThumbnails": "Trending Thumbnails",
     "titleGenerator": "Title Generator",

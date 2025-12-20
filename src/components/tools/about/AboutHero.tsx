@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { TypeAnimation } from 'react-type-animation';
 
-type BadgeType = 'SUPPORTER' | 'PRO' | 'VIP';
+type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
 
 interface AboutHeroProps {
   title: string;
@@ -14,24 +14,28 @@ interface AboutHeroProps {
 }
 
 const badgeStyles: Record<BadgeType, string> = {
+  FREE: 'from-emerald-600/20 to-green-600/20 border-emerald-500/30 text-emerald-400',
   SUPPORTER: 'from-cyan-600/20 to-blue-600/20 border-cyan-500/30 text-cyan-400',
   PRO: 'from-purple-600/20 to-pink-600/20 border-purple-500/30 text-purple-400',
   VIP: 'from-amber-600/20 to-orange-600/20 border-amber-500/30 text-amber-400',
 };
 
 const tierGradients: Record<BadgeType, string> = {
+  FREE: 'from-emerald-400 to-green-500',
   SUPPORTER: 'from-cyan-400 to-blue-500',
   PRO: 'from-purple-400 to-pink-500',
   VIP: 'from-amber-400 to-orange-500',
 };
 
 const iconBgColors: Record<BadgeType, string> = {
+  FREE: 'from-emerald-500/20 to-green-500/20',
   SUPPORTER: 'from-cyan-500/20 to-blue-500/20',
   PRO: 'from-purple-500/20 to-pink-500/20',
   VIP: 'from-amber-500/20 to-orange-500/20',
 };
 
 const iconTextColors: Record<BadgeType, string> = {
+  FREE: 'text-emerald-400',
   SUPPORTER: 'text-cyan-400',
   PRO: 'text-purple-400',
   VIP: 'text-amber-400',

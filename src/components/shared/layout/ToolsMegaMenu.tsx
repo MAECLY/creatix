@@ -5,7 +5,7 @@ import { Link } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 
-type BadgeType = 'SUPPORTER' | 'PRO' | 'VIP';
+type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
 type Category = 'creation' | 'analytics';
 
 interface Tool {
@@ -17,6 +17,7 @@ interface Tool {
 }
 
 const badgeStyles: Record<BadgeType, string> = {
+  FREE: 'from-emerald-600/20 to-green-600/20 border-emerald-500/30 text-emerald-400',
   SUPPORTER: 'from-cyan-600/20 to-blue-600/20 border-cyan-500/30 text-cyan-400',
   PRO: 'from-purple-600/20 to-pink-600/20 border-purple-500/30 text-purple-400',
   VIP: 'from-amber-600/20 to-orange-600/20 border-amber-500/30 text-amber-400',
@@ -83,6 +84,17 @@ const toolsByCategory: Record<Category, Tool[]> = {
     },
   ],
   analytics: [
+    {
+      id: 'channel-analyzer',
+      translationKey: 'channelAnalyzer',
+      href: '/tools/channel-analyzer',
+      icon: (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      ),
+      badge: 'FREE',
+    },
     {
       id: 'ads-analyzer',
       translationKey: 'adsAnalyzer',

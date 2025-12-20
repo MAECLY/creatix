@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import type { AdsDetectorResult } from '@/types/ads-analyzer';
@@ -145,10 +146,13 @@ export default function AdsDetectorTab({
           {/* Channel Info */}
           <div className="flex items-center gap-4 p-4 bg-zinc-800/50 rounded-lg border border-zinc-700">
             {result.channelThumbnail && (
-              <img
+              <Image
                 src={result.channelThumbnail}
                 alt={result.channelTitle}
+                width={48}
+                height={48}
                 className="w-12 h-12 rounded-full"
+                unoptimized
               />
             )}
             <div>

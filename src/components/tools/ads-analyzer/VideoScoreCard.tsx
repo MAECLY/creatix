@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import type { VideoPromotionScore } from '@/types/ads-analyzer';
@@ -67,10 +68,12 @@ export default function VideoScoreCard({ video, rank }: VideoScoreCardProps) {
           {/* Thumbnail */}
           <div className="flex-shrink-0 w-32 h-20 bg-zinc-700 rounded overflow-hidden relative">
             {video.video.thumbnailUrl ? (
-              <img
+              <Image
                 src={video.video.thumbnailUrl}
                 alt={video.video.title}
-                className="w-full h-full object-cover"
+                fill
+                className="object-cover"
+                unoptimized
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">

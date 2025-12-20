@@ -21,7 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-type BadgeType = 'SUPPORTER' | 'PRO' | 'VIP';
+type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
 
 interface Step {
   title: string;
@@ -36,6 +36,11 @@ interface AboutStepperProps {
 }
 
 const tierColors: Record<BadgeType, { gradient: string; text: string; bg: string }> = {
+  FREE: {
+    gradient: 'from-emerald-500 to-green-600',
+    text: 'text-emerald-400',
+    bg: 'bg-emerald-500/10',
+  },
   SUPPORTER: {
     gradient: 'from-cyan-500 to-blue-600',
     text: 'text-cyan-400',
