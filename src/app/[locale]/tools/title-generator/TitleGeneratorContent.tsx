@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTitleGenerator } from '@/hooks/useTitleGenerator';
 import {
@@ -12,6 +14,7 @@ import {
 } from '@/components/tools/title-generator';
 import type { PremiumTier } from '@/lib/kofi';
 import type { TitleGeneratorTab } from '@/types/titleGenerator';
+import TierLockedButton from '@/components/shared/premium/TierLockedButton';
 
 interface TitleGeneratorContentProps {
   hasAccess: boolean;
@@ -54,6 +57,9 @@ export default function TitleGeneratorContent({
 }: TitleGeneratorContentProps) {
   const t = useTranslations('tools.titleGenerator');
   const tAbout = useTranslations('toolsAbout');
+  const tc = useTranslations('toolConnections');
+  const searchParams = useSearchParams();
+  const hasInitialized = useRef(false);
 
   const {
     loading,
@@ -69,20 +75,24 @@ export default function TitleGeneratorContent({
     reset,
   } = useTitleGenerator();
 
+  // Read URL parameters
+  const channelParam = searchParams.get('channel');
+
+  // Auto-load channel analysis based on URL parameter
+  useEffect(() => {
+    if (!hasAccess || loading || hasInitialized.current || analysis) return;
+
+    if (channelParam) {
+      hasInitialized.current = true;
+      const channelUrl = `https://www.youtube.com/@${channelParam}`;
+      analyzeChannel(channelUrl);
+    }
+  }, [channelParam, hasAccess, loading, analysis, analyzeChannel]);
+
   // Premium gate
   if (!hasAccess) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <Link
-          href="/tools"
-          className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          {t('backToTools')}
-        </Link>
-
         <div className="text-center py-16">
           <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
             <svg className="w-10 h-10 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -114,17 +124,6 @@ export default function TitleGeneratorContent({
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
-      {/* Back Link */}
-      <Link
-        href="/tools"
-        className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-      >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-        {t('backToTools')}
-      </Link>
-
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
@@ -161,7 +160,7 @@ export default function TitleGeneratorContent({
         <>
           {/* Channel Header */}
           <div className="bg-zinc-800/50 rounded-xl border border-zinc-700/50 p-4 mb-6">
-            <div className="flex items-center gap-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               {analysis.channelThumbnail && (
                 <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
                   <Image
@@ -178,6 +177,40 @@ export default function TitleGeneratorContent({
                 <p className="text-zinc-400 text-sm">
                   {analysis.totalVideosAnalyzed} {t('videosAnalyzed')}
                 </p>
+
+                {/* Tool Connection Buttons */}
+                <div className="flex flex-wrap gap-2 mt-3">
+                  <TierLockedButton
+                    requiredTier="pro"
+                    featureName={tc('analyzeTags')}
+                    featureDescription={tc('analyzeTagsDesc')}
+                    href={`/tools/tags-extractor?channel=${encodeURIComponent(analysis.channelTitle)}`}
+                    variant="secondary"
+                    className="text-xs"
+                  >
+                    {tc('analyzeTags')}
+                  </TierLockedButton>
+                  <TierLockedButton
+                    requiredTier="pro"
+                    featureName={tc('findBestVideos')}
+                    featureDescription={tc('findBestVideosDesc')}
+                    href={`/tools/ads-analyzer?channel=${encodeURIComponent(analysis.channelTitle)}&tab=selector`}
+                    variant="secondary"
+                    className="text-xs"
+                  >
+                    {tc('findBestVideos')}
+                  </TierLockedButton>
+                  <TierLockedButton
+                    requiredTier="vip"
+                    featureName={tc('estimateRevenue')}
+                    featureDescription={tc('estimateRevenueDesc')}
+                    href={`/tools/revenue-calculator?channel=${encodeURIComponent(analysis.channelTitle)}`}
+                    variant="secondary"
+                    className="text-xs"
+                  >
+                    {tc('estimateRevenue')}
+                  </TierLockedButton>
+                </div>
               </div>
               <button
                 onClick={reset}

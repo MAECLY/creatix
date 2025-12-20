@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import type { VideoPromotionScore } from '@/types/ads-analyzer';
 
 interface VideoScoreCardProps {
@@ -11,7 +12,17 @@ interface VideoScoreCardProps {
 
 export default function VideoScoreCard({ video, rank }: VideoScoreCardProps) {
   const t = useTranslations('tools.adsAnalyzer.selector');
+  const tc = useTranslations('toolConnections');
+  const router = useRouter();
   const [expanded, setExpanded] = useState(false);
+
+  const handleViewThumbnail = () => {
+    router.push(`/tools/thumbnail-previewer?v=${video.video.id}`);
+  };
+
+  const handleExtractTags = () => {
+    router.push(`/tools/tags-extractor?v=${video.video.id}&mode=single`);
+  };
 
   const getTierColor = (tier: string) => {
     switch (tier) {
@@ -146,12 +157,12 @@ export default function VideoScoreCard({ video, rank }: VideoScoreCardProps) {
             <div>
               <h5 className="text-sm font-medium text-green-400 mb-2">{t('recommendations')}</h5>
               <ul className="space-y-1">
-                {video.recommendationReasons.map((reason, index) => (
+                {video.recommendationReasons.map((reasonKey, index) => (
                   <li key={index} className="flex items-start gap-2 text-sm text-zinc-300">
                     <svg className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
-                    {reason}
+                    {t(`reasonKeys.${reasonKey}`)}
                   </li>
                 ))}
               </ul>
@@ -163,17 +174,39 @@ export default function VideoScoreCard({ video, rank }: VideoScoreCardProps) {
             <div>
               <h5 className="text-sm font-medium text-amber-400 mb-2">{t('warnings')}</h5>
               <ul className="space-y-1">
-                {video.warnings.map((warning, index) => (
+                {video.warnings.map((warningKey, index) => (
                   <li key={index} className="flex items-start gap-2 text-sm text-zinc-300">
                     <svg className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
-                    {warning}
+                    {t(`warningKeys.${warningKey}`)}
                   </li>
                 ))}
               </ul>
             </div>
           )}
+
+          {/* Tool Connection Buttons */}
+          <div className="flex flex-wrap gap-2 pt-2">
+            <button
+              onClick={handleViewThumbnail}
+              className="flex items-center gap-2 px-3 py-1.5 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 rounded-lg text-sm text-cyan-400 hover:text-cyan-300 transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              {tc('viewThumbnail')}
+            </button>
+            <button
+              onClick={handleExtractTags}
+              className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg text-sm text-emerald-400 hover:text-emerald-300 transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+              </svg>
+              {tc('extractTags')}
+            </button>
+          </div>
         </div>
       )}
     </div>

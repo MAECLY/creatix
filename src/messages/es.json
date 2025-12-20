@@ -933,7 +933,7 @@
         "darkTheme": "Tema Oscuro",
         "lightTheme": "Tema Claro",
         "overallScore": "Puntuación General",
-        "recommendations": "Recomendaciones",
+        "recommendationsTitle": "Recomendaciones",
         "sampleTitle": "Cómo Aumenté Mis Vistas 10x en 30 Días",
         "copied": "¡Copiado!",
         "clickToCopy": "Clic para copiar",
@@ -983,7 +983,7 @@
         "analysisError": "Error al analizar el thumbnail",
         "overallScore": "Puntaje de Clickability",
         "breakdown": "Desglose de Puntaje",
-        "recommendations": "Recomendaciones",
+        "recommendationsTitle": "Recomendaciones",
         "rating": {
           "excellent": "Excelente",
           "good": "Bueno",
@@ -1450,6 +1450,19 @@
         },
         "recommendations": "Por qué promocionar este video",
         "warnings": "Consideraciones",
+        "reasonKeys": {
+          "highEngagement": "Alta tasa de engagement indica fuerte interés de la audiencia",
+          "strongViewVelocity": "Fuerte velocidad de vistas muestra buena tracción inicial",
+          "optimalLength": "Duración óptima para campañas publicitarias",
+          "recentContent": "Contenido reciente es fresco y relevante",
+          "relevantTopic": "Tema con probabilidad de resonar con audiencias publicitarias"
+        },
+        "warningKeys": {
+          "lowEngagement": "Bajo engagement puede indicar problemas de calidad de contenido",
+          "shortsWarning": "Shorts pueden no ser ideales para todos los tipos de campañas",
+          "oldContent": "Contenido antiguo puede parecer desactualizado para nuevos espectadores",
+          "lowViewVelocity": "Baja velocidad de vistas sugiere limitado atractivo orgánico"
+        },
         "empty": {
           "title": "Encuentra tus mejores videos",
           "description": "Ingresa la URL de un canal de YouTube para analizar qué videos tienen mayor potencial para promocionar con publicidad."
@@ -1996,5 +2009,106 @@
       },
       "cta": "Ver Planes Premium"
     }
+  },
+  "tierUpgrade": {
+    "modalTitle": "Desbloquea {featureName}",
+    "requiresTier": "Esta función requiere el plan {tier}",
+    "currentTier": "Tu plan actual",
+    "requiredTier": "Plan requerido",
+    "benefits": "Beneficios de {tier}",
+    "viewPlans": "Ver Todos los Planes",
+    "upgradeTo": "Upgrade a {tier}",
+    "upgradeOnKofi": "Upgrade en Ko-fi",
+    "tierBenefits": {
+      "supporter": {
+        "1": "Comparar 2 canales",
+        "2": "25 análisis por día",
+        "3": "Thumbnail Previewer",
+        "4": "Title Generator",
+        "5": "Trending Thumbnails"
+      },
+      "pro": {
+        "1": "Análisis ilimitados",
+        "2": "Tags Extractor completo",
+        "3": "Ads Analyzer completo",
+        "4": "Exportar a CSV",
+        "5": "Sin anuncios"
+      },
+      "vip": {
+        "1": "Todo de Pro incluido",
+        "2": "Revenue Calculator Pro",
+        "3": "Exportar a PDF",
+        "4": "90 días de duración",
+        "5": "Soporte prioritario"
+      }
+    },
+    "scenarios": {
+      "supporterToPro": {
+        "headline": "Sube a Pro",
+        "subheadline": "Desbloquea herramientas avanzadas de SEO y Ads"
+      },
+      "supporterToVip": {
+        "headline": "Conviértete en VIP",
+        "subheadline": "Accede a todas las funciones + duración extendida"
+      },
+      "proToVip": {
+        "headline": "Hazte VIP",
+        "subheadline": "Desbloquea Revenue Calculator y exportación PDF"
+      }
+    }
+  },
+  "toolConnections": {
+    "analyzeThumbnail": "Analizar Thumbnail",
+    "analyzeThumbnailDesc": "Analiza la miniatura con mockups y análisis de colores",
+    "extractTags": "Extraer Tags",
+    "extractTagsDesc": "Extrae y analiza los tags del video para optimización SEO",
+    "checkPromotion": "Detectar Promoción",
+    "checkPromotionDesc": "Detecta si el video tiene señales de promoción pagada",
+    "analyzeTitles": "Analizar Títulos",
+    "analyzeTitlesDesc": "Analiza patrones de títulos y rendimiento del canal",
+    "estimateRevenue": "Estimar Revenue",
+    "estimateRevenueDesc": "Calcula las ganancias estimadas para este canal",
+    "findBestVideos": "Mejores Videos para Ads",
+    "findBestVideosDesc": "Encuentra los mejores videos para promocionar en este canal",
+    "calculateEarnings": "Calcular Ganancias",
+    "calculateEarningsDesc": "Obtén proyecciones detalladas de ingresos y análisis de CPM",
+    "viewThumbnail": "Ver Thumbnail",
+    "viewThumbnailDesc": "Previsualiza la miniatura con mockups y análisis",
+    "viewPatterns": "Ver Patrones",
+    "viewPatternsDesc": "Analiza patrones de títulos que funcionan para este canal",
+    "optimizeAds": "Optimizar Ads",
+    "optimizeAdsDesc": "Encuentra la mejor estrategia publicitaria para este canal",
+    "analyzeTags": "Analizar Tags",
+    "analyzeTagsDesc": "Análisis completo de tags para los videos de este canal",
+    "isPromoted": "¿Es promocionado?",
+    "isPromotedDesc": "Verifica si este video muestra señales de promoción pagada",
+    "promotionPotential": "Potencial de Promoción",
+    "promotionPotentialDesc": "Analiza qué tan bien podría funcionar este video para anuncios",
+    "viewChannelTags": "Ver Tags del Canal",
+    "viewChannelTagsDesc": "Ve todos los tags usados en los videos de este canal",
+    "seeEarnings": "Ver Ganancias",
+    "seeEarningsDesc": "Ve los ingresos estimados para este canal"
+  },
+  "breadcrumbs": {
+    "home": "Inicio",
+    "tools": "Herramientas",
+    "thumbnailPreviewer": "Previsualizador de Miniaturas",
+    "trendingThumbnails": "Miniaturas Tendencia",
+    "titleGenerator": "Generador de Títulos",
+    "tagsExtractor": "Extractor de Etiquetas",
+    "adsAnalyzer": "Analizador de Anuncios",
+    "revenueCalculator": "Calculadora de Ingresos",
+    "profile": "Perfil",
+    "settings": "Configuración",
+    "security": "Seguridad",
+    "premium": "Premium",
+    "support": "Precios",
+    "about": "Acerca de",
+    "privacy": "Privacidad",
+    "terms": "Términos",
+    "cookies": "Cookies",
+    "compare": "Comparar",
+    "historical": "Histórico",
+    "partners": "Socios"
   }
 }

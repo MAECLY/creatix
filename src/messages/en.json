@@ -933,7 +933,7 @@
         "darkTheme": "Dark Theme",
         "lightTheme": "Light Theme",
         "overallScore": "Overall Score",
-        "recommendations": "Recommendations",
+        "recommendationsTitle": "Recommendations",
         "sampleTitle": "How I Increased My Views 10x in 30 Days",
         "copied": "Copied!",
         "clickToCopy": "Click to copy",
@@ -983,7 +983,7 @@
         "analysisError": "Error analyzing thumbnail",
         "overallScore": "Clickability Score",
         "breakdown": "Score Breakdown",
-        "recommendations": "Recommendations",
+        "recommendationsTitle": "Recommendations",
         "rating": {
           "excellent": "Excellent",
           "good": "Good",
@@ -1450,6 +1450,19 @@
         },
         "recommendations": "Why promote this video",
         "warnings": "Considerations",
+        "reasonKeys": {
+          "highEngagement": "High engagement rate indicates strong audience interest",
+          "strongViewVelocity": "Strong view velocity shows good initial traction",
+          "optimalLength": "Optimal video length for ad campaigns",
+          "recentContent": "Recent content is fresh and relevant",
+          "relevantTopic": "Topic likely to resonate with ad audiences"
+        },
+        "warningKeys": {
+          "lowEngagement": "Low engagement may indicate content quality issues",
+          "shortsWarning": "Shorts may not be ideal for all ad campaign types",
+          "oldContent": "Older content may feel dated to new viewers",
+          "lowViewVelocity": "Low view velocity suggests limited organic appeal"
+        },
         "empty": {
           "title": "Find your best videos for promotion",
           "description": "Enter a channel URL to analyze which videos are best suited for YouTube Ads campaigns"
@@ -1996,5 +2009,106 @@
       },
       "cta": "View Premium Plans"
     }
+  },
+  "tierUpgrade": {
+    "modalTitle": "Unlock {featureName}",
+    "requiresTier": "This feature requires {tier} plan",
+    "currentTier": "Your current plan",
+    "requiredTier": "Required plan",
+    "benefits": "{tier} benefits",
+    "viewPlans": "View All Plans",
+    "upgradeTo": "Upgrade to {tier}",
+    "upgradeOnKofi": "Upgrade on Ko-fi",
+    "tierBenefits": {
+      "supporter": {
+        "1": "Compare 2 channels",
+        "2": "25 analyses per day",
+        "3": "Thumbnail Previewer",
+        "4": "Title Generator",
+        "5": "Trending Thumbnails"
+      },
+      "pro": {
+        "1": "Unlimited analyses",
+        "2": "Full Tags Extractor",
+        "3": "Full Ads Analyzer",
+        "4": "Export to CSV",
+        "5": "No ads"
+      },
+      "vip": {
+        "1": "All Pro features included",
+        "2": "Revenue Calculator Pro",
+        "3": "Export to PDF",
+        "4": "90 days duration",
+        "5": "Priority support"
+      }
+    },
+    "scenarios": {
+      "supporterToPro": {
+        "headline": "Upgrade to Pro",
+        "subheadline": "Unlock advanced SEO and Ads tools"
+      },
+      "supporterToVip": {
+        "headline": "Become VIP",
+        "subheadline": "Access all features + extended duration"
+      },
+      "proToVip": {
+        "headline": "Go VIP",
+        "subheadline": "Unlock Revenue Calculator and PDF export"
+      }
+    }
+  },
+  "toolConnections": {
+    "analyzeThumbnail": "Analyze Thumbnail",
+    "analyzeThumbnailDesc": "Analyze the thumbnail with mockups and color analysis",
+    "extractTags": "Extract Tags",
+    "extractTagsDesc": "Extract and analyze the video tags for SEO optimization",
+    "checkPromotion": "Check Promotion",
+    "checkPromotionDesc": "Detect if the video has signs of paid promotion",
+    "analyzeTitles": "Analyze Titles",
+    "analyzeTitlesDesc": "Analyze title patterns and performance of the channel",
+    "estimateRevenue": "Estimate Revenue",
+    "estimateRevenueDesc": "Calculate estimated earnings for this channel",
+    "findBestVideos": "Best Videos for Ads",
+    "findBestVideosDesc": "Find the best videos to promote on this channel",
+    "calculateEarnings": "Calculate Earnings",
+    "calculateEarningsDesc": "Get detailed revenue projections and CPM analysis",
+    "viewThumbnail": "View Thumbnail",
+    "viewThumbnailDesc": "Preview the thumbnail with mockups and analysis",
+    "viewPatterns": "View Patterns",
+    "viewPatternsDesc": "Analyze title patterns that work for this channel",
+    "optimizeAds": "Optimize Ads",
+    "optimizeAdsDesc": "Find the best advertising strategy for this channel",
+    "analyzeTags": "Analyze Tags",
+    "analyzeTagsDesc": "Full tag analysis for this channel's videos",
+    "isPromoted": "Is it promoted?",
+    "isPromotedDesc": "Check if this video shows signs of paid promotion",
+    "promotionPotential": "Promotion Potential",
+    "promotionPotentialDesc": "Analyze how well this video could perform for ads",
+    "viewChannelTags": "View Channel Tags",
+    "viewChannelTagsDesc": "See all tags used across this channel's videos",
+    "seeEarnings": "See Earnings",
+    "seeEarningsDesc": "View estimated revenue for this channel"
+  },
+  "breadcrumbs": {
+    "home": "Home",
+    "tools": "Tools",
+    "thumbnailPreviewer": "Thumbnail Previewer",
+    "trendingThumbnails": "Trending Thumbnails",
+    "titleGenerator": "Title Generator",
+    "tagsExtractor": "Tags Extractor",
+    "adsAnalyzer": "Ads Analyzer",
+    "revenueCalculator": "Revenue Calculator",
+    "profile": "Profile",
+    "settings": "Settings",
+    "security": "Security",
+    "premium": "Premium",
+    "support": "Pricing",
+    "about": "About",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "cookies": "Cookies",
+    "compare": "Compare",
+    "historical": "Historical",
+    "partners": "Partners"
   }
 }

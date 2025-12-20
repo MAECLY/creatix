@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { VideoSelectorResult } from '@/types/ads-analyzer';
 import VideoScoreCard from './VideoScoreCard';
+import TierLockedButton from '@/components/shared/premium/TierLockedButton';
 
 interface VideoSelectorTabProps {
   result: VideoSelectorResult | null;
@@ -14,6 +16,41 @@ interface VideoSelectorTabProps {
 
 const VIDEOS_PER_PAGE = 6;
 
+function getVisiblePages(currentPage: number, totalPages: number): (number | 'ellipsis')[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  const pages: (number | 'ellipsis')[] = [];
+
+  // Always show first page
+  pages.push(1);
+
+  // Calculate window around current page
+  const windowStart = Math.max(2, currentPage - 1);
+  const windowEnd = Math.min(totalPages - 1, currentPage + 1);
+
+  // Add ellipsis after first page if needed
+  if (windowStart > 2) {
+    pages.push('ellipsis');
+  }
+
+  // Add pages in the window
+  for (let i = windowStart; i <= windowEnd; i++) {
+    pages.push(i);
+  }
+
+  // Add ellipsis before last page if needed
+  if (windowEnd < totalPages - 1) {
+    pages.push('ellipsis');
+  }
+
+  // Always show last page
+  pages.push(totalPages);
+
+  return pages;
+}
+
 export default function VideoSelectorTab({
   result,
   loading,
@@ -21,9 +58,23 @@ export default function VideoSelectorTab({
   onReset,
 }: VideoSelectorTabProps) {
   const t = useTranslations('tools.adsAnalyzer.selector');
+  const tc = useTranslations('toolConnections');
+  const router = useRouter();
   const [channelUrl, setChannelUrl] = useState('');
   const [filter, setFilter] = useState<'all' | 'excellent' | 'good'>('all');
   const [currentPage, setCurrentPage] = useState(1);
+
+  const handleAnalyzeTags = () => {
+    if (result?.channelTitle) {
+      router.push(`/tools/tags-extractor?channel=${encodeURIComponent(result.channelTitle)}`);
+    }
+  };
+
+  const handleViewPatterns = () => {
+    if (result?.channelTitle) {
+      router.push(`/tools/title-generator?channel=${encodeURIComponent(result.channelTitle)}`);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,28 +145,62 @@ export default function VideoSelectorTab({
       {result && (
         <div className="space-y-6">
           {/* Channel Info */}
-          <div className="flex items-center gap-4 p-4 bg-zinc-800/50 rounded-lg border border-zinc-700">
-            {result.channelThumbnail && (
-              <img
-                src={result.channelThumbnail}
-                alt={result.channelTitle}
-                className="w-12 h-12 rounded-full"
-              />
-            )}
-            <div>
-              <h3 className="text-lg font-semibold text-white">{result.channelTitle}</h3>
-              <p className="text-sm text-zinc-400">
-                {result.totalVideosAnalyzed} {t('videosAnalyzed')}
-              </p>
+          <div className="p-4 bg-zinc-800/50 rounded-lg border border-zinc-700">
+            <div className="flex items-center gap-4">
+              {result.channelThumbnail && (
+                <img
+                  src={result.channelThumbnail}
+                  alt={result.channelTitle}
+                  className="w-12 h-12 rounded-full"
+                />
+              )}
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold text-white">{result.channelTitle}</h3>
+                <p className="text-sm text-zinc-400">
+                  {result.totalVideosAnalyzed} {t('videosAnalyzed')}
+                </p>
+              </div>
+              <button
+                onClick={onReset}
+                className="text-zinc-400 hover:text-white transition-colors"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
             </div>
-            <button
-              onClick={onReset}
-              className="ml-auto text-zinc-400 hover:text-white transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+
+            {/* Tool Connection Buttons */}
+            <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-zinc-700/50">
+              <button
+                onClick={handleAnalyzeTags}
+                className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg text-sm text-emerald-400 hover:text-emerald-300 transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+                {tc('analyzeTags')}
+              </button>
+              <button
+                onClick={handleViewPatterns}
+                className="flex items-center gap-2 px-3 py-1.5 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 rounded-lg text-sm text-cyan-400 hover:text-cyan-300 transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                {tc('viewPatterns')}
+              </button>
+              <TierLockedButton
+                requiredTier="vip"
+                featureName={tc('calculateEarnings')}
+                featureDescription={tc('calculateEarningsDesc')}
+                href={`/tools/revenue-calculator?channel=${encodeURIComponent(result.channelTitle)}`}
+                variant="secondary"
+                className="text-sm"
+              >
+                {tc('calculateEarnings')}
+              </TierLockedButton>
+            </div>
           </div>
 
           {/* Insights */}
@@ -187,19 +272,28 @@ export default function VideoSelectorTab({
                 </svg>
               </button>
               <div className="flex items-center gap-1">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
-                      currentPage === page
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-zinc-800 text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ))}
+                {getVisiblePages(currentPage, totalPages).map((page, idx) =>
+                  page === 'ellipsis' ? (
+                    <span
+                      key={`ellipsis-${idx}`}
+                      className="w-8 h-8 flex items-center justify-center text-zinc-500"
+                    >
+                      ...
+                    </span>
+                  ) : (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
+                        currentPage === page
+                          ? 'bg-purple-600 text-white'
+                          : 'bg-zinc-800 text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  )
+                )}
               </div>
               <button
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}

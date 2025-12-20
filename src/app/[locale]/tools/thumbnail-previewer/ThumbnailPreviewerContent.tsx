@@ -15,6 +15,7 @@ import {
   ThumbnailAnalyzer,
 } from '@/components/tools/thumbnail-previewer';
 import type { PremiumTier } from '@/lib/kofi';
+import TierLockedButton from '@/components/shared/premium/TierLockedButton';
 
 interface ThumbnailPreviewerContentProps {
   hasAccess: boolean;
@@ -77,6 +78,7 @@ export default function ThumbnailPreviewerContent({
 }: ThumbnailPreviewerContentProps) {
   const t = useTranslations('tools.thumbnailPreviewer');
   const tAbout = useTranslations('toolsAbout');
+  const tc = useTranslations('toolConnections');
   const searchParams = useSearchParams();
   const videoIdParam = searchParams.get('v');
 
@@ -113,16 +115,6 @@ export default function ThumbnailPreviewerContent({
   if (!hasAccess) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <Link
-          href="/tools"
-          className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to Tools
-        </Link>
-
         <div className="text-center py-16">
           <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
             <svg className="w-10 h-10 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -152,17 +144,6 @@ export default function ThumbnailPreviewerContent({
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
-      {/* Back Link */}
-      <Link
-        href="/tools"
-        className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-      >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-        Back to Tools
-      </Link>
-
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
@@ -200,7 +181,7 @@ export default function ThumbnailPreviewerContent({
         <div className="space-y-6">
           {/* Current Thumbnail Preview */}
           <div className="p-4 bg-zinc-900 rounded-xl border border-zinc-800">
-            <div className="flex items-center gap-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="relative w-40 aspect-video rounded-lg overflow-hidden flex-shrink-0">
                 <Image
                   src={currentUrl}
@@ -217,6 +198,32 @@ export default function ThumbnailPreviewerContent({
                 <p className="text-xs text-zinc-500 mt-1">
                   Available resolutions: {thumbnail.availableResolutions.join(', ')}
                 </p>
+
+                {/* Tool Connection Buttons - only show when we have a video ID */}
+                {thumbnail.videoId && (
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    <TierLockedButton
+                      requiredTier="pro"
+                      featureName={tc('extractTags')}
+                      featureDescription={tc('extractTagsDesc')}
+                      href={`/tools/tags-extractor?v=${thumbnail.videoId}&mode=single`}
+                      variant="secondary"
+                      className="text-xs"
+                    >
+                      {tc('extractTags')}
+                    </TierLockedButton>
+                    <TierLockedButton
+                      requiredTier="pro"
+                      featureName={tc('checkPromotion')}
+                      featureDescription={tc('checkPromotionDesc')}
+                      href={`/tools/ads-analyzer?v=${thumbnail.videoId}&tab=detector`}
+                      variant="secondary"
+                      className="text-xs"
+                    >
+                      {tc('checkPromotion')}
+                    </TierLockedButton>
+                  </div>
+                )}
               </div>
               <button
                 onClick={reset}
