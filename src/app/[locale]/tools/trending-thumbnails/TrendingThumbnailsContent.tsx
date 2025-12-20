@@ -13,6 +13,7 @@ import {
   formatTimeAgo,
 } from '@/types/trending';
 import type { PremiumTier } from '@/lib/kofi';
+import TierLockedButton from '@/components/shared/premium/TierLockedButton';
 
 interface TrendingThumbnailsContentProps {
   hasAccess: boolean;
@@ -26,6 +27,7 @@ export default function TrendingThumbnailsContent({
   const tCat = useTranslations('tools.trendingThumbnails.categories');
   const tReg = useTranslations('tools.trendingThumbnails.regions');
   const tAbout = useTranslations('toolsAbout');
+  const tc = useTranslations('toolConnections');
   const router = useRouter();
 
   const { videos, loading, error, filters, setFilters, fetchTrending } =
@@ -41,16 +43,6 @@ export default function TrendingThumbnailsContent({
   if (!hasAccess) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <Link
-          href="/tools"
-          className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          {t('backToTools')}
-        </Link>
-
         <div className="text-center py-16">
           <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
             <svg className="w-10 h-10 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -84,17 +76,6 @@ export default function TrendingThumbnailsContent({
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
-      {/* Back Link */}
-      <Link
-        href="/tools"
-        className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-      >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-        {t('backToTools')}
-      </Link>
-
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
@@ -225,12 +206,56 @@ export default function TrendingThumbnailsContent({
                 </div>
                 {/* Hover Overlay */}
                 <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <button
-                    onClick={() => handleAnalyze(video.videoId)}
-                    className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium rounded-lg transition-colors"
-                  >
-                    {t('analyze')}
-                  </button>
+                  <div className="flex flex-col gap-2">
+                    <button
+                      onClick={() => handleAnalyze(video.videoId)}
+                      className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium rounded-lg transition-colors"
+                    >
+                      {t('analyze')}
+                    </button>
+                    <div className="flex flex-wrap gap-2 justify-center">
+                      <TierLockedButton
+                        requiredTier="pro"
+                        featureName={tc('extractTags')}
+                        featureDescription={tc('extractTagsDesc')}
+                        href={`/tools/tags-extractor?v=${video.videoId}&mode=single`}
+                        variant="secondary"
+                        className="text-xs px-2 py-1"
+                      >
+                        {tc('extractTags')}
+                      </TierLockedButton>
+                      <TierLockedButton
+                        requiredTier="pro"
+                        featureName={tc('checkPromotion')}
+                        featureDescription={tc('checkPromotionDesc')}
+                        href={`/tools/ads-analyzer?v=${video.videoId}&tab=detector`}
+                        variant="secondary"
+                        className="text-xs px-2 py-1"
+                      >
+                        {tc('checkPromotion')}
+                      </TierLockedButton>
+                      <TierLockedButton
+                        requiredTier="supporter"
+                        featureName={tc('viewPatterns')}
+                        featureDescription={tc('viewPatternsDesc')}
+                        href={`/tools/title-generator?channel=${encodeURIComponent(video.channelName)}`}
+                        variant="secondary"
+                        className="text-xs px-2 py-1"
+                      >
+                        {tc('viewPatterns')}
+                      </TierLockedButton>
+                      <TierLockedButton
+                        requiredTier="vip"
+                        featureName={tc('estimateRevenue')}
+                        featureDescription={tc('estimateRevenueDesc')}
+                        href={`/tools/revenue-calculator?channel=${encodeURIComponent(video.channelName)}`}
+                        variant="secondary"
+                        className="text-xs px-2 py-1"
+                      >
+                        {tc('estimateRevenue')}
+                      </TierLockedButton>
+                    </div>
+                  </div>
                 </div>
               </div>
 

@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useRevenueCalculator } from '@/hooks/useRevenueCalculator';
 import { CalculatorTab, AnalysisTab } from '@/components/tools/revenue-calculator';
@@ -39,6 +41,8 @@ export default function RevenueCalculatorContent({
 }: RevenueCalculatorContentProps) {
   const t = useTranslations('tools.revenueCalculator');
   const tAbout = useTranslations('toolsAbout');
+  const searchParams = useSearchParams();
+  const hasInitialized = useRef(false);
 
   const {
     activeTab,
@@ -58,20 +62,25 @@ export default function RevenueCalculatorContent({
     reset,
   } = useRevenueCalculator();
 
+  // Read URL parameters
+  const channelParam = searchParams.get('channel');
+
+  // Auto-load channel analysis based on URL parameter
+  useEffect(() => {
+    if (!hasAccess || loading || hasInitialized.current || channelAnalysis) return;
+
+    if (channelParam) {
+      hasInitialized.current = true;
+      setActiveTab('analysis');
+      const channelUrl = `https://www.youtube.com/@${channelParam}`;
+      analyzeChannel(channelUrl);
+    }
+  }, [channelParam, hasAccess, loading, channelAnalysis, setActiveTab, analyzeChannel]);
+
   // Premium gate
   if (!hasAccess) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <Link
-          href="/tools"
-          className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          {t('backToTools')}
-        </Link>
-
         <div className="text-center py-16">
           <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
             <svg className="w-10 h-10 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -103,17 +112,6 @@ export default function RevenueCalculatorContent({
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
-      {/* Back Link */}
-      <Link
-        href="/tools"
-        className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-      >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-        {t('backToTools')}
-      </Link>
-
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">

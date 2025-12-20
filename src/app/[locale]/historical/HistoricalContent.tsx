@@ -13,7 +13,7 @@ import {
   TrendIndicator,
 } from '@/components/historical';
 import { type PremiumTier, getFeaturesForTier } from '@/lib/kofi';
-import { ArrowLeft, BarChart3, Loader2, Calendar, FileDown, TrendingUp } from 'lucide-react';
+import { BarChart3, Loader2, Calendar, FileDown, TrendingUp } from 'lucide-react';
 import type { MonthlySnapshot, ChannelOption } from '@/types/historical';
 
 interface HistoricalContentProps {
@@ -30,7 +30,6 @@ export default function HistoricalContent({
   hasHistoricalCrossChannel,
 }: HistoricalContentProps) {
   const t = useTranslations('historical');
-  const tCommon = useTranslations('common');
 
   const [channels, setChannels] = useState<ChannelOption[]>([]);
   const [loadingChannels, setLoadingChannels] = useState(true);
@@ -190,15 +189,6 @@ export default function HistoricalContent({
       <Header />
 
       <main className="container mx-auto px-4 py-12 max-w-5xl">
-        {/* Back link */}
-        <Link
-          href="/"
-          className="inline-flex items-center text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          {tCommon('back')}
-        </Link>
-
         {/* Title */}
         <div className="mb-8">
           <h1 className="text-3xl md:text-4xl font-bold text-zinc-100 mb-2">

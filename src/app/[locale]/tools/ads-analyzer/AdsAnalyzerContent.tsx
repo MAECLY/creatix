@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useAdsAnalyzer } from '@/hooks/useAdsAnalyzer';
 import {
@@ -62,6 +64,8 @@ export default function AdsAnalyzerContent({
 }: AdsAnalyzerContentProps) {
   const t = useTranslations('tools.adsAnalyzer');
   const tAbout = useTranslations('toolsAbout');
+  const searchParams = useSearchParams();
+  const hasInitialized = useRef(false);
 
   const {
     activeTab,
@@ -87,30 +91,45 @@ export default function AdsAnalyzerContent({
     calculateBudget,
   } = useAdsAnalyzer();
 
+  // Read URL parameters
+  const videoIdParam = searchParams.get('v');
+  const channelParam = searchParams.get('channel');
+  const tabParam = searchParams.get('tab');
+
+  // Handle tab parameter
+  useEffect(() => {
+    if (tabParam && ['roi', 'selector', 'detector', 'planner'].includes(tabParam)) {
+      setActiveTab(tabParam as TabType);
+    }
+  }, [tabParam, setActiveTab]);
+
+  // Auto-load based on URL parameters
+  useEffect(() => {
+    if (!hasAccess || loading || hasInitialized.current) return;
+
+    // Auto-load channel analysis if ?channel= is present
+    if (channelParam && !videoSelectorResult) {
+      hasInitialized.current = true;
+      const channelUrl = `https://www.youtube.com/@${channelParam}`;
+      setActiveTab('selector');
+      analyzeChannelForPromotion(channelUrl);
+      return;
+    }
+
+    // Auto-detect promotion if ?v= is present
+    if (videoIdParam && !adsDetectorResult) {
+      hasInitialized.current = true;
+      const youtubeUrl = `https://www.youtube.com/watch?v=${videoIdParam}`;
+      setActiveTab('detector');
+      detectPaidPromotion(youtubeUrl);
+      return;
+    }
+  }, [channelParam, videoIdParam, hasAccess, loading, videoSelectorResult, adsDetectorResult, setActiveTab, analyzeChannelForPromotion, detectPaidPromotion]);
+
   // Premium gate
   if (!hasAccess) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <Link
-          href="/tools"
-          className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-        >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-          {t('backToTools')}
-        </Link>
-
         <div className="text-center py-16">
           <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
             <svg
@@ -162,27 +181,6 @@ export default function AdsAnalyzerContent({
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
-      {/* Back Link */}
-      <Link
-        href="/tools"
-        className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-      >
-        <svg
-          className="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 19l-7-7 7-7"
-          />
-        </svg>
-        {t('backToTools')}
-      </Link>
-
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">

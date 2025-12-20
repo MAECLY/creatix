@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { ChannelRevenueInput } from './ChannelRevenueInput';
 import { ProjectionsCard } from './ProjectionsCard';
@@ -33,6 +34,8 @@ export function AnalysisTab({
   onReset,
 }: AnalysisTabProps) {
   const t = useTranslations('tools.revenueCalculator');
+  const tc = useTranslations('toolConnections');
+  const router = useRouter();
 
   const formatNumber = (num: number) => {
     if (num >= 1000000) {
@@ -157,6 +160,37 @@ export function AnalysisTab({
             className="px-4 py-2 text-sm text-zinc-400 hover:text-white hover:bg-zinc-700 rounded-lg transition-colors"
           >
             {t('analysis.analyzeAnother')}
+          </button>
+        </div>
+
+        {/* Tool Connections */}
+        <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-zinc-700/50">
+          <button
+            onClick={() => router.push(`/tools/tags-extractor?channel=${encodeURIComponent(analysis.channelTitle)}`)}
+            className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg text-sm text-emerald-400 hover:text-emerald-300 transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+            </svg>
+            {tc('analyzeTags')}
+          </button>
+          <button
+            onClick={() => router.push(`/tools/ads-analyzer?channel=${encodeURIComponent(analysis.channelTitle)}&tab=selector`)}
+            className="flex items-center gap-2 px-3 py-1.5 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 rounded-lg text-sm text-purple-400 hover:text-purple-300 transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            {tc('optimizeAds')}
+          </button>
+          <button
+            onClick={() => router.push(`/tools/title-generator?channel=${encodeURIComponent(analysis.channelTitle)}`)}
+            className="flex items-center gap-2 px-3 py-1.5 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 rounded-lg text-sm text-cyan-400 hover:text-cyan-300 transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            {tc('viewPatterns')}
           </button>
         </div>
       </div>

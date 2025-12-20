@@ -51,16 +51,8 @@ export default function ProfileSidebar({
   const normalizedPathname = pathname.replace(/^\/(es|en)/, '');
 
   return (
-    <aside className="hidden lg:flex lg:w-80 lg:flex-col lg:fixed lg:inset-y-0 bg-zinc-800/50 backdrop-blur-sm border-r border-zinc-700/50">
-      <div className="flex flex-col h-full p-6">
-        {/* Back button */}
-        <Link href="/" className="text-zinc-400 hover:text-zinc-200 flex items-center gap-2 mb-6">
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          {locale === 'es' ? 'Volver' : 'Back'}
-        </Link>
-
+    <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:shrink-0 bg-zinc-800/50 backdrop-blur-sm border border-zinc-700/50 rounded-2xl self-start sticky top-24">
+      <div className="flex flex-col p-6">
         {/* Profile info */}
         <div className="text-center mb-6">
           <div className="flex justify-center mb-4">
@@ -170,7 +162,7 @@ export default function ProfileSidebar({
         {/* Logout */}
         <button
           onClick={onLogout}
-          className="w-full px-4 py-3 bg-zinc-700/50 text-zinc-300 font-medium rounded-xl hover:bg-red-500/20 hover:text-red-400 transition-all mb-20"
+          className="w-full px-4 py-3 bg-zinc-700/50 text-zinc-300 font-medium rounded-xl hover:bg-red-500/20 hover:text-red-400 transition-all"
         >
           {t('logout')}
         </button>

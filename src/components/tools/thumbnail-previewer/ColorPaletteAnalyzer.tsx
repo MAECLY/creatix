@@ -156,7 +156,7 @@ export default function ColorPaletteAnalyzer({ thumbnailUrl }: ColorPaletteAnaly
       {analysis.recommendations.length > 0 && (
         <div>
           <h3 className="text-lg font-semibold text-zinc-200 mb-4">
-            {t('recommendations')}
+            {t('recommendationsTitle')}
           </h3>
           <div className="space-y-2">
             {analysis.recommendations.map((rec) => (

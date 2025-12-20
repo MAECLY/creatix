@@ -1,6 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { generatePageMetadata } from '@/lib/seo';
-import { Link } from '@/i18n/routing';
 import Header from '@/components/shared/layout/Header';
 import { Coffee, Globe, ExternalLink, Gamepad2 } from 'lucide-react';
 
@@ -24,34 +23,12 @@ export default async function PartnersPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('partners');
-  const tCommon = await getTranslations('common');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800">
       <Header />
 
       <main className="max-w-4xl mx-auto px-4 py-12">
-        {/* Back link */}
-        <Link
-          href="/"
-          className="inline-flex items-center text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-        >
-          <svg
-            className="w-4 h-4 mr-2"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
-            />
-          </svg>
-          {tCommon('back')}
-        </Link>
-
         {/* Hero Section */}
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-zinc-100 mb-4">{t('title')}</h1>

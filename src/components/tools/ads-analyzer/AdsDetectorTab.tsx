@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import type { AdsDetectorResult } from '@/types/ads-analyzer';
 import AdsIndicatorCard from './AdsIndicatorCard';
+import TierLockedButton from '@/components/shared/premium/TierLockedButton';
 
 interface AdsDetectorTabProps {
   result: AdsDetectorResult | null;
@@ -14,6 +16,41 @@ interface AdsDetectorTabProps {
 
 const VIDEOS_PER_PAGE = 6;
 
+function getVisiblePages(currentPage: number, totalPages: number): (number | 'ellipsis')[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  const pages: (number | 'ellipsis')[] = [];
+
+  // Always show first page
+  pages.push(1);
+
+  // Calculate window around current page
+  const windowStart = Math.max(2, currentPage - 1);
+  const windowEnd = Math.min(totalPages - 1, currentPage + 1);
+
+  // Add ellipsis after first page if needed
+  if (windowStart > 2) {
+    pages.push('ellipsis');
+  }
+
+  // Add pages in the window
+  for (let i = windowStart; i <= windowEnd; i++) {
+    pages.push(i);
+  }
+
+  // Add ellipsis before last page if needed
+  if (windowEnd < totalPages - 1) {
+    pages.push('ellipsis');
+  }
+
+  // Always show last page
+  pages.push(totalPages);
+
+  return pages;
+}
+
 export default function AdsDetectorTab({
   result,
   loading,
@@ -21,6 +58,8 @@ export default function AdsDetectorTab({
   onReset,
 }: AdsDetectorTabProps) {
   const t = useTranslations('tools.adsAnalyzer.detector');
+  const tc = useTranslations('toolConnections');
+  const router = useRouter();
   const [channelUrl, setChannelUrl] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -128,6 +167,41 @@ export default function AdsDetectorTab({
             </button>
           </div>
 
+          {/* Tool Connections */}
+          <div className="flex flex-wrap gap-2 p-4 bg-zinc-800/30 rounded-lg border border-zinc-700/50">
+            <button
+              onClick={() => router.push(`/tools/tags-extractor?channel=${encodeURIComponent(result.channelTitle)}`)}
+              className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg text-sm text-emerald-400 hover:text-emerald-300 transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+              </svg>
+              {tc('analyzeTags')}
+            </button>
+            <button
+              onClick={() => router.push(`/tools/title-generator?channel=${encodeURIComponent(result.channelTitle)}`)}
+              className="flex items-center gap-2 px-3 py-1.5 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 rounded-lg text-sm text-cyan-400 hover:text-cyan-300 transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              {tc('viewPatterns')}
+            </button>
+            <TierLockedButton
+              requiredTier="vip"
+              featureName={tc('estimateRevenue')}
+              featureDescription={tc('estimateRevenueDesc')}
+              href={`/tools/revenue-calculator?channel=${encodeURIComponent(result.channelTitle)}`}
+              variant="secondary"
+              className="text-sm"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              {tc('estimateRevenue')}
+            </TierLockedButton>
+          </div>
+
           {/* Overall Assessment */}
           <div className={`p-6 rounded-lg border ${getAssessmentColor(result.overallAssessment)}`}>
             <div className="flex items-center gap-3 mb-3">
@@ -190,19 +264,28 @@ export default function AdsDetectorTab({
                     </svg>
                   </button>
                   <div className="flex items-center gap-1">
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                      <button
-                        key={page}
-                        onClick={() => setCurrentPage(page)}
-                        className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
-                          currentPage === page
-                            ? 'bg-purple-600 text-white'
-                            : 'bg-zinc-800 text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        {page}
-                      </button>
-                    ))}
+                    {getVisiblePages(currentPage, totalPages).map((page, idx) =>
+                      page === 'ellipsis' ? (
+                        <span
+                          key={`ellipsis-${idx}`}
+                          className="w-8 h-8 flex items-center justify-center text-zinc-500"
+                        >
+                          ...
+                        </span>
+                      ) : (
+                        <button
+                          key={page}
+                          onClick={() => setCurrentPage(page)}
+                          className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
+                            currentPage === page
+                              ? 'bg-purple-600 text-white'
+                              : 'bg-zinc-800 text-zinc-400 hover:text-white'
+                          }`}
+                        >
+                          {page}
+                        </button>
+                      )
+                    )}
                   </div>
                   <button
                     onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}

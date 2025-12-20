@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import { generatePageMetadata } from '@/lib/seo';
 import Header from '@/components/shared/layout/Header';
-import { ArrowLeft, Calendar, TrendingUp, BarChart3, FileDown } from 'lucide-react';
+import { Calendar, TrendingUp, BarChart3, FileDown } from 'lucide-react';
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -28,7 +28,6 @@ export default async function HistoricalAboutPage({ params }: Props) {
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: 'historical' });
-  const tCommon = await getTranslations({ locale, namespace: 'common' });
 
   const features = [
     {
@@ -58,15 +57,6 @@ export default async function HistoricalAboutPage({ params }: Props) {
       <Header />
 
       <main className="container mx-auto px-4 py-12 max-w-4xl">
-        {/* Back link */}
-        <Link
-          href="/"
-          className="inline-flex items-center text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          {tCommon('back')}
-        </Link>
-
         {/* Hero */}
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-violet-500/20 text-violet-300 rounded-full text-sm mb-4">

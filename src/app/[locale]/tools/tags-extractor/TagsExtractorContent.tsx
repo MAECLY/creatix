@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTagsExtractor } from '@/hooks/useTagsExtractor';
 import {
@@ -21,6 +23,8 @@ export default function TagsExtractorContent({
 }: TagsExtractorContentProps) {
   const t = useTranslations('tools.tagsExtractor');
   const tAbout = useTranslations('toolsAbout');
+  const searchParams = useSearchParams();
+  const hasInitialized = useRef(false);
 
   const {
     mode,
@@ -37,6 +41,45 @@ export default function TagsExtractorContent({
     copySingleTag,
   } = useTagsExtractor();
 
+  // Read URL parameters
+  const videoIdParam = searchParams.get('v');
+  const channelParam = searchParams.get('channel');
+  const modeParam = searchParams.get('mode');
+
+  // Auto-load based on URL parameters
+  useEffect(() => {
+    if (!hasAccess || loading || hasInitialized.current) return;
+
+    // Auto-load video if ?v= is present
+    if (videoIdParam && !singleVideoResult) {
+      hasInitialized.current = true;
+      const youtubeUrl = `https://www.youtube.com/watch?v=${videoIdParam}`;
+      if (mode !== 'single') {
+        setMode('single');
+      }
+      fetchSingleVideoTags(youtubeUrl);
+      return;
+    }
+
+    // Auto-load channel if ?channel= is present
+    if (channelParam && !channelAnalysisResult) {
+      hasInitialized.current = true;
+      const channelUrl = `https://www.youtube.com/@${channelParam}`;
+      if (mode !== 'channel') {
+        setMode('channel');
+      }
+      fetchChannelAnalysis(channelUrl);
+      return;
+    }
+
+    // Just set mode if only ?mode= is present
+    if (modeParam === 'single' && mode !== 'single') {
+      setMode('single');
+    } else if (modeParam === 'channel' && mode !== 'channel') {
+      setMode('channel');
+    }
+  }, [videoIdParam, channelParam, modeParam, hasAccess, loading, mode, singleVideoResult, channelAnalysisResult, setMode, fetchSingleVideoTags, fetchChannelAnalysis]);
+
   const handleSubmit = (url: string) => {
     if (mode === 'single') {
       fetchSingleVideoTags(url);
@@ -49,26 +92,6 @@ export default function TagsExtractorContent({
   if (!hasAccess) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <Link
-          href="/tools"
-          className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-        >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-          {t('backToTools')}
-        </Link>
-
         <div className="text-center py-16">
           <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
             <svg
@@ -120,27 +143,6 @@ export default function TagsExtractorContent({
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
-      {/* Back Link */}
-      <Link
-        href="/tools"
-        className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-      >
-        <svg
-          className="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 19l-7-7 7-7"
-          />
-        </svg>
-        {t('backToTools')}
-      </Link>
-
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
