@@ -534,35 +534,35 @@ function generateVideoRecommendations(
   const reasons: string[] = [];
   const warnings: string[] = [];
 
-  // Positive reasons
+  // Return translation keys instead of English strings
   if (scores.engagementRate >= 70) {
-    reasons.push('High engagement rate indicates strong audience interest');
+    reasons.push('highEngagement');
   }
   if (scores.viewVelocity >= 70) {
-    reasons.push('Strong view velocity shows good initial traction');
+    reasons.push('strongViewVelocity');
   }
   if (scores.contentLength >= 80) {
-    reasons.push('Optimal video length for ad campaigns');
+    reasons.push('optimalLength');
   }
   if (scores.recency >= 70) {
-    reasons.push('Recent content is fresh and relevant');
+    reasons.push('recentContent');
   }
   if (scores.topicRelevance >= 70) {
-    reasons.push('Topic likely to resonate with ad audiences');
+    reasons.push('relevantTopic');
   }
 
-  // Warnings
+  // Warnings - return translation keys
   if (scores.engagementRate < 40) {
-    warnings.push('Low engagement may indicate content quality issues');
+    warnings.push('lowEngagement');
   }
   if (video.durationSeconds < 60) {
-    warnings.push('Shorts may not be ideal for all ad campaign types');
+    warnings.push('shortsWarning');
   }
   if (scores.recency < 30) {
-    warnings.push('Older content may feel dated to new viewers');
+    warnings.push('oldContent');
   }
   if (scores.viewVelocity < 30) {
-    warnings.push('Low view velocity suggests limited organic appeal');
+    warnings.push('lowViewVelocity');
   }
 
   return { reasons, warnings };

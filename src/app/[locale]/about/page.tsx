@@ -41,7 +41,6 @@ export default async function AboutPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('about');
-  const tCommon = await getTranslations('common');
 
   const features = [
     { key: 'feature1', icon: BarChart3, color: 'from-cyan-500 to-blue-600' },
@@ -64,27 +63,6 @@ export default async function AboutPage({ params }: Props) {
       <Header />
 
       <main className="max-w-4xl mx-auto px-4 py-12">
-        {/* Back link */}
-        <Link
-          href="/"
-          className="inline-flex items-center text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-        >
-          <svg
-            className="w-4 h-4 mr-2"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-          {tCommon('back')}
-        </Link>
-
         {/* Hero Section */}
         <section className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-full text-cyan-400 text-sm font-medium mb-6">

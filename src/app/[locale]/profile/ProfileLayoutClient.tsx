@@ -2,7 +2,6 @@
 
 import { ReactNode, createContext, useContext, useState } from 'react';
 import { User } from '@supabase/supabase-js';
-import { Link } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { usePremium } from '@/hooks/usePremium';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
@@ -137,75 +136,59 @@ export default function ProfileLayoutClient({ user, profile, children }: Profile
 
   return (
     <ProfileContext.Provider value={contextValue}>
-      <div className="min-h-screen bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800">
-        {/* Mobile Header */}
-        <header className="lg:hidden sticky top-0 z-10 bg-zinc-900/80 backdrop-blur-sm border-b border-zinc-800">
-          <div className="flex items-center justify-between px-4 py-3">
-            <Link href="/" className="text-zinc-400 hover:text-zinc-200 flex items-center gap-2">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </Link>
-            <h1 className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-              {t('title')}
-            </h1>
-            <div className="w-8" />
-          </div>
-          {/* Mobile Navigation Tabs */}
-          <ProfileNav />
-        </header>
-
-        <div className="flex">
-          {/* SIDEBAR - Desktop only */}
-          <ProfileSidebar
-            user={user}
-            displayName={displayName}
-            displayAvatar={displayAvatar}
-            createdAt={createdAt}
-            tier={tier}
-            premiumLoading={premiumLoading}
-            historyCount={history.length}
-            onShowHistory={() => setShowHistoryModal(true)}
-            onLogout={handleLogout}
-            TierBadge={TierBadgeWrapper}
-            Avatar={AvatarWrapper}
-          />
-
-          {/* MAIN CONTENT */}
-          <main className="flex-1 lg:pl-80">
-            <div className="max-w-4xl mx-auto px-4 py-6 lg:py-8 space-y-6">
-              {/* Mobile Profile Card */}
-              <div className="lg:hidden bg-zinc-800/50 rounded-2xl border border-zinc-700/50 p-6">
-                <div className="flex items-center gap-4">
-                  <Avatar size="sm" displayAvatar={displayAvatar} displayName={displayName} />
-                  <div className="flex-1 min-w-0">
-                    <h2 className="text-lg font-bold text-zinc-100 truncate">{displayName}</h2>
-                    <p className="text-zinc-400 text-sm truncate">{user.email}</p>
-                  </div>
-                  {premiumLoading ? (
-                    <div className="h-6 w-16 bg-zinc-700 animate-pulse rounded-full" />
-                  ) : (
-                    <TierBadge tier={tier} freeTierLabel={t('freeTier')} />
-                  )}
-                </div>
-              </div>
-
-              {children}
-            </div>
-          </main>
-        </div>
-
-        {/* Search History Modal */}
-        <SearchHistoryModal
-          isOpen={showHistoryModal}
-          onClose={() => setShowHistoryModal(false)}
-          history={history}
-          onSelectChannel={handleSelectChannel}
-          onToggleBookmark={toggleBookmark}
-          onDelete={deleteFromHistory}
-          onClearAll={clearHistory}
+      <div className="flex flex-col lg:flex-row gap-8">
+        {/* SIDEBAR - Desktop only */}
+        <ProfileSidebar
+          user={user}
+          displayName={displayName}
+          displayAvatar={displayAvatar}
+          createdAt={createdAt}
+          tier={tier}
+          premiumLoading={premiumLoading}
+          historyCount={history.length}
+          onShowHistory={() => setShowHistoryModal(true)}
+          onLogout={handleLogout}
+          TierBadge={TierBadgeWrapper}
+          Avatar={AvatarWrapper}
         />
+
+        {/* MAIN CONTENT */}
+        <div className="flex-1 space-y-6">
+          {/* Mobile Profile Card */}
+          <div className="lg:hidden bg-zinc-800/50 rounded-2xl border border-zinc-700/50 p-6">
+            <div className="flex items-center gap-4">
+              <Avatar size="sm" displayAvatar={displayAvatar} displayName={displayName} />
+              <div className="flex-1 min-w-0">
+                <h2 className="text-lg font-bold text-zinc-100 truncate">{displayName}</h2>
+                <p className="text-zinc-400 text-sm truncate">{user.email}</p>
+              </div>
+              {premiumLoading ? (
+                <div className="h-6 w-16 bg-zinc-700 animate-pulse rounded-full" />
+              ) : (
+                <TierBadge tier={tier} freeTierLabel={t('freeTier')} />
+              )}
+            </div>
+          </div>
+
+          {/* Mobile Navigation Tabs */}
+          <div className="lg:hidden">
+            <ProfileNav />
+          </div>
+
+          {children}
+        </div>
       </div>
+
+      {/* Search History Modal */}
+      <SearchHistoryModal
+        isOpen={showHistoryModal}
+        onClose={() => setShowHistoryModal(false)}
+        history={history}
+        onSelectChannel={handleSelectChannel}
+        onToggleBookmark={toggleBookmark}
+        onDelete={deleteFromHistory}
+        onClearAll={clearHistory}
+      />
     </ProfileContext.Provider>
   );
 }

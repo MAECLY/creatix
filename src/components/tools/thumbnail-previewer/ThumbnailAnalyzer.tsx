@@ -195,7 +195,7 @@ export default function ThumbnailAnalyzer({ thumbnailUrl }: ThumbnailAnalyzerPro
       {/* Recommendations */}
       {analysis.recommendations.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-zinc-200 mb-4">{t('recommendations')}</h3>
+          <h3 className="text-lg font-semibold text-zinc-200 mb-4">{t('recommendationsTitle')}</h3>
           <div className="space-y-3">
             {analysis.recommendations.map((rec) => (
               <RecommendationItem key={rec} recommendation={rec} />

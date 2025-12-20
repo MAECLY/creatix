@@ -191,27 +191,6 @@ export default async function ToolsPage({ params }: Props) {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
-      {/* Back Link */}
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-      >
-        <svg
-          className="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 19l-7-7 7-7"
-          />
-        </svg>
-        Back
-      </Link>
-
       {/* Header */}
       <div className="mb-12">
         <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">

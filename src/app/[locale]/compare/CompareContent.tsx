@@ -22,7 +22,7 @@ import { EnhancedChannelData } from '@/types/compare';
 import { type PremiumTier, hasFeature, getFeaturesForTier } from '@/lib/kofi';
 import { useCompareValidation } from '@/hooks/useCompareValidation';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
-import { Plus, BarChart3, Loader2, ArrowLeft, FileDown, FileText, History } from 'lucide-react';
+import { Plus, BarChart3, Loader2, FileDown, FileText, History } from 'lucide-react';
 
 interface ChannelInputData {
   id: string;
@@ -40,7 +40,6 @@ interface CompareContentProps {
 
 export default function CompareContent({ maxChannels, isPremium, tier }: CompareContentProps) {
   const t = useTranslations('premium');
-  const tCommon = useTranslations('common');
   const tAbout = useTranslations('toolsAbout');
   const [channels, setChannels] = useState<ChannelInputData[]>([
     { id: '1', url: '', loading: false, data: null, error: null },
@@ -185,14 +184,6 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
       <div className="min-h-screen bg-zinc-900">
         <Header />
         <main className="max-w-4xl mx-auto px-4 py-12">
-          <Link
-            href="/"
-            className="inline-flex items-center text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {tCommon('back')}
-          </Link>
-
           <PremiumGate minChannels={2} showUpgrade={true}>
             <div />
           </PremiumGate>
@@ -329,15 +320,6 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
       <Header />
 
       <main className="container mx-auto px-4 py-12 max-w-5xl">
-        {/* Back link */}
-        <Link
-          href="/"
-          className="inline-flex items-center text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          {tCommon('back')}
-        </Link>
-
         {/* Title */}
         <div className="mb-8">
           <h1 className="text-3xl md:text-4xl font-bold text-zinc-100 mb-2">

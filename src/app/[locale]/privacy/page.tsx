@@ -1,6 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { generatePageMetadata } from '@/lib/seo';
-import { Link } from '@/i18n/routing';
 import Header from '@/components/shared/layout/Header';
 
 type Props = {
@@ -25,7 +24,6 @@ export default async function PrivacyPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('privacy');
-  const tCommon = await getTranslations('common');
 
   const currentDate = new Date().toLocaleDateString(locale === 'es' ? 'es-ES' : 'en-US', {
     year: 'numeric',
@@ -46,27 +44,6 @@ export default async function PrivacyPage({ params }: Props) {
       <Header />
 
       <main className="max-w-4xl mx-auto px-4 py-12">
-        {/* Back link */}
-        <Link
-          href="/"
-          className="inline-flex items-center text-zinc-400 hover:text-cyan-400 transition-colors mb-8"
-        >
-          <svg
-            className="w-4 h-4 mr-2"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-          {tCommon('back')}
-        </Link>
-
         {/* Title */}
         <h1 className="text-3xl md:text-4xl font-bold text-zinc-100 mb-2">
           {t('title')}

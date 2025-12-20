@@ -8,6 +8,7 @@ import { User } from '@supabase/supabase-js';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from './LanguageSwitcher';
 import Logo from './Logo';
+import Breadcrumbs from './Breadcrumbs';
 import ToolsMegaMenu, { toolsByCategory, badgeStyles, categoryIcons, type Category } from './ToolsMegaMenu';
 import { PremiumBadge } from '@/components/shared/premium/PremiumGate';
 import { usePremium } from '@/hooks/usePremium';
@@ -217,6 +218,9 @@ export default function Header() {
           </div>
         </div>
       </header>
+
+      {/* Breadcrumbs Navigation */}
+      <Breadcrumbs />
 
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
