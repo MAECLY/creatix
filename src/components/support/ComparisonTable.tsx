@@ -1,69 +1,28 @@
 'use client';
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/routing';
+import { Crown } from 'lucide-react';
 import { type PremiumTier, TIER_CONFIG } from '@/lib/kofi';
-import { ExternalLink, ChevronDown, ChevronRight } from 'lucide-react';
-import ToolInfoPopup from '@/components/shared/ToolInfoPopup';
+import {
+  StickyHeader,
+  ToolRow,
+  CTAFooter,
+  MobileComparison,
+  type ToolWithFeatures,
+  type Feature,
+  tiers,
+} from './comparison';
+import TierCell from './comparison/TierCell';
 
 interface ComparisonTableProps {
   currentTier: PremiumTier;
 }
 
-// Feature row type
-type FeatureValue = boolean | number | string;
-
-interface Feature {
-  key: string;
-  values: Record<PremiumTier, FeatureValue>;
-}
-
-interface ToolWithFeatures {
-  key: string;
-  href?: string;
-  minTier: PremiumTier;
-  values: Record<PremiumTier, FeatureValue>;
-  features: Feature[];
-}
-
-const tierStyles: Record<PremiumTier, { gradient: string; text: string; badge: string }> = {
-  free: { gradient: 'from-zinc-600 to-zinc-700', text: 'text-zinc-300', badge: 'bg-zinc-700 text-zinc-300' },
-  supporter: { gradient: 'from-cyan-500 to-cyan-600', text: 'text-cyan-400', badge: 'bg-cyan-500/20 text-cyan-400' },
-  pro: { gradient: 'from-blue-500 to-blue-600', text: 'text-blue-400', badge: 'bg-blue-500/20 text-blue-400' },
-  vip: { gradient: 'from-purple-500 to-pink-500', text: 'text-purple-400', badge: 'bg-purple-500/20 text-purple-400' },
-};
-
-// Render helper for cell values
-function renderValue(value: FeatureValue, tier: PremiumTier) {
-  if (typeof value === 'boolean') {
-    return value ? (
-      <svg className="w-5 h-5 text-green-500 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-      </svg>
-    ) : (
-      <svg className="w-5 h-5 text-zinc-600 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-      </svg>
-    );
-  }
-  if (typeof value === 'number') {
-    if (value === -1) {
-      return <span className={`font-bold ${tierStyles[tier].text}`}>&#8734;</span>;
-    }
-    if (value === 0) {
-      return <span className="text-zinc-600">-</span>;
-    }
-    return <span className={`font-semibold ${tierStyles[tier].text}`}>{value}</span>;
-  }
-  return <span className="text-zinc-300">{value}</span>;
-}
-
 export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
   const t = useTranslations('support');
   const [expandedTools, setExpandedTools] = useState<Record<string, boolean>>({});
-
-  const tiers: PremiumTier[] = ['free', 'supporter', 'pro', 'vip'];
 
   const toggleTool = (key: string) => {
     setExpandedTools((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -240,6 +199,18 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
       features: [],
     },
     {
+      key: 'descriptionAnalyzer',
+      href: '/tools/description-analyzer/about',
+      minTier: 'free',
+      values: { free: true, supporter: true, pro: true, vip: true },
+      features: [
+        {
+          key: 'descriptionChannelAnalysis',
+          values: { free: false, supporter: true, pro: true, vip: true },
+        },
+      ],
+    },
+    {
       key: 'commentsAnalyzer',
       href: '/tools/comments-analyzer/about',
       minTier: 'pro',
@@ -331,6 +302,8 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
       trendingThumbnails: t('table.trendingThumbnails'),
       titleAnalysis: t('features.titleAnalysis'),
       tagAnalysis: t('features.tagAnalysis'),
+      descriptionAnalyzer: t('table.descriptionAnalyzer'),
+      descriptionChannelAnalysis: t('features.descriptionChannelAnalysis'),
       commentsAnalyzer: t('table.commentsAnalyzer'),
       adsAnalyzer: t('table.adsAnalyzer'),
       revenueCalculator: t('table.revenueCalculator'),
@@ -359,314 +332,112 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
 
   return (
     <div className="w-full">
-      <h3 className="text-xl font-bold text-zinc-100 text-center mb-6">
+      {/* Title */}
+      <motion.h3
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-xl font-bold text-zinc-100 text-center mb-6"
+      >
         {t('table.title')}
-      </h3>
+      </motion.h3>
 
       {/* Desktop Table */}
-      <div className="hidden md:block overflow-hidden rounded-xl border border-zinc-700/50">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.1 }}
+        className="hidden md:block relative"
+      >
+        {/* Most Popular Badge - positioned above Pro column (3rd of 4 tier columns) */}
+        {/* Feature column = 33.33%, each tier = 16.67%, Pro center = 33.33% + 16.67%*2 + 8.33% = 75% */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="absolute top-0 z-20 -translate-x-1/2 pointer-events-none"
+          style={{ left: '75%' }}
+        >
+          <span className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-white bg-gradient-to-r from-purple-500 to-purple-600 rounded-full shadow-lg shadow-purple-500/30">
+            <Crown className="w-3 h-3" />
+            {t('mostPopular')}
+          </span>
+        </motion.div>
+
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/40 backdrop-blur-xl shadow-2xl mt-4">
         <table className="w-full">
-          <thead>
-            <tr className="bg-zinc-800/80">
-              <th className="px-4 py-3 text-left text-sm font-medium text-zinc-400 w-1/3">
-                {t('table.feature')}
-              </th>
-              {tiers.map((tier) => (
-                <th
-                  key={tier}
-                  className={`px-4 py-3 text-center text-sm font-bold uppercase ${
-                    tier === currentTier ? 'ring-2 ring-cyan-500 ring-inset' : ''
-                  }`}
-                >
-                  <span className={`bg-gradient-to-r ${tierStyles[tier].gradient} bg-clip-text text-transparent`}>
-                    {tier}
-                  </span>
-                </th>
-              ))}
-            </tr>
-          </thead>
+          <StickyHeader currentTier={currentTier} showProBadge={false} />
+
           <tbody>
-            {/* Tools Section */}
-            <tr className="bg-zinc-900/80">
-              <td colSpan={5} className="px-4 py-2">
+            {/* Tools Section Header */}
+            <tr className="bg-zinc-900/80 border-y border-white/5">
+              <td colSpan={5} className="px-4 py-3">
                 <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">
                   {t('table.toolsSection')}
                 </span>
               </td>
             </tr>
 
-            {toolsWithFeatures.map((tool, toolIndex) => (
-              <>
-                {/* Tool Row */}
-                <tr
-                  key={tool.key}
-                  className={`${
-                    toolIndex % 2 === 0 ? 'bg-zinc-800/30' : 'bg-zinc-800/50'
-                  } bg-cyan-500/5 cursor-pointer hover:bg-cyan-500/10 transition-colors`}
-                  onClick={() => tool.features.length > 0 && toggleTool(tool.key)}
-                >
-                  <td className="px-4 py-3 text-sm text-zinc-300">
-                    <div className="flex items-center gap-2">
-                      {tool.features.length > 0 && (
-                        expandedTools[tool.key] ? (
-                          <ChevronDown className="w-4 h-4 text-cyan-400" />
-                        ) : (
-                          <ChevronRight className="w-4 h-4 text-zinc-500" />
-                        )
-                      )}
-                      <span className="inline-block w-2 h-2 bg-cyan-500 rounded-full flex-shrink-0" />
-                      {tool.href ? (
-                        <Link
-                          href={tool.href}
-                          className="hover:text-cyan-400 transition-colors inline-flex items-center gap-1 group"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {getFeatureLabel(tool.key)}
-                          <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                        </Link>
-                      ) : (
-                        getFeatureLabel(tool.key)
-                      )}
-                      <span className={`px-1.5 py-0.5 text-[10px] font-medium rounded ${tierStyles[tool.minTier].badge}`}>
-                        {tool.minTier === 'free' ? 'FREE' : tool.minTier.toUpperCase()}
-                      </span>
-                      <ToolInfoPopup toolKey={tool.key} />
-                    </div>
-                  </td>
-                  {tiers.map((tier) => (
-                    <td
-                      key={tier}
-                      className={`px-4 py-3 text-center ${
-                        tier === currentTier ? 'bg-cyan-500/5' : ''
-                      }`}
-                    >
-                      {renderValue(tool.values[tier], tier)}
-                    </td>
-                  ))}
-                </tr>
-
-                {/* Feature Rows (when expanded) */}
-                {expandedTools[tool.key] &&
-                  tool.features.map((feature, featureIndex) => (
-                    <tr
-                      key={feature.key}
-                      className={`${
-                        featureIndex % 2 === 0 ? 'bg-zinc-800/20' : 'bg-zinc-800/40'
-                      }`}
-                    >
-                      <td className="px-4 py-2 text-sm text-zinc-400 pl-12">
-                        <div className="flex items-center gap-2">
-                          <span className="text-zinc-600">└</span>
-                          {getFeatureLabel(feature.key)}
-                        </div>
-                      </td>
-                      {tiers.map((tier) => (
-                        <td
-                          key={tier}
-                          className={`px-4 py-2 text-center ${
-                            tier === currentTier ? 'bg-cyan-500/5' : ''
-                          }`}
-                        >
-                          {renderValue(feature.values[tier], tier)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-              </>
+            {/* Tool Rows */}
+            {toolsWithFeatures.map((tool, index) => (
+              <ToolRow
+                key={tool.key}
+                tool={tool}
+                isExpanded={expandedTools[tool.key] || false}
+                onToggle={() => toggleTool(tool.key)}
+                currentTier={currentTier}
+                index={index}
+                getLabel={getFeatureLabel}
+              />
             ))}
 
-            {/* Platform Features Section */}
-            <tr className="bg-zinc-900/80">
-              <td colSpan={5} className="px-4 py-2">
+            {/* Platform Features Section Header */}
+            <tr className="bg-zinc-900/80 border-y border-white/5">
+              <td colSpan={5} className="px-4 py-3">
                 <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">
                   {t('table.featuresSection')}
                 </span>
               </td>
             </tr>
 
+            {/* Platform Features Rows */}
             {platformFeatures.map((feature, index) => (
-              <tr
+              <motion.tr
                 key={feature.key}
-                className={index % 2 === 0 ? 'bg-zinc-800/30' : 'bg-zinc-800/50'}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: (toolsWithFeatures.length + index) * 0.03 }}
+                className={`
+                  ${index % 2 === 0 ? 'bg-zinc-800/20' : 'bg-zinc-800/40'}
+                  hover:bg-zinc-700/30 transition-colors
+                `}
               >
                 <td className="px-4 py-3 text-sm text-zinc-300">
                   {getFeatureLabel(feature.key)}
                 </td>
                 {tiers.map((tier) => (
-                  <td
+                  <TierCell
                     key={tier}
-                    className={`px-4 py-3 text-center ${
-                      tier === currentTier ? 'bg-cyan-500/5' : ''
-                    }`}
-                  >
-                    {renderValue(feature.values[tier], tier)}
-                  </td>
+                    value={feature.values[tier]}
+                    tier={tier}
+                    isCurrentTier={tier === currentTier}
+                    isHighlighted={tier === 'pro'}
+                  />
                 ))}
-              </tr>
+              </motion.tr>
             ))}
-
-            {/* Price row */}
-            <tr className="bg-zinc-800/80 border-t border-zinc-700/50">
-              <td className="px-4 py-3 text-sm font-medium text-zinc-300">
-                {t('table.price')}
-              </td>
-              {tiers.map((tier) => (
-                <td
-                  key={tier}
-                  className={`px-4 py-3 text-center font-bold ${tierStyles[tier].text} ${
-                    tier === currentTier ? 'bg-cyan-500/5' : ''
-                  }`}
-                >
-                  {tier === 'free' ? t('free') : `$${TIER_CONFIG[tier].minAmount}`}
-                </td>
-              ))}
-            </tr>
-            {/* Duration row */}
-            <tr className="bg-zinc-800/50">
-              <td className="px-4 py-3 text-sm font-medium text-zinc-300">
-                {t('table.duration')}
-              </td>
-              {tiers.map((tier) => (
-                <td
-                  key={tier}
-                  className={`px-4 py-3 text-center text-sm text-zinc-400 ${
-                    tier === currentTier ? 'bg-cyan-500/5' : ''
-                  }`}
-                >
-                  {tier === 'free' ? '-' : `${TIER_CONFIG[tier].durationDays}d`}
-                </td>
-              ))}
-            </tr>
           </tbody>
+
+          <CTAFooter currentTier={currentTier} />
         </table>
-      </div>
-
-      {/* Mobile Cards */}
-      <div className="md:hidden space-y-4">
-        {/* Tools Section */}
-        <div className="mb-2">
-          <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">
-            {t('table.toolsSection')}
-          </span>
         </div>
-        {toolsWithFeatures.map((tool) => (
-          <div key={tool.key} className="space-y-2">
-            {/* Tool Card */}
-            <div
-              className="rounded-xl border border-cyan-500/30 overflow-hidden"
-              onClick={() => tool.features.length > 0 && toggleTool(tool.key)}
-            >
-              <div className="px-4 py-2 bg-cyan-500/10 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  {tool.features.length > 0 && (
-                    expandedTools[tool.key] ? (
-                      <ChevronDown className="w-4 h-4 text-cyan-400" />
-                    ) : (
-                      <ChevronRight className="w-4 h-4 text-zinc-500" />
-                    )
-                  )}
-                  <span className="inline-block w-2 h-2 bg-cyan-500 rounded-full flex-shrink-0" />
-                  {tool.href ? (
-                    <Link
-                      href={tool.href}
-                      className="text-sm font-medium text-zinc-200 hover:text-cyan-400 transition-colors inline-flex items-center gap-1"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {getFeatureLabel(tool.key)}
-                      <ExternalLink className="w-3 h-3" />
-                    </Link>
-                  ) : (
-                    <span className="text-sm font-medium text-zinc-200">
-                      {getFeatureLabel(tool.key)}
-                    </span>
-                  )}
-                  <ToolInfoPopup toolKey={tool.key} />
-                </div>
-                <span className={`px-1.5 py-0.5 text-[10px] font-medium rounded ${tierStyles[tool.minTier].badge}`}>
-                  {tool.minTier === 'free' ? 'FREE' : tool.minTier.toUpperCase()}
-                </span>
-              </div>
-              <div className="grid grid-cols-4 divide-x divide-zinc-700/50">
-                {tiers.map((tier) => (
-                  <div
-                    key={tier}
-                    className={`px-2 py-3 text-center ${
-                      tier === currentTier ? 'bg-cyan-500/10' : 'bg-zinc-800/30'
-                    }`}
-                  >
-                    <div className={`text-[10px] uppercase font-bold mb-1 ${tierStyles[tier].text}`}>
-                      {tier}
-                    </div>
-                    {renderValue(tool.values[tier], tier)}
-                  </div>
-                ))}
-              </div>
-            </div>
+      </motion.div>
 
-            {/* Expanded Features */}
-            {expandedTools[tool.key] && tool.features.length > 0 && (
-              <div className="ml-4 space-y-2">
-                {tool.features.map((feature) => (
-                  <div
-                    key={feature.key}
-                    className="rounded-lg border border-zinc-700/50 overflow-hidden"
-                  >
-                    <div className="px-3 py-1.5 bg-zinc-800/80">
-                      <span className="text-xs text-zinc-400">{getFeatureLabel(feature.key)}</span>
-                    </div>
-                    <div className="grid grid-cols-4 divide-x divide-zinc-700/50">
-                      {tiers.map((tier) => (
-                        <div
-                          key={tier}
-                          className={`px-2 py-2 text-center ${
-                            tier === currentTier ? 'bg-cyan-500/10' : 'bg-zinc-800/30'
-                          }`}
-                        >
-                          {renderValue(feature.values[tier], tier)}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
-
-        {/* Platform Features Section */}
-        <div className="mt-6 mb-2">
-          <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">
-            {t('table.featuresSection')}
-          </span>
-        </div>
-        {platformFeatures.map((feature) => (
-          <div
-            key={feature.key}
-            className="rounded-xl border border-zinc-700/50 overflow-hidden"
-          >
-            <div className="px-4 py-2 bg-zinc-800/80">
-              <span className="text-sm font-medium text-zinc-200">
-                {getFeatureLabel(feature.key)}
-              </span>
-            </div>
-            <div className="grid grid-cols-4 divide-x divide-zinc-700/50">
-              {tiers.map((tier) => (
-                <div
-                  key={tier}
-                  className={`px-2 py-3 text-center ${
-                    tier === currentTier ? 'bg-cyan-500/10' : 'bg-zinc-800/30'
-                  }`}
-                >
-                  <div className={`text-[10px] uppercase font-bold mb-1 ${tierStyles[tier].text}`}>
-                    {tier}
-                  </div>
-                  {renderValue(feature.values[tier], tier)}
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
+      {/* Mobile Comparison */}
+      <MobileComparison
+        toolsWithFeatures={toolsWithFeatures}
+        platformFeatures={platformFeatures}
+        currentTier={currentTier}
+        getLabel={getFeatureLabel}
+      />
     </div>
   );
 }

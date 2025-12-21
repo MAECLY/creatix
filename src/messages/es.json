@@ -31,8 +31,26 @@
     "analyzing": "Analizando...",
     "initialTitle": "Ingresa una URL de canal de YouTube",
     "initialSubtitle": "Soportamos URLs con formato: youtube.com/@canal, youtube.com/channel/UC..., youtube.com/user/nombre",
-    "footer": "YouTube Analytics Dashboard",
+    "footer": "Creatix Dashboard",
     "footerApi": "Requiere YouTube Data API v3 key"
+  },
+  "toolsShowcase": {
+    "badge": "10 Herramientas Pro",
+    "title": "Todo lo que Necesitas para Crecer en YouTube",
+    "subtitle": "Analiza canales, optimiza miniaturas, extrae tags, estima ingresos — todo en un solo lugar",
+    "tryNow": "Probar ahora",
+    "viewAll": "Explorar todas las herramientas"
+  },
+  "testimonials": {
+    "title": "Amado por Creadores en Todo el Mundo",
+    "subtitle": "Mira lo que los creadores de YouTube dicen sobre nuestras herramientas"
+  },
+  "socialProof": {
+    "title": "Usado por Creadores de YouTube en Todo el Mundo",
+    "analyses": "Analisis",
+    "countries": "Paises",
+    "tools": "Herramientas Pro",
+    "creators": "Creadores"
   },
   "tabs": {
     "overview": "Resumen",
@@ -280,6 +298,7 @@
       "tagsExtractor": "Extractor de Tags",
       "commentsAnalyzer": "Analizador de Comentarios",
       "revenueCalculator": "Calculadora de Ingresos Pro",
+      "descriptionAnalyzer": "Analizador de Descripciones SEO",
       "shortsBreakdown": "Análisis Shorts vs Largos",
       "uploadSchedule": "Horario de Subidas",
       "engagementScore": "Puntuación de Engagement",
@@ -333,22 +352,30 @@
     "duplicateChannel": "Este canal ya está agregado a la comparación"
   },
   "footer": {
-    "navigation": "Navegación",
-    "legal": "Legal",
-    "project": "Proyecto",
-    "home": "Inicio",
-    "profile": "Mi Perfil",
-    "privacy": "Privacidad",
-    "cookies": "Cookies",
-    "terms": "Términos",
-    "doNotSell": "No Vender",
+    "tagline": "10 Herramientas Pro para Creadores de YouTube",
+    "description": "Analiza canales, optimiza miniaturas y haz crecer tu presencia en YouTube con insights basados en datos.",
+    "sections": {
+      "tools": "Herramientas",
+      "resources": "Recursos",
+      "company": "Empresa",
+      "legal": "Legal"
+    },
+    "viewAllTools": "Ver todas las herramientas",
+    "faq": "Ayuda / FAQ",
     "about": "Acerca de",
-    "github": "GitHub",
-    "support": "Apoyar",
+    "support": "Apoyanos",
     "partners": "Partners",
-    "tools": "Herramientas",
     "feedback": "Comparte Ideas",
-    "copyright": "© {year} YouTube Analytics."
+    "privacy": "Privacidad",
+    "terms": "Términos",
+    "cookies": "Cookies",
+    "doNotSell": "No Vender",
+    "copyright": "© {year} Creatix.",
+    "madeWith": "Hecho con amor para creadores",
+    "social": {
+      "twitter": "Síguenos en X",
+      "kofi": "Apóyanos en Ko-fi"
+    }
   },
   "cookieBanner": {
     "title": "Usamos cookies",
@@ -370,7 +397,7 @@
   "privacy": {
     "title": "Política de Privacidad",
     "lastUpdated": "Última actualización: {date}",
-    "intro": "En YouTube Analytics nos tomamos muy en serio la privacidad de nuestros usuarios. Esta política describe qué datos recopilamos, cómo los usamos y tus derechos sobre ellos. Nos comprometemos a cumplir con las regulaciones de privacidad aplicables, incluyendo GDPR (UE), CCPA (California) y PIPEDA (Canadá).",
+    "intro": "Creatix es un conjunto de herramientas gratuitas y premium para analizar contenido y canales de YouTube. Nos tomamos muy en serio la privacidad de nuestros usuarios. Esta política describe qué datos recopilamos, cómo los usamos y tus derechos sobre ellos. Nos comprometemos a cumplir con las regulaciones de privacidad aplicables, incluyendo GDPR (UE), CCPA (California) y PIPEDA (Canadá).",
     "dataCollectedTitle": "Datos que recopilamos",
     "dataCollectedIntro": "Recopilamos los siguientes datos para brindarte nuestros servicios:",
     "dataAuth": "Datos de autenticación: Email, nombre y foto de perfil (si usas Google OAuth).",
@@ -378,6 +405,18 @@
     "dataSession": "Datos de sesión: Cookies necesarias para mantener tu sesión activa.",
     "dataPremium": "Datos de suscripción: Si realizas una donación, almacenamos tu nivel de membresía y fecha de expiración. Los datos de pago son procesados por Ko-fi y nunca tenemos acceso a ellos.",
     "dataIp": "Dirección IP: Almacenamos temporalmente tu dirección IP para control de tasa y propósitos de seguridad.",
+    "toolDataTitle": "Procesamiento de datos por herramienta",
+    "toolDataIntro": "Nuestras herramientas de análisis procesan datos de YouTube en tiempo real. La mayoría de los datos NO se almacenan en nuestros servidores - se obtienen directamente de la API de YouTube y se te muestran:",
+    "toolDataChannel": "Channel Analyzer: Obtiene estadísticas públicas de canales. Solo el historial de búsquedas se guarda para usuarios registrados.",
+    "toolDataDescription": "Description SEO Analyzer: Analiza descripciones de videos para optimización SEO. Los datos se procesan en tiempo real y no se almacenan.",
+    "toolDataComments": "Comments Analyzer: Analiza comentarios públicos de videos para sentimiento y patrones. Los comentarios se procesan en tiempo real y no se almacenan.",
+    "toolDataTags": "Tags Extractor: Extrae etiquetas de videos. Los datos se obtienen en tiempo real y no se almacenan.",
+    "toolDataTitle2": "Title Generator: Analiza patrones de títulos. Los datos se procesan en tiempo real y no se almacenan.",
+    "toolDataRevenue": "Revenue Calculator: Estima ganancias basándose en conteos públicos de vistas. No se almacenan datos.",
+    "toolDataThumbnail": "Thumbnail Previewer: Muestra miniaturas para previsualización. No se almacenan datos.",
+    "toolDataTrending": "Trending Thumbnails: Muestra miniaturas de videos en tendencia. No se almacenan datos.",
+    "toolDataAds": "Ads Analyzer: Analiza videos para idoneidad publicitaria. Los datos se procesan en tiempo real y no se almacenan.",
+    "toolDataCompare": "Channel Compare: Compara estadísticas públicas de múltiples canales. No se almacenan datos.",
     "legalBasisTitle": "Base legal para el tratamiento (GDPR)",
     "legalBasisIntro": "Bajo el Artículo 6 del GDPR, procesamos tus datos basándonos en las siguientes bases legales:",
     "legalBasisConsent": "Consentimiento: Para cookies no esenciales, publicidad y comunicaciones de marketing. Puedes retirar el consentimiento en cualquier momento.",
@@ -467,7 +506,7 @@
     "whatAreTitle": "¿Qué son las cookies?",
     "whatAreDesc": "Las cookies son pequeños archivos de texto que los sitios web almacenan en tu dispositivo para recordar información sobre tu visita.",
     "cookiesWeUseTitle": "Cookies que utilizamos",
-    "cookiesWeUseIntro": "En YouTube Analytics utilizamos las siguientes cookies:",
+    "cookiesWeUseIntro": "En Creatix utilizamos las siguientes cookies:",
     "essentialTitle": "Cookies esenciales",
     "essentialDesc": "Necesarias para el funcionamiento del sitio. Sin ellas, no podrías iniciar sesión ni usar funciones básicas.",
     "cookieSession": "Sesión de Supabase",
@@ -516,9 +555,16 @@
     "title": "Términos y Condiciones",
     "lastUpdated": "Última actualización: {date}",
     "acceptanceTitle": "Aceptación de los términos",
-    "acceptanceDesc": "Al acceder y utilizar YouTube Analytics, aceptas estos términos y condiciones. Si no estás de acuerdo con alguna parte, por favor no uses el servicio.",
+    "acceptanceDesc": "Al acceder y utilizar Creatix, aceptas estos términos y condiciones. Si no estás de acuerdo con alguna parte, por favor no uses el servicio.",
     "serviceTitle": "Descripción del servicio",
-    "serviceDesc": "YouTube Analytics es una herramienta gratuita que permite analizar estadísticas públicas de canales de YouTube utilizando la API oficial de YouTube Data v3.",
+    "serviceDesc": "Creatix es un conjunto de herramientas gratuitas y premium para analizar contenido de YouTube utilizando la API oficial de YouTube Data v3. Nuestras herramientas incluyen:",
+    "serviceTools": "Channel Analyzer, Description SEO Analyzer, Comments Analyzer, Tags Extractor, Title Generator, Revenue Calculator, Thumbnail Previewer, Trending Thumbnails, Ads Analyzer y Channel Compare.",
+    "serviceTiersTitle": "Niveles de suscripción",
+    "serviceTiersIntro": "Algunas herramientas y funciones requieren una suscripción premium. Ofrecemos los siguientes niveles:",
+    "serviceTierFree": "Free: Acceso básico a Channel Analyzer y Description SEO Analyzer con análisis diarios limitados.",
+    "serviceTierSupporter": "Supporter ($3+): Acceso a Thumbnail Previewer, Trending Thumbnails, Title Generator y Channel Compare. Experiencia sin anuncios.",
+    "serviceTierPro": "Pro ($10+): Acceso a Comments Analyzer, Tags Extractor y Ads Analyzer. Análisis ilimitados.",
+    "serviceTierVip": "VIP ($25+): Acceso a Revenue Calculator y todas las funciones premium. Soporte prioritario.",
     "useTitle": "Uso aceptable",
     "useIntro": "Al usar este servicio, te comprometes a:",
     "use1": "No usar el servicio para fines ilegales o no autorizados.",
@@ -536,14 +582,14 @@
     "affiliateDesc": "Nuestra página de Partners contiene enlaces de afiliados. Esto significa que podemos recibir una comisión si realizas una compra o registro a través de estos enlaces, sin costo adicional para ti.",
     "affiliateTransparency": "Todos los enlaces de afiliados están claramente identificados. Solo recomendamos servicios que consideramos útiles para nuestra comunidad.",
     "ipTitle": "Propiedad intelectual",
-    "ipDesc": "El código y diseño de YouTube Analytics es propiedad de sus creadores. Los datos mostrados sobre canales de YouTube pertenecen a sus respectivos creadores y a YouTube/Google.",
+    "ipDesc": "El código y diseño de Creatix es propiedad de sus creadores. Los datos mostrados sobre canales de YouTube pertenecen a sus respectivos creadores y a YouTube/Google.",
     "limitationsTitle": "Limitaciones de responsabilidad",
-    "limitationsIntro": "YouTube Analytics se proporciona \"tal cual\". No garantizamos:",
+    "limitationsIntro": "Creatix se proporciona \"tal cual\". No garantizamos:",
     "limitation1": "La exactitud o completitud de los datos mostrados.",
     "limitation2": "La disponibilidad continua del servicio.",
     "limitation3": "Que el servicio esté libre de errores.",
     "youtubeTitle": "Uso de la API de YouTube",
-    "youtubeDesc": "Este servicio utiliza la API de YouTube y está sujeto a los Términos de Servicio de YouTube y las Políticas de Google. Al usar YouTube Analytics, también aceptas:",
+    "youtubeDesc": "Este servicio utiliza la API de YouTube y está sujeto a los Términos de Servicio de YouTube y las Políticas de Google. Al usar Creatix, también aceptas:",
     "youtubeTos": "Términos de Servicio de YouTube",
     "googlePrivacy": "Política de Privacidad de Google",
     "changesTitle": "Cambios en los términos",
@@ -561,15 +607,58 @@
     "contactDesc": "Si tienes preguntas sobre estos términos o necesitas reportar un problema, contáctanos en:"
   },
   "about": {
-    "title": "Acerca de YouTube Analytics",
+    "badge": "Acerca de Creatix",
+    "title": "Acerca de Creatix",
     "slogan": "Descubre el poder de los datos",
-    "description": "La herramienta definitiva para analizar cualquier canal de YouTube. Obtén estadísticas detalladas, visualiza tendencias y toma decisiones informadas.",
+    "description": "La suite definitiva de herramientas para analizar cualquier canal de YouTube. Obtén estadísticas detalladas, visualiza tendencias y toma decisiones basadas en datos.",
+    "stats": {
+      "analyses": "Análisis",
+      "tools": "Herramientas Pro",
+      "countries": "Países"
+    },
+    "founder": {
+      "badge": "Fundador",
+      "role": "Desarrollador y Creador de Contenido"
+    },
+    "story": {
+      "title": "Mi Historia",
+      "subtitle": "Por qué creé Creatix",
+      "story1": "Como creador de contenido, entiendo los desafíos de hacer crecer un canal de YouTube. Construí estas herramientas para resolver primero mis propios problemas.",
+      "story2": "Noté un vacío en el mercado - la mayoría de herramientas de análisis eran caras o complicadas. Los creadores pequeños merecían alternativas gratuitas y poderosas.",
+      "story3": "Siendo desarrollador y YouTuber, decidí combinar mis habilidades. Creatix es el resultado de esa fusión - tecnología al servicio de la creatividad."
+    },
+    "values": {
+      "title": "Nuestros Valores",
+      "subtitle": "Los principios que nos guían",
+      "privacy": {
+        "title": "Privacidad",
+        "description": "Tu data es tuya. Sin rastreo, sin venta."
+      },
+      "innovation": {
+        "title": "Innovación",
+        "description": "Mejorando constantemente con nuevas herramientas."
+      },
+      "community": {
+        "title": "Comunidad",
+        "description": "Construido con y para creadores. Tu feedback nos guía."
+      }
+    },
+    "timeline": {
+      "title": "Nuestro Camino",
+      "subtitle": "Hitos clave en el trayecto",
+      "milestone1": "Lanzamiento inicial de Creatix",
+      "milestone2": "5 herramientas principales",
+      "milestone3": "Sistema premium vía Ko-fi",
+      "milestone4": "10+ herramientas disponibles",
+      "milestone5": "Analizador de Comentarios",
+      "milestone6": "Comparador de Canales",
+      "milestone7": "Y mucho más por venir...",
+      "upcoming": "Próximamente"
+    },
     "missionTitle": "Nuestra Misión",
     "missionDesc": "Democratizar el acceso a las estadísticas de YouTube. Creemos que cualquier persona debería poder analizar canales públicos sin necesidad de ser propietario, ya sea para investigar competidores, descubrir tendencias o simplemente explorar.",
-    "missionIcon": "target",
     "visionTitle": "Nuestra Visión",
     "visionDesc": "Convertirnos en la herramienta de referencia para el análisis de canales de YouTube, ofreciendo insights valiosos de forma gratuita y accesible para creadores, marketers y entusiastas de todo el mundo.",
-    "visionIcon": "eye",
     "featuresTitle": "Características",
     "featuresSubtitle": "Todo lo que necesitas para analizar canales de YouTube",
     "feature1": {
@@ -596,16 +685,6 @@
       "title": "Multiidioma",
       "description": "Disponible en español e inglés para usuarios globales"
     },
-    "privacyTitle": "Tu Privacidad Importa",
-    "privacyDesc": "No recopilamos datos para venderlos. Tu información está segura con nosotros.",
-    "privacyBadge": "100% Privado",
-    "whySupportTitle": "¿Por qué apoyarnos?",
-    "whySupportSubtitle": "Tu apoyo hace posible este proyecto",
-    "whySupportDesc": "YouTube Analytics es completamente gratuito, pero mantener los servidores y la API de YouTube tiene costos. Con tu apoyo podemos:",
-    "whySupport1": "Mantener el servicio online 24/7",
-    "whySupport2": "Agregar nuevas características",
-    "whySupport3": "Mejorar la velocidad y rendimiento",
-    "whySupport4": "Seguir siendo 100% gratuito",
     "supportTitle": "Apóyanos",
     "supportDesc": "Tu apoyo nos ayuda a mantener el servicio funcionando para todos.",
     "supportPremium": "Planes Premium",
@@ -619,13 +698,13 @@
     "contactDesc": "¿Tienes preguntas, sugerencias o encontraste un error? Contáctanos:"
   },
   "hero": {
-    "badge": "YouTube Analytics Profile",
-    "title": "Analiza cualquier canal de YouTube",
-    "typewriter1": "Descubre estadísticas detalladas",
-    "typewriter2": "Visualiza tendencias mensuales",
-    "typewriter3": "Compara el rendimiento",
-    "typewriter4": "Exporta tus datos",
-    "stats": "+10,000 canales analizados"
+    "badge": "El Toolkit Completo para YouTube",
+    "title": "10 Herramientas Pro para Creadores",
+    "typewriter1": "Analiza cualquier canal en segundos",
+    "typewriter2": "Optimiza miniaturas y títulos",
+    "typewriter3": "Extrae tags y mejora el SEO",
+    "typewriter4": "Estima el potencial de ingresos",
+    "stats": "Empieza gratis"
   },
   "features": {
     "title": "Todo lo que necesitas",
@@ -956,9 +1035,9 @@
     "limitMessage": "Has usado tu análisis gratuito"
   },
   "support": {
-    "title": "Apoya YouTube Analytics",
+    "title": "Apoya Creatix",
     "subtitle": "Desbloquea features premium con una donación única",
-    "description": "YouTube Analytics es un proyecto gratuito. Tu apoyo nos ayuda a mantener el servicio y agregar nuevas funciones.",
+    "description": "Creatix es un proyecto gratuito. Tu apoyo nos ayuda a mantener el servicio y agregar nuevas funciones.",
     "oneTime": "pago único",
     "duration": "{days} días de premium",
     "currentPlan": "Plan Actual",
@@ -982,6 +1061,7 @@
       "engagementScore": "Puntuación de engagement",
       "titleAnalysis": "Análisis de patrones de títulos",
       "tagAnalysis": "Análisis de efectividad de tags",
+      "descriptionChannelAnalysis": "Análisis completo de descripciones del canal",
       "viralDetection": "Detección de videos virales",
       "categoryPerformance": "Rendimiento por categoría",
       "historicalTracking": "Seguimiento histórico",
@@ -998,7 +1078,7 @@
     "faq": {
       "title": "Preguntas Frecuentes",
       "q1": "¿Cómo funciona?",
-      "a1": "Haz una donación en Ko-fi usando el mismo email de tu cuenta de YouTube Analytics. Tu premium se activará automáticamente en minutos.",
+      "a1": "Haz una donación en Ko-fi usando el mismo email de tu cuenta de Creatix. Tu premium se activará automáticamente en minutos.",
       "q2": "¿Es una suscripción?",
       "a2": "No, es un pago único. Tu premium dura según el monto donado: $3 = 30 días, $10 = 30 días, $25 = 90 días.",
       "q3": "¿Puedo donar sin tener cuenta?",
@@ -1025,6 +1105,7 @@
       "commentsAnalyzer": "Analizador de Comentarios",
       "adsAnalyzer": "Analizador de Ads",
       "revenueCalculator": "Calculadora de Ingresos",
+      "descriptionAnalyzer": "Analizador de Descripciones",
       "noAds": "Sin anuncios"
     },
     "thumbnailPreviewer": {
@@ -1041,6 +1122,57 @@
       "revenueCalculatorDesc": "Análisis detallado de ganancias, proyecciones y tarifas de patrocinio",
       "noTools": "Herramientas Premium",
       "upgradeForTools": "Mejora tu plan para acceder a las herramientas"
+    },
+    "socialProof": {
+      "freeUsers": "{count}+ creadores empezaron aquí",
+      "supporterUsers": "{count}+ creadores mejoraron",
+      "proUsers": "El más elegido por profesionales",
+      "vipUsers": "Únete a {count}+ usuarios avanzados",
+      "savingsPerDay": "Solo ${amount}/día",
+      "savingsVsCompetitors": "Ahorra {percent}% vs competidores",
+      "bestValue": "Mejor valor: ${amount}/día"
+    },
+    "mostPopular": "Más Popular",
+    "quickCompare": "Comparar",
+    "newInThisTier": "Nuevo en {tier}",
+    "toolsIncluded": "Herramientas Incluidas",
+    "toolsLocked": "Desbloquea mejorando",
+    "more": "más",
+    "tools": {
+      "channelAnalyzer": "Analizador de Canales",
+      "descriptionAnalyzer": "Analizador de Descripciones",
+      "thumbnailPreviewer": "Previsualizador",
+      "titleGenerator": "Generador de Títulos",
+      "trendingThumbnails": "Thumbnails Trending",
+      "channelCompare": "Comparar Canales",
+      "commentsAnalyzer": "Analizador de Comentarios",
+      "tagsExtractor": "Extractor de Tags",
+      "adsAnalyzer": "Analizador de Ads",
+      "revenueCalculator": "Calculadora de Ingresos",
+      "scheduledReports": "Reportes Programados"
+    },
+    "toolPreviews": {
+      "channelAnalyzer": "Analiza a fondo el rendimiento de cualquier canal",
+      "descriptionAnalyzer": "Optimiza tus descripciones para mejor SEO",
+      "thumbnailPreviewer": "Ve cómo se ven los thumbnails en dispositivos",
+      "titleGenerator": "Sugerencias de títulos con IA para mayor CTR",
+      "trendingThumbnails": "Descubre estilos de thumbnails trending",
+      "channelCompare": "Comparación lado a lado de canales",
+      "commentsAnalyzer": "Análisis de sentimiento y engagement",
+      "tagsExtractor": "Extrae y analiza tags de cualquier video",
+      "adsAnalyzer": "Estima ingresos por ads y optimiza ubicaciones",
+      "revenueCalculator": "Proyecciones detalladas de ganancias",
+      "scheduledReports": "Reportes automáticos por email programados"
+    },
+    "compareFeatures": {
+      "analysisPerDay": "Análisis por día",
+      "maxChannelsToCompare": "Canales a comparar",
+      "canExportCsv": "Exportar CSV",
+      "canExportPdf": "Exportar PDF",
+      "noAds": "Sin anuncios",
+      "thumbnailPreviewer": "Previsualizador",
+      "commentsAnalyzerBasic": "Analizador de Comentarios",
+      "monetizationInsights": "Insights de Monetización"
     }
   },
   "tools": {
@@ -1355,6 +1487,135 @@
         "focusOnFewerTags": "Enfócate en menos etiquetas más relevantes (8-15 óptimo)",
         "bestPerformingTag": "Tu etiqueta con mejor rendimiento es \"{tag}\"",
         "lowTagCoverage": "Solo el {percent}% de tus videos tienen etiquetas. Agrega etiquetas para mejorar el SEO."
+      }
+    },
+    "descriptionAnalyzer": {
+      "title": "Analizador de Descripciones SEO",
+      "description": "Analiza y optimiza las descripciones de tus videos para mejor SEO",
+      "badge": "SUPPORTER",
+      "freeBadge": "GRATIS",
+      "backToTools": "Volver a Herramientas",
+      "singleTab": "Video Individual",
+      "channelTab": "Análisis de Canal",
+      "channelTabLocked": "Desbloquear con SUPPORTER",
+      "inputLabelSingle": "URL del video de YouTube",
+      "inputLabelChannel": "URL del canal de YouTube",
+      "inputPlaceholderSingle": "https://youtube.com/watch?v=...",
+      "inputPlaceholderChannel": "https://youtube.com/@canal",
+      "analyzeButton": "Analizar Descripción",
+      "analyzeChannelButton": "Analizar Canal",
+      "analyzing": "Analizando...",
+      "seoScore": "Puntuación SEO",
+      "scoreExcellent": "Excelente",
+      "scoreGood": "Bueno",
+      "scoreNeedsWork": "Necesita Mejoras",
+      "scorePoor": "Pobre",
+      "breakdown": {
+        "length": "Longitud de Descripción",
+        "keywords": "Optimización de Keywords",
+        "links": "Enlaces y Referencias",
+        "hashtags": "Uso de Hashtags",
+        "timestamps": "Timestamps",
+        "cta": "Llamadas a la Acción"
+      },
+      "lengthFeedback": {
+        "tooShort": "La descripción es muy corta. Apunta a 200-500 palabras.",
+        "short": "Podría ser más larga para mejor SEO. Apunta a 200+ palabras.",
+        "good": "Buena longitud, pero podría expandirse.",
+        "optimal": "¡Gran longitud! 200-500 palabras es óptimo.",
+        "slightlyLong": "Buena longitud, pero podría ser más concisa.",
+        "tooLong": "La descripción podría ser muy larga. Enfócate en puntos clave."
+      },
+      "keywordsFeedback": {
+        "empty": "Sin contenido para analizar.",
+        "low": "Considera agregar más palabras clave relevantes.",
+        "good": "Buen uso de palabras clave.",
+        "excellent": "Excelente densidad y ubicación de palabras clave."
+      },
+      "linksFeedback": {
+        "complete": "¡Excelente! Múltiples tipos de enlaces incluidos.",
+        "partial": "Buenos enlaces, considera agregar más.",
+        "missing": "Agrega enlaces a tu canal, redes sociales o sitio web."
+      },
+      "hashtagsFeedback": {
+        "optimal": "Uso perfecto de hashtags (1-5).",
+        "tooMany": "Demasiados hashtags. Mantén 3-5 relevantes.",
+        "excessive": "Hashtags excesivos. Reduce a 3-5.",
+        "missing": "Considera agregar 3-5 hashtags relevantes."
+      },
+      "timestampsFeedback": {
+        "present": "¡Bien! Los timestamps ayudan a los espectadores.",
+        "chapters": "¡Excelente! Los timestamps mejoran la experiencia y SEO.",
+        "missing": "Agrega timestamps para ayudar a navegar."
+      },
+      "ctaFeedback": {
+        "complete": "¡Excelentes CTAs! Fomentando engagement.",
+        "partial": "Buenos CTAs, pero podrían incluir más.",
+        "missing": "Agrega llamadas a la acción (suscribirse, like, comentar)."
+      },
+      "keywords": {
+        "title": "Palabras Clave Extraídas",
+        "topKeywords": "Top Palabras Clave",
+        "relevance": "Relevancia",
+        "count": "Cantidad",
+        "copyAll": "Copiar Todo",
+        "copied": "¡Copiado!"
+      },
+      "readability": {
+        "title": "Legibilidad",
+        "fleschScore": "Puntuación Flesch-Kincaid",
+        "gradeLevel": "Nivel de Lectura",
+        "readingTime": "Tiempo de Lectura",
+        "sentences": "Oraciones",
+        "avgWords": "Promedio Palabras/Oración"
+      },
+      "recommendations": {
+        "title": "Recomendaciones",
+        "improveLength": "Expande tu descripción a 200-500 palabras para mejor SEO",
+        "addTimestamps": "Agrega timestamps para ayudar a navegar tu contenido",
+        "addHashtags": "Incluye 3-5 hashtags relevantes al final",
+        "addCTA": "Incluye llamadas a la acción para aumentar engagement",
+        "addLinks": "Agrega enlaces a tu canal y redes sociales",
+        "addKeywords": "Incluye más palabras clave relevantes naturalmente"
+      },
+      "channel": {
+        "avgScore": "Puntuación SEO Promedio",
+        "avgLength": "Longitud Promedio",
+        "videosAnalyzed": "Videos Analizados",
+        "bestPerforming": "Mejores Descripciones",
+        "worstPerforming": "Necesitan Mejora",
+        "commonPatterns": "Patrones Comunes",
+        "ctaAnalysis": "Análisis de CTAs",
+        "templates": "Plantillas de Descripción",
+        "withLinks": "Con Enlaces",
+        "withTimestamps": "Con Timestamps",
+        "withHashtags": "Con Hashtags",
+        "withCTA": "Con CTA",
+        "lowAvgScore": "Tu puntuación SEO promedio es baja. Enfócate en mejorar descripciones.",
+        "lowTimestampsUsage": "Solo el {percent}% de descripciones tienen timestamps. Agrega timestamps para mejorar navegación.",
+        "lowCTAUsage": "Solo el {percent}% de descripciones tienen CTAs. Agrega prompts de engagement.",
+        "shortDescriptions": "Tus descripciones son muy cortas en promedio. Expándelas para mejor SEO."
+      },
+      "export": {
+        "csv": "Exportar CSV",
+        "txt": "Exportar TXT",
+        "pdf": "Exportar PDF"
+      },
+      "empty": {
+        "title": "Ingresa una URL para comenzar",
+        "subtitle": "Analiza la descripción de un video o las descripciones de todo un canal"
+      },
+      "premiumRequired": {
+        "title": "Análisis de Canal - Función SUPPORTER",
+        "description": "Mejora a SUPPORTER para desbloquear análisis completo de descripciones del canal, plantillas e insights avanzados.",
+        "cta": "Mejorar a SUPPORTER"
+      },
+      "errors": {
+        "invalidUrl": "Por favor ingresa una URL de YouTube válida",
+        "videoNotFound": "Video no encontrado",
+        "channelNotFound": "Canal no encontrado",
+        "apiError": "Error al obtener datos. Por favor intenta de nuevo.",
+        "noDescription": "Este video no tiene descripción"
       }
     },
     "titleGenerator": {
@@ -2334,6 +2595,29 @@
       "demoTitle": "Prueba la extracción",
       "demoDescription": "Haz click en cualquier tag para copiarlo"
     },
+    "descriptionAnalyzer": {
+      "title": "Analizador de Descripciones",
+      "subtitle": "Optimiza tu SEO de descripciones",
+      "description": "Analiza y optimiza las descripciones de tus videos de YouTube para mejor SEO y descubrimiento",
+      "typeAnimationPhrases": "de cualquier video|mejora el SEO|optimiza CTAs|analiza patrones",
+      "whatIs": "Una herramienta completa que analiza las descripciones de tus videos de YouTube y te da recomendaciones específicas para mejorar el SEO, engagement y descubrimiento.",
+      "steps": {
+        "step1": { "title": "Ingresa URL", "description": "Video o canal de YouTube" },
+        "step2": { "title": "Analiza descripción", "description": "SEO, keywords, links" },
+        "step3": { "title": "Obtén puntuación", "description": "Score 0-100" },
+        "step4": { "title": "Mejora con tips", "description": "Recomendaciones específicas" }
+      },
+      "features": {
+        "feature1": { "icon": "chart", "title": "Puntuación SEO", "description": "Score de 0-100 para tu descripción" },
+        "feature2": { "icon": "search", "title": "Análisis de Keywords", "description": "Detecta palabras clave y densidad" },
+        "feature3": { "icon": "link", "title": "Verificación de Links", "description": "Revisa enlaces y CTAs" },
+        "feature4": { "icon": "clock", "title": "Timestamps", "description": "Detecta y recomienda chapters" },
+        "feature5": { "icon": "tag", "title": "Hashtags", "description": "Analiza uso de hashtags" },
+        "feature6": { "icon": "book", "title": "Legibilidad", "description": "Nivel de lectura y claridad" }
+      },
+      "demoTitle": "Análisis de descripción",
+      "demoDescription": "Ve cómo evaluamos las descripciones de tus videos"
+    },
     "revenueCalculator": {
       "title": "Calculadora de Ingresos Pro",
       "subtitle": "Estima tus ganancias con precisión",
@@ -2570,7 +2854,9 @@
     "compareChannels": "Comparar Canales",
     "compareChannelsDesc": "Compara este canal con otros lado a lado",
     "planAdInvestment": "Planificar Inversión en Ads",
-    "analyzeFirstChannel": "Profundiza en el primer canal con estas herramientas"
+    "analyzeFirstChannel": "Profundiza en el primer canal con estas herramientas",
+    "analyzeDescription": "Analizar Descripción",
+    "analyzeDescriptionDesc": "Analiza y optimiza la descripción del video para mejor SEO"
   },
   "toolInfo": {
     "whyUse": "Por que usar esto?",
@@ -2699,6 +2985,20 @@
         "title": "Planificacion de Crecimiento",
         "description": "Establece metas de ingresos realistas y sigue el progreso hacia hitos de monetizacion."
       }
+    },
+    "descriptionAnalyzer": {
+      "card1": {
+        "title": "Optimización SEO",
+        "description": "Mejora tus descripciones de video para posicionar mejor en búsquedas y sugerencias de YouTube."
+      },
+      "card2": {
+        "title": "Estrategia de Keywords",
+        "description": "Identifica y optimiza la ubicación de palabras clave para máxima visibilidad."
+      },
+      "card3": {
+        "title": "Análisis de CTAs",
+        "description": "Asegura que tus descripciones incluyan llamadas a la acción efectivas y enlaces esenciales."
+      }
     }
   },
   "breadcrumbs": {
@@ -2710,6 +3010,7 @@
     "trendingThumbnails": "Miniaturas Tendencia",
     "titleGenerator": "Generador de Títulos",
     "tagsExtractor": "Extractor de Etiquetas",
+    "descriptionAnalyzer": "Analizador de Descripciones",
     "adsAnalyzer": "Analizador de Anuncios",
     "revenueCalculator": "Calculadora de Ingresos",
     "profile": "Perfil",
@@ -2795,6 +3096,25 @@
     "settings": {
       "title": "Comparte Tus Ideas",
       "description": "Ayúdanos a construir las funciones de análisis que más necesitas."
+    }
+  },
+  "homeFaq": {
+    "title": "Preguntas Frecuentes",
+    "subtitle": "Respuestas rápidas a preguntas comunes sobre nuestras herramientas de YouTube",
+    "viewAll": "Ver todas las preguntas"
+  },
+  "faqPage": {
+    "title": "Preguntas Frecuentes",
+    "subtitle": "Encuentra respuestas a preguntas comunes sobre nuestras herramientas de Creatix, planes premium, privacidad y más.",
+    "noFaqs": "No hay preguntas frecuentes disponibles en este momento.",
+    "allCategories": "Todas",
+    "categories": {
+      "general": "General",
+      "channel-analyzer": "Analizador de Canal",
+      "tools": "Herramientas",
+      "premium": "Premium",
+      "privacy": "Privacidad",
+      "technical": "Técnico"
     }
   }
 }

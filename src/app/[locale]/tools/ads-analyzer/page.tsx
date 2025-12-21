@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'tools.adsAnalyzer' });
 
   return generatePageMetadata({
-    title: `${t('title')} - YouTube Analytics`,
+    title: `${t('title')} - Creatix`,
     description:
       locale === 'es'
         ? 'Analiza y planifica tus campanas de publicidad en YouTube. Calcula ROI, selecciona videos y detecta promocion pagada.'

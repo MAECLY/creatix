@@ -11,10 +11,10 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'terms' });
 
   return generatePageMetadata({
-    title: `${t('title')} - YouTube Analytics`,
+    title: `${t('title')} - Creatix`,
     description: locale === 'es'
-      ? 'Términos y condiciones de uso de YouTube Analytics.'
-      : 'YouTube Analytics terms and conditions of use.',
+      ? 'Términos y condiciones de uso de Creatix.'
+      : 'Creatix terms and conditions of use.',
     locale,
     path: '/terms',
   });
@@ -59,7 +59,34 @@ export default async function TermsPage({ params }: Props) {
             <h2 className="text-xl font-semibold text-zinc-100 mb-4">
               {t('serviceTitle')}
             </h2>
-            <p className="text-zinc-300">{t('serviceDesc')}</p>
+            <p className="text-zinc-300 mb-4">{t('serviceDesc')}</p>
+            <p className="text-zinc-400 mb-6">{t('serviceTools')}</p>
+
+            {/* Subscription Tiers */}
+            <h3 className="text-lg font-semibold text-zinc-100 mb-3">
+              {t('serviceTiersTitle')}
+            </h3>
+            <p className="text-zinc-400 mb-4">{t('serviceTiersIntro')}</p>
+            <div className="bg-zinc-800/50 rounded-xl p-4 border border-zinc-700/50">
+              <ul className="space-y-3">
+                <li className="flex items-start gap-3">
+                  <span className="text-zinc-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('serviceTierFree')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('serviceTierSupporter')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-purple-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('serviceTierPro')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-amber-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('serviceTierVip')}</span>
+                </li>
+              </ul>
+            </div>
           </section>
 
           {/* Acceptable use */}

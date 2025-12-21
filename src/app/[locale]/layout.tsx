@@ -27,11 +27,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const home = messages.home as { title?: string; subtitle?: string } | undefined;
 
   const title = locale === 'es'
-    ? 'YouTube Analytics - Analiza cualquier canal'
-    : 'YouTube Analytics - Analyze any channel';
+    ? 'Creatix - Herramientas Inteligentes para Creadores'
+    : 'Creatix - Smart Creator Tools';
   const description = home?.subtitle || (locale === 'es'
-    ? 'Estadísticas detalladas de videos de YouTube'
-    : 'Detailed YouTube video statistics');
+    ? 'Suite de herramientas de análisis y optimización para YouTube'
+    : 'YouTube analytics and optimization tools suite');
 
   return generatePageMetadata({
     title,

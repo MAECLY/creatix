@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
-import { Sparkles, Tag, FileText, Search, DollarSign, Image as ImageIcon, TrendingUp, GitCompare, MessageSquare } from 'lucide-react';
+import { Sparkles, Tag, FileText, Search, DollarSign, Image as ImageIcon, TrendingUp, GitCompare, MessageSquare, AlignLeft } from 'lucide-react';
 import TierLockedButton from '@/components/shared/premium/TierLockedButton';
 import type { PremiumTier } from '@/lib/kofi';
 
@@ -79,6 +79,14 @@ const TOOL_CONNECTIONS: ToolConnection[] = [
     getHref: (channel) => `/tools/comments-analyzer?channel=${encodeURIComponent(channel.title)}`,
     translationKey: 'analyzeComments',
     descKey: 'analyzeCommentsDesc',
+  },
+  {
+    id: 'description-analyzer',
+    tier: 'supporter',
+    icon: <AlignLeft className="w-4 h-4" />,
+    getHref: (channel) => `/tools/description-analyzer?channel=${encodeURIComponent(channel.title)}`,
+    translationKey: 'analyzeDescription',
+    descKey: 'analyzeDescriptionDesc',
   },
 ];
 

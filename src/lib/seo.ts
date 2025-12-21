@@ -37,7 +37,7 @@ export function generatePageMetadata({
       title,
       description,
       url,
-      siteName: 'YouTube Analytics',
+      siteName: 'Creatix',
       locale: locale === 'es' ? 'es_ES' : 'en_US',
       alternateLocale: alternateLocale === 'es' ? 'es_ES' : 'en_US',
       type: 'website',
@@ -65,10 +65,10 @@ export function generateJsonLd(locale: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'YouTube Analytics',
+    name: 'Creatix',
     description: locale === 'es'
-      ? 'Herramienta gratuita para analizar estadísticas de canales de YouTube'
-      : 'Free tool to analyze YouTube channel statistics',
+      ? 'Suite de herramientas inteligentes para creadores de YouTube'
+      : 'Smart creator tools suite for YouTube creators',
     url: `${baseUrl}/${locale}`,
     applicationCategory: 'UtilityApplication',
     operatingSystem: 'Any',
@@ -86,7 +86,7 @@ export function generateOrganizationJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'YouTube Analytics',
+    name: 'Creatix',
     url: baseUrl,
     logo: `${baseUrl}/opengraph-image`,
     sameAs: [

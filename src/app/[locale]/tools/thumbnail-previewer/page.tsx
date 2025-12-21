@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'tools.thumbnailPreviewer' });
 
   return generatePageMetadata({
-    title: `${t('title')} - YouTube Analytics`,
+    title: `${t('title')} - Creatix`,
     description: locale === 'es'
       ? 'Previsualiza cómo se verán tus miniaturas de YouTube en diferentes dispositivos y contextos.'
       : 'Preview how your YouTube thumbnails will look on different devices and contexts.',

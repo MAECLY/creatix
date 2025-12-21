@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'YouTube Analytics - Analyze any YouTube channel';
+export const alt = 'Creatix - Smart Creator Tools';
 export const size = {
   width: 1200,
   height: 630,
@@ -31,7 +31,7 @@ export default async function Image() {
             width: 120,
             height: 120,
             borderRadius: 24,
-            background: 'linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%)',
+            background: 'linear-gradient(135deg, #00E5FF 0%, #06b6d4 25%, #3b82f6 50%, #7C3AED 75%, #a855f7 100%)',
             marginBottom: 40,
           }}
         >
@@ -51,13 +51,13 @@ export default async function Image() {
             display: 'flex',
             fontSize: 64,
             fontWeight: 'bold',
-            background: 'linear-gradient(90deg, #06b6d4, #3b82f6)',
+            background: 'linear-gradient(90deg, #00E5FF, #06b6d4, #3b82f6, #7C3AED)',
             backgroundClip: 'text',
             color: 'transparent',
             marginBottom: 20,
           }}
         >
-          YouTube Analytics
+          Creatix
         </div>
 
         {/* Subtitle */}
@@ -68,7 +68,7 @@ export default async function Image() {
             color: '#a1a1aa',
           }}
         >
-          Analyze any YouTube channel instantly
+          Smart Creator Tools for YouTube
         </div>
 
         {/* Stats preview */}

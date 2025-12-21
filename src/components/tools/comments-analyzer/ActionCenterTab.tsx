@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { EnhancedAnalysisResult } from '@/lib/comments-enhanced';
 
@@ -141,9 +142,9 @@ export default function ActionCenterTab({ data }: ActionCenterTabProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {topFansToEngage.map((fan, index) => (
               <div key={index} className="flex items-center gap-4 p-4 bg-green-500/5 border border-green-500/20 rounded-lg">
-                <div className="w-12 h-12 rounded-full bg-zinc-700 overflow-hidden">
+                <div className="relative w-12 h-12 rounded-full bg-zinc-700 overflow-hidden">
                   {fan.authorProfileImageUrl ? (
-                    <img src={fan.authorProfileImageUrl} alt={fan.authorDisplayName} className="w-full h-full object-cover" />
+                    <Image src={fan.authorProfileImageUrl} alt={fan.authorDisplayName} fill className="object-cover" unoptimized />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-zinc-400 text-lg font-medium">
                       {fan.authorDisplayName.charAt(0).toUpperCase()}

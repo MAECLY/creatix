@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import type { EnhancedAnalysisResult } from '@/lib/comments-enhanced';
@@ -102,9 +103,9 @@ export default function EngagementTab({ data }: EngagementTabProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {data.topFans.map((fan, index) => (
               <div key={index} className="flex items-center gap-3 p-3 bg-zinc-900/50 rounded-lg border border-zinc-700">
-                <div className="w-10 h-10 rounded-full bg-zinc-700 overflow-hidden">
+                <div className="relative w-10 h-10 rounded-full bg-zinc-700 overflow-hidden">
                   {fan.authorProfileImageUrl ? (
-                    <img src={fan.authorProfileImageUrl} alt={fan.authorDisplayName} className="w-full h-full object-cover" />
+                    <Image src={fan.authorProfileImageUrl} alt={fan.authorDisplayName} fill className="object-cover" unoptimized />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-zinc-400 text-sm font-medium">
                       {fan.authorDisplayName.charAt(0).toUpperCase()}

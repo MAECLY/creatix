@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'toolsAbout.commentsAnalyzer' });
 
   return generatePageMetadata({
-    title: `${t('title')} - YouTube Analytics Tools`,
+    title: `${t('title')} - Creatix`,
     description: t('description'),
     locale,
     path: '/tools/comments-analyzer/about',

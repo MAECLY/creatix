@@ -17,8 +17,12 @@ import ChannelBanner from '@/components/home/analytics/ChannelBanner';
 import SearchHistoryDropdown from '@/components/home/history/SearchHistoryDropdown';
 import SearchHistoryModal from '@/components/home/history/SearchHistoryModal';
 import HeroSection from '@/components/home/HeroSection';
+import SocialProofBar from '@/components/home/SocialProofBar';
+import ToolsShowcase from '@/components/home/ToolsShowcase';
 import FeaturesSection from '@/components/home/FeaturesSection';
 import HowItWorks from '@/components/home/HowItWorks';
+import TestimonialsSection from '@/components/home/TestimonialsSection';
+import HomeFAQ from '@/components/home/HomeFAQ';
 import ExampleChannels from '@/components/home/ExampleChannels';
 import ExportButtons from '@/components/home/analytics/ExportButtons';
 import RegistrationPromptModal from '@/components/shared/modals/RegistrationPromptModal';
@@ -386,6 +390,12 @@ export default function Home() {
         {/* Landing Sections - Only show when no results */}
         {!data && !loading && !error && (
           <>
+            {/* Social Proof - Trust signals */}
+            <SocialProofBar />
+
+            {/* Tools Showcase - Primary selling point */}
+            <ToolsShowcase />
+
             <FeaturesSection />
 
             {/* Native Ad between sections */}
@@ -397,6 +407,13 @@ export default function Home() {
             </AdWrapper>
 
             <HowItWorks />
+
+            {/* Testimonials - Social proof */}
+            <TestimonialsSection />
+
+            {/* FAQ Section */}
+            <HomeFAQ />
+
             <ExampleChannels onSelectChannel={(channelUrl) => {
               setUrl(channelUrl);
               setLastAnalyzedUrl(channelUrl);

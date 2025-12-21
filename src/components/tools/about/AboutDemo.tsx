@@ -472,6 +472,98 @@ function DemoCommentsAnalyzer({ colors }: { colors: typeof tierColors.PRO }) {
   );
 }
 
+// Demo: Description Analyzer - SEO Score
+function DemoDescriptionAnalyzer({ colors }: { colors: typeof tierColors.FREE }) {
+  const scoreComponents = [
+    { label: 'Length', score: 18, max: 20, tip: '450 words' },
+    { label: 'Keywords', score: 16, max: 20, tip: '2.3% density' },
+    { label: 'Links', score: 12, max: 15, tip: '3 links found' },
+    { label: 'Hashtags', score: 8, max: 10, tip: '4 hashtags' },
+    { label: 'Timestamps', score: 15, max: 15, tip: '6 chapters' },
+    { label: 'CTAs', score: 14, max: 20, tip: 'Subscribe, Like' },
+  ];
+
+  const totalScore = scoreComponents.reduce((sum, c) => sum + c.score, 0);
+  const maxScore = scoreComponents.reduce((sum, c) => sum + c.max, 0);
+
+  return (
+    <div className="space-y-4">
+      {/* Main Score */}
+      <motion.div
+        initial={{ scale: 0.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        className="text-center p-6 bg-zinc-800 rounded-xl"
+      >
+        <div className="relative inline-flex items-center justify-center">
+          <svg className="w-32 h-32 transform -rotate-90">
+            <circle
+              cx="64"
+              cy="64"
+              r="56"
+              stroke="currentColor"
+              strokeWidth="8"
+              fill="none"
+              className="text-zinc-700"
+            />
+            <motion.circle
+              cx="64"
+              cy="64"
+              r="56"
+              stroke="currentColor"
+              strokeWidth="8"
+              fill="none"
+              strokeLinecap="round"
+              className={colors.text}
+              initial={{ strokeDasharray: '0 352' }}
+              animate={{ strokeDasharray: `${(totalScore / maxScore) * 352} 352` }}
+              transition={{ duration: 1, delay: 0.3 }}
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <motion.span
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className={`text-3xl font-bold ${colors.text}`}
+            >
+              {totalScore}
+            </motion.span>
+            <span className="text-xs text-zinc-500">/ {maxScore}</span>
+          </div>
+        </div>
+        <p className="mt-2 text-sm text-zinc-400">SEO Score: <span className={colors.text}>Good</span></p>
+      </motion.div>
+
+      {/* Score Breakdown */}
+      <div className="grid grid-cols-2 gap-3">
+        {scoreComponents.map((component, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 + i * 0.1 }}
+            className="p-3 bg-zinc-800 rounded-lg"
+          >
+            <div className="flex justify-between items-center mb-1">
+              <span className="text-xs text-zinc-400">{component.label}</span>
+              <span className={`text-xs font-medium ${colors.text}`}>{component.score}/{component.max}</span>
+            </div>
+            <div className="h-1.5 bg-zinc-700 rounded-full overflow-hidden">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${(component.score / component.max) * 100}%` }}
+                transition={{ delay: 0.5 + i * 0.1, duration: 0.5 }}
+                className={`h-full ${component.score / component.max >= 0.8 ? 'bg-green-500' : component.score / component.max >= 0.5 ? 'bg-yellow-500' : 'bg-red-500'}`}
+              />
+            </div>
+            <p className="text-[10px] text-zinc-500 mt-1">{component.tip}</p>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // Demo: Channel Compare - Mini comparison
 function DemoCompareCards() {
   const channels = [
@@ -576,6 +668,8 @@ export default function AboutDemo({ toolKey, requiredTier, demoTitle, demoDescri
         return <DemoCompareCards />;
       case 'commentsAnalyzer':
         return <DemoCommentsAnalyzer colors={colors} />;
+      case 'descriptionAnalyzer':
+        return <DemoDescriptionAnalyzer colors={colors} />;
       default:
         return null;
     }
