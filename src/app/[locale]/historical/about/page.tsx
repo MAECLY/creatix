@@ -13,8 +13,8 @@ export async function generateMetadata({ params }: Props) {
 
   return generatePageMetadata({
     title: locale === 'es'
-      ? 'Comparación Histórica Mensual - Creatix'
-      : 'Historical Monthly Comparison - Creatix',
+      ? 'Comparación Histórica Mensual - Creatix YT'
+      : 'Historical Monthly Comparison - Creatix YT',
     description: locale === 'es'
       ? 'Compara estadísticas de tu canal de YouTube mes a mes para identificar tendencias de crecimiento.'
       : 'Compare your YouTube channel statistics month by month to identify growth trends.',

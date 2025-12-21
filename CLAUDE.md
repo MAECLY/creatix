@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Creatix is a Next.js 16 web application that provides smart creator tools for YouTube. It offers a comprehensive suite of analytics and optimization tools including channel analyzer, thumbnail previewer, title generator, tags extractor, comments analyzer, revenue calculator, and more. Includes premium tiers via Ko-fi donations.
+Creatix YT is a Next.js 16 web application that provides smart creator tools for YouTube. It offers a comprehensive suite of analytics and optimization tools including channel analyzer, thumbnail previewer, title generator, tags extractor, comments analyzer, revenue calculator, and more. Includes premium tiers via Ko-fi donations.
 
 ## Development Commands
 

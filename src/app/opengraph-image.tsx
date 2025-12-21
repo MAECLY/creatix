@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Creatix - Smart Creator Tools';
+export const alt = 'Creatix YT - Smart Creator Tools';
 export const size = {
   width: 1200,
   height: 630,
@@ -57,7 +57,7 @@ export default async function Image() {
             marginBottom: 20,
           }}
         >
-          Creatix
+          Creatix YT
         </div>
 
         {/* Subtitle */}

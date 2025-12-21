@@ -44,7 +44,7 @@ export default function LoginForm() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-block">
             <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 bg-clip-text text-transparent">
-              Creatix
+              Creatix YT
             </h1>
           </Link>
           <p className="text-zinc-400 mt-2">Inicia sesion en tu cuenta</p>

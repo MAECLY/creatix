@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'tools.channelAnalyzer' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description: locale === 'es'
       ? 'Analiza las estadísticas y rendimiento de cualquier canal de YouTube.'
       : 'Analyze any YouTube channel\'s statistics and performance.',

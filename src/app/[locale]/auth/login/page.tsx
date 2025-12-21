@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import LoginForm from './LoginForm';
 
 export const metadata: Metadata = {
-  title: 'Login - Creatix',
+  title: 'Login - Creatix YT',
   robots: {
     index: false,
     follow: false,
@@ -24,7 +24,7 @@ function LoginFallback() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 bg-clip-text text-transparent">
-            Creatix
+            Creatix YT
           </h1>
           <p className="text-zinc-400 mt-2">Cargando...</p>
         </div>

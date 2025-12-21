@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'tools' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description: locale === 'es'
       ? 'Herramientas premium para creadores de YouTube. Previsualizador de miniaturas y más.'
       : 'Premium tools for YouTube creators. Thumbnail previewer and more.',

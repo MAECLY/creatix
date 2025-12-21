@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'tools.trendingThumbnails' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description: locale === 'es'
       ? 'Explora los thumbnails de videos trending en YouTube para inspirarte y descubrir qué funciona.'
       : 'Explore trending YouTube video thumbnails to get inspired and discover what works.',

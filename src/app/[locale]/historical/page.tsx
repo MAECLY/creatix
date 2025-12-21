@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'historical' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description: locale === 'es'
       ? 'Compara estadísticas de tu canal de YouTube mes a mes para identificar tendencias de crecimiento.'
       : 'Compare your YouTube channel statistics month by month to identify growth trends.',

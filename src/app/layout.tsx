@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Creatix",
+  title: "Creatix YT",
   description: "Smart Creator Tools - YouTube analytics and optimization suite",
 };
 

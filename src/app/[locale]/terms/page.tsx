@@ -11,10 +11,10 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'terms' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description: locale === 'es'
-      ? 'Términos y condiciones de uso de Creatix.'
-      : 'Creatix terms and conditions of use.',
+      ? 'Términos y condiciones de uso de Creatix YT.'
+      : 'Creatix YT terms and conditions of use.',
     locale,
     path: '/terms',
   });

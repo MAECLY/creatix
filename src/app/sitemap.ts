@@ -2,14 +2,30 @@ import { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://youtube-analytics.com';
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://creatix-yt.vercel.app';
   const locales = routing.locales;
 
   const staticPages = [
+    // Main pages
     { path: '', priority: 1.0, changeFrequency: 'daily' as const },
     { path: '/support', priority: 0.8, changeFrequency: 'weekly' as const },
-    { path: '/tools', priority: 0.7, changeFrequency: 'weekly' as const },
-    { path: '/tools/thumbnail-previewer', priority: 0.6, changeFrequency: 'weekly' as const },
+    { path: '/faq', priority: 0.7, changeFrequency: 'weekly' as const },
+
+    // Tools hub
+    { path: '/tools', priority: 0.9, changeFrequency: 'weekly' as const },
+
+    // Individual tools
+    { path: '/tools/channel-analyzer', priority: 0.8, changeFrequency: 'weekly' as const },
+    { path: '/tools/thumbnail-previewer', priority: 0.8, changeFrequency: 'weekly' as const },
+    { path: '/tools/title-generator', priority: 0.8, changeFrequency: 'weekly' as const },
+    { path: '/tools/tags-extractor', priority: 0.8, changeFrequency: 'weekly' as const },
+    { path: '/tools/trending-thumbnails', priority: 0.8, changeFrequency: 'weekly' as const },
+    { path: '/tools/comments-analyzer', priority: 0.8, changeFrequency: 'weekly' as const },
+    { path: '/tools/revenue-calculator', priority: 0.8, changeFrequency: 'weekly' as const },
+    { path: '/tools/ads-analyzer', priority: 0.8, changeFrequency: 'weekly' as const },
+    { path: '/tools/description-analyzer', priority: 0.8, changeFrequency: 'weekly' as const },
+
+    // Info pages
     { path: '/about', priority: 0.5, changeFrequency: 'monthly' as const },
     { path: '/partners', priority: 0.4, changeFrequency: 'monthly' as const },
     { path: '/privacy', priority: 0.3, changeFrequency: 'monthly' as const },

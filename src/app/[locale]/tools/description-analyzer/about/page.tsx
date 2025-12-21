@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'toolsAbout.descriptionAnalyzer' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description: t('description'),
     locale,
     path: '/tools/description-analyzer/about',

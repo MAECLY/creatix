@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'tools.descriptionAnalyzer' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description:
       locale === 'es'
         ? 'Analiza y optimiza las descripciones de tus videos de YouTube para mejor SEO y discoverability.'

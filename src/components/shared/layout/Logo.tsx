@@ -286,7 +286,7 @@ export default function Logo() {
                 'linear-gradient(135deg, #00E5FF 0%, #06b6d4 25%, #3b82f6 50%, #7C3AED 75%, #a855f7 100%)',
             }}
           >
-            Creatix
+            Creatix YT
           </span>
           {/* Shimmer overlay */}
           {!prefersReducedMotion && (

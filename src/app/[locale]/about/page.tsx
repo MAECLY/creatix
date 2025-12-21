@@ -51,10 +51,10 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'about' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description: locale === 'es'
-      ? 'Conoce más sobre Creatix, una suite de herramientas inteligentes para creadores de YouTube.'
-      : 'Learn more about Creatix, a smart creator tools suite for YouTube creators.',
+      ? 'Conoce más sobre Creatix YT, una suite de herramientas inteligentes para creadores de YouTube.'
+      : 'Learn more about Creatix YT, a smart creator tools suite for YouTube creators.',
     locale,
     path: '/about',
   });
