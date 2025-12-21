@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'premium' });
 
   return generatePageMetadata({
-    title: `${t('compare.title')} - Creatix`,
+    title: `${t('compare.title')} - Creatix YT`,
     description: locale === 'es'
       ? 'Compara múltiples canales de YouTube lado a lado con estadísticas detalladas.'
       : 'Compare multiple YouTube channels side by side with detailed statistics.',

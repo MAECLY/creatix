@@ -31,7 +31,7 @@
     "analyzing": "Analizando...",
     "initialTitle": "Ingresa una URL de canal de YouTube",
     "initialSubtitle": "Soportamos URLs con formato: youtube.com/@canal, youtube.com/channel/UC..., youtube.com/user/nombre",
-    "footer": "Creatix Dashboard",
+    "footer": "Creatix YT Dashboard",
     "footerApi": "Requiere YouTube Data API v3 key"
   },
   "toolsShowcase": {
@@ -370,7 +370,7 @@
     "terms": "Términos",
     "cookies": "Cookies",
     "doNotSell": "No Vender",
-    "copyright": "© {year} Creatix.",
+    "copyright": "© {year} Creatix YT.",
     "madeWith": "Hecho con amor para creadores",
     "social": {
       "twitter": "Síguenos en X",
@@ -397,7 +397,7 @@
   "privacy": {
     "title": "Política de Privacidad",
     "lastUpdated": "Última actualización: {date}",
-    "intro": "Creatix es un conjunto de herramientas gratuitas y premium para analizar contenido y canales de YouTube. Nos tomamos muy en serio la privacidad de nuestros usuarios. Esta política describe qué datos recopilamos, cómo los usamos y tus derechos sobre ellos. Nos comprometemos a cumplir con las regulaciones de privacidad aplicables, incluyendo GDPR (UE), CCPA (California) y PIPEDA (Canadá).",
+    "intro": "Creatix YT es un conjunto de herramientas gratuitas y premium para analizar contenido y canales de YouTube. Nos tomamos muy en serio la privacidad de nuestros usuarios. Esta política describe qué datos recopilamos, cómo los usamos y tus derechos sobre ellos. Nos comprometemos a cumplir con las regulaciones de privacidad aplicables, incluyendo GDPR (UE), CCPA (California) y PIPEDA (Canadá).",
     "dataCollectedTitle": "Datos que recopilamos",
     "dataCollectedIntro": "Recopilamos los siguientes datos para brindarte nuestros servicios:",
     "dataAuth": "Datos de autenticación: Email, nombre y foto de perfil (si usas Google OAuth).",
@@ -506,7 +506,7 @@
     "whatAreTitle": "¿Qué son las cookies?",
     "whatAreDesc": "Las cookies son pequeños archivos de texto que los sitios web almacenan en tu dispositivo para recordar información sobre tu visita.",
     "cookiesWeUseTitle": "Cookies que utilizamos",
-    "cookiesWeUseIntro": "En Creatix utilizamos las siguientes cookies:",
+    "cookiesWeUseIntro": "En Creatix YT utilizamos las siguientes cookies:",
     "essentialTitle": "Cookies esenciales",
     "essentialDesc": "Necesarias para el funcionamiento del sitio. Sin ellas, no podrías iniciar sesión ni usar funciones básicas.",
     "cookieSession": "Sesión de Supabase",
@@ -555,9 +555,9 @@
     "title": "Términos y Condiciones",
     "lastUpdated": "Última actualización: {date}",
     "acceptanceTitle": "Aceptación de los términos",
-    "acceptanceDesc": "Al acceder y utilizar Creatix, aceptas estos términos y condiciones. Si no estás de acuerdo con alguna parte, por favor no uses el servicio.",
+    "acceptanceDesc": "Al acceder y utilizar Creatix YT, aceptas estos términos y condiciones. Si no estás de acuerdo con alguna parte, por favor no uses el servicio.",
     "serviceTitle": "Descripción del servicio",
-    "serviceDesc": "Creatix es un conjunto de herramientas gratuitas y premium para analizar contenido de YouTube utilizando la API oficial de YouTube Data v3. Nuestras herramientas incluyen:",
+    "serviceDesc": "Creatix YT es un conjunto de herramientas gratuitas y premium para analizar contenido de YouTube utilizando la API oficial de YouTube Data v3. Nuestras herramientas incluyen:",
     "serviceTools": "Channel Analyzer, Description SEO Analyzer, Comments Analyzer, Tags Extractor, Title Generator, Revenue Calculator, Thumbnail Previewer, Trending Thumbnails, Ads Analyzer y Channel Compare.",
     "serviceTiersTitle": "Niveles de suscripción",
     "serviceTiersIntro": "Algunas herramientas y funciones requieren una suscripción premium. Ofrecemos los siguientes niveles:",
@@ -582,14 +582,14 @@
     "affiliateDesc": "Nuestra página de Partners contiene enlaces de afiliados. Esto significa que podemos recibir una comisión si realizas una compra o registro a través de estos enlaces, sin costo adicional para ti.",
     "affiliateTransparency": "Todos los enlaces de afiliados están claramente identificados. Solo recomendamos servicios que consideramos útiles para nuestra comunidad.",
     "ipTitle": "Propiedad intelectual",
-    "ipDesc": "El código y diseño de Creatix es propiedad de sus creadores. Los datos mostrados sobre canales de YouTube pertenecen a sus respectivos creadores y a YouTube/Google.",
+    "ipDesc": "El código y diseño de Creatix YT es propiedad de sus creadores. Los datos mostrados sobre canales de YouTube pertenecen a sus respectivos creadores y a YouTube/Google.",
     "limitationsTitle": "Limitaciones de responsabilidad",
-    "limitationsIntro": "Creatix se proporciona \"tal cual\". No garantizamos:",
+    "limitationsIntro": "Creatix YT se proporciona \"tal cual\". No garantizamos:",
     "limitation1": "La exactitud o completitud de los datos mostrados.",
     "limitation2": "La disponibilidad continua del servicio.",
     "limitation3": "Que el servicio esté libre de errores.",
     "youtubeTitle": "Uso de la API de YouTube",
-    "youtubeDesc": "Este servicio utiliza la API de YouTube y está sujeto a los Términos de Servicio de YouTube y las Políticas de Google. Al usar Creatix, también aceptas:",
+    "youtubeDesc": "Este servicio utiliza la API de YouTube y está sujeto a los Términos de Servicio de YouTube y las Políticas de Google. Al usar Creatix YT, también aceptas:",
     "youtubeTos": "Términos de Servicio de YouTube",
     "googlePrivacy": "Política de Privacidad de Google",
     "changesTitle": "Cambios en los términos",
@@ -607,8 +607,8 @@
     "contactDesc": "Si tienes preguntas sobre estos términos o necesitas reportar un problema, contáctanos en:"
   },
   "about": {
-    "badge": "Acerca de Creatix",
-    "title": "Acerca de Creatix",
+    "badge": "Acerca de Creatix YT",
+    "title": "Acerca de Creatix YT",
     "slogan": "Descubre el poder de los datos",
     "description": "La suite definitiva de herramientas para analizar cualquier canal de YouTube. Obtén estadísticas detalladas, visualiza tendencias y toma decisiones basadas en datos.",
     "stats": {
@@ -622,10 +622,10 @@
     },
     "story": {
       "title": "Mi Historia",
-      "subtitle": "Por qué creé Creatix",
+      "subtitle": "Por qué creé Creatix YT",
       "story1": "Como creador de contenido, entiendo los desafíos de hacer crecer un canal de YouTube. Construí estas herramientas para resolver primero mis propios problemas.",
       "story2": "Noté un vacío en el mercado - la mayoría de herramientas de análisis eran caras o complicadas. Los creadores pequeños merecían alternativas gratuitas y poderosas.",
-      "story3": "Siendo desarrollador y YouTuber, decidí combinar mis habilidades. Creatix es el resultado de esa fusión - tecnología al servicio de la creatividad."
+      "story3": "Siendo desarrollador y YouTuber, decidí combinar mis habilidades. Creatix YT es el resultado de esa fusión - tecnología al servicio de la creatividad."
     },
     "values": {
       "title": "Nuestros Valores",
@@ -646,7 +646,7 @@
     "timeline": {
       "title": "Nuestro Camino",
       "subtitle": "Hitos clave en el trayecto",
-      "milestone1": "Lanzamiento inicial de Creatix",
+      "milestone1": "Lanzamiento inicial de Creatix YT",
       "milestone2": "5 herramientas principales",
       "milestone3": "Sistema premium vía Ko-fi",
       "milestone4": "10+ herramientas disponibles",
@@ -1035,9 +1035,9 @@
     "limitMessage": "Has usado tu análisis gratuito"
   },
   "support": {
-    "title": "Apoya Creatix",
+    "title": "Apoya Creatix YT",
     "subtitle": "Desbloquea features premium con una donación única",
-    "description": "Creatix es un proyecto gratuito. Tu apoyo nos ayuda a mantener el servicio y agregar nuevas funciones.",
+    "description": "Creatix YT es un proyecto gratuito. Tu apoyo nos ayuda a mantener el servicio y agregar nuevas funciones.",
     "oneTime": "pago único",
     "duration": "{days} días de premium",
     "currentPlan": "Plan Actual",
@@ -1078,7 +1078,7 @@
     "faq": {
       "title": "Preguntas Frecuentes",
       "q1": "¿Cómo funciona?",
-      "a1": "Haz una donación en Ko-fi usando el mismo email de tu cuenta de Creatix. Tu premium se activará automáticamente en minutos.",
+      "a1": "Haz una donación en Ko-fi usando el mismo email de tu cuenta de Creatix YT. Tu premium se activará automáticamente en minutos.",
       "q2": "¿Es una suscripción?",
       "a2": "No, es un pago único. Tu premium dura según el monto donado: $3 = 30 días, $10 = 30 días, $25 = 90 días.",
       "q3": "¿Puedo donar sin tener cuenta?",
@@ -3106,7 +3106,7 @@
   },
   "faqPage": {
     "title": "Preguntas Frecuentes",
-    "subtitle": "Encuentra respuestas a preguntas comunes sobre nuestras herramientas de Creatix, planes premium, privacidad y más.",
+    "subtitle": "Encuentra respuestas a preguntas comunes sobre nuestras herramientas de Creatix YT, planes premium, privacidad y más.",
     "noFaqs": "No hay preguntas frecuentes disponibles en este momento.",
     "allCategories": "Todas",
     "categories": {

@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'tools.titleGenerator' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description:
       locale === 'es'
         ? 'Analiza los patrones de títulos de tu canal y optimiza tus próximos videos con datos reales.'

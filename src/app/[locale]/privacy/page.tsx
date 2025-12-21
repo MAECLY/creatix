@@ -11,10 +11,10 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'privacy' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description: locale === 'es'
-      ? 'Política de privacidad de Creatix. Conoce cómo protegemos tus datos.'
-      : 'Creatix privacy policy. Learn how we protect your data.',
+      ? 'Política de privacidad de Creatix YT. Conoce cómo protegemos tus datos.'
+      : 'Creatix YT privacy policy. Learn how we protect your data.',
     locale,
     path: '/privacy',
   });

@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const home = messages.home as { title?: string; subtitle?: string } | undefined;
 
   const title = locale === 'es'
-    ? 'Creatix - Herramientas Inteligentes para Creadores'
-    : 'Creatix - Smart Creator Tools';
+    ? 'Creatix YT - Herramientas Inteligentes para Creadores'
+    : 'Creatix YT - Smart Creator Tools';
   const description = home?.subtitle || (locale === 'es'
     ? 'Suite de herramientas de análisis y optimización para YouTube'
     : 'YouTube analytics and optimization tools suite');

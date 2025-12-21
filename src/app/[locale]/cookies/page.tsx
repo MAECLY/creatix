@@ -11,10 +11,10 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'cookiesPage' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description: locale === 'es'
-      ? 'Política de cookies de Creatix. Conoce qué cookies utilizamos.'
-      : 'Creatix cookie policy. Learn what cookies we use.',
+      ? 'Política de cookies de Creatix YT. Conoce qué cookies utilizamos.'
+      : 'Creatix YT cookie policy. Learn what cookies we use.',
     locale,
     path: '/cookies',
   });

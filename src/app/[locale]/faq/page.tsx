@@ -13,10 +13,10 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'faqPage' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description: locale === 'es'
-      ? 'Encuentra respuestas a preguntas frecuentes sobre nuestras herramientas de Creatix, planes premium, privacidad y mas.'
-      : 'Find answers to frequently asked questions about our Creatix tools, premium plans, privacy, and more.',
+      ? 'Encuentra respuestas a preguntas frecuentes sobre nuestras herramientas de Creatix YT, planes premium, privacidad y mas.'
+      : 'Find answers to frequently asked questions about our Creatix YT tools, premium plans, privacy, and more.',
     locale,
     path: '/faq',
   });

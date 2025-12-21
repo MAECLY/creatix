@@ -37,7 +37,7 @@ export function generatePageMetadata({
       title,
       description,
       url,
-      siteName: 'Creatix',
+      siteName: 'Creatix YT',
       locale: locale === 'es' ? 'es_ES' : 'en_US',
       alternateLocale: alternateLocale === 'es' ? 'es_ES' : 'en_US',
       type: 'website',
@@ -65,7 +65,7 @@ export function generateJsonLd(locale: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'Creatix',
+    name: 'Creatix YT',
     description: locale === 'es'
       ? 'Suite de herramientas inteligentes para creadores de YouTube'
       : 'Smart creator tools suite for YouTube creators',
@@ -86,7 +86,7 @@ export function generateOrganizationJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Creatix',
+    name: 'Creatix YT',
     url: baseUrl,
     logo: `${baseUrl}/opengraph-image`,
     sameAs: [

@@ -1,4 +1,4 @@
-# Creatix
+# Creatix YT
 
 Suite de herramientas inteligentes para creadores de YouTube.
 

@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'tools.commentsAnalyzer' });
 
   return generatePageMetadata({
-    title: `${t('title')} - Creatix`,
+    title: `${t('title')} - Creatix YT`,
     description:
       locale === 'es'
         ? 'Analiza comentarios de YouTube con sentimiento, temas, idiomas, spam y m\u00e1s. Herramienta completa de an\u00e1lisis de comentarios.'
