@@ -2605,7 +2605,8 @@
         "step1": { "title": "Ingresa URL", "description": "Video o canal de YouTube" },
         "step2": { "title": "Analiza descripción", "description": "SEO, keywords, links" },
         "step3": { "title": "Obtén puntuación", "description": "Score 0-100" },
-        "step4": { "title": "Mejora con tips", "description": "Recomendaciones específicas" }
+        "step4": { "title": "Mejora con tips", "description": "Recomendaciones específicas" },
+        "step5": { "title": "Exporta o Copia", "description": "Guarda tu análisis" }
       },
       "features": {
         "feature1": { "icon": "chart", "title": "Puntuación SEO", "description": "Score de 0-100 para tu descripción" },

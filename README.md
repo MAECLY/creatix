@@ -1,8 +1,8 @@
-# YouTube Analytics Profiles
+# Creatix
 
-Dashboard de análisis para canales de YouTube con sistema premium, internacionalización y cumplimiento de privacidad.
+Suite de herramientas inteligentes para creadores de YouTube.
 
-*YouTube channel analytics dashboard with premium tiers, i18n support, and privacy compliance.*
+*Smart creator tools suite for YouTube analytics and optimization.*
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
@@ -11,16 +11,25 @@ Dashboard de análisis para canales de YouTube con sistema premium, internaciona
 
 ---
 
-## Características
+## Herramientas
 
-### Analytics
-- Estadísticas completas: videos, vistas, duración, promedios
-- Análisis mensual y anual con gráficos interactivos
-- Top videos por vistas y duración
-- Tabla completa con búsqueda y ordenamiento
-- Exportación a CSV y PDF
+| Herramienta | Tier | Descripción |
+|-------------|------|-------------|
+| **Channel Analyzer** | Free | Estadísticas completas de cualquier canal público |
+| **Description Analyzer** | Free / Supporter | SEO scoring y análisis de descripciones |
+| **Thumbnail Previewer** | Supporter | Vista previa en diferentes dispositivos y contextos |
+| **Title Generator** | Supporter | Análisis de patrones de títulos exitosos |
+| **Trending Thumbnails** | Supporter | Explorar miniaturas de videos trending |
+| **Channel Compare** | Supporter | Comparar hasta 5 canales lado a lado |
+| **Comments Analyzer** | Pro | Análisis de sentimiento, temas y spam detection |
+| **Tags Extractor** | Pro | Extraer y analizar tags de videos |
+| **Ads Analyzer** | Pro | Detección de promociones pagadas y ROI |
+| **Revenue Calculator** | VIP | Estimación de ingresos, CPM y sponsorships |
 
-### Sistema Premium (Ko-fi)
+---
+
+## Sistema Premium (Ko-fi)
+
 | Tier | Precio | Análisis/día | Comparar | Exportar | Ads |
 |------|--------|--------------|----------|----------|-----|
 | Free | $0 | 5 | - | - | Sí |
@@ -28,22 +37,25 @@ Dashboard de análisis para canales de YouTube con sistema premium, internaciona
 | Pro | $10+ | Ilimitado | 5 canales | CSV | No |
 | VIP | $25+ | Ilimitado | 5 canales | CSV + PDF | No |
 
-### Autenticación
-- Email/Password con verificación
-- Google OAuth 2.0
-- Perfiles editables
-- Email secundario para vincular donaciones
+### Features por Tier
 
-### Internacionalización
-- Español (default) e Inglés
-- Rutas localizadas: `/es/`, `/en/`
-- 664 claves de traducción
-
-### Privacidad (GDPR, CCPA, PIPEDA)
-- Banner de cookies con opciones granulares
-- Anonimización de IPs después de 30 días
-- Link "Do Not Sell" para CCPA
-- Políticas de privacidad, términos y cookies
+| Feature | Free | Supporter | Pro | VIP |
+|---------|:----:|:---------:|:---:|:---:|
+| Channel Analyzer | ✓ | ✓ | ✓ | ✓ |
+| Description Analyzer (video) | ✓ | ✓ | ✓ | ✓ |
+| Description Analyzer (canal) | - | ✓ | ✓ | ✓ |
+| Thumbnail Previewer | - | ✓ | ✓ | ✓ |
+| Title Generator | - | ✓ | ✓ | ✓ |
+| Trending Thumbnails | - | ✓ | ✓ | ✓ |
+| Channel Compare | - | ✓ | ✓ | ✓ |
+| Comments Analyzer | - | - | ✓ | ✓ |
+| Tags Extractor | - | - | ✓ | ✓ |
+| Ads Analyzer | - | - | ✓ | ✓ |
+| Revenue Calculator | - | - | - | ✓ |
+| Engagement Score | - | ✓ | ✓ | ✓ |
+| Historical Tracking | - | - | 3 meses | 12 meses |
+| Export CSV | - | - | ✓ | ✓ |
+| Export PDF | - | - | - | ✓ |
 
 ---
 
@@ -56,7 +68,7 @@ Dashboard de análisis para canales de YouTube con sistema premium, internaciona
 | Estilos | Tailwind CSS 4 |
 | Auth & DB | Supabase (PostgreSQL) |
 | Gráficos | Recharts |
-| i18n | next-intl |
+| i18n | next-intl (ES, EN) |
 | Animaciones | Framer Motion |
 | Email | Resend |
 | Exportación | jsPDF, PapaParse |
@@ -76,7 +88,7 @@ Dashboard de análisis para canales de YouTube con sistema premium, internaciona
 
 ```bash
 # Clonar repositorio
-git clone https://github.com/tu-usuario/youtube-analytics-profiles.git
+git clone https://github.com/MigelAngelEC/youtube-analytics-profiles.git
 cd youtube-analytics-profiles
 
 # Instalar dependencias
@@ -108,98 +120,125 @@ npm run dev
 
 ---
 
-## Base de Datos
-
-Las migraciones SQL están en `supabase/migrations/`:
-
-| Archivo | Descripción |
-|---------|-------------|
-| `001_donations_premium.sql` | Tablas: donations, user_premium, analysis_usage |
-| `002_channel_handle_cache.sql` | Cache de handles para optimizar API |
-| `003_secondary_email.sql` | Verificación de email secundario |
-| `004_ip_address_cleanup.sql` | Función de limpieza GDPR |
-
-### Tablas Principales
-
-- `profiles` - Perfiles de usuario
-- `donations` - Transacciones Ko-fi
-- `user_premium` - Estado premium y tier
-- `analysis_usage` - Rate limiting
-- `search_history` - Historial de búsquedas
-- `channel_handle_cache` - Cache @handle → ID
-
----
-
 ## Estructura del Proyecto
 
 ```
 src/
 ├── app/
-│   ├── [locale]/           # Páginas localizadas
-│   │   ├── page.tsx        # Home (analytics)
-│   │   ├── auth/           # Login, register, logout
-│   │   ├── profile/        # Perfil de usuario
-│   │   ├── compare/        # Comparar canales (premium)
-│   │   ├── support/        # Pricing/donaciones
-│   │   ├── partners/       # Partners
-│   │   ├── privacy/        # Política de privacidad
-│   │   ├── terms/          # Términos
-│   │   └── cookies/        # Política de cookies
-│   └── api/
-│       ├── youtube/        # Analytics endpoint (SSE)
-│       ├── webhooks/kofi/  # Webhook de donaciones
-│       └── verify-secondary-email/
+│   ├── [locale]/                    # Páginas localizadas
+│   │   ├── page.tsx                 # Home
+│   │   ├── about/                   # Acerca de
+│   │   ├── auth/                    # Login, register
+│   │   ├── compare/                 # Comparar canales
+│   │   ├── faq/                     # Preguntas frecuentes
+│   │   ├── feedback/                # Feedback
+│   │   ├── historical/              # Tracking histórico
+│   │   ├── partners/                # Partners
+│   │   ├── privacy/                 # Privacidad
+│   │   ├── profile/                 # Perfil usuario
+│   │   ├── support/                 # Pricing
+│   │   ├── terms/                   # Términos
+│   │   ├── cookies/                 # Cookies
+│   │   └── tools/                   # Suite de herramientas
+│   │       ├── ads-analyzer/
+│   │       ├── channel-analyzer/
+│   │       ├── comments-analyzer/
+│   │       ├── description-analyzer/
+│   │       ├── revenue-calculator/
+│   │       ├── tags-extractor/
+│   │       ├── thumbnail-previewer/
+│   │       ├── title-generator/
+│   │       └── trending-thumbnails/
+│   └── api/                         # API Routes
+│       ├── youtube/
+│       │   ├── route.ts             # Análisis principal (SSE)
+│       │   ├── channel/             # Metadata de canal
+│       │   ├── comments/            # Comentarios
+│       │   ├── comments-analysis/   # Análisis avanzado
+│       │   ├── related-channels/    # Canales relacionados
+│       │   ├── trending/            # Videos trending
+│       │   ├── video-description/   # Descripciones
+│       │   └── video-tags/          # Tags
+│       ├── faqs/
+│       ├── feedback/
+│       ├── historical/
+│       ├── password-change/
+│       ├── verify-secondary-email/
+│       └── webhooks/kofi/
 ├── components/
-│   ├── shared/
-│   │   ├── layout/         # Header, Footer, Logo
-│   │   ├── premium/        # PremiumGate, KofiWidget
-│   │   ├── cookies/        # CookieBanner, CookieSettings
-│   │   └── modals/         # RegistrationPromptModal
-│   ├── home/
-│   │   ├── analytics/      # Charts, Tables, Stats
-│   │   └── history/        # SearchHistory components
-│   ├── support/            # PricingCard, FAQ
-│   ├── auth/               # GoogleButton
-│   └── ads/                # Adsterra components
+│   ├── shared/                      # Layout, modals, cookies
+│   ├── home/                        # Charts, tables, stats
+│   ├── channel-analyzer/            # Tool connections
+│   ├── tools/                       # Componentes por herramienta
+│   ├── support/                     # Pricing cards
+│   ├── faq/                         # Accordion FAQ
+│   ├── auth/                        # Google button
+│   └── ads/                         # Adsterra
 ├── hooks/
-│   ├── useYouTubeAnalysis.ts   # SSE streaming
-│   ├── useSearchHistory.ts     # Historial
-│   └── usePremium.ts           # Estado premium
+│   ├── useYouTubeAnalysis.ts
+│   ├── useSearchHistory.ts
+│   ├── usePremium.ts
+│   └── useDescriptionAnalyzer.ts
 ├── lib/
-│   ├── youtube.ts          # YouTube API utils
-│   ├── kofi.ts             # Ko-fi tiers config
-│   ├── cookies.ts          # Cookie consent
-│   ├── export.ts           # CSV/PDF export
-│   ├── email.ts            # Resend service
-│   └── supabase/           # Supabase clients
+│   ├── youtube.ts
+│   ├── kofi.ts
+│   ├── descriptionAnalyzer.ts
+│   ├── cookies.ts
+│   ├── export.ts
+│   ├── email.ts
+│   └── supabase/
 ├── messages/
-│   ├── en.json             # English
-│   └── es.json             # Español
-└── i18n/                   # Routing config
+│   ├── en.json                      # ~2,700+ keys
+│   └── es.json
+├── types/
+└── i18n/
 ```
 
 ---
 
 ## API Endpoints
 
-### POST `/api/youtube`
-Analiza un canal de YouTube con streaming SSE.
+### YouTube
 
-```json
-// Request
-{ "url": "https://youtube.com/@channel" }
+| Endpoint | Método | Descripción |
+|----------|--------|-------------|
+| `/api/youtube` | POST | Análisis de canal con SSE streaming |
+| `/api/youtube/channel` | GET | Metadata y stats de canal |
+| `/api/youtube/channel/compare` | POST | Comparar múltiples canales |
+| `/api/youtube/comments` | GET | Obtener comentarios |
+| `/api/youtube/comments-analysis` | POST | Análisis avanzado (sentimiento, temas) |
+| `/api/youtube/related-channels` | GET | Canales relacionados |
+| `/api/youtube/trending` | GET | Videos/thumbnails trending |
+| `/api/youtube/video-description` | GET | Descripción de video |
+| `/api/youtube/video-tags` | GET | Tags de video |
 
-// Response (SSE stream)
-data: {"type":"progress","progress":25,"step":"finding_channel"}
-data: {"type":"progress","progress":50,"step":"fetching_videos"}
-data: {"type":"complete","data":{...analytics}}
-```
+### Otros
 
-### POST `/api/webhooks/kofi`
-Recibe donaciones de Ko-fi y actualiza el tier del usuario.
+| Endpoint | Método | Descripción |
+|----------|--------|-------------|
+| `/api/faqs` | GET | Contenido FAQ |
+| `/api/feedback` | POST | Enviar feedback |
+| `/api/historical` | GET/POST | Datos históricos |
+| `/api/historical/compare` | POST | Comparar históricos |
+| `/api/webhooks/kofi` | POST | Webhook donaciones |
+| `/api/verify-secondary-email` | POST | Verificar email secundario |
+| `/api/password-change` | POST | Cambiar contraseña |
 
-### POST `/api/verify-secondary-email`
-Envía/verifica código para vincular email secundario.
+---
+
+## Base de Datos
+
+Las migraciones SQL están en `supabase/migrations/`:
+
+| Tabla | Descripción |
+|-------|-------------|
+| `profiles` | Perfiles de usuario |
+| `donations` | Transacciones Ko-fi |
+| `user_premium` | Estado premium y tier |
+| `analysis_usage` | Rate limiting |
+| `search_history` | Historial de búsquedas |
+| `channel_handle_cache` | Cache @handle → ID |
+| `privacy_cleanup_log` | Auditoría GDPR |
 
 ---
 
@@ -211,8 +250,34 @@ npm run build     # Build de producción
 npm run start     # Servidor de producción
 npm run lint      # ESLint
 npm run typecheck # Verificar tipos
-npm run tunnel    # Cloudflare tunnel (requiere cloudflared)
+npm run tunnel    # Cloudflare tunnel
 ```
+
+---
+
+## Autenticación
+
+- Email/Password con verificación
+- Google OAuth 2.0
+- Perfiles editables
+- Email secundario para vincular donaciones
+
+---
+
+## Internacionalización
+
+- Español (default) e Inglés
+- Rutas localizadas: `/es/`, `/en/`
+- ~2,700+ claves de traducción
+
+---
+
+## Privacidad (GDPR, CCPA, PIPEDA)
+
+- Banner de cookies con opciones granulares
+- Anonimización de IPs después de 30 días
+- Link "Do Not Sell" para CCPA
+- Políticas: privacidad, términos, cookies
 
 ---
 
@@ -238,6 +303,24 @@ npm run tunnel    # Cloudflare tunnel (requiere cloudflared)
 
 ---
 
+## Contribuir
+
+1. Fork el repositorio
+2. Crea una rama: `git checkout -b feature/nueva-feature`
+3. Commit: `git commit -m 'feat: descripción'`
+4. Push: `git push origin feature/nueva-feature`
+5. Abre un Pull Request
+
+---
+
 ## Licencia
 
 MIT
+
+---
+
+## Autor
+
+**Miguel Angel** - [@MigelAngel_ec](https://x.com/MigelAngel_ec)
+
+[Ko-fi](https://ko-fi.com/migelangelec) | [GitHub](https://github.com/MigelAngelEC)
