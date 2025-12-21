@@ -61,6 +61,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
+        <meta name="google-site-verification" content="lv9rz9XCpF070JJgZoQ_6UXGcnps1fEZqlpxxjSxFD8" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
