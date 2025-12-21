@@ -9,6 +9,7 @@ import type {
   TagEffectiveness,
   TagsExportFormat,
 } from '@/types/tags';
+import type { TranslatableMessage } from '@/lib/youtube';
 
 interface UseTagsExtractorReturn {
   // State
@@ -337,23 +338,23 @@ function generateExtendedTagAnalysis(
     .slice(0, 20);
 
   // Recommendations
-  const recommendations: string[] = [];
+  const recommendations: TranslatableMessage[] = [];
   if (avgTagsPerVideo < 5) {
-    recommendations.push(
-      'Add more tags (8-15 recommended) to improve discoverability'
-    );
+    recommendations.push({ key: 'addMoreTags' });
   } else if (avgTagsPerVideo > 20) {
-    recommendations.push('Focus on fewer, more relevant tags (8-15 optimal)');
+    recommendations.push({ key: 'focusOnFewerTags' });
   }
   if (videosWithTags < videos.length * 0.5) {
-    recommendations.push(
-      `Only ${Math.round((videosWithTags / videos.length) * 100)}% of your videos have tags. Add tags to improve SEO.`
-    );
+    recommendations.push({
+      key: 'lowTagCoverage',
+      params: { percent: Math.round((videosWithTags / videos.length) * 100) }
+    });
   }
   if (tagEffectiveness.length > 0) {
-    recommendations.push(
-      `Your best performing tag is "${tagEffectiveness[0].tag}" with ${tagEffectiveness[0].viewsPerUse.toLocaleString()} average views per use`
-    );
+    recommendations.push({
+      key: 'bestPerformingTag',
+      params: { tag: tagEffectiveness[0].tag }
+    });
   }
 
   return {

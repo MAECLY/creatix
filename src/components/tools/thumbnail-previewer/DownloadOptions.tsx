@@ -175,7 +175,7 @@ export default function DownloadOptions({
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 />
               </svg>
-              Downloading...
+              {t('downloading')}
             </>
           ) : (
             <>
@@ -201,7 +201,7 @@ export default function DownloadOptions({
       {/* Info about unavailable resolutions */}
       {availableResolutions.length < THUMBNAIL_RESOLUTIONS.length && (
         <p className="text-sm text-zinc-500 text-center">
-          Some resolutions are not available for this video.
+          {t('unavailableResolutions')}
         </p>
       )}
     </div>

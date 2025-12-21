@@ -1,4 +1,5 @@
 // Tags Extractor Types
+import type { TranslatableMessage } from '@/lib/youtube';
 
 // Single video tags result from API
 export interface SingleVideoTagsResult {
@@ -34,7 +35,7 @@ export interface ExtendedTagAnalysis {
   tagEffectiveness: TagEffectiveness[];
 
   // Recommendations
-  recommendations: string[];
+  recommendations: TranslatableMessage[];
 }
 
 export interface TagFrequency {

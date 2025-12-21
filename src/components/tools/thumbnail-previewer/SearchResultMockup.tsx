@@ -22,11 +22,12 @@ export default function SearchResultMockup({
   const t = useTranslations('tools.thumbnailPreviewer.mockup');
   const tComparison = useTranslations('tools.thumbnailPreviewer.comparison');
   const tInput = useTranslations('tools.thumbnailPreviewer');
+  const tCommon = useTranslations('common');
 
-  const [title, setTitle] = useState('Amazing Video Title That Catches Your Attention');
-  const [channelName, setChannelName] = useState('Your Channel Name');
-  const [views, setViews] = useState('1.2M');
-  const [uploadedAgo, setUploadedAgo] = useState('2 days');
+  const [title, setTitle] = useState(t('defaultTitle'));
+  const [channelName, setChannelName] = useState(t('defaultChannel'));
+  const [views, setViews] = useState(t('defaultViews'));
+  const [uploadedAgo, setUploadedAgo] = useState(t('defaultUploadedAgo'));
 
   // Comparison input state
   const [compareUrl, setCompareUrl] = useState('');
@@ -39,15 +40,15 @@ export default function SearchResultMockup({
     try {
       const videoId = extractVideoId(compareUrl);
       if (!videoId) {
-        alert('Invalid URL');
+        alert(tCommon('invalidUrl'));
         return;
       }
       const urls = getThumbnailUrls(videoId);
       const availableResolutions = await getAvailableResolutions(videoId);
-      onAddComparison({ videoId, urls, availableResolutions }, `Thumbnail ${comparisons.length + 2}`);
+      onAddComparison({ videoId, urls, availableResolutions }, `${tComparison('thumbnail')} ${comparisons.length + 2}`);
       setCompareUrl('');
     } catch {
-      alert('Error loading thumbnail');
+      alert(tCommon('errorLoadingThumbnail'));
     } finally {
       setLoadingComparison(false);
     }
@@ -72,7 +73,7 @@ export default function SearchResultMockup({
           },
           availableResolutions: ['maxresdefault'],
         },
-        `Thumbnail ${comparisons.length + 2}`
+        `${tComparison('thumbnail')} ${comparisons.length + 2}`
       );
     };
     reader.readAsDataURL(file);
@@ -142,7 +143,7 @@ export default function SearchResultMockup({
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
             </svg>
-            Mobile
+            {t('mobile')}
           </div>
           <div className="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
             <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-3">
@@ -165,7 +166,7 @@ export default function SearchResultMockup({
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
-            Desktop
+            {t('desktop')}
           </div>
           <div className="bg-zinc-950 rounded-xl p-4 border border-zinc-800">
             <div className="flex gap-4">
@@ -180,7 +181,7 @@ export default function SearchResultMockup({
                   <div className="w-5 h-5 bg-zinc-700 rounded-full" />
                   <span className="text-zinc-400 text-xs">{channelName}</span>
                 </div>
-                <p className="text-zinc-500 text-xs line-clamp-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit...</p>
+                <p className="text-zinc-500 text-xs line-clamp-1">{t('sampleDescription')}</p>
               </div>
             </div>
           </div>
@@ -193,7 +194,7 @@ export default function SearchResultMockup({
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
           </svg>
-          Home Feed
+          {t('homeFeed')}
         </div>
         <div className="bg-zinc-950 rounded-xl p-4 border border-zinc-800">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -206,9 +207,9 @@ export default function SearchResultMockup({
                 <div className="flex gap-2">
                   <div className="w-7 h-7 bg-zinc-700 rounded-full flex-shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-white font-medium text-xs line-clamp-2 mb-0.5">{i === 0 ? title : 'Other Video'}</h3>
-                    <p className="text-zinc-500 text-[10px]">{i === 0 ? channelName : 'Channel'}</p>
-                    <p className="text-zinc-500 text-[10px]">{i === 0 ? views : '500K'} • {i === 0 ? uploadedAgo : '1 week'}</p>
+                    <h3 className="text-white font-medium text-xs line-clamp-2 mb-0.5">{i === 0 ? title : t('otherVideo')}</h3>
+                    <p className="text-zinc-500 text-[10px]">{i === 0 ? channelName : t('channel')}</p>
+                    <p className="text-zinc-500 text-[10px]">{i === 0 ? views : t('placeholderViews')} • {i === 0 ? uploadedAgo : t('placeholderAgo')}</p>
                   </div>
                 </div>
               </div>
@@ -267,7 +268,7 @@ export default function SearchResultMockup({
             {/* Main Thumbnail */}
             <div className="bg-zinc-800/50 rounded-xl p-3 border border-cyan-500/30">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-medium text-cyan-400">Thumbnail 1 (Main)</span>
+                <span className="text-xs font-medium text-cyan-400">{tComparison('mainThumbnail')}</span>
               </div>
               <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-2">
                 <Image src={thumbnailUrl} alt="Main thumbnail" fill className="object-cover" unoptimized />
@@ -294,7 +295,7 @@ export default function SearchResultMockup({
                   </svg>
                 </button>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-medium text-zinc-400">{comp.label || `Thumbnail ${index + 2}`}</span>
+                  <span className="text-xs font-medium text-zinc-400">{comp.label || `${tComparison('thumbnail')} ${index + 2}`}</span>
                 </div>
                 <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-2">
                   <Image src={getThumbnailUrl(comp)} alt="Comparison thumbnail" fill className="object-cover" unoptimized />

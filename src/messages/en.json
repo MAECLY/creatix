@@ -6,7 +6,10 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "confirm": "Confirm",
-    "back": "Back"
+    "back": "Back",
+    "clear": "Clear",
+    "invalidUrl": "Invalid URL",
+    "errorLoadingThumbnail": "Error loading thumbnail"
   },
   "nav": {
     "login": "Sign In",
@@ -153,6 +156,7 @@
     "avatarPlaceholder": "https://example.com/avatar.jpg",
     "saveChanges": "Save Changes",
     "saving": "Saving...",
+    "cancel": "Cancel",
     "successMessage": "Profile updated successfully",
     "logout": "Sign Out",
     "memberSince": "Member since {date}",
@@ -274,6 +278,7 @@
       "trendingThumbnails": "Trending Thumbnails",
       "titleGenerator": "Title Generator",
       "tagsExtractor": "Tags Extractor",
+      "commentsAnalyzer": "Comments Analyzer",
       "revenueCalculator": "Revenue Calculator Pro",
       "shortsBreakdown": "Shorts vs Long Analysis",
       "uploadSchedule": "Upload Schedule",
@@ -283,6 +288,31 @@
       "supporterPlus": "Supporter+",
       "proPlus": "Pro+",
       "vipOnly": "VIP"
+    },
+    "scheduledReports": {
+      "title": "Scheduled Reports",
+      "description": "Receive automated channel analytics reports via email",
+      "featureName": "Scheduled Reports",
+      "vipRequired": "Scheduled reports are a VIP feature",
+      "duplicateError": "You already have a report scheduled for this channel with this frequency",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "nextSend": "Next report",
+      "addNew": "Add scheduled report",
+      "selectChannel": "Select a channel",
+      "selectPlaceholder": "Choose from your history",
+      "frequency": "Frequency",
+      "deleteConfirm": "Are you sure you want to delete this scheduled report?",
+      "noReports": "No scheduled reports yet",
+      "add": "Add",
+      "fromHistory": "From History",
+      "enterUrl": "Enter URL",
+      "noHistory": "No channels in your history. Search for a channel first or enter a URL.",
+      "channelUrl": "Channel URL",
+      "urlPlaceholder": "https://youtube.com/@channel or channel URL",
+      "resolving": "Verifying...",
+      "verify": "Verify",
+      "invalidUrl": "Could not find the channel. Please check the URL."
     }
   },
   "yearly": {
@@ -317,6 +347,7 @@
     "support": "Support",
     "partners": "Partners",
     "tools": "Tools",
+    "feedback": "Share Ideas",
     "copyright": "© {year} YouTube Analytics."
   },
   "cookieBanner": {
@@ -683,6 +714,8 @@
     "pro": "Pro",
     "vip": "VIP",
     "thankYou": "Thank you for your support!",
+    "premiumInsights": "Premium Insights",
+    "tierFeatures": "Features",
     "compare": {
       "title": "Compare Channels",
       "subtitle": "Analyze multiple channels side by side",
@@ -762,7 +795,154 @@
     "sponsorship_medium": "Medium",
     "sponsorship_low": "Low",
     "estimatedRate": "Est. Rate/Video",
-    "monetizationDisclaimer": "* Estimates are approximations based on industry averages. Actual revenue varies by niche, geography, and other factors."
+    "monetizationDisclaimer": "* Estimates are approximations based on industry averages. Actual revenue varies by niche, geography, and other factors.",
+    "supporter": "Supporter",
+    "viralDetection": "Viral Video Detection",
+    "viralVideosFound": "Viral Videos Found",
+    "viralRate": "Viral Rate",
+    "viralThreshold": "Viral Threshold",
+    "moreViralVideos": "more viral videos",
+    "noViralVideos": "No viral videos detected in this channel",
+    "channelHealth": "Channel Health Score",
+    "health_thriving": "Thriving",
+    "health_healthy": "Healthy",
+    "health_needs_attention": "Needs Attention",
+    "health_critical": "Critical",
+    "uploadConsistency": "Upload Consistency",
+    "engagementHealth": "Engagement Health",
+    "growthMomentum": "Growth Momentum",
+    "contentQuality": "Content Quality",
+    "audienceRetention": "Audience Retention",
+    "strengths": "Strengths",
+    "improvements": "Areas to Improve",
+    "growthPrediction": "Growth Prediction",
+    "trend_declining": "Declining",
+    "trend_stable": "Stable",
+    "trend_growing": "Growing",
+    "trend_accelerating": "Accelerating",
+    "monthlyGrowth": "Monthly Growth",
+    "subscriberProjection": "Subscriber Projection",
+    "now": "Now",
+    "upcomingMilestones": "Upcoming Milestones",
+    "subscriberMilestone": "Subscriber milestone",
+    "viewMilestone": "View milestone",
+    "daysAway": "days away",
+    "predictionDisclaimer": "* Predictions are based on historical trends and may vary based on content changes and external factors.",
+    "categoryPerformance": "Category Performance",
+    "noCategoryData": "No category data available for this channel",
+    "bestPerformingCategory": "Best Performing Category",
+    "avgViewsByCategory": "Average Views by Category",
+    "videos": "videos",
+    "engagement": "engagement",
+    "categoryRecommendations": "Recommendations",
+    "benchmarking": "Industry Benchmarking",
+    "comparedTo": "Compared to",
+    "industryBenchmarks": "industry benchmarks",
+    "overallRating": "Overall Rating",
+    "benchmark_below_average": "Below Average",
+    "benchmark_average": "Average",
+    "benchmark_above_average": "Above Average",
+    "benchmark_top_performer": "Top Performer",
+    "viewsPerVideo": "Views per Video",
+    "engagementRate": "Engagement Rate",
+    "uploadsPerMonth": "Uploads per Month",
+    "videoDuration": "Video Duration",
+    "viewsToSubRatio": "Views/Subscriber Ratio",
+    "yourChannel": "Your Channel",
+    "benchmark": "Benchmark",
+    "relatedChannels": "Related Channels",
+    "noRelatedChannels": "No related channels found",
+    "relatedChannelsDesc": "Similar channels in your niche that you might want to analyze",
+    "analyzeChannel": "Analyze",
+    "moreChannels": "more channels",
+    "commentAnalysis": "Comment Sentiment Analysis",
+    "noCommentsToAnalyze": "No comments available for analysis",
+    "sentimentDistribution": "Sentiment Distribution",
+    "positive": "Positive",
+    "neutral": "Neutral",
+    "negative": "Negative",
+    "comments": "comments",
+    "overallSentiment": "Overall Sentiment",
+    "sentiment_positive": "Positive",
+    "sentiment_neutral": "Neutral",
+    "sentiment_negative": "Negative",
+    "avgScore": "Avg Score",
+    "totalComments": "Total Comments",
+    "sentimentBreakdown": "Sentiment Breakdown",
+    "topKeywords": "Top Keywords",
+    "topPositiveComments": "Top Positive Comments",
+    "topNegativeComments": "Top Negative Comments",
+    "likes": "likes",
+    "commentAnalysisDisclaimer": "* Sentiment analysis is automated and may not always reflect the true intent of comments.",
+    "recommendations": {
+      "considerShorts": "Consider creating Shorts to reach a wider audience",
+      "shortsPerformWell": "Your Shorts perform exceptionally well! Focus more on short-form content",
+      "longFormEngages": "Long-form content engages your audience more. Consider creating more in-depth videos",
+      "balancedMix": "Your content mix is balanced. Keep experimenting with different formats",
+      "bestUploadTime": "Your videos perform best when uploaded on {day} around {hour}:00",
+      "uploadMoreForRecommendations": "Upload more videos to get personalized schedule recommendations"
+    },
+    "days": {
+      "Sunday": "Sundays",
+      "Monday": "Mondays",
+      "Tuesday": "Tuesdays",
+      "Wednesday": "Wednesdays",
+      "Thursday": "Thursdays",
+      "Friday": "Fridays",
+      "Saturday": "Saturdays"
+    },
+    "insights": {
+      "viewsAboveAverage": "Views per video are {percent}% above average",
+      "viewsBelowAverage": "Views per video are {percent}% below average",
+      "engagementAboveAverage": "Engagement rate is {percent}% above average",
+      "engagementBelowAverage": "Engagement rate is {percent}% below average",
+      "uploadFrequencyHigh": "Upload frequency is higher than average",
+      "uploadFrequencyLow": "Consider uploading more frequently",
+      "subscribersEngaged": "Subscribers are highly engaged with content",
+      "reengageSubscribers": "Focus on re-engaging existing subscribers",
+      "consistentUploads": "Consistent upload schedule",
+      "uploadMoreConsistently": "Upload more consistently",
+      "strongEngagement": "Strong audience engagement",
+      "improveEngagement": "Improve engagement with calls-to-action",
+      "channelGrowing": "Channel is growing",
+      "viewsDeclining": "Views declining - try new content strategies",
+      "goodViewsToSubRatio": "Good views-to-subscriber ratio",
+      "reachMoreSubscribers": "Focus on reaching more subscribers with each video",
+      "needMoreVideos": "Need more videos to analyze channel health"
+    },
+    "viralReasons": {
+      "shortTitle": "Short, punchy title",
+      "numberInTitle": "Number in title",
+      "questionFormat": "Question format",
+      "shortFormContent": "Short-form content",
+      "inDepthContent": "In-depth content",
+      "weekendPost": "Posted on weekend",
+      "strongContentQuality": "Strong content quality"
+    },
+    "categories": {
+      "1": "Film & Animation",
+      "2": "Autos & Vehicles",
+      "10": "Music",
+      "15": "Pets & Animals",
+      "17": "Sports",
+      "18": "Short Movies",
+      "19": "Travel & Events",
+      "20": "Gaming",
+      "21": "Videoblogging",
+      "22": "People & Blogs",
+      "23": "Comedy",
+      "24": "Entertainment",
+      "25": "News & Politics",
+      "26": "Howto & Style",
+      "27": "Education",
+      "28": "Science & Technology",
+      "29": "Nonprofits & Activism",
+      "default": "General"
+    },
+    "categoryRecs": {
+      "categoryPerformsBetter": "\"{category}\" videos perform 50%+ better than average",
+      "considerReducingCategory": "Consider reducing \"{category}\" content"
+    }
   },
   "registration": {
     "modalTitle": "Create your free account!",
@@ -807,7 +987,13 @@
       "historicalTracking": "Historical growth tracking",
       "channelHealthScore": "Channel health score",
       "growthPrediction": "Growth predictions",
-      "monetization": "Monetization intelligence"
+      "monetization": "Monetization intelligence",
+      "benchmarking": "Industry benchmarking",
+      "relatedChannels": "Related channels",
+      "commentAnalysis": "Comment sentiment analysis",
+      "commentsAnalyzerAdvanced": "Advanced comments analysis (Topics, Languages, Spam, Emoji)",
+      "historicalCrossChannel": "Cross-channel historical comparison",
+      "scheduledReports": "Scheduled email reports"
     },
     "faq": {
       "title": "Frequently Asked Questions",
@@ -836,6 +1022,7 @@
       "compareChannels": "Channel Compare",
       "thumbnailPreviewer": "Thumbnail Previewer",
       "trendingThumbnails": "Trending Thumbnails",
+      "commentsAnalyzer": "Comments Analyzer",
       "adsAnalyzer": "Ads Analyzer",
       "revenueCalculator": "Revenue Calculator",
       "noAds": "No ads"
@@ -875,12 +1062,22 @@
     "channelAnalyzer": {
       "title": "Channel Analyzer",
       "description": "Analyze any YouTube channel's statistics and performance",
-      "badge": "FREE"
+      "badge": "FREE",
+      "freeBadge": "FREE"
     },
     "thumbnailPreviewer": {
       "title": "Thumbnail Previewer",
       "description": "Preview how your thumbnail will look on different devices",
       "badge": "SUPPORTER",
+      "premiumFeature": "Premium Feature",
+      "premiumDescription": "The Thumbnail Previewer is available for Supporter tier and above.",
+      "supportOnKofi": "Support on Ko-fi",
+      "videoId": "Video ID",
+      "customImage": "Custom Image",
+      "availableResolutions": "Available Resolutions",
+      "emptyState": "Enter a YouTube video URL or upload an image to preview",
+      "downloading": "Downloading...",
+      "unavailableResolutions": "Some resolutions may not be available for all videos",
       "inputLabel": "Video URL or upload your image",
       "inputPlaceholder": "https://youtube.com/watch?v=...",
       "uploadButton": "Upload image",
@@ -910,7 +1107,8 @@
         "title": "Side-by-side Comparison",
         "addThumbnail": "Add thumbnail",
         "removeThumbnail": "Remove",
-        "thumbnail": "Thumbnail"
+        "thumbnail": "Thumbnail",
+        "mainThumbnail": "Main Thumbnail"
       },
       "mockup": {
         "title": "Search Results Simulator",
@@ -918,7 +1116,19 @@
         "channelName": "Channel name",
         "videoTitle": "Video title",
         "views": "views",
-        "uploadedAgo": "ago"
+        "uploadedAgo": "ago",
+        "defaultTitle": "Amazing Video Title Goes Here - Click to Watch!",
+        "defaultChannel": "Your Channel",
+        "defaultViews": "1.2M views",
+        "defaultUploadedAgo": "2 days ago",
+        "mobile": "Mobile",
+        "desktop": "Desktop",
+        "sampleDescription": "This is a sample video description that appears in search results...",
+        "homeFeed": "Home Feed",
+        "otherVideo": "Other Video",
+        "channel": "Channel",
+        "placeholderViews": "123K views",
+        "placeholderAgo": "1 week ago"
       },
       "errors": {
         "invalidUrl": "Invalid video URL",
@@ -943,6 +1153,8 @@
         "overallScore": "Overall Score",
         "recommendationsTitle": "Recommendations",
         "sampleTitle": "How I Increased My Views 10x in 30 Days",
+        "sampleChannel": "Your Channel Name",
+        "sampleStats": "1.2M views • 2 days ago",
         "copied": "Copied!",
         "clickToCopy": "Click to copy",
         "recommendations": {
@@ -1019,6 +1231,7 @@
       "title": "Trending Thumbnails",
       "description": "Explore trending YouTube thumbnails for inspiration",
       "badge": "SUPPORTER",
+      "supporterBadge": "SUPPORTER",
       "backToTools": "Back to Tools",
       "category": "Category",
       "region": "Region",
@@ -1136,12 +1349,19 @@
       "empty": {
         "title": "Enter a URL to get started",
         "subtitle": "Extract tags from a single video or analyze tags across an entire channel"
+      },
+      "tagRecs": {
+        "addMoreTags": "Add more tags (8-15 recommended) to improve discoverability",
+        "focusOnFewerTags": "Focus on fewer, more relevant tags (8-15 optimal)",
+        "bestPerformingTag": "Your best performing tag is \"{tag}\"",
+        "lowTagCoverage": "Only {percent}% of your videos have tags. Add tags to improve SEO."
       }
     },
     "titleGenerator": {
       "title": "Title Generator",
       "description": "Analyze your channel's title patterns and optimize your next video title",
       "badge": "SUPPORTER",
+      "supporterBadge": "SUPPORTER",
       "backToTools": "Back to Tools",
       "inputLabel": "Enter channel URL to analyze titles",
       "inputPlaceholder": "https://youtube.com/@channel",
@@ -1236,6 +1456,54 @@
       "empty": {
         "title": "Enter a channel URL to get started",
         "subtitle": "We'll analyze the channel's video titles and show you what patterns work best"
+      },
+      "titleRecs": {
+        "titlesShort": "Your titles are short. Consider adding more detail (40-60 characters is optimal)",
+        "titlesLong": "Your titles are long. YouTube truncates after ~60 characters. Keep key info at the start",
+        "numbersPerformBetter": "Titles with numbers perform {percent}% better. Use more numbers (e.g., \"5 Tips...\")",
+        "questionsPerformBetter": "Question titles perform {percent}% better. Try asking questions",
+        "powerWordPerforms": "The word \"{word}\" performs {percent}% above average",
+        "optimalLengthRange": "Your best performing title length is {range} characters",
+        "numbersPerformBetter": "Titles with numbers perform 20%+ better",
+        "questionsDriveEngagement": "Question titles drive more engagement",
+        "considerLongerTitles": "Consider longer, more descriptive titles (40-60 chars)",
+        "shorterTitlesImprove": "Shorter titles (40-60 chars) may improve CTR"
+      },
+      "feedback": {
+        "labelLength": "Length",
+        "labelPatterns": "Patterns",
+        "labelReadability": "Readability",
+        "labelEngagement": "Engagement",
+        "goodLength": "Good length",
+        "tooShort": "Too short - add more detail",
+        "tooShortSuggestion": "Title is too short. Aim for 40-60 characters.",
+        "couldBeLonger": "Could be longer",
+        "expandTo": "Consider expanding to {min}-{max} characters (your optimal range)",
+        "tooLongTruncated": "Too long - will be truncated",
+        "willBeTruncated": "Title will be truncated in search results. Keep under 70 characters.",
+        "slightlyLong": "Slightly long",
+        "optimalLengthSuccess": "Title length is in your optimal range",
+        "noSpecialPatterns": "No special patterns",
+        "noPatternsDetected": "No special patterns detected",
+        "containsNumbers": "Contains numbers",
+        "questionFormat": "Question format",
+        "containsEmojis": "Contains emojis",
+        "usesBrackets": "Uses brackets",
+        "multipleEffectivePatterns": "Multiple effective patterns",
+        "considerAddingNumbers": "Consider adding numbers - they perform well on your channel",
+        "goodReadability": "Good readability",
+        "allCapsReducesReadability": "All caps reduces readability",
+        "avoidAllCaps": "Avoid ALL CAPS - it can seem aggressive",
+        "titleVeryShort": "Title is very short - consider adding more context",
+        "titleManyWords": "Title has many words - consider simplifying",
+        "tooMuchPunctuation": "Too much punctuation",
+        "reducePunctuation": "Reduce exclamation/question marks - one is enough",
+        "standardEngagement": "Standard engagement potential",
+        "containsPowerWords": "Contains {count} power word(s)",
+        "usingProvenPowerWords": "Using proven power words from your channel",
+        "tryAddingPowerWords": "Try adding power words like \"{word}\"",
+        "createsCuriosity": "Creates curiosity",
+        "specificAndActionable": "Specific and actionable"
       }
     },
     "revenueCalculator": {
@@ -1363,6 +1631,7 @@
     "adsAnalyzer": {
       "title": "Ads Analyzer",
       "description": "Plan YouTube ad campaigns with ROI estimates, video selection, and budget planning",
+      "proBadge": "PRO",
       "backToTools": "Back to Tools",
       "currentTier": "Current tier",
       "disclaimer": "Estimates are based on industry averages. Actual results may vary based on targeting, content quality, and market conditions.",
@@ -1605,6 +1874,160 @@
         "cta": "Upgrade to Pro"
       }
     },
+    "commentsAnalyzer": {
+      "title": "Comments Analyzer",
+      "description": "Analyze YouTube comments with sentiment analysis, topics, languages, and more",
+      "badge": "PRO+",
+      "analyze": "Analyze",
+      "analyzing": "Analyzing comments...",
+      "currentTier": "Current tier",
+      "mode": {
+        "video": "Single Video",
+        "channel": "Channel"
+      },
+      "placeholder": {
+        "video": "https://youtube.com/watch?v=...",
+        "channel": "https://youtube.com/@channel"
+      },
+      "modeDescription": {
+        "video": "Analyze all comments from a single video (up to 1000 comments)",
+        "channel": "Analyze comments from your top 5 most viewed + 5 most recent videos"
+      },
+      "summary": {
+        "totalComments": "Total Comments",
+        "overallSentiment": "Overall Sentiment",
+        "avgScore": "Avg Score",
+        "mode": "Analysis Mode"
+      },
+      "sentiment": {
+        "positive": "Positive",
+        "neutral": "Neutral",
+        "negative": "Negative"
+      },
+      "tabs": {
+        "sentiment": "Sentiment",
+        "engagement": "Engagement",
+        "topics": "Topics",
+        "language": "Language",
+        "quality": "Quality",
+        "emoji": "Emojis",
+        "actions": "Actions"
+      },
+      "sentimentTab": {
+        "distribution": "Sentiment Distribution",
+        "overTime": "Sentiment Over Time",
+        "topKeywords": "Top Keywords",
+        "topPositive": "Top Positive Comments",
+        "topNegative": "Top Negative Comments",
+        "noPositive": "No positive comments found",
+        "noNegative": "No negative comments found"
+      },
+      "engagementTab": {
+        "totalLikes": "Total Likes",
+        "totalReplies": "Total Replies",
+        "avgLikes": "Avg Likes/Comment",
+        "avgReplies": "Avg Replies/Comment",
+        "engagementRate": "Engagement Rate",
+        "overview": "Engagement Overview",
+        "mostEngaged": "Most Engaged Comments",
+        "topFans": "Top Fans",
+        "comments": "comments",
+        "likes": "likes"
+      },
+      "topicsTab": {
+        "noTopics": "No Topics Detected",
+        "noTopicsDescription": "Not enough comments to detect topics. Try with more comments.",
+        "questions": "Questions from Viewers",
+        "answered": "Answered"
+      },
+      "languageTab": {
+        "noData": "No language data available",
+        "primary": "Primary Language",
+        "ofComments": "of comments",
+        "diversity": "Language Diversity",
+        "languages": "languages",
+        "regions": "Likely Regions",
+        "distribution": "Language Distribution",
+        "breakdown": "Language Breakdown",
+        "readability": "Readability Analysis",
+        "fleschScore": "Flesch Score",
+        "gradeLevel": "Grade Level",
+        "readabilityDist": "Readability Distribution",
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      },
+      "qualityTab": {
+        "noData": "No quality data available",
+        "cleanComments": "Clean Comments",
+        "qualityScore": "Quality Score",
+        "spamDetected": "Spam Detected",
+        "ofTotal": "of total",
+        "analysisStatus": "Analysis Status",
+        "status": {
+          "excellent": "Excellent",
+          "good": "Good",
+          "needsWork": "Needs Work"
+        },
+        "overview": "Quality Overview",
+        "clean": "Clean",
+        "spam": "Spam",
+        "spamTypes": "Spam by Type",
+        "noSpamTypes": "No spam detected",
+        "types": {
+          "promotional": "Promotional",
+          "duplicate": "Duplicate",
+          "linkSpam": "Link Spam",
+          "emojiSpam": "Emoji Spam",
+          "lowQuality": "Low Quality",
+          "botLike": "Bot-like"
+        },
+        "topSpam": "Top Spam Comments",
+        "spamScore": "Spam Score"
+      },
+      "emojiTab": {
+        "noData": "No emoji data available",
+        "totalEmojis": "Total Emojis",
+        "uniqueEmojis": "Unique Emojis",
+        "avgPerComment": "Avg per Comment",
+        "topEmojis": "Most Used Emojis",
+        "noEmojis": "No emojis found",
+        "sentimentCorrelation": "Emoji Sentiment Correlation",
+        "correlationDescription": "Sentiment distribution of comments containing emojis",
+        "emojiBreakdown": "Emoji Breakdown"
+      },
+      "actionCenterTab": {
+        "noData": "No action items available",
+        "questions": "Unanswered Questions",
+        "negativeFeedback": "Negative Feedback",
+        "fansToEngage": "Fans to Engage",
+        "questionsToAnswer": "Questions to Answer",
+        "feedbackToAddress": "Feedback to Address",
+        "topFans": "Top Fans to Engage",
+        "intensity": "Intensity",
+        "commentsLabel": "comments",
+        "likesLabel": "likes",
+        "sentiment": "Sentiment",
+        "allClear": "All Clear!",
+        "allClearDescription": "No urgent action items detected in your comments."
+      },
+      "errors": {
+        "emptyUrl": "Please enter a URL",
+        "invalidUrl": "Invalid URL format",
+        "fetchFailed": "Failed to fetch comments",
+        "unknown": "An unknown error occurred"
+      },
+      "premiumRequired": {
+        "title": "PRO Feature",
+        "description": "The Comments Analyzer is available for Pro tier and above. Upgrade to unlock sentiment analysis, engagement insights, and more.",
+        "cta": "Upgrade to Pro"
+      },
+      "vipRequired": {
+        "title": "VIP Feature",
+        "description": "This feature is available exclusively for VIP members. Upgrade to unlock topics, language analysis, spam detection, emoji analysis, and action center.",
+        "cta": "Upgrade to VIP"
+      }
+    },
     "channelCompare": {
       "title": "Compare Channels",
       "description": "Compare statistics between multiple YouTube channels side by side"
@@ -1795,6 +2218,29 @@
       },
       "demoTitle": "Try it now",
       "demoDescription": "Analyze any YouTube channel for free"
+    },
+    "commentsAnalyzer": {
+      "title": "Comments Analyzer",
+      "subtitle": "Deep insights from your audience",
+      "description": "Comprehensive analysis of YouTube comments with sentiment, topics, languages, and actionable insights",
+      "typeAnimationPhrases": "Sentiment analysis|Topic discovery|Language detection|Spam filtering",
+      "whatIs": "The Comments Analyzer is a powerful tool that extracts valuable insights from YouTube comments. Analyze sentiment, discover trending topics, detect languages, identify spam, and find actionable engagement opportunities.",
+      "steps": {
+        "step1": { "title": "Enter Video/Channel URL", "description": "Paste a video or channel URL" },
+        "step2": { "title": "Fetch Comments", "description": "We collect and process comments" },
+        "step3": { "title": "AI Analysis", "description": "Sentiment, topics, languages detected" },
+        "step4": { "title": "Get Insights", "description": "Review actionable recommendations" }
+      },
+      "features": {
+        "feature1": { "icon": "heart", "title": "Sentiment Analysis", "description": "Understand audience emotions and reactions" },
+        "feature2": { "icon": "chat", "title": "Topic Discovery", "description": "Find what your audience is talking about" },
+        "feature3": { "icon": "globe", "title": "Language Detection", "description": "See your audience's language distribution" },
+        "feature4": { "icon": "shield", "title": "Spam Detection", "description": "Identify bots and low-quality comments" },
+        "feature5": { "icon": "emoji", "title": "Emoji Analysis", "description": "Analyze emoji usage patterns" },
+        "feature6": { "icon": "bell", "title": "Action Center", "description": "Find questions and fans to engage with" }
+      },
+      "demoTitle": "Analyze your comments",
+      "demoDescription": "Discover what your audience really thinks"
     },
     "thumbnailPreviewer": {
       "title": "Thumbnail Previewer",
@@ -2137,6 +2583,20 @@
         "description": "Identify your best-performing content types and optimal upload times for maximum reach."
       }
     },
+    "commentsAnalyzer": {
+      "card1": {
+        "title": "Understand Your Audience",
+        "description": "Discover what your viewers are saying, their emotions, and the topics they care about most."
+      },
+      "card2": {
+        "title": "Find Engagement Opportunities",
+        "description": "Identify unanswered questions, top fans to engage with, and negative feedback to address."
+      },
+      "card3": {
+        "title": "Improve Content Strategy",
+        "description": "Use topic analysis and sentiment trends to create content that resonates with your audience."
+      }
+    },
     "compareChannels": {
       "card1": {
         "title": "Competitor Analysis",
@@ -2240,6 +2700,7 @@
     "home": "Home",
     "tools": "Tools",
     "channelAnalyzer": "Channel Analyzer",
+    "commentsAnalyzer": "Comments Analyzer",
     "thumbnailPreviewer": "Thumbnail Previewer",
     "trendingThumbnails": "Trending Thumbnails",
     "titleGenerator": "Title Generator",
@@ -2257,6 +2718,78 @@
     "cookies": "Cookies",
     "compare": "Compare",
     "historical": "Historical",
-    "partners": "Partners"
+    "partners": "Partners",
+    "feedback": "Feedback"
+  },
+  "feedback": {
+    "button": {
+      "label": "Share Ideas",
+      "tooltip": "Tell us what features you need"
+    },
+    "modal": {
+      "title": "Help Shape Our Analytics",
+      "subtitle": "Tell us what analysis features would be most valuable to you"
+    },
+    "page": {
+      "title": "Feature Feedback",
+      "subtitle": "Help us build the analytics tools you need"
+    },
+    "form": {
+      "privacyMessage": "We prioritize your privacy. Your feedback is reviewed manually - never processed by AI or shared with third parties.",
+      "category": {
+        "label": "What type of analysis interests you?",
+        "placeholder": "Select a category...",
+        "options": {
+          "channel_analytics": "Channel Analytics",
+          "video_analysis": "Video Analysis",
+          "thumbnail_tools": "Thumbnail Tools",
+          "title_tags_tools": "Title & Tags Tools",
+          "revenue_monetization": "Revenue & Monetization",
+          "competitor_analysis": "Competitor Analysis",
+          "other": "Other"
+        }
+      },
+      "features": {
+        "label": "What features would you like to see?",
+        "placeholder": "Describe the analysis features or data you'd like us to provide...",
+        "hint": "Be as specific as possible - this helps us understand your needs"
+      },
+      "goals": {
+        "label": "What are you trying to achieve with your channel?",
+        "placeholder": "e.g., grow my subscriber base, improve click-through rates, understand my audience demographics...",
+        "hint": "Understanding your goals helps us prioritize features"
+      },
+      "channelUrl": {
+        "label": "Your channel URL (optional)",
+        "placeholder": "https://youtube.com/@yourchannel",
+        "hint": "Helps us understand your context and channel size"
+      },
+      "additionalContext": {
+        "label": "Anything else? (optional)",
+        "placeholder": "Any additional context or details..."
+      },
+      "submit": "Submit Feedback",
+      "submitting": "Submitting...",
+      "cancel": "Cancel"
+    },
+    "success": {
+      "title": "Thank You!",
+      "message": "Your feedback helps us build better analytics tools.",
+      "subtext": "We review all suggestions to prioritize what matters most to creators like you."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "unauthorized": "Please sign in to submit feedback.",
+      "invalidCategory": "Please select a valid category.",
+      "featuresTooShort": "Please provide more detail about the features you'd like (at least 20 characters).",
+      "goalsTooShort": "Please provide more detail about your goals (at least 20 characters).",
+      "rateLimitHourly": "Please wait {minutes} minutes before submitting again.",
+      "rateLimitDaily": "Daily limit reached. Please try again tomorrow.",
+      "invalidChannelUrl": "Please enter a valid YouTube channel URL."
+    },
+    "settings": {
+      "title": "Share Your Ideas",
+      "description": "Help us build the analytics features you need most."
+    }
   }
 }

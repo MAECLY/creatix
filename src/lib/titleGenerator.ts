@@ -10,6 +10,7 @@ import type {
   TitleSuggestion,
   ScoreComponent,
 } from '@/types/titleGenerator';
+import type { TranslatableMessage } from '@/lib/youtube';
 
 // Power words categorized by type
 const POWER_WORDS: Record<string, string[]> = {
@@ -221,18 +222,14 @@ function generateRecommendations(data: {
   titlesWithEmojis: PatternStats;
   optimalBucket: LengthBucket;
   powerWords: PowerWordPattern[];
-}): string[] {
-  const recommendations: string[] = [];
+}): TranslatableMessage[] {
+  const recommendations: TranslatableMessage[] = [];
 
   // Length recommendation
   if (data.avgLength < 30) {
-    recommendations.push(
-      'Your titles are short. Consider adding more detail (40-60 characters is optimal)'
-    );
+    recommendations.push({ key: 'titlesShort' });
   } else if (data.avgLength > 70) {
-    recommendations.push(
-      'Your titles are long. YouTube truncates after ~60 characters. Keep key info at the start'
-    );
+    recommendations.push({ key: 'titlesLong' });
   }
 
   // Pattern recommendations
@@ -240,31 +237,38 @@ function generateRecommendations(data: {
     data.titlesWithNumbers.performanceMultiplier > 1.1 &&
     data.titlesWithNumbers.percentage < 30
   ) {
-    recommendations.push(
-      `Titles with numbers perform ${Math.round((data.titlesWithNumbers.performanceMultiplier - 1) * 100)}% better. Use more numbers (e.g., "5 Tips...")`
-    );
+    recommendations.push({
+      key: 'numbersPerformBetter',
+      params: { percent: Math.round((data.titlesWithNumbers.performanceMultiplier - 1) * 100) }
+    });
   }
 
   if (
     data.titlesWithQuestions.performanceMultiplier > 1.1 &&
     data.titlesWithQuestions.percentage < 20
   ) {
-    recommendations.push(
-      `Question titles perform ${Math.round((data.titlesWithQuestions.performanceMultiplier - 1) * 100)}% better. Try asking questions`
-    );
+    recommendations.push({
+      key: 'questionsPerformBetter',
+      params: { percent: Math.round((data.titlesWithQuestions.performanceMultiplier - 1) * 100) }
+    });
   }
 
   // Power word recommendation
   if (data.powerWords.length > 0 && data.powerWords[0].performanceMultiplier > 1.2) {
-    recommendations.push(
-      `The word "${data.powerWords[0].word}" performs ${Math.round((data.powerWords[0].performanceMultiplier - 1) * 100)}% above average`
-    );
+    recommendations.push({
+      key: 'powerWordPerforms',
+      params: {
+        word: data.powerWords[0].word,
+        percent: Math.round((data.powerWords[0].performanceMultiplier - 1) * 100)
+      }
+    });
   }
 
   // Optimal length
-  recommendations.push(
-    `Your best performing title length is ${data.optimalBucket.range} characters`
-  );
+  recommendations.push({
+    key: 'optimalLengthRange',
+    params: { range: data.optimalBucket.range }
+  });
 
   return recommendations;
 }
@@ -381,44 +385,44 @@ function scoreTitleLength(
   const len = title.length;
   const { min, max } = analysis.optimalTitleLength;
   let score = 25;
-  let feedback = 'Good length';
+  let feedback: TranslatableMessage = { key: 'goodLength' };
 
   if (len < 20) {
     score = 5;
-    feedback = 'Too short - add more detail';
+    feedback = { key: 'tooShort' };
     suggestions.push({
       type: 'warning',
-      message: 'Title is too short. Aim for 40-60 characters.',
+      message: { key: 'tooShortSuggestion' },
       priority: 'high',
     });
   } else if (len < min) {
     score = 15;
-    feedback = 'Could be longer';
+    feedback = { key: 'couldBeLonger' };
     suggestions.push({
       type: 'improvement',
-      message: `Consider expanding to ${min}-${max} characters (your optimal range)`,
+      message: { key: 'expandTo', params: { min, max } },
       priority: 'medium',
     });
   } else if (len > 100) {
     score = 10;
-    feedback = 'Too long - will be truncated';
+    feedback = { key: 'tooLongTruncated' };
     suggestions.push({
       type: 'warning',
-      message: 'Title will be truncated in search results. Keep under 70 characters.',
+      message: { key: 'willBeTruncated' },
       priority: 'high',
     });
   } else if (len > max) {
     score = 18;
-    feedback = 'Slightly long';
+    feedback = { key: 'slightlyLong' };
   } else {
     suggestions.push({
       type: 'success',
-      message: 'Title length is in your optimal range',
+      message: { key: 'optimalLengthSuccess' },
       priority: 'low',
     });
   }
 
-  return { score, maxScore: 25, label: 'Length', feedback };
+  return { score, maxScore: 25, label: { key: 'labelLength' }, feedback };
 }
 
 function scoreTitlePatterns(
@@ -428,18 +432,18 @@ function scoreTitlePatterns(
   matchingPatterns: string[]
 ): ScoreComponent {
   let score = 10; // Base score
-  let feedback = 'No special patterns';
+  let feedback: TranslatableMessage = { key: 'noSpecialPatterns' };
 
   // Check for numbers
   if (/\d/.test(title)) {
     if (analysis.titlesWithNumbers.performanceMultiplier > 1) {
       score += 5;
-      matchingPatterns.push('Contains numbers');
+      matchingPatterns.push('containsNumbers');
     }
   } else if (analysis.titlesWithNumbers.performanceMultiplier > 1.1) {
     suggestions.push({
       type: 'improvement',
-      message: 'Consider adding numbers - they perform well on your channel',
+      message: { key: 'considerAddingNumbers' },
       priority: 'medium',
     });
   }
@@ -448,13 +452,13 @@ function scoreTitlePatterns(
   if (/\?/.test(title)) {
     if (analysis.titlesWithQuestions.performanceMultiplier > 1) {
       score += 5;
-      matchingPatterns.push('Question format');
+      matchingPatterns.push('questionFormat');
     }
   }
 
   // Check for emojis
   if (/[\u{1F300}-\u{1F9FF}]/u.test(title)) {
-    matchingPatterns.push('Contains emojis');
+    matchingPatterns.push('containsEmojis');
     if (analysis.titlesWithEmojis.performanceMultiplier > 1) {
       score += 3;
     }
@@ -462,19 +466,19 @@ function scoreTitlePatterns(
 
   // Check for brackets
   if (/[\[\]()]/.test(title)) {
-    matchingPatterns.push('Uses brackets');
+    matchingPatterns.push('usesBrackets');
     score += 2;
   }
 
   if (matchingPatterns.length === 0) {
-    feedback = 'No special patterns detected';
+    feedback = { key: 'noPatternsDetected' };
   } else if (matchingPatterns.length >= 2) {
-    feedback = 'Multiple effective patterns';
+    feedback = { key: 'multipleEffectivePatterns' };
   } else {
-    feedback = matchingPatterns[0];
+    feedback = { key: matchingPatterns[0] };
   }
 
-  return { score: Math.min(score, 25), maxScore: 25, label: 'Patterns', feedback };
+  return { score: Math.min(score, 25), maxScore: 25, label: { key: 'labelPatterns' }, feedback };
 }
 
 function scoreTitleReadability(
@@ -482,15 +486,15 @@ function scoreTitleReadability(
   suggestions: TitleSuggestion[]
 ): ScoreComponent {
   let score = 25;
-  let feedback = 'Good readability';
+  let feedback: TranslatableMessage = { key: 'goodReadability' };
 
   // Check for all caps
   if (title === title.toUpperCase() && title.length > 5) {
     score -= 10;
-    feedback = 'All caps reduces readability';
+    feedback = { key: 'allCapsReducesReadability' };
     suggestions.push({
       type: 'warning',
-      message: 'Avoid ALL CAPS - it can seem aggressive',
+      message: { key: 'avoidAllCaps' },
       priority: 'medium',
     });
   }
@@ -501,14 +505,14 @@ function scoreTitleReadability(
     score -= 5;
     suggestions.push({
       type: 'improvement',
-      message: 'Title is very short - consider adding more context',
+      message: { key: 'titleVeryShort' },
       priority: 'low',
     });
   } else if (wordCount > 15) {
     score -= 5;
     suggestions.push({
       type: 'improvement',
-      message: 'Title has many words - consider simplifying',
+      message: { key: 'titleManyWords' },
       priority: 'low',
     });
   }
@@ -517,15 +521,15 @@ function scoreTitleReadability(
   const punctuationCount = (title.match(/[!?]/g) || []).length;
   if (punctuationCount > 2) {
     score -= 5;
-    feedback = 'Too much punctuation';
+    feedback = { key: 'tooMuchPunctuation' };
     suggestions.push({
       type: 'warning',
-      message: 'Reduce exclamation/question marks - one is enough',
+      message: { key: 'reducePunctuation' },
       priority: 'medium',
     });
   }
 
-  return { score: Math.max(score, 0), maxScore: 25, label: 'Readability', feedback };
+  return { score: Math.max(score, 0), maxScore: 25, label: { key: 'labelReadability' }, feedback };
 }
 
 function scoreTitleEngagement(
@@ -534,7 +538,7 @@ function scoreTitleEngagement(
   suggestions: TitleSuggestion[]
 ): ScoreComponent {
   let score = 10;
-  let feedback = 'Standard engagement potential';
+  let feedback: TranslatableMessage = { key: 'standardEngagement' };
   const titleLower = title.toLowerCase();
 
   // Check for power words
@@ -549,16 +553,16 @@ function scoreTitleEngagement(
   });
 
   if (powerWordCount > 0) {
-    feedback = `Contains ${powerWordCount} power word(s)`;
+    feedback = { key: 'containsPowerWords', params: { count: powerWordCount } };
     suggestions.push({
       type: 'success',
-      message: `Using proven power words from your channel`,
+      message: { key: 'usingProvenPowerWords' },
       priority: 'low',
     });
   } else if (analysis.powerWords.length > 0) {
     suggestions.push({
       type: 'improvement',
-      message: `Try adding power words like "${analysis.powerWords[0]?.word}"`,
+      message: { key: 'tryAddingPowerWords', params: { word: analysis.powerWords[0]?.word || '' } },
       priority: 'medium',
     });
   }
@@ -566,14 +570,14 @@ function scoreTitleEngagement(
   // Check for curiosity gap
   if (/this|these|here|why|how|what/i.test(titleLower)) {
     score += 3;
-    feedback = 'Creates curiosity';
+    feedback = { key: 'createsCuriosity' };
   }
 
   // Check for specificity
   if (/\d/.test(title) && /\b(ways?|tips?|steps?|minutes?|hours?)\b/i.test(titleLower)) {
     score += 4;
-    feedback = 'Specific and actionable';
+    feedback = { key: 'specificAndActionable' };
   }
 
-  return { score: Math.min(score, 25), maxScore: 25, label: 'Engagement', feedback };
+  return { score: Math.min(score, 25), maxScore: 25, label: { key: 'labelEngagement' }, feedback };
 }

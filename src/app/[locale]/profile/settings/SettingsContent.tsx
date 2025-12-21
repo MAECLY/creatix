@@ -6,10 +6,13 @@ import { createClient } from '@/lib/supabase/client';
 import { useTranslations, useLocale } from 'next-intl';
 import { useProfileContext } from '../ProfileLayoutClient';
 import FormCard from '@/components/shared/forms/FormCard';
+import ScheduledReportsSection from '@/components/profile/ScheduledReportsSection';
+import { FeedbackForm } from '@/components/feedback';
 
 export default function SettingsContent() {
   const { user, profile } = useProfileContext();
   const t = useTranslations('profile');
+  const tFeedback = useTranslations('feedback');
   const locale = useLocale();
   const router = useRouter();
 
@@ -362,6 +365,17 @@ export default function SettingsContent() {
             </div>
           </div>
         )}
+      </FormCard>
+
+      {/* Scheduled Reports Section (VIP only) */}
+      <ScheduledReportsSection />
+
+      {/* Feedback Section */}
+      <FormCard
+        title={tFeedback('settings.title')}
+        description={tFeedback('settings.description')}
+      >
+        <FeedbackForm source="profile" />
       </FormCard>
     </div>
   );

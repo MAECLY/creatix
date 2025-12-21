@@ -1,6 +1,12 @@
 // YouTube API utilities
 // Note: YouTube Data API v3 requires an API key from Google Cloud Console
 
+// Translatable message for i18n support
+export interface TranslatableMessage {
+  key: string;
+  params?: Record<string, string | number>;
+}
+
 export interface YouTubeVideo {
   id: string;
   title: string;
@@ -195,7 +201,7 @@ export interface ShortsBreakdown {
   standard: VideoFormatStats;    // 60s - 20min
   longForm: VideoFormatStats;    // > 20 minutes
   bestPerforming: VideoFormatType;
-  recommendation: string;
+  recommendation: TranslatableMessage;
 }
 
 function calculateFormatStats(videos: YouTubeVideo[]): VideoFormatStats {
@@ -255,16 +261,16 @@ export function generateShortsBreakdown(videos: YouTubeVideo[]): ShortsBreakdown
 
   const bestPerforming = bestFormat?.type || 'standard';
 
-  // Generate recommendation
-  let recommendation = '';
+  // Generate recommendation (using translation keys)
+  let recommendation: TranslatableMessage;
   if (shortsStats.count === 0 && standardStats.engagementRate > 0) {
-    recommendation = 'Consider creating Shorts to reach a wider audience';
+    recommendation = { key: 'considerShorts' };
   } else if (shortsStats.engagementRate > standardStats.engagementRate * 1.5) {
-    recommendation = 'Your Shorts perform exceptionally well! Focus more on short-form content';
+    recommendation = { key: 'shortsPerformWell' };
   } else if (longFormStats.engagementRate > standardStats.engagementRate * 1.2) {
-    recommendation = 'Long-form content engages your audience more. Consider creating more in-depth videos';
+    recommendation = { key: 'longFormEngages' };
   } else {
-    recommendation = 'Your content mix is balanced. Keep experimenting with different formats';
+    recommendation = { key: 'balancedMix' };
   }
 
   return {
@@ -285,7 +291,7 @@ export interface UploadScheduleAnalysis {
   uploadsByDay: Record<string, number>;
   uploadsByHour: Record<number, number>;
   consistency: 'low' | 'medium' | 'high';
-  recommendation: string;
+  recommendation: TranslatableMessage;
 }
 
 const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -343,12 +349,15 @@ export function generateUploadScheduleAnalysis(videos: YouTubeVideo[]): UploadSc
   const consistency: 'low' | 'medium' | 'high' =
     uploadDays >= 5 ? 'high' : uploadDays >= 3 ? 'medium' : 'low';
 
-  // Generate recommendation
-  let recommendation = '';
+  // Generate recommendation (using translation keys)
+  let recommendation: TranslatableMessage;
   if (bestDay && bestHourEntry) {
-    recommendation = `Your videos perform best when uploaded on ${bestDay[0]}s around ${parseInt(bestHourEntry[0])}:00`;
+    recommendation = {
+      key: 'bestUploadTime',
+      params: { day: bestDay[0], hour: parseInt(bestHourEntry[0]) }
+    };
   } else {
-    recommendation = 'Upload more videos to get personalized schedule recommendations';
+    recommendation = { key: 'uploadMoreForRecommendations' };
   }
 
   return {
@@ -557,7 +566,7 @@ export interface TitleAnalysis {
   titlesWithQuestions: { count: number; avgViews: number };
   titlesWithEmojis: { count: number; avgViews: number };
   topPerformingPatterns: { pattern: string; avgViews: number; count: number }[];
-  recommendations: string[];
+  recommendations: TranslatableMessage[];
 }
 
 export function generateTitleAnalysis(videos: YouTubeVideo[]): TitleAnalysis {
@@ -640,17 +649,17 @@ export function generateTitleAnalysis(videos: YouTubeVideo[]): TitleAnalysis {
   }
 
   // Generate recommendations
-  const recommendations: string[] = [];
+  const recommendations: TranslatableMessage[] = [];
   if (avgViewsWithNumbers > avgViews * 1.2) {
-    recommendations.push('Titles with numbers perform 20%+ better');
+    recommendations.push({ key: 'numbersPerformBetter' });
   }
   if (avgViewsWithQuestions > avgViews * 1.2) {
-    recommendations.push('Question titles drive more engagement');
+    recommendations.push({ key: 'questionsDriveEngagement' });
   }
   if (avgTitleLength < 30) {
-    recommendations.push('Consider longer, more descriptive titles (40-60 chars)');
+    recommendations.push({ key: 'considerLongerTitles' });
   } else if (avgTitleLength > 70) {
-    recommendations.push('Shorter titles (40-60 chars) may improve CTR');
+    recommendations.push({ key: 'shorterTitlesImprove' });
   }
 
   return {
@@ -670,7 +679,7 @@ export interface TagAnalysis {
   avgTagsPerVideo: number;
   topTags: { tag: string; count: number; avgViews: number }[];
   tagEffectiveness: { tag: string; viewsPerUse: number }[];
-  recommendations: string[];
+  recommendations: TranslatableMessage[];
 }
 
 export function generateTagAnalysis(videos: YouTubeVideo[]): TagAnalysis {
@@ -725,14 +734,14 @@ export function generateTagAnalysis(videos: YouTubeVideo[]): TagAnalysis {
     .slice(0, 10);
 
   // Recommendations
-  const recommendations: string[] = [];
+  const recommendations: TranslatableMessage[] = [];
   if (avgTagsPerVideo < 5) {
-    recommendations.push('Add more tags (8-15 recommended) to improve discoverability');
+    recommendations.push({ key: 'addMoreTags' });
   } else if (avgTagsPerVideo > 20) {
-    recommendations.push('Focus on fewer, more relevant tags (8-15 optimal)');
+    recommendations.push({ key: 'focusOnFewerTags' });
   }
   if (tagEffectiveness.length > 0) {
-    recommendations.push(`Your best performing tag is "${tagEffectiveness[0].tag}"`);
+    recommendations.push({ key: 'bestPerformingTag', params: { tag: tagEffectiveness[0].tag } });
   }
 
   return {
@@ -749,7 +758,7 @@ export interface ViralVideoAnalysis {
   viralVideos: {
     video: YouTubeVideo;
     viralScore: number; // How many times above average
-    possibleReasons: string[];
+    possibleReasons: TranslatableMessage[];
   }[];
   viralThreshold: number; // Views threshold to be considered viral
   avgViews: number;
@@ -773,23 +782,23 @@ export function detectViralVideos(videos: YouTubeVideo[]): ViralVideoAnalysis {
     .filter(v => v.viewCount >= viralThreshold)
     .map(video => {
       const viralScore = video.viewCount / avgViews;
-      const possibleReasons: string[] = [];
+      const possibleReasons: TranslatableMessage[] = [];
 
-      // Analyze why it might have gone viral
-      if (video.title.length < 50) possibleReasons.push('Short, punchy title');
-      if (/\d/.test(video.title)) possibleReasons.push('Number in title');
-      if (/\?/.test(video.title)) possibleReasons.push('Question format');
-      if (video.durationSeconds < 60) possibleReasons.push('Short-form content');
-      if (video.durationSeconds > 600) possibleReasons.push('In-depth content');
+      // Analyze why it might have gone viral (using translation keys)
+      if (video.title.length < 50) possibleReasons.push({ key: 'shortTitle' });
+      if (/\d/.test(video.title)) possibleReasons.push({ key: 'numberInTitle' });
+      if (/\?/.test(video.title)) possibleReasons.push({ key: 'questionFormat' });
+      if (video.durationSeconds < 60) possibleReasons.push({ key: 'shortFormContent' });
+      if (video.durationSeconds > 600) possibleReasons.push({ key: 'inDepthContent' });
 
       // Check if posted at a good time (weekend)
       const date = new Date(video.publishedAt);
       if (date.getDay() === 0 || date.getDay() === 6) {
-        possibleReasons.push('Posted on weekend');
+        possibleReasons.push({ key: 'postedOnWeekend' });
       }
 
       if (possibleReasons.length === 0) {
-        possibleReasons.push('Strong content quality');
+        possibleReasons.push({ key: 'strongContentQuality' });
       }
 
       return {
@@ -819,8 +828,8 @@ export interface ChannelHealthScore {
     contentQuality: { score: number; rating: string };
     audienceRetention: { score: number; rating: string };
   };
-  strengths: string[];
-  improvements: string[];
+  strengths: TranslatableMessage[];
+  improvements: TranslatableMessage[];
   healthRating: 'critical' | 'needs_attention' | 'healthy' | 'thriving';
 }
 
@@ -839,7 +848,7 @@ export function calculateChannelHealthScore(
         audienceRetention: { score: 0, rating: 'N/A' },
       },
       strengths: [],
-      improvements: ['Need more videos to analyze channel health'],
+      improvements: [{ key: 'needMoreVideos' }],
       healthRating: 'critical',
     };
   }
@@ -918,21 +927,21 @@ export function calculateChannelHealthScore(
     return 'Critical';
   };
 
-  // Determine strengths and improvements
-  const strengths: string[] = [];
-  const improvements: string[] = [];
+  // Determine strengths and improvements (using translation keys)
+  const strengths: TranslatableMessage[] = [];
+  const improvements: TranslatableMessage[] = [];
 
-  if (consistencyScore >= 70) strengths.push('Consistent upload schedule');
-  else improvements.push('Upload more consistently');
+  if (consistencyScore >= 70) strengths.push({ key: 'consistentUploads' });
+  else improvements.push({ key: 'uploadMoreConsistently' });
 
-  if (engagementScore >= 70) strengths.push('Strong audience engagement');
-  else improvements.push('Improve engagement with calls-to-action');
+  if (engagementScore >= 70) strengths.push({ key: 'strongEngagement' });
+  else improvements.push({ key: 'improveEngagement' });
 
-  if (growthScore >= 60) strengths.push('Channel is growing');
-  else if (growthScore < 40) improvements.push('Views declining - try new content strategies');
+  if (growthScore >= 60) strengths.push({ key: 'channelGrowing' });
+  else if (growthScore < 40) improvements.push({ key: 'viewsDeclining' });
 
-  if (qualityScore >= 60) strengths.push('Good views-to-subscriber ratio');
-  else improvements.push('Focus on reaching more subscribers with each video');
+  if (qualityScore >= 60) strengths.push({ key: 'goodViewsToSubRatio' });
+  else improvements.push({ key: 'reachMoreSubscribers' });
 
   // Health rating
   let healthRating: 'critical' | 'needs_attention' | 'healthy' | 'thriving';
@@ -1095,7 +1104,7 @@ export interface CategoryPerformance {
     avgEngagement: number;
   }[];
   bestCategory: { categoryId: string; categoryName: string } | null;
-  recommendations: string[];
+  recommendations: TranslatableMessage[];
 }
 
 // YouTube category ID mapping
@@ -1184,14 +1193,14 @@ export function analyzeCategoryPerformance(videos: YouTubeVideo[]): CategoryPerf
     ? { categoryId: categories[0].categoryId, categoryName: categories[0].categoryName }
     : null;
 
-  const recommendations: string[] = [];
+  const recommendations: TranslatableMessage[] = [];
   if (categories.length > 1) {
     const avgViewsOverall = videos.reduce((sum, v) => sum + v.viewCount, 0) / videos.length;
     if (categories[0].avgViews > avgViewsOverall * 1.5) {
-      recommendations.push(`"${categories[0].categoryName}" videos perform 50%+ better than average`);
+      recommendations.push({ key: 'categoryPerformsBetter', params: { categoryId: categories[0].categoryId } });
     }
     if (categories.length >= 2 && categories[categories.length - 1].avgViews < avgViewsOverall * 0.5) {
-      recommendations.push(`Consider reducing "${categories[categories.length - 1].categoryName}" content`);
+      recommendations.push({ key: 'considerReducingCategory', params: { categoryId: categories[categories.length - 1].categoryId } });
     }
   }
 

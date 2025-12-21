@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Use sRGB color space for Framer Motion compatibility */
+@theme {
+  --color-mix-in: srgb;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

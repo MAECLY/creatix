@@ -233,6 +233,7 @@ export default function ToolInfoPopup({ toolKey, className = '' }: ToolInfoPopup
       animate="visible"
       exit="exit"
       className="w-[calc(100vw-2rem)] max-w-sm bg-zinc-900/95 backdrop-blur-md border border-zinc-700/50 rounded-xl shadow-2xl shadow-black/40 overflow-hidden"
+      onClick={(e) => e.stopPropagation()}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
@@ -245,7 +246,10 @@ export default function ToolInfoPopup({ toolKey, className = '' }: ToolInfoPopup
           {t('whyUse')}
         </span>
         <button
-          onClick={() => setIsOpen(false)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsOpen(false);
+          }}
           className="p-1.5 rounded-full hover:bg-zinc-700/50 transition-colors"
           aria-label="Close"
         >
@@ -259,14 +263,20 @@ export default function ToolInfoPopup({ toolKey, className = '' }: ToolInfoPopup
         {isMobile && (
           <>
             <button
-              onClick={goToPrevSlide}
+              onClick={(e) => {
+                e.stopPropagation();
+                goToPrevSlide();
+              }}
               className="absolute left-1 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-zinc-800/80 hover:bg-zinc-700 transition-colors"
               aria-label="Previous slide"
             >
               <ChevronLeft className="w-4 h-4 text-zinc-400" />
             </button>
             <button
-              onClick={goToNextSlide}
+              onClick={(e) => {
+                e.stopPropagation();
+                goToNextSlide();
+              }}
               className="absolute right-1 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-zinc-800/80 hover:bg-zinc-700 transition-colors"
               aria-label="Next slide"
             >
@@ -308,7 +318,10 @@ export default function ToolInfoPopup({ toolKey, className = '' }: ToolInfoPopup
           {[0, 1, 2].map((index) => (
             <button
               key={index}
-              onClick={() => goToSlide(index)}
+              onClick={(e) => {
+                e.stopPropagation();
+                goToSlide(index);
+              }}
               className={`w-2 h-2 rounded-full transition-all duration-200 ${
                 currentSlide === index
                   ? 'bg-cyan-500 w-4'
@@ -332,7 +345,10 @@ export default function ToolInfoPopup({ toolKey, className = '' }: ToolInfoPopup
       {/* Info Icon Button */}
       <button
         ref={buttonRef}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsOpen(!isOpen);
+        }}
         className="p-1 rounded-full hover:bg-zinc-700/50 transition-colors group"
         aria-label="Tool information"
         aria-expanded={isOpen}

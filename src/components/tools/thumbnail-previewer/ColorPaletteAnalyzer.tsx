@@ -264,13 +264,13 @@ function ThemePreview({
             className="text-xs mt-1"
             style={{ color: secondaryColor }}
           >
-            Channel Name
+            {t('sampleChannel')}
           </p>
           <p
             className="text-xs"
             style={{ color: secondaryColor }}
           >
-            1.2M views • 2 days ago
+            {t('sampleStats')}
           </p>
         </div>
       </div>
