@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
-import { Sparkles, Tag, FileText, Search, DollarSign, Image as ImageIcon, TrendingUp, GitCompare } from 'lucide-react';
+import { Sparkles, Tag, FileText, Search, DollarSign, Image as ImageIcon, TrendingUp, GitCompare, MessageSquare } from 'lucide-react';
 import TierLockedButton from '@/components/shared/premium/TierLockedButton';
 import type { PremiumTier } from '@/lib/kofi';
 
@@ -69,8 +69,16 @@ const TOOL_CONNECTIONS: ToolConnection[] = [
     tier: 'supporter',
     icon: <GitCompare className="w-4 h-4" />,
     getHref: (channel) => `/compare?channels=${channel.id}`,
-    translationKey: 'analyzeThumbnail',
-    descKey: 'analyzeThumbnailDesc',
+    translationKey: 'compareChannels',
+    descKey: 'compareChannelsDesc',
+  },
+  {
+    id: 'comments-analyzer',
+    tier: 'pro',
+    icon: <MessageSquare className="w-4 h-4" />,
+    getHref: (channel) => `/tools/comments-analyzer?channel=${encodeURIComponent(channel.title)}`,
+    translationKey: 'analyzeComments',
+    descKey: 'analyzeCommentsDesc',
   },
 ];
 
