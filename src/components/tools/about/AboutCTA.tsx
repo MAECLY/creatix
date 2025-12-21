@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Link } from '@/i18n/routing';
 import { Lock } from 'lucide-react';
 
-type BadgeType = 'SUPPORTER' | 'PRO' | 'VIP';
+type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
 
 interface AboutCTAProps {
   title: string;
@@ -16,6 +16,11 @@ interface AboutCTAProps {
 }
 
 const tierColors: Record<BadgeType, { icon: string; buttonGradient: string; buttonHover: string }> = {
+  FREE: {
+    icon: 'text-emerald-400',
+    buttonGradient: 'from-emerald-500 to-green-600',
+    buttonHover: 'from-emerald-600 to-green-700',
+  },
   SUPPORTER: {
     icon: 'text-cyan-400',
     buttonGradient: 'from-cyan-500 to-blue-600',
@@ -34,6 +39,7 @@ const tierColors: Record<BadgeType, { icon: string; buttonGradient: string; butt
 };
 
 const tierIconBg: Record<BadgeType, string> = {
+  FREE: 'bg-emerald-500/20',
   SUPPORTER: 'bg-cyan-500/20',
   PRO: 'bg-purple-500/20',
   VIP: 'bg-amber-500/20',

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Play, Check, Copy, TrendingUp, Users, Eye, Video } from 'lucide-react';
 
-type BadgeType = 'SUPPORTER' | 'PRO' | 'VIP';
+type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
 
 interface AboutDemoProps {
   toolKey: string;
@@ -14,6 +14,11 @@ interface AboutDemoProps {
 }
 
 const tierColors: Record<BadgeType, { text: string; bg: string; border: string }> = {
+  FREE: {
+    text: 'text-emerald-400',
+    bg: 'bg-emerald-500/20',
+    border: 'border-emerald-500/30',
+  },
   SUPPORTER: {
     text: 'text-cyan-400',
     bg: 'bg-cyan-500/20',
@@ -30,6 +35,64 @@ const tierColors: Record<BadgeType, { text: string; bg: string; border: string }
     border: 'border-amber-500/30',
   },
 };
+
+// Demo: Channel Analyzer - Stats Preview
+function DemoChannelAnalyzer({ colors }: { colors: typeof tierColors.FREE }) {
+  const stats = [
+    { label: 'Videos', value: '1,247', trend: '+12%' },
+    { label: 'Total Views', value: '45.2M', trend: '+8%' },
+    { label: 'Avg Views', value: '36.2K', trend: '+5%' },
+  ];
+
+  const monthlyData = [
+    { month: 'Oct', videos: 12, views: '1.2M' },
+    { month: 'Nov', videos: 15, views: '1.8M' },
+    { month: 'Dec', videos: 18, views: '2.1M' },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-3 gap-3">
+        {stats.map((stat, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.1 }}
+            className={`p-3 rounded-lg ${colors.bg} ${colors.border} border`}
+          >
+            <p className="text-xs text-zinc-400">{stat.label}</p>
+            <p className={`text-lg font-bold ${colors.text}`}>{stat.value}</p>
+            <p className="text-xs text-emerald-400">{stat.trend}</p>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Mini Monthly Table */}
+      <div className="bg-zinc-800 rounded-lg overflow-hidden">
+        <div className="grid grid-cols-3 gap-2 p-2 bg-zinc-700/50 text-xs text-zinc-400 font-medium">
+          <span>Month</span>
+          <span className="text-center">Videos</span>
+          <span className="text-right">Views</span>
+        </div>
+        {monthlyData.map((row, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.3 + i * 0.1 }}
+            className="grid grid-cols-3 gap-2 p-2 text-sm border-t border-zinc-700/50"
+          >
+            <span className="text-zinc-300">{row.month}</span>
+            <span className={`text-center ${colors.text}`}>{row.videos}</span>
+            <span className="text-right text-zinc-300">{row.views}</span>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 // Demo: Ads Analyzer - Ad Score Cards
 function DemoAdsAnalyzer({ colors }: { colors: typeof tierColors.SUPPORTER }) {
@@ -311,6 +374,104 @@ function DemoMiniCalculator({ colors }: { colors: typeof tierColors.SUPPORTER })
   );
 }
 
+// Demo: Comments Analyzer - Sentiment and insights
+function DemoCommentsAnalyzer({ colors }: { colors: typeof tierColors.PRO }) {
+  const sentimentData = [
+    { label: 'Positive', value: 68, color: 'bg-green-500' },
+    { label: 'Neutral', value: 22, color: 'bg-yellow-500' },
+    { label: 'Negative', value: 10, color: 'bg-red-500' },
+  ];
+
+  const insights = [
+    { icon: '❤️', label: 'Top Emotion', value: 'Love' },
+    { icon: '🌍', label: 'Languages', value: '5 detected' },
+    { icon: '🛡️', label: 'Spam', value: '3% filtered' },
+  ];
+
+  const topComments = [
+    { text: 'This video changed my perspective completely!', sentiment: 'positive', likes: 234 },
+    { text: 'Can you make a follow-up video on this topic?', sentiment: 'neutral', likes: 89 },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* Sentiment Bar */}
+      <div className="space-y-2">
+        <p className="text-sm text-zinc-400">Sentiment Distribution</p>
+        <div className="h-4 rounded-full overflow-hidden flex">
+          {sentimentData.map((item, i) => (
+            <motion.div
+              key={i}
+              initial={{ width: 0 }}
+              animate={{ width: `${item.value}%` }}
+              transition={{ delay: i * 0.2, duration: 0.8 }}
+              className={`${item.color} h-full`}
+            />
+          ))}
+        </div>
+        <div className="flex justify-between text-xs text-zinc-400">
+          {sentimentData.map((item) => (
+            <span key={item.label} className="flex items-center gap-1">
+              <span className={`w-2 h-2 rounded-full ${item.color}`} />
+              {item.label} {item.value}%
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Quick Insights */}
+      <div className="grid grid-cols-3 gap-3">
+        {insights.map((insight, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 + i * 0.1 }}
+            className={`p-3 rounded-lg ${colors.bg} ${colors.border} border text-center`}
+          >
+            <span className="text-xl">{insight.icon}</span>
+            <p className="text-xs text-zinc-400 mt-1">{insight.label}</p>
+            <p className={`text-sm font-medium ${colors.text}`}>{insight.value}</p>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Sample Comments */}
+      <div className="space-y-2">
+        <p className="text-sm text-zinc-400">Top Comments</p>
+        {topComments.map((comment, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.8 + i * 0.15 }}
+            className={`p-3 rounded-lg border ${
+              comment.sentiment === 'positive'
+                ? 'bg-green-500/10 border-green-500/30'
+                : 'bg-zinc-800 border-zinc-700'
+            }`}
+          >
+            <p className="text-zinc-300 text-sm">{comment.text}</p>
+            <div className="flex items-center gap-2 mt-2 text-xs text-zinc-500">
+              <span className="flex items-center gap-1">
+                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z" />
+                </svg>
+                {comment.likes}
+              </span>
+              <span className={`px-1.5 py-0.5 rounded ${
+                comment.sentiment === 'positive' ? 'bg-green-500/20 text-green-400' : 'bg-zinc-700 text-zinc-400'
+              }`}>
+                {comment.sentiment}
+              </span>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // Demo: Channel Compare - Mini comparison
 function DemoCompareCards() {
   const channels = [
@@ -397,6 +558,8 @@ export default function AboutDemo({ toolKey, requiredTier, demoTitle, demoDescri
 
   const renderDemo = () => {
     switch (toolKey) {
+      case 'channelAnalyzer':
+        return <DemoChannelAnalyzer colors={colors} />;
       case 'adsAnalyzer':
         return <DemoAdsAnalyzer colors={colors} />;
       case 'thumbnailPreviewer':
@@ -411,6 +574,8 @@ export default function AboutDemo({ toolKey, requiredTier, demoTitle, demoDescri
         return <DemoMiniCalculator colors={colors} />;
       case 'channelCompare':
         return <DemoCompareCards />;
+      case 'commentsAnalyzer':
+        return <DemoCommentsAnalyzer colors={colors} />;
       default:
         return null;
     }

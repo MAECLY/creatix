@@ -83,7 +83,7 @@ export default function TrendingThumbnailsContent({
             {t('title')}
           </h1>
           <span className="px-2 py-1 bg-gradient-to-r from-cyan-600/20 to-blue-600/20 border border-cyan-500/30 rounded text-xs font-medium text-cyan-400">
-            SUPPORTER
+            {t('supporterBadge')}
           </span>
         </div>
         <p className="text-zinc-400">{t('description')}</p>

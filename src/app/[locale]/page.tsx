@@ -22,6 +22,7 @@ import HowItWorks from '@/components/home/HowItWorks';
 import ExampleChannels from '@/components/home/ExampleChannels';
 import ExportButtons from '@/components/home/analytics/ExportButtons';
 import RegistrationPromptModal from '@/components/shared/modals/RegistrationPromptModal';
+import { ToolConnections } from '@/components/channel-analyzer';
 import { AdsterraBanner, AdsterraNative, AdWrapper } from '@/components/ads';
 import { X } from 'lucide-react';
 
@@ -373,6 +374,12 @@ export default function Home() {
             )}
 
             {activeTab === 'all' && <VideoTable videos={data.videos} />}
+
+            {/* Tool Connections - Cross-selling CTAs */}
+            <ToolConnections
+              channel={data.channel}
+              topVideoId={data.videos[0]?.id}
+            />
           </>
         )}
 

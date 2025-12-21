@@ -207,6 +207,15 @@ export default function PremiumContent() {
                 {!features.tagAnalysis && <span className="ml-auto text-xs text-blue-500">{t('premiumFeatures.proPlus')}</span>}
               </div>
 
+              {/* Comments Analyzer */}
+              <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.commentsAnalyzerBasic ? 'bg-blue-500/10 border border-blue-500/20' : 'bg-zinc-700/30'}`}>
+                <svg className={`w-4 h-4 flex-shrink-0 ${features.commentsAnalyzerBasic ? 'text-blue-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+                <span className={features.commentsAnalyzerBasic ? 'text-blue-300' : 'text-zinc-500'}>{t('premiumFeatures.commentsAnalyzer')}</span>
+                {!features.commentsAnalyzerBasic && <span className="ml-auto text-xs text-blue-500">{t('premiumFeatures.proPlus')}</span>}
+              </div>
+
               {/* Revenue Calculator */}
               <div className={`flex items-center gap-2 text-sm p-3 rounded-lg ${features.monetizationInsights ? 'bg-purple-500/10 border border-purple-500/20' : 'bg-zinc-700/30'}`}>
                 <svg className={`w-4 h-4 flex-shrink-0 ${features.monetizationInsights ? 'text-purple-400' : 'text-zinc-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">

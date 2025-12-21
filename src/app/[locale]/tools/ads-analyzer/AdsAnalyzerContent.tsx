@@ -188,7 +188,7 @@ export default function AdsAnalyzerContent({
             {t('title')}
           </h1>
           <span className="px-2 py-1 bg-gradient-to-r from-purple-600/20 to-pink-600/20 border border-purple-500/30 rounded text-xs font-medium text-purple-400">
-            PRO
+            {t('proBadge')}
           </span>
         </div>
         <p className="text-zinc-400 text-lg">{t('description')}</p>

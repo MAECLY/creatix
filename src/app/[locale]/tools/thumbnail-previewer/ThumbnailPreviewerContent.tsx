@@ -122,11 +122,10 @@ export default function ThumbnailPreviewerContent({
             </svg>
           </div>
           <h2 className="text-2xl font-bold text-white mb-4">
-            Premium Feature
+            {t('premiumFeature')}
           </h2>
           <p className="text-zinc-400 mb-8 max-w-md mx-auto">
-            The Thumbnail Previewer is available for Supporter tier and above.
-            Support the project to unlock this tool!
+            {t('premiumDescription')}
           </p>
           <Link
             href="/support"
@@ -135,7 +134,7 @@ export default function ThumbnailPreviewerContent({
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
-            Support on Ko-fi
+            {t('supportOnKofi')}
           </Link>
         </div>
       </div>
@@ -193,10 +192,10 @@ export default function ThumbnailPreviewerContent({
               </div>
               <div className="flex-1">
                 <p className="text-sm text-zinc-400">
-                  {thumbnail.videoId ? `Video ID: ${thumbnail.videoId}` : 'Custom Image'}
+                  {thumbnail.videoId ? `${t('videoId')}: ${thumbnail.videoId}` : t('customImage')}
                 </p>
                 <p className="text-xs text-zinc-500 mt-1">
-                  Available resolutions: {thumbnail.availableResolutions.join(', ')}
+                  {t('availableResolutions')}: {thumbnail.availableResolutions.join(', ')}
                 </p>
 
                 {/* Tool Connection Buttons - only show when we have a video ID */}
@@ -228,7 +227,7 @@ export default function ThumbnailPreviewerContent({
               <button
                 onClick={reset}
                 className="p-2 text-zinc-500 hover:text-red-400 transition-colors"
-                title="Clear"
+                title={t('clear')}
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -305,7 +304,7 @@ export default function ThumbnailPreviewerContent({
               d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
             />
           </svg>
-          <p>Enter a YouTube video URL or upload an image to get started.</p>
+          <p>{t('emptyState')}</p>
         </div>
       )}
     </div>

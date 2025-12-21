@@ -72,11 +72,13 @@ export interface PremiumFeatures {
   viralDetection: boolean;
   categoryPerformance: boolean;
   adsAnalyzer: boolean;           // Ads analyzer tool (ROI, Video Selector, Detector, Budget)
+  commentsAnalyzerBasic: boolean; // Comments Analyzer: Sentiment + Engagement tabs (Pro+)
   // Phase 3: VIP features
   historicalCrossChannel: boolean; // Historical comparison between 2 channels
   monetizationInsights: boolean;
   scheduledReports: boolean;
   commentAnalysis: boolean;
+  commentsAnalyzerAdvanced: boolean; // Comments Analyzer: Topics, Language, Quality, Emoji, Action Center (VIP)
   channelHealthScore: boolean;
   growthPrediction: boolean;
 }
@@ -113,11 +115,13 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       viralDetection: false,
       categoryPerformance: false,
       adsAnalyzer: false,
+      commentsAnalyzerBasic: false,
       // Phase 3: VIP features
       historicalCrossChannel: false,
       monetizationInsights: false,
       scheduledReports: false,
       commentAnalysis: false,
+      commentsAnalyzerAdvanced: false,
       channelHealthScore: false,
       growthPrediction: false,
     },
@@ -149,11 +153,13 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       viralDetection: false,
       categoryPerformance: false,
       adsAnalyzer: false,
+      commentsAnalyzerBasic: false,
       // Phase 3: VIP features
       historicalCrossChannel: false,
       monetizationInsights: false,
       scheduledReports: false,
       commentAnalysis: false,
+      commentsAnalyzerAdvanced: false,
       channelHealthScore: false,
       growthPrediction: false,
     },
@@ -185,11 +191,13 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       viralDetection: true,
       categoryPerformance: true,
       adsAnalyzer: true,           // PRO+ feature
+      commentsAnalyzerBasic: true, // Comments Analyzer: Sentiment + Engagement (PRO+)
       // Phase 3: VIP features
       historicalCrossChannel: false,
       monetizationInsights: false,
       scheduledReports: false,
       commentAnalysis: false,
+      commentsAnalyzerAdvanced: false,
       channelHealthScore: false,
       growthPrediction: false,
     },
@@ -221,11 +229,13 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       viralDetection: true,
       categoryPerformance: true,
       adsAnalyzer: true,           // PRO+ feature
+      commentsAnalyzerBasic: true, // Comments Analyzer: Sentiment + Engagement (PRO+)
       // Phase 3: VIP features ⭐
       historicalCrossChannel: true, // Can compare 2 channels historically
       monetizationInsights: true,
       scheduledReports: true,
       commentAnalysis: true,
+      commentsAnalyzerAdvanced: true, // Comments Analyzer: All advanced tabs (VIP)
       channelHealthScore: true,
       growthPrediction: true,
     },

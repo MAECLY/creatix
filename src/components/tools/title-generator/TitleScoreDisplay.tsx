@@ -75,7 +75,7 @@ export function TitleScoreDisplay({ score }: TitleScoreDisplayProps) {
         {Object.entries(score.breakdown).map(([key, component]) => (
           <div key={key} className="bg-zinc-800/50 rounded-lg p-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-zinc-400 text-sm">{component.label}</span>
+              <span className="text-zinc-400 text-sm">{t(`feedback.${component.label.key}`, component.label.params)}</span>
               <span className="text-white font-medium">
                 {component.score}/{component.maxScore}
               </span>
@@ -89,7 +89,7 @@ export function TitleScoreDisplay({ score }: TitleScoreDisplayProps) {
                 style={{ width: `${(component.score / component.maxScore) * 100}%` }}
               />
             </div>
-            <p className="text-zinc-500 text-xs mt-2">{component.feedback}</p>
+            <p className="text-zinc-500 text-xs mt-2">{t(`feedback.${component.feedback.key}`, component.feedback.params)}</p>
           </div>
         ))}
       </div>
@@ -102,7 +102,7 @@ export function TitleScoreDisplay({ score }: TitleScoreDisplayProps) {
               key={pattern}
               className="px-2 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded-full text-xs text-cyan-400"
             >
-              {pattern}
+              {t(`feedback.${pattern}`)}
             </span>
           ))}
         </div>
@@ -145,7 +145,7 @@ export function TitleScoreDisplay({ score }: TitleScoreDisplayProps) {
                     : 'text-cyan-300'
                 }`}
               >
-                {suggestion.message}
+                {t(`feedback.${suggestion.message.key}`, suggestion.message.params)}
               </p>
             </div>
           ))}

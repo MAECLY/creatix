@@ -8,6 +8,7 @@ import { geistSans, geistMono } from '../layout';
 import CookieBanner from '@/components/shared/cookies/CookieBanner';
 import Footer from '@/components/shared/layout/Footer';
 import KofiWidget from '@/components/shared/premium/KofiWidget';
+import FeedbackButtonWrapper from '@/components/feedback/FeedbackButtonWrapper';
 import { AdSocialBarWrapper } from '@/components/ads';
 import { generatePageMetadata, generateJsonLd, generateOrganizationJsonLd } from '@/lib/seo';
 
@@ -79,6 +80,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           <Footer />
           <CookieBanner />
           <KofiWidget />
+          <FeedbackButtonWrapper />
           <AdSocialBarWrapper />
         </NextIntlClientProvider>
         <Analytics />

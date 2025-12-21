@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import type { VideoAdsDetection, AdsIndicator } from '@/types/ads-analyzer';
@@ -69,10 +70,12 @@ export default function AdsIndicatorCard({ detection }: AdsIndicatorCardProps) {
           {/* Thumbnail */}
           <div className="flex-shrink-0 w-32 h-20 bg-zinc-700 rounded overflow-hidden relative">
             {detection.video.thumbnailUrl ? (
-              <img
+              <Image
                 src={detection.video.thumbnailUrl}
                 alt={detection.video.title}
-                className="w-full h-full object-cover"
+                fill
+                className="object-cover"
+                unoptimized
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">

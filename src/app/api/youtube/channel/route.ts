@@ -88,6 +88,74 @@ async function getChannelByHandle(handle: string): Promise<string> {
   return channelId;
 }
 
+export async function GET(request: NextRequest) {
+  try {
+    if (!YOUTUBE_API_KEY) {
+      return NextResponse.json(
+        { error: 'YouTube API key not configured' },
+        { status: 500 }
+      );
+    }
+
+    const { searchParams } = new URL(request.url);
+    const url = searchParams.get('url');
+
+    if (!url) {
+      return NextResponse.json(
+        { error: 'URL is required' },
+        { status: 400 }
+      );
+    }
+
+    // Extract channel identifier
+    const channelIdentifier = extractChannelId(url);
+
+    if (!channelIdentifier) {
+      return NextResponse.json(
+        { error: 'Invalid channel URL' },
+        { status: 400 }
+      );
+    }
+
+    let channelId: string;
+
+    if (channelIdentifier.type === 'id') {
+      channelId = channelIdentifier.value;
+    } else {
+      channelId = await getChannelByHandle(channelIdentifier.value);
+    }
+
+    // Get channel info
+    const data = await fetchFromYouTube('channels', {
+      part: 'snippet,statistics',
+      id: channelId,
+    });
+
+    if (!data.items || data.items.length === 0) {
+      return NextResponse.json(
+        { error: 'Channel not found' },
+        { status: 404 }
+      );
+    }
+
+    const channel = data.items[0];
+
+    return NextResponse.json({
+      channelId: channel.id,
+      title: channel.snippet.title,
+      thumbnail: channel.snippet.thumbnails?.high?.url || channel.snippet.thumbnails?.default?.url,
+      subscriberCount: parseInt(channel.statistics.subscriberCount || '0', 10),
+      videoCount: parseInt(channel.statistics.videoCount || '0', 10),
+    });
+  } catch (error) {
+    console.error('Channel API error:', error);
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Unknown error' },
+      { status: 500 }
+    );
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {

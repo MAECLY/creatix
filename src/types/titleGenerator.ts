@@ -1,4 +1,5 @@
 // Title Generator Types
+import type { TranslatableMessage } from '@/lib/youtube';
 
 // Extended title analysis with patterns
 export interface ExtendedTitleAnalysis {
@@ -29,7 +30,7 @@ export interface ExtendedTitleAnalysis {
   topPerformingTitles: TopTitle[];
 
   // Recommendations
-  recommendations: string[];
+  recommendations: TranslatableMessage[];
 }
 
 export interface PatternStats {
@@ -93,13 +94,13 @@ export interface ScoreBreakdown {
 export interface ScoreComponent {
   score: number; // 0-100
   maxScore: number;
-  label: string;
-  feedback: string;
+  label: TranslatableMessage;
+  feedback: TranslatableMessage;
 }
 
 export interface TitleSuggestion {
   type: 'improvement' | 'warning' | 'success';
-  message: string;
+  message: TranslatableMessage;
   priority: 'high' | 'medium' | 'low';
 }
 

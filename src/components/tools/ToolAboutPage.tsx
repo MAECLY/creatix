@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { HelpCircle } from 'lucide-react';
 import { AboutHero, AboutStepper, AboutFeatures, AboutDemo, AboutCTA } from './about';
 
-type BadgeType = 'SUPPORTER' | 'PRO' | 'VIP';
+type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
 
 interface ToolAboutPageProps {
   toolKey: string;
@@ -14,6 +14,7 @@ interface ToolAboutPageProps {
 }
 
 const tierColors: Record<BadgeType, string> = {
+  FREE: 'emerald',
   SUPPORTER: 'cyan',
   PRO: 'purple',
   VIP: 'amber',
