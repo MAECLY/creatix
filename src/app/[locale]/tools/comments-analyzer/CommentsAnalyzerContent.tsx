@@ -15,6 +15,8 @@ import LanguageTab from '@/components/tools/comments-analyzer/LanguageTab';
 import QualityTab from '@/components/tools/comments-analyzer/QualityTab';
 import EmojiTab from '@/components/tools/comments-analyzer/EmojiTab';
 import ActionCenterTab from '@/components/tools/comments-analyzer/ActionCenterTab';
+import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import { Tag, FileText, Search, Image as ImageIcon } from 'lucide-react';
 
 interface CommentsAnalyzerContentProps {
   hasBasicAccess: boolean;
@@ -48,6 +50,7 @@ export default function CommentsAnalyzerContent({
 }: CommentsAnalyzerContentProps) {
   const t = useTranslations('tools.commentsAnalyzer');
   const tAbout = useTranslations('toolsAbout');
+  const tConn = useTranslations('toolConnections');
 
   const [mode, setMode] = useState<AnalysisMode>(initialMode || 'video');
   const [url, setUrl] = useState('');
@@ -400,6 +403,84 @@ export default function CommentsAnalyzerContent({
               {/* Tab Content */}
               <div className="p-6">
                 {renderTabContent()}
+              </div>
+            </div>
+
+            {/* Tool Connections */}
+            <div className="mt-8 p-6 bg-gradient-to-br from-zinc-900 to-zinc-800 rounded-2xl border border-zinc-700">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                  <svg className="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-white">{tConn('discoverMore')}</h2>
+                  <p className="text-sm text-zinc-400">{tConn('discoverMoreDesc')}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Tags Extractor */}
+                <TierLockedButton
+                  requiredTier="pro"
+                  featureName={tConn('extractTags')}
+                  featureDescription={tConn('extractTagsDesc')}
+                  href={mode === 'video' && result.videoBreakdown?.[0]?.videoId
+                    ? `/tools/tags-extractor?v=${result.videoBreakdown[0].videoId}&mode=single`
+                    : `/tools/tags-extractor?channel=${encodeURIComponent(url)}`
+                  }
+                  variant="secondary"
+                  icon={<Tag className="w-4 h-4" />}
+                  showBadge
+                  className="justify-start text-left"
+                >
+                  {tConn('extractTags')}
+                </TierLockedButton>
+
+                {/* Title Generator */}
+                <TierLockedButton
+                  requiredTier="supporter"
+                  featureName={tConn('analyzeTitles')}
+                  featureDescription={tConn('analyzeTitlesDesc')}
+                  href={`/tools/title-generator?channel=${encodeURIComponent(url)}`}
+                  variant="secondary"
+                  icon={<FileText className="w-4 h-4" />}
+                  showBadge
+                  className="justify-start text-left"
+                >
+                  {tConn('analyzeTitles')}
+                </TierLockedButton>
+
+                {/* Thumbnail Previewer */}
+                {result.videoBreakdown?.[0]?.videoId && (
+                  <TierLockedButton
+                    requiredTier="supporter"
+                    featureName={tConn('analyzeThumbnail')}
+                    featureDescription={tConn('analyzeThumbnailDesc')}
+                    href={`/tools/thumbnail-previewer?v=${result.videoBreakdown[0].videoId}`}
+                    variant="secondary"
+                    icon={<ImageIcon className="w-4 h-4" />}
+                    showBadge
+                    className="justify-start text-left"
+                  >
+                    {tConn('analyzeThumbnail')}
+                  </TierLockedButton>
+                )}
+
+                {/* Ads Analyzer */}
+                <TierLockedButton
+                  requiredTier="pro"
+                  featureName={tConn('findBestVideos')}
+                  featureDescription={tConn('findBestVideosDesc')}
+                  href={`/tools/ads-analyzer?channel=${encodeURIComponent(url)}&tab=selector`}
+                  variant="secondary"
+                  icon={<Search className="w-4 h-4" />}
+                  showBadge
+                  className="justify-start text-left"
+                >
+                  {tConn('findBestVideos')}
+                </TierLockedButton>
               </div>
             </div>
           </motion.div>

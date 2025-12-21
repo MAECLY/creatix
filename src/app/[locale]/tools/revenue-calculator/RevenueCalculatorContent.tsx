@@ -6,6 +6,8 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useRevenueCalculator } from '@/hooks/useRevenueCalculator';
 import { CalculatorTab, AnalysisTab } from '@/components/tools/revenue-calculator';
+import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import { Tag, FileText, Search } from 'lucide-react';
 import type { PremiumTier } from '@/lib/kofi';
 import type { RevenueCalculatorTab } from '@/types/revenue';
 
@@ -41,6 +43,7 @@ export default function RevenueCalculatorContent({
 }: RevenueCalculatorContentProps) {
   const t = useTranslations('tools.revenueCalculator');
   const tAbout = useTranslations('toolsAbout');
+  const tConn = useTranslations('toolConnections');
   const searchParams = useSearchParams();
   const hasInitialized = useRef(false);
 
@@ -173,6 +176,67 @@ export default function RevenueCalculatorContent({
           onAnalyze={analyzeChannel}
           onReset={reset}
         />
+      )}
+
+      {/* Tool Connections - shown when channel analysis is available */}
+      {channelAnalysis && (
+        <div className="mt-8 p-6 bg-gradient-to-br from-zinc-900 to-zinc-800 rounded-2xl border border-zinc-700">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center">
+              <svg className="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-white">{tConn('discoverMore')}</h2>
+              <p className="text-sm text-zinc-400">{tConn('discoverMoreDesc')}</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {/* Ads Analyzer */}
+            <TierLockedButton
+              requiredTier="pro"
+              featureName={tConn('findBestVideos')}
+              featureDescription={tConn('findBestVideosDesc')}
+              href={`/tools/ads-analyzer?channel=${encodeURIComponent(channelAnalysis.channelTitle)}&tab=roi`}
+              variant="secondary"
+              icon={<Search className="w-4 h-4" />}
+              showBadge
+              className="justify-start text-left"
+            >
+              {tConn('planAdInvestment')}
+            </TierLockedButton>
+
+            {/* Title Generator */}
+            <TierLockedButton
+              requiredTier="supporter"
+              featureName={tConn('analyzeTitles')}
+              featureDescription={tConn('analyzeTitlesDesc')}
+              href={`/tools/title-generator?channel=${encodeURIComponent(channelAnalysis.channelTitle)}`}
+              variant="secondary"
+              icon={<FileText className="w-4 h-4" />}
+              showBadge
+              className="justify-start text-left"
+            >
+              {tConn('analyzeTitles')}
+            </TierLockedButton>
+
+            {/* Tags Extractor */}
+            <TierLockedButton
+              requiredTier="pro"
+              featureName={tConn('extractTags')}
+              featureDescription={tConn('extractTagsDesc')}
+              href={`/tools/tags-extractor?channel=${encodeURIComponent(channelAnalysis.channelTitle)}`}
+              variant="secondary"
+              icon={<Tag className="w-4 h-4" />}
+              showBadge
+              className="justify-start text-left"
+            >
+              {tConn('extractTags')}
+            </TierLockedButton>
+          </div>
+        </div>
       )}
     </div>
   );

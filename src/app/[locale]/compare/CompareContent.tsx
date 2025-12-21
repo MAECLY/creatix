@@ -22,7 +22,8 @@ import { EnhancedChannelData } from '@/types/compare';
 import { type PremiumTier, hasFeature, getFeaturesForTier } from '@/lib/kofi';
 import { useCompareValidation } from '@/hooks/useCompareValidation';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
-import { Plus, BarChart3, Loader2, FileDown, FileText, History } from 'lucide-react';
+import { Plus, BarChart3, Loader2, FileDown, FileText, History, Tag, MessageSquare, DollarSign } from 'lucide-react';
+import TierLockedButton from '@/components/shared/premium/TierLockedButton';
 
 interface ChannelInputData {
   id: string;
@@ -41,6 +42,7 @@ interface CompareContentProps {
 export default function CompareContent({ maxChannels, isPremium, tier }: CompareContentProps) {
   const t = useTranslations('premium');
   const tAbout = useTranslations('toolsAbout');
+  const tConn = useTranslations('toolConnections');
   const [channels, setChannels] = useState<ChannelInputData[]>([
     { id: '1', url: '', loading: false, data: null, error: null },
     { id: '2', url: '', loading: false, data: null, error: null },
@@ -573,6 +575,81 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
                   >
                     Upgrade to VIP &rarr;
                   </Link>
+                </div>
+              )}
+
+              {/* Tool Connections */}
+              {channelData.length > 0 && (
+                <div className="p-6 bg-gradient-to-br from-zinc-900 to-zinc-800 rounded-2xl border border-zinc-700">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                      <svg className="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-white">{tConn('discoverMore')}</h2>
+                      <p className="text-sm text-zinc-400">{tConn('analyzeFirstChannel')}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {/* Title Generator */}
+                    <TierLockedButton
+                      requiredTier="supporter"
+                      featureName={tConn('analyzeTitles')}
+                      featureDescription={tConn('analyzeTitlesDesc')}
+                      href={`/tools/title-generator?channel=${encodeURIComponent(channelData[0].title)}`}
+                      variant="secondary"
+                      icon={<FileText className="w-4 h-4" />}
+                      showBadge
+                      className="justify-start text-left"
+                    >
+                      {tConn('analyzeTitles')}
+                    </TierLockedButton>
+
+                    {/* Tags Extractor */}
+                    <TierLockedButton
+                      requiredTier="pro"
+                      featureName={tConn('extractTags')}
+                      featureDescription={tConn('extractTagsDesc')}
+                      href={`/tools/tags-extractor?channel=${encodeURIComponent(channelData[0].title)}`}
+                      variant="secondary"
+                      icon={<Tag className="w-4 h-4" />}
+                      showBadge
+                      className="justify-start text-left"
+                    >
+                      {tConn('extractTags')}
+                    </TierLockedButton>
+
+                    {/* Comments Analyzer */}
+                    <TierLockedButton
+                      requiredTier="pro"
+                      featureName={tConn('analyzeComments')}
+                      featureDescription={tConn('analyzeCommentsDesc')}
+                      href={`/tools/comments-analyzer?channel=${encodeURIComponent(channelData[0].title)}&mode=channel`}
+                      variant="secondary"
+                      icon={<MessageSquare className="w-4 h-4" />}
+                      showBadge
+                      className="justify-start text-left"
+                    >
+                      {tConn('analyzeComments')}
+                    </TierLockedButton>
+
+                    {/* Revenue Calculator */}
+                    <TierLockedButton
+                      requiredTier="vip"
+                      featureName={tConn('estimateRevenue')}
+                      featureDescription={tConn('estimateRevenueDesc')}
+                      href={`/tools/revenue-calculator?channel=${encodeURIComponent(channelData[0].title)}`}
+                      variant="secondary"
+                      icon={<DollarSign className="w-4 h-4" />}
+                      showBadge
+                      className="justify-start text-left"
+                    >
+                      {tConn('estimateRevenue')}
+                    </TierLockedButton>
+                  </div>
                 </div>
               )}
             </motion.div>

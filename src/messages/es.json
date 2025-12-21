@@ -2564,7 +2564,13 @@
     "viewChannelTags": "Ver Tags del Canal",
     "viewChannelTagsDesc": "Ve todos los tags usados en los videos de este canal",
     "seeEarnings": "Ver Ganancias",
-    "seeEarningsDesc": "Ve los ingresos estimados para este canal"
+    "seeEarningsDesc": "Ve los ingresos estimados para este canal",
+    "analyzeComments": "Analizar Comentarios",
+    "analyzeCommentsDesc": "Analiza el sentimiento y engagement de los comentarios del video",
+    "compareChannels": "Comparar Canales",
+    "compareChannelsDesc": "Compara este canal con otros lado a lado",
+    "planAdInvestment": "Planificar Inversión en Ads",
+    "analyzeFirstChannel": "Profundiza en el primer canal con estas herramientas"
   },
   "toolInfo": {
     "whyUse": "Por que usar esto?",

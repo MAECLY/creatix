@@ -254,6 +254,16 @@ export default function TrendingThumbnailsContent({
                       >
                         {tc('estimateRevenue')}
                       </TierLockedButton>
+                      <TierLockedButton
+                        requiredTier="pro"
+                        featureName={tc('analyzeComments')}
+                        featureDescription={tc('analyzeCommentsDesc')}
+                        href={`/tools/comments-analyzer?v=${video.videoId}&mode=video`}
+                        variant="secondary"
+                        className="text-xs px-2 py-1"
+                      >
+                        {tc('analyzeComments')}
+                      </TierLockedButton>
                     </div>
                   </div>
                 </div>
