@@ -1464,7 +1464,6 @@
         "questionsPerformBetter": "Question titles perform {percent}% better. Try asking questions",
         "powerWordPerforms": "The word \"{word}\" performs {percent}% above average",
         "optimalLengthRange": "Your best performing title length is {range} characters",
-        "numbersPerformBetter": "Titles with numbers perform 20%+ better",
         "questionsDriveEngagement": "Question titles drive more engagement",
         "considerLongerTitles": "Consider longer, more descriptive titles (40-60 chars)",
         "shorterTitlesImprove": "Shorter titles (40-60 chars) may improve CTR"
