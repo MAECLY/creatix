@@ -61,6 +61,17 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
+        {/* Google tag (gtag.js) */}
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-665E46F8KW" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-665E46F8KW');`,
+          }}
+        />
+        {/* End Google tag */}
         {/* Google Tag Manager */}
         <script
           dangerouslySetInnerHTML={{
