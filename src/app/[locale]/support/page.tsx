@@ -13,10 +13,10 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'support' });
 
   return generatePageMetadata({
-    title: `${t('title')} - YouTube Analytics`,
+    title: `${t('title')} - Creatix`,
     description: locale === 'es'
-      ? 'Apoya YouTube Analytics y desbloquea features premium con una donación única.'
-      : 'Support YouTube Analytics and unlock premium features with a one-time donation.',
+      ? 'Apoya Creatix y desbloquea features premium con una donación única.'
+      : 'Support Creatix and unlock premium features with a one-time donation.',
     locale,
     path: '/support',
   });

@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'tools.revenueCalculator' });
 
   return generatePageMetadata({
-    title: `${t('title')} - YouTube Analytics`,
+    title: `${t('title')} - Creatix`,
     description:
       locale === 'es'
         ? 'Calcula tus ingresos potenciales de YouTube con estimaciones de CPM, proyecciones y análisis de patrocinios.'

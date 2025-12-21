@@ -11,10 +11,10 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'privacy' });
 
   return generatePageMetadata({
-    title: `${t('title')} - YouTube Analytics`,
+    title: `${t('title')} - Creatix`,
     description: locale === 'es'
-      ? 'Política de privacidad de YouTube Analytics. Conoce cómo protegemos tus datos.'
-      : 'YouTube Analytics privacy policy. Learn how we protect your data.',
+      ? 'Política de privacidad de Creatix. Conoce cómo protegemos tus datos.'
+      : 'Creatix privacy policy. Learn how we protect your data.',
     locale,
     path: '/privacy',
   });
@@ -87,6 +87,58 @@ export default async function PrivacyPage({ params }: Props) {
                 <span className="text-zinc-300">{t('dataIp')}</span>
               </li>
             </ul>
+          </section>
+
+          {/* Tool-specific Data Processing */}
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
+              {t('toolDataTitle')}
+            </h2>
+            <p className="text-zinc-400 mb-4">{t('toolDataIntro')}</p>
+            <div className="bg-zinc-800/50 rounded-xl p-4 border border-zinc-700/50">
+              <ul className="space-y-3">
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('toolDataChannel')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('toolDataDescription')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('toolDataComments')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('toolDataTags')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('toolDataTitle2')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('toolDataRevenue')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('toolDataThumbnail')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('toolDataTrending')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('toolDataAds')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-cyan-400 mt-1">•</span>
+                  <span className="text-zinc-300">{t('toolDataCompare')}</span>
+                </li>
+              </ul>
+            </div>
           </section>
 
           {/* Legal Basis (GDPR) */}

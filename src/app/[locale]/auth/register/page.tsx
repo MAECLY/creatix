@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import RegisterForm from './RegisterForm';
 
 export const metadata: Metadata = {
-  title: 'Register - YouTube Analytics',
+  title: 'Register - Creatix',
   robots: {
     index: false,
     follow: false,
@@ -24,7 +24,7 @@ function RegisterFallback() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 bg-clip-text text-transparent">
-            YouTube Analytics
+            Creatix
           </h1>
           <p className="text-zinc-400 mt-2">Cargando...</p>
         </div>

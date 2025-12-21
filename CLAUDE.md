@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-YouTube Analytics Profiles is a Next.js 16 web application that provides analytics for YouTube channels. Users can enter a YouTube channel URL and view comprehensive statistics including video counts, views, duration metrics, and temporal breakdowns. Includes premium tiers via Ko-fi donations.
+Creatix is a Next.js 16 web application that provides smart creator tools for YouTube. It offers a comprehensive suite of analytics and optimization tools including channel analyzer, thumbnail previewer, title generator, tags extractor, comments analyzer, revenue calculator, and more. Includes premium tiers via Ko-fi donations.
 
 ## Development Commands
 

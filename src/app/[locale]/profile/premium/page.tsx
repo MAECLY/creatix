@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import PremiumContent from './PremiumContent';
 
 export const metadata: Metadata = {
-  title: 'Premium Status - YouTube Analytics',
+  title: 'Premium Status - Creatix',
   robots: {
     index: false,
     follow: false,

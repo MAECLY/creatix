@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'tools.tagsExtractor' });
 
   return generatePageMetadata({
-    title: `${t('title')} - YouTube Analytics`,
+    title: `${t('title')} - Creatix`,
     description:
       locale === 'es'
         ? 'Extrae y analiza los tags de cualquier video de YouTube. Descubre qué tags funcionan mejor.'

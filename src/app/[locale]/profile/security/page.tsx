@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import SecurityContent from './SecurityContent';
 
 export const metadata: Metadata = {
-  title: 'Security - YouTube Analytics',
+  title: 'Security - Creatix',
   robots: {
     index: false,
     follow: false,

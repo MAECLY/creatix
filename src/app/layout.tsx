@@ -19,8 +19,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "YouTube Analytics",
-  description: "YouTube channel analytics dashboard",
+  title: "Creatix",
+  description: "Smart Creator Tools - YouTube analytics and optimization suite",
 };
 
 export default function RootLayout({

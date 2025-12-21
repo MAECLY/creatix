@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { generatePageMetadata } from '@/lib/seo';
 import { Link } from '@/i18n/routing';
 import Header from '@/components/shared/layout/Header';
+import Image from 'next/image';
 import {
   Target,
   Eye,
@@ -12,26 +13,48 @@ import {
   Bookmark,
   Languages,
   Shield,
-  Server,
-  Sparkles,
-  Zap,
+  Rocket,
+  Users,
   Heart,
-  Check,
+  Sparkles,
+  Video,
+  Lightbulb,
+  Code,
+  Coffee,
 } from 'lucide-react';
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
 
+// Founder data
+const founder = {
+  name: 'Miguel Angel',
+  photo: 'https://kysgvkhdfhgufiswmfgs.supabase.co/storage/v1/object/public/assets/founder.jpg',
+  twitter: 'https://x.com/MigelAngel_ec',
+  kofi: 'https://ko-fi.com/migelangelec',
+};
+
+// Timeline milestones
+const milestones = [
+  { year: '2024', key: 'milestone1' },
+  { year: '2024', key: 'milestone2' },
+  { year: '2024', key: 'milestone3' },
+  { year: '2025', key: 'milestone4' },
+  { year: '2025', key: 'milestone5' },
+  { year: '2025', key: 'milestone6' },
+  { year: '...', key: 'milestone7', isUpcoming: true },
+];
+
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'about' });
 
   return generatePageMetadata({
-    title: `${t('title')} - YouTube Analytics`,
+    title: `${t('title')} - Creatix`,
     description: locale === 'es'
-      ? 'Conoce más sobre YouTube Analytics, una herramienta gratuita para analizar canales de YouTube.'
-      : 'Learn more about YouTube Analytics, a free tool to analyze YouTube channels.',
+      ? 'Conoce más sobre Creatix, una suite de herramientas inteligentes para creadores de YouTube.'
+      : 'Learn more about Creatix, a smart creator tools suite for YouTube creators.',
     locale,
     path: '/about',
   });
@@ -51,23 +74,28 @@ export default async function AboutPage({ params }: Props) {
     { key: 'feature6', icon: Languages, color: 'from-indigo-500 to-violet-600' },
   ];
 
-  const whySupportReasons = [
-    { key: 'whySupport1', icon: Server },
-    { key: 'whySupport2', icon: Sparkles },
-    { key: 'whySupport3', icon: Zap },
-    { key: 'whySupport4', icon: Heart },
+  const values = [
+    { key: 'privacy', icon: Shield, color: 'from-green-500 to-emerald-600' },
+    { key: 'innovation', icon: Rocket, color: 'from-cyan-500 to-blue-600' },
+    { key: 'community', icon: Users, color: 'from-purple-500 to-pink-600' },
+  ];
+
+  const storyPoints = [
+    { key: 'story1', icon: Video },
+    { key: 'story2', icon: Lightbulb },
+    { key: 'story3', icon: Code },
   ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800">
       <Header />
 
-      <main className="max-w-4xl mx-auto px-4 py-12">
+      <main className="max-w-5xl mx-auto px-4 py-12">
         {/* Hero Section */}
         <section className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-full text-cyan-400 text-sm font-medium mb-6">
-            <BarChart3 className="w-4 h-4" />
-            YouTube Analytics
+            <Sparkles className="w-4 h-4" />
+            {t('badge')}
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-zinc-100 mb-4">
             {t('title')}
@@ -75,9 +103,154 @@ export default async function AboutPage({ params }: Props) {
           <p className="text-2xl md:text-3xl font-light text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 mb-6">
             {t('slogan')}
           </p>
-          <p className="text-lg text-zinc-400 max-w-2xl mx-auto">
+          <p className="text-lg text-zinc-400 max-w-2xl mx-auto mb-8">
             {t('description')}
           </p>
+
+          {/* Stats Bar */}
+          <div className="flex flex-wrap justify-center gap-6 md:gap-12">
+            <div className="text-center">
+              <div className="text-3xl font-bold text-cyan-400">500+</div>
+              <div className="text-sm text-zinc-500">{t('stats.analyses')}</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-purple-400">10+</div>
+              <div className="text-sm text-zinc-500">{t('stats.tools')}</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-green-400">50+</div>
+              <div className="text-sm text-zinc-500">{t('stats.countries')}</div>
+            </div>
+          </div>
+        </section>
+
+        {/* Founder Section */}
+        <section className="mb-16">
+          <div className="relative overflow-hidden bg-gradient-to-br from-zinc-800/80 to-zinc-800/40 border border-zinc-700/50 rounded-2xl p-8">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
+            <div className="relative flex flex-col md:flex-row items-center gap-8">
+              {/* Photo */}
+              <div className="flex-shrink-0">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full blur-md opacity-50" />
+                  <Image
+                    src={founder.photo}
+                    alt={founder.name}
+                    width={140}
+                    height={140}
+                    className="relative w-32 h-32 md:w-36 md:h-36 rounded-full border-4 border-zinc-800 object-cover"
+                  />
+                </div>
+              </div>
+
+              {/* Info */}
+              <div className="text-center md:text-left flex-grow">
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-cyan-500/20 rounded-full text-cyan-400 text-xs font-semibold mb-3">
+                  <Heart className="w-3 h-3" />
+                  {t('founder.badge')}
+                </div>
+                <h2 className="text-2xl md:text-3xl font-bold text-zinc-100 mb-2">
+                  {founder.name}
+                </h2>
+                <p className="text-zinc-400 mb-4">
+                  {t('founder.role')}
+                </p>
+                <div className="flex flex-wrap justify-center md:justify-start gap-3">
+                  <a
+                    href={founder.twitter}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-700/50 hover:bg-zinc-700 border border-zinc-600/50 rounded-lg text-zinc-300 hover:text-white text-sm transition-all"
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                    </svg>
+                    @MigelAngel_ec
+                  </a>
+                  <a
+                    href={founder.kofi}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-pink-500/10 hover:bg-pink-500/20 border border-pink-500/30 rounded-lg text-pink-400 hover:text-pink-300 text-sm transition-all"
+                  >
+                    <Coffee className="w-4 h-4" />
+                    Ko-fi
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* My Story Section */}
+        <section className="mb-16">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold text-zinc-100 mb-3">
+              {t('story.title')}
+            </h2>
+            <p className="text-zinc-400">
+              {t('story.subtitle')}
+            </p>
+          </div>
+
+          <div className="space-y-6">
+            {storyPoints.map((point, index) => {
+              const Icon = point.icon;
+              return (
+                <div
+                  key={point.key}
+                  className="flex gap-6 items-start bg-zinc-800/30 border border-zinc-700/30 rounded-xl p-6 hover:border-zinc-600/50 transition-all"
+                >
+                  <div className={`flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center ${
+                    index === 0 ? 'bg-cyan-500/20 text-cyan-400' :
+                    index === 1 ? 'bg-purple-500/20 text-purple-400' :
+                    'bg-green-500/20 text-green-400'
+                  }`}>
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <p className="text-zinc-300 leading-relaxed text-lg">
+                      &ldquo;{t(`story.${point.key}`)}&rdquo;
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Values Section */}
+        <section className="mb-16">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold text-zinc-100 mb-3">
+              {t('values.title')}
+            </h2>
+            <p className="text-zinc-400">
+              {t('values.subtitle')}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {values.map((value) => {
+              const Icon = value.icon;
+              return (
+                <div
+                  key={value.key}
+                  className="group bg-zinc-800/50 border border-zinc-700/50 rounded-2xl p-8 text-center hover:border-zinc-600/50 transition-all hover:scale-[1.02]"
+                >
+                  <div className={`w-16 h-16 rounded-2xl bg-gradient-to-r ${value.color} flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform`}>
+                    <Icon className="w-8 h-8 text-white" />
+                  </div>
+                  <h3 className="text-xl font-bold text-zinc-100 mb-3">
+                    {t(`values.${value.key}.title`)}
+                  </h3>
+                  <p className="text-zinc-400">
+                    {t(`values.${value.key}.description`)}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </section>
 
         {/* Mission & Vision */}
@@ -115,6 +288,80 @@ export default async function AboutPage({ params }: Props) {
           </div>
         </section>
 
+        {/* Timeline Section */}
+        <section className="mb-16">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold text-zinc-100 mb-3">
+              {t('timeline.title')}
+            </h2>
+            <p className="text-zinc-400">
+              {t('timeline.subtitle')}
+            </p>
+          </div>
+
+          <div className="relative">
+            {/* Vertical Line */}
+            <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-cyan-500 via-purple-500 to-green-500" />
+
+            <div className="space-y-8">
+              {milestones.map((milestone, index) => {
+                const isLeft = index % 2 === 0;
+                const isNewYear = index === 0 || milestones[index - 1].year !== milestone.year;
+                const isUpcoming = 'isUpcoming' in milestone && milestone.isUpcoming;
+
+                return (
+                  <div key={milestone.key} className="relative">
+                    {/* Year marker */}
+                    {isNewYear && (
+                      <div className="flex items-center mb-4">
+                        <div className="absolute left-4 md:left-1/2 transform -translate-x-1/2">
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm ${
+                            isUpcoming
+                              ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white animate-pulse'
+                              : 'bg-gradient-to-r from-cyan-500 to-purple-500 text-white'
+                          }`}>
+                            {isUpcoming ? '?' : milestone.year.slice(2)}
+                          </div>
+                        </div>
+                        <div className={`ml-16 md:ml-0 ${isLeft ? 'md:mr-[55%]' : 'md:ml-[55%]'}`}>
+                          <span className={`text-2xl font-bold ${isUpcoming ? 'text-amber-400' : 'text-zinc-100'}`}>
+                            {isUpcoming ? t('timeline.upcoming') : milestone.year}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Milestone item */}
+                    <div className={`flex items-center ${isLeft ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
+                      {/* Dot */}
+                      <div className="absolute left-4 md:left-1/2 transform -translate-x-1/2">
+                        <div className={`w-3 h-3 rounded-full border-2 ${
+                          isUpcoming
+                            ? 'bg-amber-500 border-amber-700 animate-pulse'
+                            : 'bg-zinc-600 border-zinc-800'
+                        }`} />
+                      </div>
+
+                      {/* Content */}
+                      <div className={`ml-16 md:ml-0 md:w-[45%] ${isLeft ? 'md:mr-auto md:pr-8' : 'md:ml-auto md:pl-8'}`}>
+                        <div className={`rounded-xl p-4 transition-all ${
+                          isUpcoming
+                            ? 'bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/30 hover:border-amber-500/50'
+                            : 'bg-zinc-800/50 border border-zinc-700/50 hover:border-zinc-600/50'
+                        }`}>
+                          <p className={isUpcoming ? 'text-amber-200 font-medium' : 'text-zinc-300'}>
+                            {t(`timeline.${milestone.key}`)}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         {/* Features Section */}
         <section className="mb-16">
           <div className="text-center mb-10">
@@ -141,62 +388,6 @@ export default async function AboutPage({ params }: Props) {
                   </h3>
                   <p className="text-zinc-400 text-sm">
                     {t(`${feature.key}.description`)}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Privacy Banner */}
-        <section className="mb-16">
-          <div className="relative overflow-hidden bg-gradient-to-r from-green-500/10 via-emerald-500/10 to-green-500/10 border border-green-500/20 rounded-2xl p-8">
-            <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMtOS45NDEgMC0xOCA4LjA1OS0xOCAxOHM4LjA1OSAxOCAxOCAxOCAxOC04LjA1OSAxOC0xOC04LjA1OS0xOC0xOC0xOHptMCAzMmMtNy43MzIgMC0xNC02LjI2OC0xNC0xNHM2LjI2OC0xNCAxNC0xNCAxNCA2LjI2OCAxNCAxNC02LjI2OCAxNC0xNCAxNHoiIGZpbGw9IiMyMkM1NUUiIGZpbGwtb3BhY2l0eT0iLjA1Ii8+PC9nPjwvc3ZnPg==')] opacity-30" />
-            <div className="relative flex flex-col md:flex-row items-center gap-6">
-              <div className="flex-shrink-0">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-600 flex items-center justify-center">
-                  <Shield className="w-10 h-10 text-white" />
-                </div>
-              </div>
-              <div className="flex-grow text-center md:text-left">
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-green-500/20 rounded-full text-green-400 text-xs font-semibold mb-3">
-                  <Check className="w-3 h-3" />
-                  {t('privacyBadge')}
-                </div>
-                <h3 className="text-2xl font-bold text-zinc-100 mb-2">
-                  {t('privacyTitle')}
-                </h3>
-                <p className="text-zinc-400">
-                  {t('privacyDesc')}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Why Support Us */}
-        <section className="mb-16">
-          <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-zinc-100 mb-3">
-              {t('whySupportTitle')}
-            </h2>
-            <p className="text-zinc-400 max-w-xl mx-auto">
-              {t('whySupportDesc')}
-            </p>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {whySupportReasons.map((reason) => {
-              const Icon = reason.icon;
-              return (
-                <div
-                  key={reason.key}
-                  className="bg-zinc-800/50 border border-zinc-700/50 rounded-xl p-5 text-center"
-                >
-                  <div className="w-12 h-12 rounded-full bg-cyan-500/10 flex items-center justify-center mx-auto mb-3">
-                    <Icon className="w-6 h-6 text-cyan-400" />
-                  </div>
-                  <p className="text-zinc-300 text-sm font-medium">
-                    {t(reason.key)}
                   </p>
                 </div>
               );
@@ -248,9 +439,7 @@ export default async function AboutPage({ params }: Props) {
             >
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-14 h-14 rounded-xl bg-gradient-to-r from-green-500 to-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                  </svg>
+                  <Users className="w-7 h-7 text-white" />
                 </div>
                 <div>
                   <h3 className="text-xl font-bold text-zinc-100 group-hover:text-green-400 transition-colors">
@@ -278,13 +467,13 @@ export default async function AboutPage({ params }: Props) {
             </h2>
             <p className="text-zinc-400 mb-6">{t('contactDesc')}</p>
             <a
-              href="mailto:contact@youtube-analytics.com"
+              href="mailto:contact@creatix.com"
               className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl hover:from-cyan-600 hover:to-blue-700 transition-all hover:scale-105"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
-              contact@youtube-analytics.com
+              contact@creatix.com
             </a>
           </div>
         </section>
