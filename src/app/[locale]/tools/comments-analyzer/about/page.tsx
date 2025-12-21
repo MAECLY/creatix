@@ -1,10 +1,12 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { generatePageMetadata } from '@/lib/seo';
+import { generatePageMetadata, generateHowToJsonLd, toolsHowToData } from '@/lib/seo';
 import ToolAboutPage from '@/components/tools/ToolAboutPage';
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
+
+const TOOL_SLUG = 'comments-analyzer';
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
@@ -14,7 +16,7 @@ export async function generateMetadata({ params }: Props) {
     title: `${t('title')} - Creatix YT`,
     description: t('description'),
     locale,
-    path: '/tools/comments-analyzer/about',
+    path: `/tools/${TOOL_SLUG}/about`,
   });
 }
 
@@ -33,11 +35,29 @@ export default async function CommentsAnalyzerAboutPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
+  const howToData = toolsHowToData[TOOL_SLUG]?.[locale as 'es' | 'en'];
+  const howToJsonLd = howToData
+    ? generateHowToJsonLd({
+        name: howToData.name,
+        description: howToData.description,
+        steps: howToData.steps,
+        locale,
+      })
+    : null;
+
   return (
-    <ToolAboutPage
-      toolKey="commentsAnalyzer"
-      requiredTier="PRO"
-      icon={CommentsIcon}
-    />
+    <>
+      {howToJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }}
+        />
+      )}
+      <ToolAboutPage
+        toolKey="commentsAnalyzer"
+        requiredTier="PRO"
+        icon={CommentsIcon}
+      />
+    </>
   );
 }
