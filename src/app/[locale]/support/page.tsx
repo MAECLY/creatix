@@ -15,8 +15,8 @@ export async function generateMetadata({ params }: Props) {
   return generatePageMetadata({
     title: `${t('title')} - Creatix YT`,
     description: locale === 'es'
-      ? 'Apoya Creatix YT y desbloquea features premium con una donación única.'
-      : 'Support Creatix YT and unlock premium features with a one-time donation.',
+      ? 'Elige el plan premium que mejor se adapte a ti y potencia tu análisis de YouTube.'
+      : 'Choose the premium plan that fits you best and supercharge your YouTube analytics.',
     locale,
     path: '/support',
   });

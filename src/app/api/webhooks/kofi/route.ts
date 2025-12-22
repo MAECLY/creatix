@@ -4,9 +4,12 @@ import {
   parseKofiWebhookData,
   isValidKofiToken,
   getTierFromAmount,
+  getTierFromShopItems,
   getDurationFromAmount,
   SUBSCRIPTION_DURATION_DAYS,
+  TIER_CONFIG,
   type KofiWebhookPayload,
+  type KofiShopItem,
 } from '@/lib/kofi';
 
 // Create Supabase admin client for webhook operations
@@ -97,15 +100,27 @@ async function updateUserPremium(
   userId: string,
   amount: number,
   isSubscription: boolean,
-  isFirstSubscription: boolean
+  isFirstSubscription: boolean,
+  shopItems: KofiShopItem[] | null = null
 ) {
   const supabase = getSupabaseAdmin();
-  const tier = getTierFromAmount(amount);
 
-  // Use different duration for subscriptions vs one-time donations
-  const durationDays = isSubscription
-    ? SUBSCRIPTION_DURATION_DAYS
-    : getDurationFromAmount(amount);
+  // First try to get tier from shop product codes, fallback to amount
+  const shopResult = getTierFromShopItems(shopItems);
+  const tier = shopResult.tier || getTierFromAmount(amount);
+
+  // Calculate duration
+  let durationDays: number;
+  if (isSubscription) {
+    durationDays = SUBSCRIPTION_DURATION_DAYS;
+  } else if (shopResult.tier && shopResult.totalQuantity > 0) {
+    // For shop orders: multiply base duration by quantity purchased
+    const baseDuration = TIER_CONFIG[shopResult.tier].durationDays;
+    durationDays = baseDuration * shopResult.totalQuantity;
+  } else {
+    // Fallback to amount-based duration
+    durationDays = getDurationFromAmount(amount);
+  }
 
   const now = new Date();
 
@@ -221,6 +236,8 @@ export async function POST(request: NextRequest) {
       currency: payload.currency,
       message_id: payload.message_id,
       user_linked: !!userId,
+      shop_items_count: payload.shop_items?.length || 0,
+      product_codes: payload.shop_items?.map(i => i.direct_link_code) || [],
     });
 
     // Save donation
@@ -234,11 +251,16 @@ export async function POST(request: NextRequest) {
         userId,
         parseFloat(payload.amount),
         payload.is_subscription_payment,
-        payload.is_first_subscription_payment
+        payload.is_first_subscription_payment,
+        payload.shop_items
       );
+      const shopResult = getTierFromShopItems(payload.shop_items);
       console.log('Updated premium status for user:', userId, {
         isSubscription: payload.is_subscription_payment,
         isFirstSubscription: payload.is_first_subscription_payment,
+        shopItemsCount: payload.shop_items?.length || 0,
+        detectedTier: shopResult.tier,
+        productQuantity: shopResult.totalQuantity,
       });
     }
 

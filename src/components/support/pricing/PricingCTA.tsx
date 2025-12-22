@@ -33,6 +33,14 @@ const tierStyles: Record<PremiumTier, { gradient: string; hoverGradient: string;
   },
 };
 
+// Direct product links for each tier
+const tierLinks: Record<PremiumTier, string> = {
+  free: '',
+  supporter: 'https://ko-fi.com/s/edd2dcff31',
+  pro: 'https://ko-fi.com/s/4ce823192b',
+  vip: 'https://ko-fi.com/s/3aa26358fa',
+};
+
 export default function PricingCTA({ tier, isCurrentPlan }: PricingCTAProps) {
   const t = useTranslations('support');
   const style = tierStyles[tier];
@@ -64,7 +72,7 @@ export default function PricingCTA({ tier, isCurrentPlan }: PricingCTAProps) {
   return (
     <div className="mt-auto pt-4">
       <motion.a
-        href="https://ko-fi.com/migelangelec"
+        href={tierLinks[tier]}
         target="_blank"
         rel="noopener noreferrer"
         whileHover={{ scale: 1.02 }}

@@ -121,7 +121,53 @@
     "loginButton": "Iniciar Sesión",
     "registerButton": "Crear Cuenta",
     "passwordMinLength": "Mínimo 6 caracteres",
-    "passwordsNoMatch": "Las contraseñas no coinciden"
+    "passwordsNoMatch": "Las contraseñas no coinciden",
+    "backToHome": "Volver al inicio",
+    "loginWith": "Iniciar sesión con",
+    "passwordTab": "Contraseña",
+    "magicLinkTab": "Enlace mágico",
+    "forgotPassword": {
+      "link": "¿Olvidaste tu contraseña?",
+      "title": "Recuperar contraseña",
+      "description": "Ingresa tu email y te enviaremos un enlace para restablecerla",
+      "sendLink": "Enviar enlace",
+      "sending": "Enviando...",
+      "success": "¡Revisa tu email! Te hemos enviado un enlace para restablecer tu contraseña.",
+      "backToLogin": "Volver a iniciar sesión",
+      "error": "Error al enviar el enlace. Verifica tu email e intenta de nuevo."
+    },
+    "resetPassword": {
+      "title": "Restablecer contraseña",
+      "description": "Ingresa tu nueva contraseña",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar contraseña",
+      "submit": "Cambiar contraseña",
+      "submitting": "Cambiando...",
+      "success": "¡Contraseña actualizada! Ya puedes iniciar sesión.",
+      "error": "Error al cambiar la contraseña. El enlace puede haber expirado.",
+      "goToLogin": "Ir a iniciar sesión"
+    },
+    "magicLink": {
+      "title": "Iniciar sesión con enlace",
+      "description": "Te enviaremos un enlace de acceso a tu email",
+      "sendLink": "Enviar enlace mágico",
+      "sending": "Enviando...",
+      "success": "¡Revisa tu email! Te hemos enviado un enlace para iniciar sesión.",
+      "error": "Error al enviar el enlace. Verifica tu email e intenta de nuevo."
+    },
+    "changeEmail": {
+      "title": "Cambiar email",
+      "description": "Se enviará un enlace de confirmación al nuevo email",
+      "currentEmail": "Email actual",
+      "newEmail": "Nuevo email",
+      "submit": "Cambiar email",
+      "submitting": "Cambiando...",
+      "pending": "Confirmación pendiente",
+      "pendingDescription": "Revisa tu nuevo email para confirmar el cambio",
+      "success": "¡Revisa tu nuevo email para confirmar el cambio!",
+      "error": "Error al cambiar el email. Intenta de nuevo.",
+      "cancel": "Cancelar cambio"
+    }
   },
   "progress": {
     "analyzing": "Analizando canal...",
@@ -241,7 +287,37 @@
     "nav": {
       "settings": "Configuración",
       "security": "Seguridad",
+      "accounts": "Cuentas Vinculadas",
+      "notifications": "Notificaciones",
+      "feedback": "Feedback",
       "premium": "Premium"
+    },
+    "accounts": {
+      "title": "Cuentas Vinculadas",
+      "description": "Vincula múltiples métodos de inicio de sesión a tu cuenta",
+      "google": "Google",
+      "twitch": "Twitch",
+      "email": "Email y Contraseña",
+      "linked": "Vinculado",
+      "notLinked": "No vinculado",
+      "link": "Vincular",
+      "unlink": "Desvincular",
+      "unlinkConfirm": "¿Seguro que quieres desvincular {provider}? Solo podrás iniciar sesión con tus otros métodos vinculados.",
+      "cannotUnlink": "No puedes desvincular tu único método de inicio de sesión",
+      "cannotUnlinkInfo": "Vincula otro método de inicio de sesión antes de poder desvincular este.",
+      "linkSuccess": "Cuenta vinculada exitosamente",
+      "unlinkSuccess": "Cuenta desvinculada exitosamente",
+      "createPassword": "Crear contraseña",
+      "changePassword": "Cambiar",
+      "passwordExists": "Contraseña configurada"
+    },
+    "avatar": {
+      "title": "Foto de perfil",
+      "initials": "Iniciales",
+      "google": "Google",
+      "twitch": "Twitch",
+      "linkedAccountsHint": "Vincula mas cuentas para mas opciones.",
+      "linkMore": "Vincular cuentas"
     },
     "password": {
       "change": "Cambiar contraseña",
@@ -574,10 +650,11 @@
     "adsTitle": "Publicidad",
     "adsDesc": "El servicio muestra anuncios proporcionados por Adsterra. Los anuncios nos ayudan a mantener el servicio gratuito. Los usuarios Premium pueden disfrutar del servicio sin anuncios.",
     "adsDisclaimer": "No tenemos control sobre el contenido de los anuncios de terceros. Si encuentras un anuncio inapropiado, por favor contáctanos.",
-    "donationsTitle": "Donaciones y Premium",
-    "donationsDesc": "Las donaciones se procesan a través de Ko-fi, una plataforma de terceros. Al donar, aceptas también los términos de servicio de Ko-fi.",
-    "donationsBenefits": "Las donaciones desbloquean beneficios premium por un tiempo limitado según el monto donado. Los beneficios y su duración están detallados en la página de Support.",
-    "donationsNoRefund": "Las donaciones son voluntarias y no reembolsables. Si tienes problemas con tu donación, contacta directamente con Ko-fi.",
+    "donationsTitle": "Donaciones, Productos y Premium",
+    "donationsDesc": "Las donaciones y compras de productos se procesan a través de Ko-fi, una plataforma de terceros. Al donar o comprar, aceptas también los términos de servicio de Ko-fi.",
+    "donationsProductsNote": "La compra de un producto (plan) en Ko-fi es equivalente a realizar una donación. Ambas modalidades otorgan los mismos beneficios premium y están sujetas a las mismas condiciones. Los productos existen únicamente para facilitar la selección directa de un plan específico.",
+    "donationsBenefits": "Las donaciones y compras de productos desbloquean beneficios premium por un tiempo limitado según el monto. Los beneficios y su duración están detallados en la página de Support.",
+    "donationsNoRefund": "Las donaciones y compras de productos son voluntarias y no reembolsables. Si tienes problemas con tu transacción, contacta directamente con Ko-fi.",
     "affiliateTitle": "Enlaces de afiliados",
     "affiliateDesc": "Nuestra página de Partners contiene enlaces de afiliados. Esto significa que podemos recibir una comisión si realizas una compra o registro a través de estos enlaces, sin costo adicional para ti.",
     "affiliateTransparency": "Todos los enlaces de afiliados están claramente identificados. Solo recomendamos servicios que consideramos útiles para nuestra comunidad.",
@@ -1036,7 +1113,7 @@
   },
   "support": {
     "title": "Apoya Creatix YT",
-    "subtitle": "Desbloquea features premium con una donación única",
+    "subtitle": "Elige el plan que mejor se adapte a ti",
     "description": "Creatix YT es un proyecto gratuito. Tu apoyo nos ayuda a mantener el servicio y agregar nuevas funciones.",
     "oneTime": "pago único",
     "duration": "{days} días de premium",
@@ -1075,6 +1152,11 @@
       "historicalCrossChannel": "Comparación histórica entre canales",
       "scheduledReports": "Reportes programados por email"
     },
+    "donation": {
+      "title": "¿Prefieres donar libremente?",
+      "description": "También puedes apoyarnos con cualquier monto. Cada donación nos ayuda a seguir mejorando.",
+      "button": "Donar en Ko-fi"
+    },
     "faq": {
       "title": "Preguntas Frecuentes",
       "q1": "¿Cómo funciona?",
@@ -1086,7 +1168,9 @@
       "q4": "¿Qué pasa cuando expira mi premium?",
       "a4": "Vuelves automáticamente al plan Free. Puedes donar nuevamente en cualquier momento para renovar.",
       "q5": "¿Puedo cambiar de plan?",
-      "a5": "Sí, simplemente haz una nueva donación con el monto del plan que desees. El tiempo se suma al que ya tenías."
+      "a5": "Sí, simplemente haz una nueva donación con el monto del plan que desees. El tiempo se suma al que ya tenías.",
+      "q6": "¿Cuál es la diferencia entre donar y comprar un plan?",
+      "a6": "No hay diferencia. Comprar un producto (plan) en Ko-fi es equivalente a hacer una donación. Los productos existen solo para facilitar la selección directa de un plan específico. Ambas opciones otorgan los mismos beneficios premium."
     },
     "recommended": "Recomendado",
     "bestValue": "Mejor Valor",

@@ -242,6 +242,48 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
   },
 };
 
+// Ko-fi Shop Product Codes mapped to tiers
+// These are the direct_link_code values from Ko-fi shop URLs (ko-fi.com/s/[code])
+export const KOFI_PRODUCT_CODES: Record<string, PremiumTier> = {
+  'edd2dcff31': 'supporter',  // Supporter product
+  '4ce823192b': 'pro',        // Pro product
+  '3aa26358fa': 'vip',        // VIP product
+};
+
+export interface ShopItemsResult {
+  tier: PremiumTier | null;
+  totalQuantity: number;
+}
+
+// Get tier from shop_items based on product codes
+// Returns the highest tier found and total quantity of premium products
+export function getTierFromShopItems(shopItems: KofiShopItem[] | null): ShopItemsResult {
+  if (!shopItems || shopItems.length === 0) {
+    return { tier: null, totalQuantity: 0 };
+  }
+
+  const tierRank: Record<PremiumTier, number> = { free: 0, supporter: 1, pro: 2, vip: 3 };
+  let highestTier: PremiumTier = 'free';
+  let totalQuantity = 0;
+
+  for (const item of shopItems) {
+    const tier = KOFI_PRODUCT_CODES[item.direct_link_code];
+    if (tier) {
+      // Sum quantities of all premium products
+      totalQuantity += item.quantity || 1;
+      // Track the highest tier
+      if (tierRank[tier] > tierRank[highestTier]) {
+        highestTier = tier;
+      }
+    }
+  }
+
+  return {
+    tier: highestTier === 'free' ? null : highestTier,
+    totalQuantity,
+  };
+}
+
 // Get tier based on donation amount
 export function getTierFromAmount(amount: number): PremiumTier {
   if (amount >= TIER_CONFIG.vip.minAmount) return 'vip';
