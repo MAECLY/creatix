@@ -166,6 +166,53 @@ export function generateHowToJsonLd({
   };
 }
 
+export interface VideoSchemaData {
+  name: string;
+  description: string;
+  thumbnailUrl: string;
+  uploadDate: string;
+  duration?: string;
+  embedUrl?: string;
+  contentUrl?: string;
+  viewCount?: number;
+  channelName?: string;
+}
+
+export function generateVideoJsonLd(video: VideoSchemaData) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: video.name,
+    description: video.description,
+    thumbnailUrl: video.thumbnailUrl,
+    uploadDate: video.uploadDate,
+    ...(video.duration && { duration: video.duration }),
+    ...(video.embedUrl && { embedUrl: video.embedUrl }),
+    ...(video.contentUrl && { contentUrl: video.contentUrl }),
+    ...(video.viewCount && { interactionStatistic: {
+      '@type': 'InteractionCounter',
+      interactionType: { '@type': 'WatchAction' },
+      userInteractionCount: video.viewCount,
+    }}),
+    ...(video.channelName && { author: {
+      '@type': 'Person',
+      name: video.channelName,
+    }}),
+  };
+}
+
+export function generateVideoListJsonLd(videos: VideoSchemaData[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: videos.map((video, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: generateVideoJsonLd(video),
+    })),
+  };
+}
+
 // Pre-defined HowTo data for each tool
 export const toolsHowToData: Record<string, {
   es: { name: string; description: string; steps: HowToStep[] };
