@@ -6,22 +6,35 @@ import { createClient } from '@/lib/supabase/client';
 import { useTranslations, useLocale } from 'next-intl';
 import { useProfileContext } from '../ProfileLayoutClient';
 import FormCard from '@/components/shared/forms/FormCard';
-import ScheduledReportsSection from '@/components/profile/ScheduledReportsSection';
-import { FeedbackForm } from '@/components/feedback';
+import AvatarPicker from '@/components/profile/AvatarPicker';
+import { useUserIdentities } from '@/hooks/useUserIdentities';
 
 export default function SettingsContent() {
-  const { user, profile } = useProfileContext();
+  const { user, profile, displayName } = useProfileContext();
   const t = useTranslations('profile');
-  const tFeedback = useTranslations('feedback');
   const locale = useLocale();
   const router = useRouter();
+  const { getAvatarOptions, loading: identitiesLoading } = useUserIdentities();
+
+  const tAuth = useTranslations('auth');
 
   // Profile form state
   const [fullName, setFullName] = useState(profile?.full_name || user.user_metadata?.full_name || '');
-  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url || user.user_metadata?.avatar_url || '');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(profile?.avatar_url || user.user_metadata?.avatar_url || null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Change email state
+  const [isChangingEmail, setIsChangingEmail] = useState(false);
+  const [newEmail, setNewEmail] = useState('');
+  const [emailChangeLoading, setEmailChangeLoading] = useState(false);
+  const [emailChangeSuccess, setEmailChangeSuccess] = useState<string | null>(null);
+  const [emailChangeError, setEmailChangeError] = useState<string | null>(null);
+  const emailChangePending = user.new_email && user.new_email !== user.email;
+
+  // Get avatar options from linked accounts
+  const avatarOptions = getAvatarOptions();
 
   // Secondary email state
   const [secondaryEmail, setSecondaryEmail] = useState(profile?.secondary_email || '');
@@ -70,7 +83,7 @@ export default function SettingsContent() {
       .upsert({
         id: user.id,
         full_name: fullName,
-        avatar_url: avatarUrl,
+        avatar_url: avatarUrl || null,
         email: user.email,
         updated_at: new Date().toISOString(),
       });
@@ -84,12 +97,46 @@ export default function SettingsContent() {
     await supabase.auth.updateUser({
       data: {
         full_name: fullName,
-        avatar_url: avatarUrl,
+        avatar_url: avatarUrl || null,
       },
     });
 
     setSuccess(true);
     setLoading(false);
+    router.refresh();
+  };
+
+  const handleChangeEmail = async () => {
+    if (!newEmail.trim() || newEmail === user.email) return;
+
+    setEmailChangeLoading(true);
+    setEmailChangeError(null);
+    setEmailChangeSuccess(null);
+
+    const supabase = createClient();
+
+    const { error } = await supabase.auth.updateUser({
+      email: newEmail,
+    });
+
+    if (error) {
+      setEmailChangeError(tAuth('changeEmail.error'));
+      setEmailChangeLoading(false);
+      return;
+    }
+
+    setEmailChangeSuccess(tAuth('changeEmail.success'));
+    setIsChangingEmail(false);
+    setNewEmail('');
+    setEmailChangeLoading(false);
+    router.refresh();
+  };
+
+  const handleCancelEmailChange = async () => {
+    // Cancel pending email change by setting email back to current
+    const supabase = createClient();
+    await supabase.auth.updateUser({ email: user.email });
+    setEmailChangeSuccess(null);
     router.refresh();
   };
 
@@ -206,14 +253,91 @@ export default function SettingsContent() {
             <label htmlFor="email" className="block text-sm font-medium text-zinc-300 mb-2">
               {t('emailLabel')}
             </label>
-            <input
-              id="email"
-              type="email"
-              value={user.email || ''}
-              disabled
-              className="w-full px-4 py-3 bg-zinc-700/50 border border-zinc-600 rounded-xl text-zinc-400 cursor-not-allowed"
-            />
-            <p className="text-zinc-500 text-xs mt-1">{t('emailHint')}</p>
+
+            {/* Email change pending indicator */}
+            {emailChangePending && (
+              <div className="mb-2 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-yellow-400 text-sm font-medium">{tAuth('changeEmail.pending')}</p>
+                    <p className="text-yellow-400/70 text-xs">{tAuth('changeEmail.pendingDescription')}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCancelEmailChange}
+                    className="text-xs text-yellow-400 hover:text-yellow-300"
+                  >
+                    {tAuth('changeEmail.cancel')}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {emailChangeSuccess && (
+              <div className="mb-2 p-3 bg-green-500/10 border border-green-500/30 rounded-lg text-green-400 text-sm">
+                {emailChangeSuccess}
+              </div>
+            )}
+
+            {emailChangeError && (
+              <div className="mb-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm">
+                {emailChangeError}
+              </div>
+            )}
+
+            {!isChangingEmail ? (
+              <div className="flex gap-2">
+                <input
+                  id="email"
+                  type="email"
+                  value={user.email || ''}
+                  disabled
+                  className="flex-1 px-4 py-3 bg-zinc-700/50 border border-zinc-600 rounded-xl text-zinc-400 cursor-not-allowed"
+                />
+                <button
+                  type="button"
+                  onClick={() => setIsChangingEmail(true)}
+                  className="px-4 py-3 bg-zinc-700 border border-zinc-600 rounded-xl text-zinc-300 hover:bg-zinc-600 transition-colors whitespace-nowrap"
+                >
+                  {tAuth('changeEmail.title')}
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <input
+                    id="newEmail"
+                    type="email"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    placeholder={tAuth('changeEmail.newEmail')}
+                    className="flex-1 px-4 py-3 bg-zinc-700 border border-zinc-600 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleChangeEmail}
+                    disabled={emailChangeLoading || !newEmail.trim() || newEmail === user.email}
+                    className="px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-medium rounded-xl hover:from-cyan-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all whitespace-nowrap"
+                  >
+                    {emailChangeLoading ? tAuth('changeEmail.submitting') : tAuth('changeEmail.submit')}
+                  </button>
+                </div>
+                <div className="flex items-center justify-between">
+                  <p className="text-zinc-500 text-xs">{tAuth('changeEmail.description')}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsChangingEmail(false);
+                      setNewEmail('');
+                      setEmailChangeError(null);
+                    }}
+                    className="text-xs text-zinc-400 hover:text-zinc-300"
+                  >
+                    {t('cancel')}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           <div>
@@ -230,19 +354,13 @@ export default function SettingsContent() {
             />
           </div>
 
-          <div>
-            <label htmlFor="avatarUrl" className="block text-sm font-medium text-zinc-300 mb-2">
-              {t('avatarLabel')}
-            </label>
-            <input
-              id="avatarUrl"
-              type="url"
-              value={avatarUrl}
-              onChange={(e) => setAvatarUrl(e.target.value)}
-              className="w-full px-4 py-3 bg-zinc-700 border border-zinc-600 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20"
-              placeholder={t('avatarPlaceholder')}
-            />
-          </div>
+          <AvatarPicker
+            options={avatarOptions}
+            selectedUrl={avatarUrl}
+            displayName={displayName}
+            onSelect={setAvatarUrl}
+            loading={identitiesLoading}
+          />
 
           {error && (
             <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm">
@@ -365,17 +483,6 @@ export default function SettingsContent() {
             </div>
           </div>
         )}
-      </FormCard>
-
-      {/* Scheduled Reports Section (VIP only) */}
-      <ScheduledReportsSection />
-
-      {/* Feedback Section */}
-      <FormCard
-        title={tFeedback('settings.title')}
-        description={tFeedback('settings.description')}
-      >
-        <FeedbackForm source="profile" />
       </FormCard>
     </div>
   );

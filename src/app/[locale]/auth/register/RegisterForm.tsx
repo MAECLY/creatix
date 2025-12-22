@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import GoogleButton from '@/components/auth/GoogleButton';
+import TwitchButton from '@/components/auth/TwitchButton';
 
 export default function RegisterForm() {
   const [email, setEmail] = useState('');
@@ -99,8 +100,11 @@ export default function RegisterForm() {
 
         {/* Card */}
         <div className="bg-zinc-800/50 rounded-2xl p-8 border border-zinc-700/50">
-          {/* Google Button */}
-          <GoogleButton redirectTo={redirectTo} />
+          {/* OAuth Buttons */}
+          <div className="space-y-3">
+            <GoogleButton redirectTo={redirectTo} />
+            <TwitchButton redirectTo={redirectTo} />
+          </div>
 
           {/* Divider */}
           <div className="flex items-center gap-4 my-6">

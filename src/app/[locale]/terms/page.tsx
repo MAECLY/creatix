@@ -130,6 +130,9 @@ export default async function TermsPage({ params }: Props) {
               {t('donationsTitle')}
             </h2>
             <p className="text-zinc-300 mb-4">{t('donationsDesc')}</p>
+            <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-4 mb-4">
+              <p className="text-cyan-300">{t('donationsProductsNote')}</p>
+            </div>
             <p className="text-zinc-300 mb-4">{t('donationsBenefits')}</p>
             <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
               <p className="text-amber-300 font-medium">{t('donationsNoRefund')}</p>

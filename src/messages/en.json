@@ -121,7 +121,53 @@
     "loginButton": "Sign In",
     "registerButton": "Create Account",
     "passwordMinLength": "Minimum 6 characters",
-    "passwordsNoMatch": "Passwords don't match"
+    "passwordsNoMatch": "Passwords don't match",
+    "backToHome": "Back to home",
+    "loginWith": "Sign in with",
+    "passwordTab": "Password",
+    "magicLinkTab": "Magic link",
+    "forgotPassword": {
+      "link": "Forgot your password?",
+      "title": "Reset password",
+      "description": "Enter your email and we'll send you a link to reset it",
+      "sendLink": "Send link",
+      "sending": "Sending...",
+      "success": "Check your email! We've sent you a link to reset your password.",
+      "backToLogin": "Back to sign in",
+      "error": "Error sending the link. Verify your email and try again."
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "description": "Enter your new password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "submit": "Change password",
+      "submitting": "Changing...",
+      "success": "Password updated! You can now sign in.",
+      "error": "Error changing password. The link may have expired.",
+      "goToLogin": "Go to sign in"
+    },
+    "magicLink": {
+      "title": "Sign in with link",
+      "description": "We'll send an access link to your email",
+      "sendLink": "Send magic link",
+      "sending": "Sending...",
+      "success": "Check your email! We've sent you a link to sign in.",
+      "error": "Error sending the link. Verify your email and try again."
+    },
+    "changeEmail": {
+      "title": "Change email",
+      "description": "A confirmation link will be sent to the new email",
+      "currentEmail": "Current email",
+      "newEmail": "New email",
+      "submit": "Change email",
+      "submitting": "Changing...",
+      "pending": "Pending confirmation",
+      "pendingDescription": "Check your new email to confirm the change",
+      "success": "Check your new email to confirm the change!",
+      "error": "Error changing email. Please try again.",
+      "cancel": "Cancel change"
+    }
   },
   "progress": {
     "analyzing": "Analyzing channel...",
@@ -241,7 +287,37 @@
     "nav": {
       "settings": "Settings",
       "security": "Security",
+      "accounts": "Linked Accounts",
+      "notifications": "Notifications",
+      "feedback": "Feedback",
       "premium": "Premium"
+    },
+    "accounts": {
+      "title": "Linked Accounts",
+      "description": "Link multiple sign-in methods to your account",
+      "google": "Google",
+      "twitch": "Twitch",
+      "email": "Email & Password",
+      "linked": "Linked",
+      "notLinked": "Not linked",
+      "link": "Link",
+      "unlink": "Unlink",
+      "unlinkConfirm": "Are you sure you want to unlink {provider}? You will only be able to sign in with your other linked methods.",
+      "cannotUnlink": "You cannot unlink your only sign-in method",
+      "cannotUnlinkInfo": "Link another sign-in method before you can unlink this one.",
+      "linkSuccess": "Account linked successfully",
+      "unlinkSuccess": "Account unlinked successfully",
+      "createPassword": "Create password",
+      "changePassword": "Change",
+      "passwordExists": "Password configured"
+    },
+    "avatar": {
+      "title": "Profile picture",
+      "initials": "Initials",
+      "google": "Google",
+      "twitch": "Twitch",
+      "linkedAccountsHint": "Link more accounts for more options.",
+      "linkMore": "Link accounts"
     },
     "password": {
       "change": "Change password",
@@ -574,10 +650,11 @@
     "adsTitle": "Advertising",
     "adsDesc": "The service displays ads provided by Adsterra. Ads help us keep the service free. Premium users can enjoy the service without ads.",
     "adsDisclaimer": "We have no control over third-party ad content. If you find an inappropriate ad, please contact us.",
-    "donationsTitle": "Donations and Premium",
-    "donationsDesc": "Donations are processed through Ko-fi, a third-party platform. By donating, you also accept Ko-fi's terms of service.",
-    "donationsBenefits": "Donations unlock premium benefits for a limited time based on the amount donated. Benefits and their duration are detailed on the Support page.",
-    "donationsNoRefund": "Donations are voluntary and non-refundable. If you have issues with your donation, contact Ko-fi directly.",
+    "donationsTitle": "Donations, Products and Premium",
+    "donationsDesc": "Donations and product purchases are processed through Ko-fi, a third-party platform. By donating or purchasing, you also accept Ko-fi's terms of service.",
+    "donationsProductsNote": "Purchasing a product (plan) on Ko-fi is equivalent to making a donation. Both options grant the same premium benefits and are subject to the same conditions. Products exist solely to facilitate the direct selection of a specific plan.",
+    "donationsBenefits": "Donations and product purchases unlock premium benefits for a limited time based on the amount. Benefits and their duration are detailed on the Support page.",
+    "donationsNoRefund": "Donations and product purchases are voluntary and non-refundable. If you have issues with your transaction, contact Ko-fi directly.",
     "affiliateTitle": "Affiliate links",
     "affiliateDesc": "Our Partners page contains affiliate links. This means we may receive a commission if you make a purchase or registration through these links, at no additional cost to you.",
     "affiliateTransparency": "All affiliate links are clearly identified. We only recommend services we consider useful for our community.",
@@ -1036,7 +1113,7 @@
   },
   "support": {
     "title": "Support Creatix YT",
-    "subtitle": "Unlock premium features with a one-time donation",
+    "subtitle": "Choose the plan that fits you best",
     "description": "Creatix YT is a free project. Your support helps us maintain the service and add new features.",
     "oneTime": "one-time payment",
     "duration": "{days} days of premium",
@@ -1075,6 +1152,11 @@
       "historicalCrossChannel": "Cross-channel historical comparison",
       "scheduledReports": "Scheduled email reports"
     },
+    "donation": {
+      "title": "Prefer to donate freely?",
+      "description": "You can also support us with any amount. Every donation helps us keep improving.",
+      "button": "Donate on Ko-fi"
+    },
     "faq": {
       "title": "Frequently Asked Questions",
       "q1": "How does it work?",
@@ -1086,7 +1168,9 @@
       "q4": "What happens when my premium expires?",
       "a4": "You automatically return to the Free plan. You can donate again at any time to renew.",
       "q5": "Can I change my plan?",
-      "a5": "Yes, simply make a new donation with the amount of the plan you want. The time is added to what you already had."
+      "a5": "Yes, simply make a new donation with the amount of the plan you want. The time is added to what you already had.",
+      "q6": "What's the difference between donating and buying a plan?",
+      "a6": "There's no difference. Purchasing a product (plan) on Ko-fi is equivalent to making a donation. Products exist solely to facilitate the direct selection of a specific plan. Both options grant the same premium benefits."
     },
     "recommended": "Recommended",
     "bestValue": "Best Value",

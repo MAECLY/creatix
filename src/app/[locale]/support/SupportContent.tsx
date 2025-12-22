@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { usePremium } from '@/hooks/usePremium';
 import PricingCard from '@/components/support/PricingCard';
 import ComparisonTable from '@/components/support/ComparisonTable';
@@ -13,6 +14,7 @@ const tiers: PremiumTier[] = ['free', 'supporter', 'pro', 'vip'];
 export default function SupportContent() {
   const { tier: currentTier, loading } = usePremium();
   const searchParams = useSearchParams();
+  const t = useTranslations('support');
   const [highlightedTier, setHighlightedTier] = useState<PremiumTier | null>(null);
 
   // Read highlight param and scroll to the tier
@@ -96,6 +98,34 @@ export default function SupportContent() {
       {/* Comparison Table */}
       <div className="mb-12">
         <ComparisonTable currentTier={currentTier} />
+      </div>
+
+      {/* General Donation Section */}
+      <div className="mb-12 text-center">
+        <div className="max-w-md mx-auto p-6 rounded-2xl bg-gradient-to-br from-zinc-800/50 to-zinc-900/50 border border-zinc-700/50">
+          <div className="flex justify-center mb-4">
+            <svg className="w-10 h-10 text-rose-400" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+          <h3 className="text-lg font-semibold text-zinc-100 mb-2">
+            {t('donation.title')}
+          </h3>
+          <p className="text-zinc-400 text-sm mb-4">
+            {t('donation.description')}
+          </p>
+          <a
+            href="https://ko-fi.com/migelangelec"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 hover:bg-rose-500/30 transition-colors font-medium"
+          >
+            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            {t('donation.button')}
+          </a>
+        </div>
       </div>
 
       {/* FAQ Section */}
