@@ -127,4 +127,248 @@ export function generateFAQJsonLd(
   };
 }
 
+export interface HowToStep {
+  name: string;
+  text: string;
+  image?: string;
+}
+
+export function generateHowToJsonLd({
+  name,
+  description,
+  steps,
+  totalTime,
+  image,
+  locale,
+}: {
+  name: string;
+  description: string;
+  steps: HowToStep[];
+  totalTime?: string;
+  image?: string;
+  locale: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name,
+    description,
+    image: image || `${baseUrl}/opengraph-image`,
+    totalTime: totalTime || 'PT5M',
+    inLanguage: locale,
+    step: steps.map((step, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      name: step.name,
+      text: step.text,
+      ...(step.image && { image: step.image }),
+    })),
+  };
+}
+
+// Pre-defined HowTo data for each tool
+export const toolsHowToData: Record<string, {
+  es: { name: string; description: string; steps: HowToStep[] };
+  en: { name: string; description: string; steps: HowToStep[] };
+}> = {
+  'channel-analyzer': {
+    es: {
+      name: 'Cómo analizar un canal de YouTube',
+      description: 'Guía paso a paso para analizar las estadísticas y rendimiento de cualquier canal de YouTube con Creatix YT.',
+      steps: [
+        { name: 'Obtén la URL del canal', text: 'Copia la URL del canal de YouTube que deseas analizar desde tu navegador.' },
+        { name: 'Pega la URL', text: 'Pega la URL del canal en el campo de búsqueda de Creatix YT.' },
+        { name: 'Inicia el análisis', text: 'Haz clic en el botón "Analizar" y espera mientras procesamos los datos del canal.' },
+        { name: 'Explora los resultados', text: 'Revisa las estadísticas detalladas: vistas, suscriptores, frecuencia de publicación, y más.' },
+      ],
+    },
+    en: {
+      name: 'How to analyze a YouTube channel',
+      description: 'Step-by-step guide to analyze any YouTube channel statistics and performance with Creatix YT.',
+      steps: [
+        { name: 'Get the channel URL', text: 'Copy the YouTube channel URL you want to analyze from your browser.' },
+        { name: 'Paste the URL', text: 'Paste the channel URL in the Creatix YT search field.' },
+        { name: 'Start the analysis', text: 'Click the "Analyze" button and wait while we process the channel data.' },
+        { name: 'Explore the results', text: 'Review detailed statistics: views, subscribers, upload frequency, and more.' },
+      ],
+    },
+  },
+  'thumbnail-previewer': {
+    es: {
+      name: 'Cómo previsualizar miniaturas de YouTube',
+      description: 'Aprende a previsualizar cómo se verán tus miniaturas en diferentes dispositivos y contextos.',
+      steps: [
+        { name: 'Sube tu miniatura', text: 'Arrastra o selecciona la imagen de tu miniatura (recomendado: 1280x720 px).' },
+        { name: 'Añade el título', text: 'Escribe el título de tu video para ver cómo se verá junto a la miniatura.' },
+        { name: 'Selecciona la vista', text: 'Elige entre diferentes vistas: búsqueda, página de inicio, sugeridos, móvil.' },
+        { name: 'Evalúa el resultado', text: 'Analiza cómo destaca tu miniatura y ajústala si es necesario.' },
+      ],
+    },
+    en: {
+      name: 'How to preview YouTube thumbnails',
+      description: 'Learn how to preview how your thumbnails will look across different devices and contexts.',
+      steps: [
+        { name: 'Upload your thumbnail', text: 'Drag or select your thumbnail image (recommended: 1280x720 px).' },
+        { name: 'Add the title', text: 'Write your video title to see how it will look alongside the thumbnail.' },
+        { name: 'Select the view', text: 'Choose between different views: search, homepage, suggested, mobile.' },
+        { name: 'Evaluate the result', text: 'Analyze how your thumbnail stands out and adjust if needed.' },
+      ],
+    },
+  },
+  'title-generator': {
+    es: {
+      name: 'Cómo generar títulos optimizados para YouTube',
+      description: 'Guía para analizar patrones de títulos exitosos y optimizar los títulos de tus videos.',
+      steps: [
+        { name: 'Ingresa tu canal', text: 'Proporciona la URL de tu canal de YouTube para analizar tus títulos existentes.' },
+        { name: 'Analiza los patrones', text: 'Revisa qué patrones de títulos generan más vistas en tu canal.' },
+        { name: 'Identifica tendencias', text: 'Descubre qué palabras clave y formatos funcionan mejor para tu audiencia.' },
+        { name: 'Aplica las recomendaciones', text: 'Usa los insights para crear títulos más efectivos en tus próximos videos.' },
+      ],
+    },
+    en: {
+      name: 'How to generate optimized YouTube titles',
+      description: 'Guide to analyze successful title patterns and optimize your video titles.',
+      steps: [
+        { name: 'Enter your channel', text: 'Provide your YouTube channel URL to analyze your existing titles.' },
+        { name: 'Analyze the patterns', text: 'Review which title patterns generate the most views on your channel.' },
+        { name: 'Identify trends', text: 'Discover which keywords and formats work best for your audience.' },
+        { name: 'Apply the recommendations', text: 'Use the insights to create more effective titles for your next videos.' },
+      ],
+    },
+  },
+  'tags-extractor': {
+    es: {
+      name: 'Cómo extraer tags de videos de YouTube',
+      description: 'Aprende a extraer y analizar los tags de cualquier video de YouTube.',
+      steps: [
+        { name: 'Copia la URL del video', text: 'Obtén la URL del video de YouTube del que quieres extraer los tags.' },
+        { name: 'Pega la URL', text: 'Ingresa la URL en el campo de búsqueda de la herramienta.' },
+        { name: 'Extrae los tags', text: 'Haz clic en extraer y obtén la lista completa de tags del video.' },
+        { name: 'Analiza y usa', text: 'Revisa los tags más relevantes y úsalos como inspiración para tus videos.' },
+      ],
+    },
+    en: {
+      name: 'How to extract YouTube video tags',
+      description: 'Learn how to extract and analyze tags from any YouTube video.',
+      steps: [
+        { name: 'Copy the video URL', text: 'Get the YouTube video URL from which you want to extract tags.' },
+        { name: 'Paste the URL', text: 'Enter the URL in the tool search field.' },
+        { name: 'Extract the tags', text: 'Click extract and get the complete list of video tags.' },
+        { name: 'Analyze and use', text: 'Review the most relevant tags and use them as inspiration for your videos.' },
+      ],
+    },
+  },
+  'trending-thumbnails': {
+    es: {
+      name: 'Cómo analizar miniaturas en tendencia',
+      description: 'Descubre cómo analizar las miniaturas de los videos en tendencia de YouTube.',
+      steps: [
+        { name: 'Selecciona la categoría', text: 'Elige la categoría de videos que te interesa analizar.' },
+        { name: 'Explora las tendencias', text: 'Revisa las miniaturas de los videos más populares del momento.' },
+        { name: 'Identifica patrones', text: 'Observa qué elementos visuales son comunes en las miniaturas exitosas.' },
+        { name: 'Aplica los insights', text: 'Usa los patrones identificados para mejorar tus propias miniaturas.' },
+      ],
+    },
+    en: {
+      name: 'How to analyze trending thumbnails',
+      description: 'Discover how to analyze thumbnails from trending YouTube videos.',
+      steps: [
+        { name: 'Select the category', text: 'Choose the video category you want to analyze.' },
+        { name: 'Explore the trends', text: 'Review the thumbnails of the most popular videos right now.' },
+        { name: 'Identify patterns', text: 'Observe which visual elements are common in successful thumbnails.' },
+        { name: 'Apply the insights', text: 'Use the identified patterns to improve your own thumbnails.' },
+      ],
+    },
+  },
+  'comments-analyzer': {
+    es: {
+      name: 'Cómo analizar comentarios de YouTube',
+      description: 'Guía para analizar el sentimiento y patrones en los comentarios de videos de YouTube.',
+      steps: [
+        { name: 'Ingresa la URL del video', text: 'Copia y pega la URL del video cuyos comentarios quieres analizar.' },
+        { name: 'Inicia el análisis', text: 'La herramienta procesará los comentarios y extraerá insights.' },
+        { name: 'Revisa el sentimiento', text: 'Observa el análisis de sentimiento: positivo, negativo, neutral.' },
+        { name: 'Identifica temas', text: 'Descubre los temas más mencionados por tu audiencia.' },
+      ],
+    },
+    en: {
+      name: 'How to analyze YouTube comments',
+      description: 'Guide to analyze sentiment and patterns in YouTube video comments.',
+      steps: [
+        { name: 'Enter the video URL', text: 'Copy and paste the URL of the video whose comments you want to analyze.' },
+        { name: 'Start the analysis', text: 'The tool will process the comments and extract insights.' },
+        { name: 'Review the sentiment', text: 'Observe the sentiment analysis: positive, negative, neutral.' },
+        { name: 'Identify themes', text: 'Discover the most mentioned topics by your audience.' },
+      ],
+    },
+  },
+  'revenue-calculator': {
+    es: {
+      name: 'Cómo calcular ingresos de YouTube',
+      description: 'Aprende a estimar los ingresos potenciales de un canal de YouTube.',
+      steps: [
+        { name: 'Ingresa los datos del canal', text: 'Proporciona la URL del canal o introduce las estadísticas manualmente.' },
+        { name: 'Ajusta los parámetros', text: 'Configura el CPM estimado según el nicho y la geografía de la audiencia.' },
+        { name: 'Calcula los ingresos', text: 'La herramienta estimará los ingresos mensuales y anuales.' },
+        { name: 'Analiza el potencial', text: 'Compara diferentes escenarios y optimiza tu estrategia de monetización.' },
+      ],
+    },
+    en: {
+      name: 'How to calculate YouTube revenue',
+      description: 'Learn how to estimate the potential revenue of a YouTube channel.',
+      steps: [
+        { name: 'Enter channel data', text: 'Provide the channel URL or input the statistics manually.' },
+        { name: 'Adjust parameters', text: 'Configure the estimated CPM based on niche and audience geography.' },
+        { name: 'Calculate revenue', text: 'The tool will estimate monthly and yearly revenue.' },
+        { name: 'Analyze the potential', text: 'Compare different scenarios and optimize your monetization strategy.' },
+      ],
+    },
+  },
+  'ads-analyzer': {
+    es: {
+      name: 'Cómo analizar anuncios de YouTube',
+      description: 'Guía para analizar los anuncios que aparecen en videos de YouTube.',
+      steps: [
+        { name: 'Ingresa la URL del video', text: 'Proporciona la URL del video que deseas analizar.' },
+        { name: 'Detecta los anuncios', text: 'La herramienta identificará los tipos de anuncios en el video.' },
+        { name: 'Analiza los patrones', text: 'Revisa la frecuencia y tipos de anuncios más comunes.' },
+        { name: 'Optimiza tu estrategia', text: 'Usa los insights para mejorar tu estrategia de monetización.' },
+      ],
+    },
+    en: {
+      name: 'How to analyze YouTube ads',
+      description: 'Guide to analyze ads that appear on YouTube videos.',
+      steps: [
+        { name: 'Enter the video URL', text: 'Provide the URL of the video you want to analyze.' },
+        { name: 'Detect the ads', text: 'The tool will identify the types of ads in the video.' },
+        { name: 'Analyze patterns', text: 'Review the frequency and most common types of ads.' },
+        { name: 'Optimize your strategy', text: 'Use the insights to improve your monetization strategy.' },
+      ],
+    },
+  },
+  'description-analyzer': {
+    es: {
+      name: 'Cómo analizar descripciones de YouTube',
+      description: 'Aprende a analizar y optimizar las descripciones de tus videos de YouTube.',
+      steps: [
+        { name: 'Ingresa la URL del video', text: 'Proporciona la URL del video cuya descripción quieres analizar.' },
+        { name: 'Analiza la estructura', text: 'Revisa la longitud, uso de enlaces y llamadas a la acción.' },
+        { name: 'Identifica mejoras', text: 'Descubre qué elementos faltan o pueden optimizarse.' },
+        { name: 'Aplica las recomendaciones', text: 'Mejora tus descripciones siguiendo las mejores prácticas.' },
+      ],
+    },
+    en: {
+      name: 'How to analyze YouTube descriptions',
+      description: 'Learn how to analyze and optimize your YouTube video descriptions.',
+      steps: [
+        { name: 'Enter the video URL', text: 'Provide the URL of the video whose description you want to analyze.' },
+        { name: 'Analyze the structure', text: 'Review the length, use of links, and calls to action.' },
+        { name: 'Identify improvements', text: 'Discover which elements are missing or can be optimized.' },
+        { name: 'Apply recommendations', text: 'Improve your descriptions following best practices.' },
+      ],
+    },
+  },
+};
+
 export { baseUrl };
