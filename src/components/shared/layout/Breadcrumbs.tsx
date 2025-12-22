@@ -1,9 +1,10 @@
 'use client';
 
 import { Link } from '@/i18n/routing';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
 import { useBreadcrumbs } from '@/hooks/useBreadcrumbs';
+import { generateBreadcrumbJsonLd, baseUrl } from '@/lib/seo';
 
 const containerVariants = {
   hidden: { opacity: 0, y: -10 },
@@ -72,6 +73,7 @@ function ChevronRightIcon({ className }: { className?: string }) {
 
 export default function Breadcrumbs() {
   const t = useTranslations('breadcrumbs');
+  const locale = useLocale();
   const items = useBreadcrumbs();
 
   // Don't render if no breadcrumb items
@@ -79,8 +81,23 @@ export default function Breadcrumbs() {
     return null;
   }
 
+  // Generate breadcrumb schema data
+  const breadcrumbItems = [
+    { name: t('home'), url: `${baseUrl}/${locale}` },
+    ...items.map((item) => ({
+      name: t(item.key),
+      url: `${baseUrl}/${locale}${item.href}`,
+    })),
+  ];
+  const breadcrumbJsonLd = generateBreadcrumbJsonLd(breadcrumbItems);
+
   return (
-    <motion.nav
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <motion.nav
       initial="hidden"
       animate="visible"
       variants={containerVariants}
@@ -131,5 +148,6 @@ export default function Breadcrumbs() {
         </motion.ol>
       </div>
     </motion.nav>
+    </>
   );
 }
