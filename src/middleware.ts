@@ -5,7 +5,7 @@ import { updateSession } from '@/lib/supabase/middleware';
 
 const intlMiddleware = createIntlMiddleware(routing);
 
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   // Skip API routes
   if (request.nextUrl.pathname.startsWith('/api')) {
     return NextResponse.next();
