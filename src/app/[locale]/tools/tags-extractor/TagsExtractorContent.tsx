@@ -11,6 +11,9 @@ import {
   ChannelTagAnalysis,
 } from '@/components/tools/tags-extractor';
 import type { PremiumTier } from '@/lib/kofi';
+import ExportMenu from '@/components/shared/ExportMenu';
+import { exportTagsSingleCSV, exportTagsChannelCSV, exportTagEffectivenessCSV } from '@/lib/export-csv';
+import { exportTagsSingleTxt, exportTagsChannelTxt } from '@/lib/export-txt';
 
 interface TagsExtractorContentProps {
   hasAccess: boolean;
@@ -22,6 +25,7 @@ export default function TagsExtractorContent({
   tier,
 }: TagsExtractorContentProps) {
   const t = useTranslations('tools.tagsExtractor');
+  const tExport = useTranslations('premium.export');
   const tAbout = useTranslations('toolsAbout');
   const searchParams = useSearchParams();
   const hasInitialized = useRef(false);
@@ -181,16 +185,62 @@ export default function TagsExtractorContent({
 
       {/* Results */}
       {mode === 'single' && singleVideoResult && (
-        <SingleVideoTags
-          result={singleVideoResult}
-          onCopyTag={copySingleTag}
-          onCopyAll={copyAllTags}
-          onExport={exportTags}
-        />
+        <>
+          <div className="flex justify-end mb-4">
+            <ExportMenu
+              options={[
+                {
+                  id: 'csv-tags',
+                  label: tExport('tags'),
+                  format: 'csv',
+                  action: () => exportTagsSingleCSV(singleVideoResult),
+                },
+                {
+                  id: 'txt-report',
+                  label: tExport('fullReport'),
+                  format: 'txt',
+                  action: () => exportTagsSingleTxt(singleVideoResult),
+                },
+              ]}
+            />
+          </div>
+          <SingleVideoTags
+            result={singleVideoResult}
+            onCopyTag={copySingleTag}
+            onCopyAll={copyAllTags}
+            onExport={exportTags}
+          />
+        </>
       )}
 
       {mode === 'channel' && channelAnalysisResult && (
-        <ChannelTagAnalysis result={channelAnalysisResult} onExport={exportTags} />
+        <>
+          <div className="flex justify-end mb-4">
+            <ExportMenu
+              options={[
+                {
+                  id: 'csv-tags',
+                  label: tExport('tags'),
+                  format: 'csv',
+                  action: () => exportTagsChannelCSV(channelAnalysisResult),
+                },
+                {
+                  id: 'csv-effectiveness',
+                  label: tExport('tagEffectiveness'),
+                  format: 'csv',
+                  action: () => exportTagEffectivenessCSV(channelAnalysisResult),
+                },
+                {
+                  id: 'txt-report',
+                  label: tExport('fullReport'),
+                  format: 'txt',
+                  action: () => exportTagsChannelTxt(channelAnalysisResult),
+                },
+              ]}
+            />
+          </div>
+          <ChannelTagAnalysis result={channelAnalysisResult} onExport={exportTags} />
+        </>
       )}
 
       {/* Empty State */}

@@ -13,6 +13,19 @@ import {
 } from '@/components/tools/ads-analyzer';
 import type { PremiumTier } from '@/lib/kofi';
 import type { AdsAnalyzerTab as TabType } from '@/types/ads-analyzer';
+import ExportMenu from '@/components/shared/ExportMenu';
+import {
+  exportROIEstimateCSV,
+  exportVideoSelectorCSV,
+  exportAdsDetectorCSV,
+  exportBudgetPlannerCSV,
+} from '@/lib/export-csv';
+import {
+  exportAdsROITxt,
+  exportVideoSelectorTxt,
+  exportAdsDetectorTxt,
+  exportBudgetPlannerTxt,
+} from '@/lib/export-txt';
 
 interface AdsAnalyzerContentProps {
   hasAccess: boolean;
@@ -63,6 +76,7 @@ export default function AdsAnalyzerContent({
   tier,
 }: AdsAnalyzerContentProps) {
   const t = useTranslations('tools.adsAnalyzer');
+  const tExport = useTranslations('premium.export');
   const tAbout = useTranslations('toolsAbout');
   const searchParams = useSearchParams();
   const hasInitialized = useRef(false);
@@ -233,39 +247,127 @@ export default function AdsAnalyzerContent({
       {/* Tab Content */}
       <div className="bg-zinc-900/50 rounded-xl border border-zinc-800 p-6">
         {activeTab === 'roi' && (
-          <ROIEstimatorTab
-            input={roiInput}
-            result={roiResult}
-            onInputChange={updateROIInput}
-            onCalculate={calculateROI}
-          />
+          <>
+            {roiResult && (
+              <div className="flex justify-end mb-4">
+                <ExportMenu
+                  options={[
+                    {
+                      id: 'csv-roi',
+                      label: tExport('roiEstimate'),
+                      format: 'csv',
+                      action: () => exportROIEstimateCSV(roiResult),
+                    },
+                    {
+                      id: 'txt-roi',
+                      label: tExport('fullReport'),
+                      format: 'txt',
+                      action: () => exportAdsROITxt(roiResult),
+                    },
+                  ]}
+                />
+              </div>
+            )}
+            <ROIEstimatorTab
+              input={roiInput}
+              result={roiResult}
+              onInputChange={updateROIInput}
+              onCalculate={calculateROI}
+            />
+          </>
         )}
 
         {activeTab === 'selector' && (
-          <VideoSelectorTab
-            result={videoSelectorResult}
-            loading={loading}
-            onAnalyze={analyzeChannelForPromotion}
-            onReset={reset}
-          />
+          <>
+            {videoSelectorResult && (
+              <div className="flex justify-end mb-4">
+                <ExportMenu
+                  options={[
+                    {
+                      id: 'csv-selector',
+                      label: tExport('videoSelector'),
+                      format: 'csv',
+                      action: () => exportVideoSelectorCSV(videoSelectorResult),
+                    },
+                    {
+                      id: 'txt-selector',
+                      label: tExport('fullReport'),
+                      format: 'txt',
+                      action: () => exportVideoSelectorTxt(videoSelectorResult),
+                    },
+                  ]}
+                />
+              </div>
+            )}
+            <VideoSelectorTab
+              result={videoSelectorResult}
+              loading={loading}
+              onAnalyze={analyzeChannelForPromotion}
+              onReset={reset}
+            />
+          </>
         )}
 
         {activeTab === 'detector' && (
-          <AdsDetectorTab
-            result={adsDetectorResult}
-            loading={loading}
-            onDetect={detectPaidPromotion}
-            onReset={reset}
-          />
+          <>
+            {adsDetectorResult && (
+              <div className="flex justify-end mb-4">
+                <ExportMenu
+                  options={[
+                    {
+                      id: 'csv-detector',
+                      label: tExport('adsDetector'),
+                      format: 'csv',
+                      action: () => exportAdsDetectorCSV(adsDetectorResult),
+                    },
+                    {
+                      id: 'txt-detector',
+                      label: tExport('fullReport'),
+                      format: 'txt',
+                      action: () => exportAdsDetectorTxt(adsDetectorResult),
+                    },
+                  ]}
+                />
+              </div>
+            )}
+            <AdsDetectorTab
+              result={adsDetectorResult}
+              loading={loading}
+              onDetect={detectPaidPromotion}
+              onReset={reset}
+            />
+          </>
         )}
 
         {activeTab === 'planner' && (
-          <BudgetPlannerTab
-            input={budgetInput}
-            result={budgetResult}
-            onInputChange={updateBudgetInput}
-            onCalculate={calculateBudget}
-          />
+          <>
+            {budgetResult && (
+              <div className="flex justify-end mb-4">
+                <ExportMenu
+                  options={[
+                    {
+                      id: 'csv-planner',
+                      label: tExport('budgetPlanner'),
+                      format: 'csv',
+                      action: () => exportBudgetPlannerCSV(budgetResult),
+                    },
+                    {
+                      id: 'txt-planner',
+                      label: tExport('fullReport'),
+                      format: 'txt',
+                      action: () => exportBudgetPlannerTxt(budgetResult),
+                    },
+                  ]}
+                />
+              </div>
+            )}
+            <BudgetPlannerTab
+              input={budgetInput}
+              result={budgetResult}
+              onInputChange={updateBudgetInput}
+              onCalculate={calculateBudget}
+            />
+          </>
         )}
       </div>
 

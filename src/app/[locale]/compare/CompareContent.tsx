@@ -22,8 +22,11 @@ import { EnhancedChannelData } from '@/types/compare';
 import { type PremiumTier, hasFeature, getFeaturesForTier } from '@/lib/kofi';
 import { useCompareValidation } from '@/hooks/useCompareValidation';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
-import { Plus, BarChart3, Loader2, FileDown, FileText, History, Tag, MessageSquare, DollarSign } from 'lucide-react';
+import { Plus, BarChart3, Loader2, History, Tag, MessageSquare, DollarSign, FileText } from 'lucide-react';
 import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import ExportMenu from '@/components/shared/ExportMenu';
+import { exportChannelCompareCSV, exportChannelCompareDetailCSV } from '@/lib/export-csv';
+import { exportChannelCompareTxt } from '@/lib/export-txt';
 
 interface ChannelInputData {
   id: string;
@@ -41,6 +44,7 @@ interface CompareContentProps {
 
 export default function CompareContent({ maxChannels, isPremium, tier }: CompareContentProps) {
   const t = useTranslations('premium');
+  const tExport = useTranslations('premium.export');
   const tAbout = useTranslations('toolsAbout');
   const tConn = useTranslations('toolConnections');
   const [channels, setChannels] = useState<ChannelInputData[]>([
@@ -67,7 +71,7 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
   const [loadingMonths, setLoadingMonths] = useState(false);
 
   const currentTier = tier as PremiumTier;
-  const features = getFeaturesForTier(currentTier);
+  const _features = getFeaturesForTier(currentTier);
   const canUseHistoricalMode = hasFeature(currentTier, 'historicalCrossChannel');
 
   // Fetch common months when historical mode is enabled and we have channel data
@@ -278,43 +282,6 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
     return winnerIndex >= 0 ? winnerIndex : null;
   };
 
-  const handleExportCSV = () => {
-    if (channelData.length === 0) return;
-
-    const headers = [
-      'Channel',
-      'Subscribers',
-      'Videos',
-      'Views',
-      'Avg Views/Video',
-      'Engagement Rate',
-      'Upload Frequency',
-      'Shorts %',
-      'Channel Age (months)',
-    ];
-
-    const rows = channelData.map((ch) => [
-      ch.title,
-      ch.subscriberCount,
-      ch.videoCount,
-      ch.viewCount,
-      ch.avgViewsPerVideo,
-      ch.engagementRate.toFixed(2),
-      ch.uploadFrequency.toFixed(1),
-      ch.shortsPercentage,
-      ch.channelAgeMonths,
-    ]);
-
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `channel-comparison-${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   const winner = getOverallWinner();
 
   return (
@@ -421,26 +388,28 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
 
           {/* Export buttons */}
           {showResults && validResults.length >= 2 && (
-            <>
-              {features.canExportCsv && (
-                <button
-                  onClick={handleExportCSV}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-xl text-zinc-300 transition-colors"
-                >
-                  <FileDown className="w-5 h-5" />
-                  Export CSV
-                </button>
-              )}
-              {features.canExportPdf && (
-                <button
-                  disabled
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-500 cursor-not-allowed"
-                >
-                  <FileText className="w-5 h-5" />
-                  Export PDF (Coming Soon)
-                </button>
-              )}
-            </>
+            <ExportMenu
+              options={[
+                {
+                  id: 'csv-comparison',
+                  label: tExport('comparison'),
+                  format: 'csv',
+                  action: () => exportChannelCompareCSV(channelData),
+                },
+                {
+                  id: 'csv-detail',
+                  label: tExport('detailedComparison'),
+                  format: 'csv',
+                  action: () => exportChannelCompareDetailCSV(channelData),
+                },
+                {
+                  id: 'txt-report',
+                  label: tExport('fullReport'),
+                  format: 'txt',
+                  action: () => exportChannelCompareTxt(channelData),
+                },
+              ]}
+            />
           )}
         </div>
 

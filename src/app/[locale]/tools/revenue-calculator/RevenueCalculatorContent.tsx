@@ -10,6 +10,13 @@ import TierLockedButton from '@/components/shared/premium/TierLockedButton';
 import { Tag, FileText, Search } from 'lucide-react';
 import type { PremiumTier } from '@/lib/kofi';
 import type { RevenueCalculatorTab } from '@/types/revenue';
+import ExportMenu from '@/components/shared/ExportMenu';
+import {
+  exportRevenueCalculatorCSV,
+  exportRevenueAnalysisCSV,
+  exportRevenueProjectionsCSV,
+} from '@/lib/export-csv';
+import { exportRevenueCalculatorTxt, exportRevenueAnalysisTxt } from '@/lib/export-txt';
 
 interface RevenueCalculatorContentProps {
   hasAccess: boolean;
@@ -42,6 +49,7 @@ export default function RevenueCalculatorContent({
   tier,
 }: RevenueCalculatorContentProps) {
   const t = useTranslations('tools.revenueCalculator');
+  const tExport = useTranslations('premium.export');
   const tAbout = useTranslations('toolsAbout');
   const tConn = useTranslations('toolConnections');
   const searchParams = useSearchParams();
@@ -157,25 +165,75 @@ export default function RevenueCalculatorContent({
 
       {/* Tab Content */}
       {activeTab === 'calculator' && (
-        <CalculatorTab
-          input={calculatorInput}
-          result={calculatorResult}
-          onInputChange={updateCalculatorInput}
-          onCalculate={calculateManual}
-        />
+        <>
+          {calculatorResult && (
+            <div className="flex justify-end mb-4">
+              <ExportMenu
+                options={[
+                  {
+                    id: 'csv-calculator',
+                    label: tExport('revenueCalculator'),
+                    format: 'csv',
+                    action: () => exportRevenueCalculatorCSV(calculatorInput, calculatorResult),
+                  },
+                  {
+                    id: 'txt-calculator',
+                    label: tExport('fullReport'),
+                    format: 'txt',
+                    action: () => exportRevenueCalculatorTxt(calculatorInput, calculatorResult),
+                  },
+                ]}
+              />
+            </div>
+          )}
+          <CalculatorTab
+            input={calculatorInput}
+            result={calculatorResult}
+            onInputChange={updateCalculatorInput}
+            onCalculate={calculateManual}
+          />
+        </>
       )}
       {activeTab === 'analysis' && (
-        <AnalysisTab
-          analysis={channelAnalysis}
-          loading={loading}
-          error={error}
-          countryCode={analysisCountry}
-          niche={analysisNiche}
-          onCountryChange={setAnalysisCountry}
-          onNicheChange={setAnalysisNiche}
-          onAnalyze={analyzeChannel}
-          onReset={reset}
-        />
+        <>
+          {channelAnalysis && (
+            <div className="flex justify-end mb-4">
+              <ExportMenu
+                options={[
+                  {
+                    id: 'csv-analysis',
+                    label: tExport('analysis'),
+                    format: 'csv',
+                    action: () => exportRevenueAnalysisCSV(channelAnalysis),
+                  },
+                  {
+                    id: 'csv-projections',
+                    label: tExport('revenueProjections'),
+                    format: 'csv',
+                    action: () => exportRevenueProjectionsCSV(channelAnalysis),
+                  },
+                  {
+                    id: 'txt-analysis',
+                    label: tExport('fullReport'),
+                    format: 'txt',
+                    action: () => exportRevenueAnalysisTxt(channelAnalysis),
+                  },
+                ]}
+              />
+            </div>
+          )}
+          <AnalysisTab
+            analysis={channelAnalysis}
+            loading={loading}
+            error={error}
+            countryCode={analysisCountry}
+            niche={analysisNiche}
+            onCountryChange={setAnalysisCountry}
+            onNicheChange={setAnalysisNiche}
+            onAnalyze={analyzeChannel}
+            onReset={reset}
+          />
+        </>
       )}
 
       {/* Tool Connections - shown when channel analysis is available */}

@@ -53,6 +53,7 @@ export interface PremiumFeatures {
   maxChannelsToCompare: number;
   analysisPerDay: number; // -1 = unlimited
   canExportCsv: boolean;
+  canExportTxt: boolean;
   canExportPdf: boolean;
   extendedHistory: boolean;
   noAds: boolean;
@@ -96,6 +97,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       maxChannelsToCompare: 0,
       analysisPerDay: 5,
       canExportCsv: false,
+      canExportTxt: false,
       canExportPdf: false,
       extendedHistory: false,
       noAds: false,
@@ -133,7 +135,8 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
     features: {
       maxChannelsToCompare: 2,
       analysisPerDay: 25,
-      canExportCsv: false,
+      canExportCsv: true,
+      canExportTxt: true,
       canExportPdf: false,
       extendedHistory: false,
       noAds: false,
@@ -172,6 +175,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       maxChannelsToCompare: 5,
       analysisPerDay: -1, // unlimited
       canExportCsv: true,
+      canExportTxt: true,
       canExportPdf: false,
       extendedHistory: true,
       noAds: true,
@@ -210,6 +214,7 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       maxChannelsToCompare: 5,
       analysisPerDay: -1, // unlimited
       canExportCsv: true,
+      canExportTxt: true,
       canExportPdf: true,
       extendedHistory: true,
       noAds: true,

@@ -17,6 +17,9 @@ import EmojiTab from '@/components/tools/comments-analyzer/EmojiTab';
 import ActionCenterTab from '@/components/tools/comments-analyzer/ActionCenterTab';
 import TierLockedButton from '@/components/shared/premium/TierLockedButton';
 import { Tag, FileText, Search, Image as ImageIcon } from 'lucide-react';
+import ExportMenu from '@/components/shared/ExportMenu';
+import { exportCommentsCSV, exportCommentsKeywordsCSV, exportTopFansCSV } from '@/lib/export-csv';
+import { exportCommentsAnalyzerTxt } from '@/lib/export-txt';
 
 interface CommentsAnalyzerContentProps {
   hasBasicAccess: boolean;
@@ -49,6 +52,7 @@ export default function CommentsAnalyzerContent({
   initialMode,
 }: CommentsAnalyzerContentProps) {
   const t = useTranslations('tools.commentsAnalyzer');
+  const tExport = useTranslations('premium.export');
   const tAbout = useTranslations('toolsAbout');
   const tConn = useTranslations('toolConnections');
 
@@ -342,33 +346,64 @@ export default function CommentsAnalyzerContent({
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
           >
-            {/* Summary Card */}
+            {/* Summary Card with Export */}
             <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-6 mb-6">
-              <div className="flex flex-wrap items-center gap-6">
-                <div>
-                  <p className="text-zinc-500 text-sm">{t('summary.totalComments')}</p>
-                  <p className="text-3xl font-bold text-white">{result.totalComments.toLocaleString()}</p>
+              <div className="flex flex-wrap items-center justify-between gap-6">
+                <div className="flex flex-wrap items-center gap-6">
+                  <div>
+                    <p className="text-zinc-500 text-sm">{t('summary.totalComments')}</p>
+                    <p className="text-3xl font-bold text-white">{result.totalComments.toLocaleString()}</p>
+                  </div>
+                  <div className="w-px h-12 bg-zinc-700" />
+                  <div>
+                    <p className="text-zinc-500 text-sm">{t('summary.overallSentiment')}</p>
+                    <p className={`text-2xl font-bold capitalize ${
+                      result.overallSentiment === 'positive' ? 'text-green-400' :
+                      result.overallSentiment === 'negative' ? 'text-red-400' : 'text-yellow-400'
+                    }`}>
+                      {t(`sentiment.${result.overallSentiment}`)}
+                    </p>
+                  </div>
+                  <div className="w-px h-12 bg-zinc-700" />
+                  <div>
+                    <p className="text-zinc-500 text-sm">{t('summary.avgScore')}</p>
+                    <p className="text-2xl font-bold text-white">{result.averageSentimentScore.toFixed(2)}</p>
+                  </div>
+                  <div className="w-px h-12 bg-zinc-700" />
+                  <div>
+                    <p className="text-zinc-500 text-sm">{t('summary.mode')}</p>
+                    <p className="text-lg font-medium text-zinc-300 capitalize">{result.mode}</p>
+                  </div>
                 </div>
-                <div className="w-px h-12 bg-zinc-700" />
-                <div>
-                  <p className="text-zinc-500 text-sm">{t('summary.overallSentiment')}</p>
-                  <p className={`text-2xl font-bold capitalize ${
-                    result.overallSentiment === 'positive' ? 'text-green-400' :
-                    result.overallSentiment === 'negative' ? 'text-red-400' : 'text-yellow-400'
-                  }`}>
-                    {t(`sentiment.${result.overallSentiment}`)}
-                  </p>
-                </div>
-                <div className="w-px h-12 bg-zinc-700" />
-                <div>
-                  <p className="text-zinc-500 text-sm">{t('summary.avgScore')}</p>
-                  <p className="text-2xl font-bold text-white">{result.averageSentimentScore.toFixed(2)}</p>
-                </div>
-                <div className="w-px h-12 bg-zinc-700" />
-                <div>
-                  <p className="text-zinc-500 text-sm">{t('summary.mode')}</p>
-                  <p className="text-lg font-medium text-zinc-300 capitalize">{result.mode}</p>
-                </div>
+                {/* Export Menu */}
+                <ExportMenu
+                  options={[
+                    {
+                      id: 'csv-comments',
+                      label: tExport('comments'),
+                      format: 'csv',
+                      action: () => exportCommentsCSV(result),
+                    },
+                    {
+                      id: 'csv-keywords',
+                      label: tExport('keywords'),
+                      format: 'csv',
+                      action: () => exportCommentsKeywordsCSV(result),
+                    },
+                    {
+                      id: 'csv-topfans',
+                      label: tExport('topFans'),
+                      format: 'csv',
+                      action: () => exportTopFansCSV(result),
+                    },
+                    {
+                      id: 'txt-report',
+                      label: tExport('fullReport'),
+                      format: 'txt',
+                      action: () => exportCommentsAnalyzerTxt(result),
+                    },
+                  ]}
+                />
               </div>
             </div>
 

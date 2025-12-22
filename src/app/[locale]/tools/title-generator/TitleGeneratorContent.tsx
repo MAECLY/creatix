@@ -15,6 +15,13 @@ import {
 import type { PremiumTier } from '@/lib/kofi';
 import type { TitleGeneratorTab } from '@/types/titleGenerator';
 import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import ExportMenu, { type ExportOption } from '@/components/shared/ExportMenu';
+import {
+  exportTitleAnalysisCSV,
+  exportPowerWordsCSV,
+  exportTitleTemplatesCSV,
+} from '@/lib/export-csv';
+import { exportTitleGeneratorTxt } from '@/lib/export-txt';
 
 interface TitleGeneratorContentProps {
   hasAccess: boolean;
@@ -56,6 +63,7 @@ export default function TitleGeneratorContent({
   tier,
 }: TitleGeneratorContentProps) {
   const t = useTranslations('tools.titleGenerator');
+  const tExport = useTranslations('premium.export');
   const tAbout = useTranslations('toolsAbout');
   const tc = useTranslations('toolConnections');
   const searchParams = useSearchParams();
@@ -212,12 +220,44 @@ export default function TitleGeneratorContent({
                   </TierLockedButton>
                 </div>
               </div>
-              <button
-                onClick={reset}
-                className="px-3 py-1.5 text-sm text-zinc-400 hover:text-white hover:bg-zinc-700 rounded-lg transition-colors"
-              >
-                {t('analyzeAnother')}
-              </button>
+              <div className="flex items-center gap-2">
+                {/* Export Menu */}
+                {(() => {
+                  const exportOptions: ExportOption[] = [
+                    {
+                      id: 'csv-titles',
+                      label: tExport('titles'),
+                      format: 'csv',
+                      action: () => exportTitleAnalysisCSV(analysis),
+                    },
+                    {
+                      id: 'csv-powerwords',
+                      label: tExport('powerWords'),
+                      format: 'csv',
+                      action: () => exportPowerWordsCSV(analysis),
+                    },
+                    {
+                      id: 'csv-templates',
+                      label: tExport('templates'),
+                      format: 'csv',
+                      action: () => exportTitleTemplatesCSV(templates, analysis.channelTitle),
+                    },
+                    {
+                      id: 'txt-report',
+                      label: tExport('fullReport'),
+                      format: 'txt',
+                      action: () => exportTitleGeneratorTxt(analysis, templates),
+                    },
+                  ];
+                  return <ExportMenu options={exportOptions} />;
+                })()}
+                <button
+                  onClick={reset}
+                  className="px-3 py-1.5 text-sm text-zinc-400 hover:text-white hover:bg-zinc-700 rounded-lg transition-colors"
+                >
+                  {t('analyzeAnother')}
+                </button>
+              </div>
             </div>
           </div>
 

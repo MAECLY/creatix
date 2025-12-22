@@ -14,6 +14,9 @@ import {
 } from '@/types/trending';
 import type { PremiumTier } from '@/lib/kofi';
 import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import ExportMenu from '@/components/shared/ExportMenu';
+import { exportTrendingThumbnailsCSV } from '@/lib/export-csv';
+import { exportTrendingThumbnailsTxt } from '@/lib/export-txt';
 
 interface TrendingThumbnailsContentProps {
   hasAccess: boolean;
@@ -24,6 +27,7 @@ export default function TrendingThumbnailsContent({
   hasAccess,
 }: TrendingThumbnailsContentProps) {
   const t = useTranslations('tools.trendingThumbnails');
+  const tExport = useTranslations('premium.export');
   const tCat = useTranslations('tools.trendingThumbnails.categories');
   const tReg = useTranslations('tools.trendingThumbnails.regions');
   const tAbout = useTranslations('toolsAbout');
@@ -156,6 +160,28 @@ export default function TrendingThumbnailsContent({
             {t('search')}
           </button>
         </div>
+
+        {/* Export Menu */}
+        {videos.length > 0 && (
+          <div className="flex items-end">
+            <ExportMenu
+              options={[
+                {
+                  id: 'csv-thumbnails',
+                  label: tExport('thumbnails'),
+                  format: 'csv',
+                  action: () => exportTrendingThumbnailsCSV(videos, filters.region, filters.category),
+                },
+                {
+                  id: 'txt-report',
+                  label: tExport('fullReport'),
+                  format: 'txt',
+                  action: () => exportTrendingThumbnailsTxt(videos, filters.region, filters.category),
+                },
+              ]}
+            />
+          </div>
+        )}
       </div>
 
       {/* Error State */}
