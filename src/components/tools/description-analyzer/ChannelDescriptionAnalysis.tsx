@@ -4,12 +4,17 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import type { ChannelDescriptionAnalysis as ChannelDescriptionAnalysisType, DescriptionExportFormat } from '@/types/descriptionAnalyzer';
+import type { ChannelDescriptionAnalysis as ChannelDescriptionAnalysisType } from '@/types/descriptionAnalyzer';
 import { SEOScoreGauge } from './SEOScoreGauge';
+import ExportMenu, { type ExportOption } from '@/components/shared/ExportMenu';
+import { exportDescriptionChannelCSV, exportDescriptionKeywordsCSV, exportDescriptionCTAsCSV } from '@/lib/export-csv';
+import { exportDescriptionAnalyzerChannelTxt } from '@/lib/export-txt';
+import { exportDescriptionChannelPdf } from '@/lib/export-pdf';
+import { exportDescriptionChannelXlsx } from '@/lib/export-xlsx';
+import { useLocale } from 'next-intl';
 
 interface ChannelDescriptionAnalysisProps {
   result: ChannelDescriptionAnalysisType;
-  onExport: (format: DescriptionExportFormat) => void;
 }
 
 interface PatternStatCardProps {
@@ -34,10 +39,56 @@ function PatternStatCard({ label, stats }: PatternStatCardProps) {
 
 type TabType = 'overview' | 'best' | 'worst' | 'patterns' | 'keywords';
 
-export function ChannelDescriptionAnalysis({ result, onExport }: ChannelDescriptionAnalysisProps) {
+export function ChannelDescriptionAnalysis({ result }: ChannelDescriptionAnalysisProps) {
   const t = useTranslations('tools.descriptionAnalyzer');
   const tConnections = useTranslations('toolConnections');
+  const tExport = useTranslations('premium.export');
+  const locale = useLocale() as 'es' | 'en';
   const [activeTab, setActiveTab] = useState<TabType>('overview');
+
+  // Export options for ExportMenu
+  const exportOptions: ExportOption[] = [
+    {
+      id: 'csv-channel',
+      label: `${result.totalVideosAnalyzed} ${t('channel.videosAnalyzed')}`,
+      format: 'csv',
+      action: () => exportDescriptionChannelCSV(result),
+    },
+    {
+      id: 'csv-keywords',
+      label: t('keywords.title'),
+      format: 'csv',
+      action: () => exportDescriptionKeywordsCSV(result),
+    },
+    {
+      id: 'csv-ctas',
+      label: 'CTAs',
+      format: 'csv',
+      action: () => exportDescriptionCTAsCSV(result),
+    },
+    {
+      id: 'txt-report',
+      label: tExport('fullReport'),
+      format: 'txt',
+      action: () => exportDescriptionAnalyzerChannelTxt(result),
+    },
+    {
+      id: 'pdf-report',
+      label: tExport('fullReport'),
+      format: 'pdf',
+      action: async () => {
+        await exportDescriptionChannelPdf(result, { tier: 'pro', locale });
+      },
+    },
+    {
+      id: 'xlsx-full',
+      label: tExport('fullReport'),
+      format: 'xlsx',
+      action: async () => {
+        await exportDescriptionChannelXlsx(result, locale);
+      },
+    },
+  ];
 
   const tabs: { id: TabType; label: string }[] = [
     { id: 'overview', label: 'Overview' },
@@ -289,25 +340,8 @@ export function ChannelDescriptionAnalysis({ result, onExport }: ChannelDescript
       )}
 
       {/* Export & Tool Connections */}
-      <div className="flex flex-wrap gap-3">
-        <button
-          onClick={() => onExport('csv')}
-          className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-lg transition-colors flex items-center gap-2"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          {t('export.csv')}
-        </button>
-        <button
-          onClick={() => onExport('txt')}
-          className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-lg transition-colors flex items-center gap-2"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          {t('export.txt')}
-        </button>
+      <div className="flex flex-wrap gap-3 items-center">
+        <ExportMenu options={exportOptions} />
 
         <div className="flex-1" />
 

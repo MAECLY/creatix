@@ -3,6 +3,7 @@
 import { useState, FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import type { TagsExtractorMode } from '@/types/tags';
+import { validateYouTubeChannelUrl, isYouTubeVideoUrl, isYouTubeUrl } from '@/lib/validation';
 
 interface VideoTagsInputProps {
   mode: TagsExtractorMode;
@@ -20,14 +21,56 @@ export function VideoTagsInput({
   error,
 }: VideoTagsInputProps) {
   const t = useTranslations('tools.tagsExtractor');
+  const tErrors = useTranslations('errors');
   const [inputValue, setInputValue] = useState('');
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (inputValue.trim() && !loading) {
-      onSubmit(inputValue.trim());
+    setValidationError(null);
+
+    if (!inputValue.trim() || loading) return;
+
+    const url = inputValue.trim();
+
+    // Different validation based on mode
+    if (mode === 'channel') {
+      // Channel mode: validate as channel URL
+      const validation = validateYouTubeChannelUrl(url);
+      if (!validation.isValid && validation.errorKey) {
+        setValidationError(validation.errorKey);
+        return;
+      }
+    } else {
+      // Single video mode: validate as video URL
+      if (!isYouTubeUrl(url)) {
+        setValidationError('notYouTubeUrl');
+        return;
+      }
+      if (!isYouTubeVideoUrl(url)) {
+        setValidationError('channelUrlNotVideo');
+        return;
+      }
+    }
+
+    onSubmit(url);
+  };
+
+  // Clear validation error when input changes
+  const handleInputChange = (value: string) => {
+    setInputValue(value);
+    if (validationError) {
+      setValidationError(null);
     }
   };
+
+  // Clear validation error when mode changes
+  const handleModeChange = (newMode: TagsExtractorMode) => {
+    setValidationError(null);
+    onModeChange(newMode);
+  };
+
+  const displayError = validationError || error;
 
   return (
     <div className="space-y-4">
@@ -35,7 +78,7 @@ export function VideoTagsInput({
       <div className="flex gap-2">
         <button
           type="button"
-          onClick={() => onModeChange('single')}
+          onClick={() => handleModeChange('single')}
           className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
             mode === 'single'
               ? 'bg-cyan-500 text-white'
@@ -46,7 +89,7 @@ export function VideoTagsInput({
         </button>
         <button
           type="button"
-          onClick={() => onModeChange('channel')}
+          onClick={() => handleModeChange('channel')}
           className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
             mode === 'channel'
               ? 'bg-cyan-500 text-white'
@@ -71,7 +114,7 @@ export function VideoTagsInput({
               id="url-input"
               type="text"
               value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
+              onChange={(e) => handleInputChange(e.target.value)}
               placeholder={
                 mode === 'single'
                   ? t('inputPlaceholderSingle')
@@ -118,9 +161,13 @@ export function VideoTagsInput({
         </div>
 
         {/* Error Message */}
-        {error && (
+        {displayError && (
           <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
-            <p className="text-red-400 text-sm">{t(`errors.${error}`) || error}</p>
+            <p className="text-red-400 text-sm">
+              {validationError
+                ? tErrors(validationError)
+                : t(`errors.${error}`) || error}
+            </p>
           </div>
         )}
       </form>

@@ -2,6 +2,7 @@
 
 import { useState, FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
+import { validateYouTubeChannelUrl } from '@/lib/validation';
 
 interface ChannelInputProps {
   onSubmit: (url: string) => void;
@@ -11,14 +12,35 @@ interface ChannelInputProps {
 
 export function ChannelInput({ onSubmit, loading, error }: ChannelInputProps) {
   const t = useTranslations('tools.titleGenerator');
+  const tErrors = useTranslations('errors');
   const [inputValue, setInputValue] = useState('');
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (inputValue.trim() && !loading) {
-      onSubmit(inputValue.trim());
+    setValidationError(null);
+
+    if (!inputValue.trim() || loading) return;
+
+    // Validate the URL before submitting
+    const validation = validateYouTubeChannelUrl(inputValue.trim());
+    if (!validation.isValid && validation.errorKey) {
+      setValidationError(validation.errorKey);
+      return;
+    }
+
+    onSubmit(inputValue.trim());
+  };
+
+  // Clear validation error when input changes
+  const handleInputChange = (value: string) => {
+    setInputValue(value);
+    if (validationError) {
+      setValidationError(null);
     }
   };
+
+  const displayError = validationError || error;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -34,7 +56,7 @@ export function ChannelInput({ onSubmit, loading, error }: ChannelInputProps) {
             id="channel-input"
             type="text"
             value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
+            onChange={(e) => handleInputChange(e.target.value)}
             placeholder={t('inputPlaceholder')}
             className="flex-1 px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500"
             disabled={loading}
@@ -74,9 +96,13 @@ export function ChannelInput({ onSubmit, loading, error }: ChannelInputProps) {
         </div>
       </div>
 
-      {error && (
+      {displayError && (
         <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
-          <p className="text-red-400 text-sm">{t(`errors.${error}`) || error}</p>
+          <p className="text-red-400 text-sm">
+            {validationError
+              ? tErrors(validationError)
+              : t(`errors.${error}`) || error}
+          </p>
         </div>
       )}
     </form>

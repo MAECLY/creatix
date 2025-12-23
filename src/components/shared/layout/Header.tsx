@@ -11,8 +11,7 @@ import Logo from './Logo';
 import Breadcrumbs from './Breadcrumbs';
 import ToolsMegaMenu, { toolsByCategory, badgeStyles, categoryIcons, type Category } from './ToolsMegaMenu';
 import { PremiumBadge } from '@/components/shared/premium/PremiumGate';
-import { usePremium } from '@/hooks/usePremium';
-import { type PremiumTier } from '@/lib/kofi';
+import { usePremium, type PremiumTier } from '@/contexts/PremiumContext';
 
 export default function Header() {
   const t = useTranslations('nav');

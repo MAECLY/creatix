@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useTagsExtractor } from '@/hooks/useTagsExtractor';
 import {
   VideoTagsInput,
@@ -11,6 +11,11 @@ import {
   ChannelTagAnalysis,
 } from '@/components/tools/tags-extractor';
 import type { PremiumTier } from '@/lib/kofi';
+import ExportMenu from '@/components/shared/ExportMenu';
+import { exportTagsSingleCSV, exportTagsChannelCSV, exportTagEffectivenessCSV } from '@/lib/export-csv';
+import { exportTagsSingleTxt, exportTagsChannelTxt } from '@/lib/export-txt';
+import { exportTagsExtractorPdf, exportSingleVideoTagsPdf } from '@/lib/export-pdf';
+import { exportTagsExtractorXlsx, exportSingleVideoTagsXlsx } from '@/lib/export-xlsx';
 
 interface TagsExtractorContentProps {
   hasAccess: boolean;
@@ -22,9 +27,12 @@ export default function TagsExtractorContent({
   tier,
 }: TagsExtractorContentProps) {
   const t = useTranslations('tools.tagsExtractor');
+  const tExport = useTranslations('premium.export');
   const tAbout = useTranslations('toolsAbout');
   const searchParams = useSearchParams();
+  const locale = useLocale() as 'es' | 'en';
   const hasInitialized = useRef(false);
+  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
 
   const {
     mode,
@@ -181,16 +189,94 @@ export default function TagsExtractorContent({
 
       {/* Results */}
       {mode === 'single' && singleVideoResult && (
-        <SingleVideoTags
-          result={singleVideoResult}
-          onCopyTag={copySingleTag}
-          onCopyAll={copyAllTags}
-          onExport={exportTags}
-        />
+        <>
+          <div className="flex justify-end mb-4">
+            <ExportMenu
+              options={[
+                {
+                  id: 'csv-tags',
+                  label: tExport('tags'),
+                  format: 'csv',
+                  action: () => exportTagsSingleCSV(singleVideoResult),
+                },
+                {
+                  id: 'txt-report',
+                  label: tExport('fullReport'),
+                  format: 'txt',
+                  action: () => exportTagsSingleTxt(singleVideoResult),
+                },
+                {
+                  id: 'pdf-report',
+                  label: tExport('fullReport'),
+                  format: 'pdf',
+                  action: async () => {
+                    await exportSingleVideoTagsPdf(singleVideoResult, { tier: pdfTier, locale });
+                  },
+                },
+                {
+                  id: 'xlsx-full',
+                  label: tExport('fullReport'),
+                  format: 'xlsx',
+                  action: async () => {
+                    await exportSingleVideoTagsXlsx(singleVideoResult, locale);
+                  },
+                },
+              ]}
+            />
+          </div>
+          <SingleVideoTags
+            result={singleVideoResult}
+            onCopyTag={copySingleTag}
+            onCopyAll={copyAllTags}
+            onExport={exportTags}
+          />
+        </>
       )}
 
       {mode === 'channel' && channelAnalysisResult && (
-        <ChannelTagAnalysis result={channelAnalysisResult} onExport={exportTags} />
+        <>
+          <div className="flex justify-end mb-4">
+            <ExportMenu
+              options={[
+                {
+                  id: 'csv-tags',
+                  label: tExport('tags'),
+                  format: 'csv',
+                  action: () => exportTagsChannelCSV(channelAnalysisResult),
+                },
+                {
+                  id: 'csv-effectiveness',
+                  label: tExport('tagEffectiveness'),
+                  format: 'csv',
+                  action: () => exportTagEffectivenessCSV(channelAnalysisResult),
+                },
+                {
+                  id: 'txt-report',
+                  label: tExport('fullReport'),
+                  format: 'txt',
+                  action: () => exportTagsChannelTxt(channelAnalysisResult),
+                },
+                {
+                  id: 'pdf-report',
+                  label: tExport('fullReport'),
+                  format: 'pdf',
+                  action: async () => {
+                    await exportTagsExtractorPdf(channelAnalysisResult, { tier: pdfTier, locale });
+                  },
+                },
+                {
+                  id: 'xlsx-full',
+                  label: tExport('fullReport'),
+                  format: 'xlsx',
+                  action: async () => {
+                    await exportTagsExtractorXlsx(channelAnalysisResult, locale);
+                  },
+                },
+              ]}
+            />
+          </div>
+          <ChannelTagAnalysis result={channelAnalysisResult} onExport={exportTags} />
+        </>
       )}
 
       {/* Empty State */}

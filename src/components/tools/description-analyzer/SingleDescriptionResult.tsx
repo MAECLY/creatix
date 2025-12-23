@@ -3,20 +3,59 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import type { SingleDescriptionResult as SingleDescriptionResultType, DescriptionExportFormat } from '@/types/descriptionAnalyzer';
+import type { SingleDescriptionResult as SingleDescriptionResultType } from '@/types/descriptionAnalyzer';
 import { SEOScoreGauge } from './SEOScoreGauge';
 import { ScoreBreakdownCard } from './ScoreBreakdownCard';
 import { KeywordsList } from './KeywordsList';
 import { ReadabilityCard } from './ReadabilityCard';
+import ExportMenu, { type ExportOption } from '@/components/shared/ExportMenu';
+import { exportDescriptionSingleCSV } from '@/lib/export-csv';
+import { exportDescriptionAnalyzerSingleTxt } from '@/lib/export-txt';
+import { exportDescriptionSinglePdf } from '@/lib/export-pdf';
+import { exportDescriptionSingleXlsx } from '@/lib/export-xlsx';
+import { useLocale } from 'next-intl';
 
 interface SingleDescriptionResultProps {
   result: SingleDescriptionResultType;
-  onExport: (format: DescriptionExportFormat) => void;
 }
 
-export function SingleDescriptionResult({ result, onExport }: SingleDescriptionResultProps) {
+export function SingleDescriptionResult({ result }: SingleDescriptionResultProps) {
   const t = useTranslations('tools.descriptionAnalyzer');
   const tConnections = useTranslations('toolConnections');
+  const tExport = useTranslations('premium.export');
+  const locale = useLocale() as 'es' | 'en';
+
+  // Export options for ExportMenu
+  const exportOptions: ExportOption[] = [
+    {
+      id: 'csv-single',
+      label: t('export.csv'),
+      format: 'csv',
+      action: () => exportDescriptionSingleCSV(result),
+    },
+    {
+      id: 'txt-report',
+      label: tExport('fullReport'),
+      format: 'txt',
+      action: () => exportDescriptionAnalyzerSingleTxt(result),
+    },
+    {
+      id: 'pdf-report',
+      label: tExport('fullReport'),
+      format: 'pdf',
+      action: async () => {
+        await exportDescriptionSinglePdf(result, { tier: 'pro', locale });
+      },
+    },
+    {
+      id: 'xlsx-full',
+      label: tExport('fullReport'),
+      format: 'xlsx',
+      action: async () => {
+        await exportDescriptionSingleXlsx(result, locale);
+      },
+    },
+  ];
 
   const handleCopyKeyword = async (keyword: string): Promise<boolean> => {
     try {
@@ -177,25 +216,8 @@ export function SingleDescriptionResult({ result, onExport }: SingleDescriptionR
       )}
 
       {/* Export & Tool Connections */}
-      <div className="flex flex-wrap gap-3">
-        <button
-          onClick={() => onExport('csv')}
-          className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-lg transition-colors flex items-center gap-2"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          {t('export.csv')}
-        </button>
-        <button
-          onClick={() => onExport('txt')}
-          className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-lg transition-colors flex items-center gap-2"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          {t('export.txt')}
-        </button>
+      <div className="flex flex-wrap gap-3 items-center">
+        <ExportMenu options={exportOptions} />
 
         <div className="flex-1" />
 

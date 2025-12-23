@@ -274,7 +274,7 @@ export default function ThumbnailPreviewerContent({
             )}
 
             {activeTab === 'colors' && (
-              <ColorPaletteAnalyzer thumbnailUrl={currentUrl} />
+              <ColorPaletteAnalyzer thumbnailUrl={currentUrl} videoId={thumbnail.videoId} />
             )}
 
             {activeTab === 'cropping' && (

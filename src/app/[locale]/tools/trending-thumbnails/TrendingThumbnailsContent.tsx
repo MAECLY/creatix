@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useTrendingThumbnails } from '@/hooks/useTrendingThumbnails';
 import {
   VIDEO_CATEGORIES,
@@ -14,6 +14,11 @@ import {
 } from '@/types/trending';
 import type { PremiumTier } from '@/lib/kofi';
 import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import ExportMenu from '@/components/shared/ExportMenu';
+import { exportTrendingThumbnailsCSV } from '@/lib/export-csv';
+import { exportTrendingThumbnailsTxt } from '@/lib/export-txt';
+import { exportTrendingThumbnailsPdf } from '@/lib/export-pdf';
+import { exportTrendingThumbnailsXlsx } from '@/lib/export-xlsx';
 
 interface TrendingThumbnailsContentProps {
   hasAccess: boolean;
@@ -22,13 +27,17 @@ interface TrendingThumbnailsContentProps {
 
 export default function TrendingThumbnailsContent({
   hasAccess,
+  tier,
 }: TrendingThumbnailsContentProps) {
   const t = useTranslations('tools.trendingThumbnails');
+  const tExport = useTranslations('premium.export');
   const tCat = useTranslations('tools.trendingThumbnails.categories');
   const tReg = useTranslations('tools.trendingThumbnails.regions');
   const tAbout = useTranslations('toolsAbout');
   const tc = useTranslations('toolConnections');
   const router = useRouter();
+  const locale = useLocale() as 'es' | 'en';
+  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
 
   const { videos, loading, error, filters, setFilters, fetchTrending } =
     useTrendingThumbnails();
@@ -156,6 +165,40 @@ export default function TrendingThumbnailsContent({
             {t('search')}
           </button>
         </div>
+
+        {/* Export Menu */}
+        {videos.length > 0 && (
+          <div className="flex items-end">
+            <ExportMenu
+              options={[
+                {
+                  id: 'csv-thumbnails',
+                  label: tExport('thumbnails'),
+                  format: 'csv',
+                  action: () => exportTrendingThumbnailsCSV(videos, filters.region, filters.category),
+                },
+                {
+                  id: 'txt-report',
+                  label: tExport('fullReport'),
+                  format: 'txt',
+                  action: () => exportTrendingThumbnailsTxt(videos, filters.region, filters.category),
+                },
+                {
+                  id: 'pdf-thumbnails',
+                  label: tExport('pdfReport'),
+                  format: 'pdf',
+                  action: () => exportTrendingThumbnailsPdf(videos, { tier: pdfTier, locale, region: filters.region, category: filters.category }),
+                },
+                {
+                  id: 'xlsx-thumbnails',
+                  label: tExport('excelReport'),
+                  format: 'xlsx',
+                  action: () => exportTrendingThumbnailsXlsx(videos, { locale, region: filters.region, category: filters.category }),
+                },
+              ]}
+            />
+          </div>
+        )}
       </div>
 
       {/* Error State */}

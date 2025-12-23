@@ -38,7 +38,6 @@ export default function DescriptionAnalyzerContent({
     fetchSingleDescription,
     fetchChannelAnalysis,
     reset,
-    exportAnalysis,
   } = useDescriptionAnalyzer();
 
   // Read URL parameters
@@ -137,17 +136,11 @@ export default function DescriptionAnalyzerContent({
 
       {/* Results */}
       {mode === 'single' && singleResult && (
-        <SingleDescriptionResult
-          result={singleResult}
-          onExport={exportAnalysis}
-        />
+        <SingleDescriptionResult result={singleResult} />
       )}
 
       {mode === 'channel' && channelResult && (
-        <ChannelDescriptionAnalysis
-          result={channelResult}
-          onExport={exportAnalysis}
-        />
+        <ChannelDescriptionAnalysis result={channelResult} />
       )}
 
       {/* Empty State */}

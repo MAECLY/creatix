@@ -2,7 +2,7 @@
 
 import { Link } from '@/i18n/routing';
 import { useTranslations, useLocale } from 'next-intl';
-import { usePremium, useAnalysisLimit } from '@/hooks/usePremium';
+import { usePremium, useAnalysisLimit } from '@/contexts/PremiumContext';
 import { format } from 'date-fns';
 import { es, enUS } from 'date-fns/locale';
 import FormCard from '@/components/shared/forms/FormCard';

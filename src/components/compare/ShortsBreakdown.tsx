@@ -75,7 +75,7 @@ export default function ShortsBreakdown({ channels }: ShortsBreakdownProps) {
               {/* Mini Pie Chart */}
               <div className="flex items-center gap-4">
                 <div className="w-24 h-24">
-                  <ResponsiveContainer width="100%" height="100%">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                     <PieChart>
                       <Pie
                         data={[

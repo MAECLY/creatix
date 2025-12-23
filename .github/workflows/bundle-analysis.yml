@@ -106,16 +106,83 @@ jobs:
             const hasBase = '${{ steps.compare.outputs.has_base }}' === 'true';
             const baseTotal = '${{ steps.compare.outputs.base_total }}';
 
-            let body = '## Bundle Size Report\n\n';
-            body += '| Metric | Size |\n';
-            body += '| --- | --- |\n';
-            body += `| Total Build | ${total} |\n`;
-            body += `| JavaScript | ${js} |\n`;
-            body += `| Static Assets | ${staticSize} |\n\n`;
-
-            if (hasBase) {
-              body += `**Base branch (main):** ${baseTotal}\n`;
+            // Helper to parse size string to bytes
+            function parseSize(sizeStr) {
+              if (!sizeStr) return 0;
+              const match = sizeStr.match(/^([\d.]+)([KMGT]?)$/i);
+              if (!match) return 0;
+              const num = parseFloat(match[1]);
+              const unit = match[2].toUpperCase();
+              const multipliers = { '': 1, 'K': 1024, 'M': 1024*1024, 'G': 1024*1024*1024, 'T': 1024*1024*1024*1024 };
+              return num * (multipliers[unit] || 1);
             }
+
+            // Helper to format bytes to human readable
+            function formatBytes(bytes) {
+              if (bytes === 0) return '0 B';
+              const k = 1024;
+              const sizes = ['B', 'KB', 'MB', 'GB'];
+              const i = Math.floor(Math.log(bytes) / Math.log(k));
+              return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+            }
+
+            // Calculate delta
+            let deltaInfo = '';
+            let statusEmoji = '📊';
+            if (hasBase && baseTotal) {
+              const currentBytes = parseSize(total);
+              const baseBytes = parseSize(baseTotal);
+              const deltaBytes = currentBytes - baseBytes;
+              const deltaPercent = baseBytes > 0 ? ((deltaBytes / baseBytes) * 100).toFixed(1) : 0;
+
+              if (deltaBytes > 0) {
+                statusEmoji = deltaPercent > 10 ? '⚠️' : '📈';
+                deltaInfo = `+${formatBytes(deltaBytes)} (+${deltaPercent}%)`;
+              } else if (deltaBytes < 0) {
+                statusEmoji = '✅';
+                deltaInfo = `${formatBytes(deltaBytes)} (${deltaPercent}%)`;
+              } else {
+                statusEmoji = '✅';
+                deltaInfo = 'No change';
+              }
+            }
+
+            let body = `## ${statusEmoji} Bundle Size Report\n\n`;
+            body += `> Analysis of the production build output for this PR.\n\n`;
+
+            body += '### 📦 Build Output\n\n';
+            body += '| Metric | Size | Description |\n';
+            body += '| :--- | :---: | :--- |\n';
+            body += `| **Total Build** | \`${total}\` | Complete \`.next\` folder size |\n`;
+            body += `| **JavaScript** | \`${js}\` | All JS bundles (pages + chunks) |\n`;
+            body += `| **Static Assets** | \`${staticSize}\` | Images, fonts, CSS |\n\n`;
+
+            if (hasBase && baseTotal) {
+              body += '### 📊 Comparison with `main`\n\n';
+              body += '| Branch | Total Size | Delta |\n';
+              body += '| :--- | :---: | :---: |\n';
+              body += `| This PR | \`${total}\` | ${deltaInfo} |\n`;
+              body += `| main | \`${baseTotal}\` | — |\n\n`;
+
+              const deltaBytes = parseSize(total) - parseSize(baseTotal);
+              if (deltaBytes > 5 * 1024 * 1024) { // > 5MB increase
+                body += '> ⚠️ **Note:** Bundle size increased significantly. Consider:\n';
+                body += '> - Checking for unnecessary dependencies\n';
+                body += '> - Using dynamic imports for large modules\n';
+                body += '> - Reviewing if all new code is needed\n\n';
+              } else if (deltaBytes > 0) {
+                body += '> 📝 Bundle size increased slightly. This is often expected when adding new features.\n\n';
+              } else {
+                body += '> ✅ Bundle size is stable or reduced. Great job!\n\n';
+              }
+            }
+
+            body += '<details>\n<summary>ℹ️ What do these metrics mean?</summary>\n\n';
+            body += '- **Total Build**: The complete size of the `.next` build output\n';
+            body += '- **JavaScript**: Combined size of all JS files (affects load time)\n';
+            body += '- **Static Assets**: Non-JS files like images and stylesheets\n\n';
+            body += 'Smaller bundles = faster page loads for users.\n';
+            body += '</details>';
 
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
@@ -125,7 +192,7 @@ jobs:
 
             const botComment = comments.find(comment =>
               comment.user.type === 'Bot' &&
-              comment.body.includes('## Bundle Size Report')
+              comment.body.includes('Bundle Size Report')
             );
 
             if (botComment) {

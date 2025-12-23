@@ -11,6 +11,7 @@ import ToolInfoPopup from '@/components/shared/ToolInfoPopup';
 
 interface MobileComparisonProps {
   toolsWithFeatures: ToolWithFeatures[];
+  exportFeatures: Feature[];
   platformFeatures: Feature[];
   currentTier: PremiumTier;
   getLabel: (key: string) => string;
@@ -42,12 +43,14 @@ function MobileValue({ value, tier }: { value: boolean | number | string; tier: 
 
 export default function MobileComparison({
   toolsWithFeatures,
+  exportFeatures,
   platformFeatures,
   currentTier,
   getLabel,
 }: MobileComparisonProps) {
   const t = useTranslations('support');
   const [expandedTools, setExpandedTools] = useState<Record<string, boolean>>({});
+  const [exportsExpanded, setExportsExpanded] = useState(false);
 
   const toggleTool = (key: string) => {
     setExpandedTools((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -172,6 +175,58 @@ export default function MobileComparison({
           </motion.div>
         );
       })}
+
+      {/* Exports Section (Collapsible) */}
+      <div className="mt-8 mb-3">
+        <button
+          onClick={() => setExportsExpanded(!exportsExpanded)}
+          className="flex items-center gap-2 text-xs font-bold text-cyan-400 uppercase tracking-wider"
+        >
+          <motion.div animate={{ rotate: exportsExpanded ? 90 : 0 }}>
+            <ChevronRight className="w-4 h-4" />
+          </motion.div>
+          {t('table.exportsSection')}
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {exportsExpanded && exportFeatures.map((feature, index) => (
+          <motion.div
+            key={feature.key}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ delay: index * 0.03 }}
+            className="rounded-xl border border-white/10 overflow-hidden bg-zinc-900/40 backdrop-blur-sm mb-4"
+          >
+            <div className="px-4 py-2 bg-zinc-800/50">
+              <span className="text-sm font-medium text-zinc-200">{getLabel(feature.key)}</span>
+            </div>
+            <div className="grid grid-cols-4 divide-x divide-zinc-700/50">
+              {tiers.map((tier) => {
+                const tierStyle = tierStyles[tier];
+                const isPro = tier === 'pro';
+
+                return (
+                  <div
+                    key={tier}
+                    className={`
+                      px-2 py-3 text-center
+                      ${tier === currentTier ? 'bg-cyan-500/10' : 'bg-zinc-800/20'}
+                      ${isPro ? 'bg-purple-500/10' : ''}
+                    `}
+                  >
+                    <div className={`text-[10px] uppercase font-bold mb-1 ${tierStyle.text}`}>
+                      {tier}
+                    </div>
+                    <MobileValue value={feature.values[tier]} tier={tier} />
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+        ))}
+      </AnimatePresence>
 
       {/* Platform Features Section */}
       <div className="mt-8 mb-3">

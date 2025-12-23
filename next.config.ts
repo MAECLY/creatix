@@ -4,6 +4,15 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ['exceljs'],
+  webpack: (config, { isServer: _isServer }) => {
+    // Ignore optional AWS SDK dependency from unzipper (used by exceljs)
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      '@aws-sdk/client-s3': false,
+    };
+    return config;
+  },
   images: {
     remotePatterns: [
       {

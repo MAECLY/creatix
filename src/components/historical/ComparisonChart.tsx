@@ -98,7 +98,7 @@ export default function ComparisonChart({ snapshots }: ComparisonChartProps) {
       </div>
 
       <div className="h-64 md:h-80">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#3f3f46" />
             <XAxis

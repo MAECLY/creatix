@@ -174,6 +174,10 @@ export default function Footer() {
             {/* Copyright */}
             <div className="flex items-center gap-2 text-sm text-zinc-500">
               <span>{t('copyright', { year: currentYear })}</span>
+              <span>•</span>
+              <Link href="/privacy" className="hover:text-cyan-400 transition-colors">
+                {t('privacy')}
+              </Link>
               <span className="hidden md:inline">•</span>
               <span className="hidden md:inline">{t('madeWith')}</span>
             </div>

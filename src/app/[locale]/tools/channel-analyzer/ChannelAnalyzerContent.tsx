@@ -20,7 +20,7 @@ import { compareToBenchmarks, type ChannelMetrics } from '@/lib/benchmarks';
 import { useYouTubeAnalysis } from '@/hooks/useYouTubeAnalysis';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
 import { useUrlValidation } from '@/hooks/useUrlValidation';
-import { usePremium } from '@/hooks/usePremium';
+import { usePremium } from '@/contexts/PremiumContext';
 import StatsCard from '@/components/home/analytics/StatsCard';
 import { MonthlyBarChart, YearlyBarChart, ViewsTrendChart, YearDistributionPie } from '@/components/home/analytics/Charts';
 import TopVideos from '@/components/home/analytics/TopVideos';
@@ -74,6 +74,10 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
   const searchParams = useSearchParams();
   const hasInitializedFromParams = useRef(false);
   const [url, setUrl] = useState('');
+
+  // Chart refs for export
+  const monthlyChartRef = useRef<HTMLDivElement>(null);
+  const yearlyChartRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [lastAnalyzedUrl, setLastAnalyzedUrl] = useState('');
 
@@ -397,7 +401,13 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
             </div>
 
             {/* Export Buttons - Premium Feature */}
-            <ExportButtons data={data} />
+            <ExportButtons
+              data={data}
+              chartRefs={{
+                monthlyChart: monthlyChartRef,
+                yearlyChart: yearlyChartRef,
+              }}
+            />
           </div>
 
           {/* Tab Content */}
@@ -436,7 +446,7 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
               </div>
 
               {/* Charts Row */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div ref={monthlyChartRef} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <MonthlyBarChart
                   data={data.monthlyStats}
                   dataKey="count"
@@ -593,7 +603,9 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
 
           {activeTab === 'yearly' && (
             <div className="space-y-8">
-              <YearlyBarChart data={data.yearlyStats} />
+              <div ref={yearlyChartRef}>
+                <YearlyBarChart data={data.yearlyStats} />
+              </div>
               <YearDistributionPie data={data.yearlyStats} />
 
               {/* Yearly Stats Cards */}

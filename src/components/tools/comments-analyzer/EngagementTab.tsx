@@ -44,7 +44,7 @@ export default function EngagementTab({ data }: EngagementTabProps) {
       <div className="bg-zinc-800/50 rounded-xl p-6">
         <h3 className="text-lg font-semibold text-white mb-4">{t('engagementTab.overview')}</h3>
         <div className="h-48">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <BarChart data={engagementData} layout="vertical">
               <XAxis type="number" tick={{ fill: '#71717a', fontSize: 12 }} />
               <YAxis dataKey="name" type="category" tick={{ fill: '#71717a', fontSize: 12 }} width={100} />

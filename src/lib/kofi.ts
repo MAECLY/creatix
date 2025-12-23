@@ -53,7 +53,9 @@ export interface PremiumFeatures {
   maxChannelsToCompare: number;
   analysisPerDay: number; // -1 = unlimited
   canExportCsv: boolean;
+  canExportTxt: boolean;
   canExportPdf: boolean;
+  canExportXlsx: boolean;
   extendedHistory: boolean;
   noAds: boolean;
   // Phase 1: Supporter features
@@ -96,7 +98,9 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       maxChannelsToCompare: 0,
       analysisPerDay: 5,
       canExportCsv: false,
+      canExportTxt: false,
       canExportPdf: false,
+      canExportXlsx: false,
       extendedHistory: false,
       noAds: false,
       // Phase 1: Supporter features
@@ -133,8 +137,10 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
     features: {
       maxChannelsToCompare: 2,
       analysisPerDay: 25,
-      canExportCsv: false,
+      canExportCsv: true,
+      canExportTxt: true,
       canExportPdf: false,
+      canExportXlsx: false,
       extendedHistory: false,
       noAds: false,
       // Phase 1: Supporter features
@@ -172,7 +178,9 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       maxChannelsToCompare: 5,
       analysisPerDay: -1, // unlimited
       canExportCsv: true,
-      canExportPdf: false,
+      canExportTxt: true,
+      canExportPdf: true,
+      canExportXlsx: true,
       extendedHistory: true,
       noAds: true,
       // Phase 1: Supporter features
@@ -210,7 +218,9 @@ export const TIER_CONFIG: Record<PremiumTier, TierConfig> = {
       maxChannelsToCompare: 5,
       analysisPerDay: -1, // unlimited
       canExportCsv: true,
+      canExportTxt: true,
       canExportPdf: true,
+      canExportXlsx: true,
       extendedHistory: true,
       noAds: true,
       // Phase 1: Supporter features

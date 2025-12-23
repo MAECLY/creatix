@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useAdsAnalyzer } from '@/hooks/useAdsAnalyzer';
 import {
   ROIEstimatorTab,
@@ -13,6 +13,31 @@ import {
 } from '@/components/tools/ads-analyzer';
 import type { PremiumTier } from '@/lib/kofi';
 import type { AdsAnalyzerTab as TabType } from '@/types/ads-analyzer';
+import ExportMenu from '@/components/shared/ExportMenu';
+import {
+  exportROIEstimateCSV,
+  exportVideoSelectorCSV,
+  exportAdsDetectorCSV,
+  exportBudgetPlannerCSV,
+} from '@/lib/export-csv';
+import {
+  exportAdsROITxt,
+  exportVideoSelectorTxt,
+  exportAdsDetectorTxt,
+  exportBudgetPlannerTxt,
+} from '@/lib/export-txt';
+import {
+  exportROIEstimatorPdf,
+  exportVideoSelectorPdf,
+  exportAdsDetectorPdf,
+  exportBudgetPlannerPdf,
+} from '@/lib/export-pdf';
+import {
+  exportROIEstimatorXlsx,
+  exportVideoSelectorXlsx,
+  exportAdsDetectorXlsx,
+  exportBudgetPlannerXlsx,
+} from '@/lib/export-xlsx';
 
 interface AdsAnalyzerContentProps {
   hasAccess: boolean;
@@ -63,9 +88,12 @@ export default function AdsAnalyzerContent({
   tier,
 }: AdsAnalyzerContentProps) {
   const t = useTranslations('tools.adsAnalyzer');
+  const tExport = useTranslations('premium.export');
   const tAbout = useTranslations('toolsAbout');
   const searchParams = useSearchParams();
   const hasInitialized = useRef(false);
+  const locale = useLocale() as 'es' | 'en';
+  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
 
   const {
     activeTab,
@@ -233,39 +261,175 @@ export default function AdsAnalyzerContent({
       {/* Tab Content */}
       <div className="bg-zinc-900/50 rounded-xl border border-zinc-800 p-6">
         {activeTab === 'roi' && (
-          <ROIEstimatorTab
-            input={roiInput}
-            result={roiResult}
-            onInputChange={updateROIInput}
-            onCalculate={calculateROI}
-          />
+          <>
+            {roiResult && (
+              <div className="flex justify-end mb-4">
+                <ExportMenu
+                  options={[
+                    {
+                      id: 'csv-roi',
+                      label: tExport('roiEstimate'),
+                      format: 'csv',
+                      action: () => exportROIEstimateCSV(roiResult),
+                    },
+                    {
+                      id: 'txt-roi',
+                      label: tExport('fullReport'),
+                      format: 'txt',
+                      action: () => exportAdsROITxt(roiResult),
+                    },
+                    {
+                      id: 'pdf-roi',
+                      label: tExport('pdfReport'),
+                      format: 'pdf',
+                      action: () => exportROIEstimatorPdf(roiResult, { tier: pdfTier, locale }),
+                    },
+                    {
+                      id: 'xlsx-roi',
+                      label: tExport('excelReport'),
+                      format: 'xlsx',
+                      action: () => exportROIEstimatorXlsx(roiResult, locale),
+                    },
+                  ]}
+                />
+              </div>
+            )}
+            <ROIEstimatorTab
+              input={roiInput}
+              result={roiResult}
+              onInputChange={updateROIInput}
+              onCalculate={calculateROI}
+            />
+          </>
         )}
 
         {activeTab === 'selector' && (
-          <VideoSelectorTab
-            result={videoSelectorResult}
-            loading={loading}
-            onAnalyze={analyzeChannelForPromotion}
-            onReset={reset}
-          />
+          <>
+            {videoSelectorResult && (
+              <div className="flex justify-end mb-4">
+                <ExportMenu
+                  options={[
+                    {
+                      id: 'csv-selector',
+                      label: tExport('videoSelector'),
+                      format: 'csv',
+                      action: () => exportVideoSelectorCSV(videoSelectorResult),
+                    },
+                    {
+                      id: 'txt-selector',
+                      label: tExport('fullReport'),
+                      format: 'txt',
+                      action: () => exportVideoSelectorTxt(videoSelectorResult),
+                    },
+                    {
+                      id: 'pdf-selector',
+                      label: tExport('pdfReport'),
+                      format: 'pdf',
+                      action: () => exportVideoSelectorPdf(videoSelectorResult, { tier: pdfTier, locale }),
+                    },
+                    {
+                      id: 'xlsx-selector',
+                      label: tExport('excelReport'),
+                      format: 'xlsx',
+                      action: () => exportVideoSelectorXlsx(videoSelectorResult, locale),
+                    },
+                  ]}
+                />
+              </div>
+            )}
+            <VideoSelectorTab
+              result={videoSelectorResult}
+              loading={loading}
+              onAnalyze={analyzeChannelForPromotion}
+              onReset={reset}
+            />
+          </>
         )}
 
         {activeTab === 'detector' && (
-          <AdsDetectorTab
-            result={adsDetectorResult}
-            loading={loading}
-            onDetect={detectPaidPromotion}
-            onReset={reset}
-          />
+          <>
+            {adsDetectorResult && (
+              <div className="flex justify-end mb-4">
+                <ExportMenu
+                  options={[
+                    {
+                      id: 'csv-detector',
+                      label: tExport('adsDetector'),
+                      format: 'csv',
+                      action: () => exportAdsDetectorCSV(adsDetectorResult),
+                    },
+                    {
+                      id: 'txt-detector',
+                      label: tExport('fullReport'),
+                      format: 'txt',
+                      action: () => exportAdsDetectorTxt(adsDetectorResult),
+                    },
+                    {
+                      id: 'pdf-detector',
+                      label: tExport('pdfReport'),
+                      format: 'pdf',
+                      action: () => exportAdsDetectorPdf(adsDetectorResult, { tier: pdfTier, locale }),
+                    },
+                    {
+                      id: 'xlsx-detector',
+                      label: tExport('excelReport'),
+                      format: 'xlsx',
+                      action: () => exportAdsDetectorXlsx(adsDetectorResult, locale),
+                    },
+                  ]}
+                />
+              </div>
+            )}
+            <AdsDetectorTab
+              result={adsDetectorResult}
+              loading={loading}
+              onDetect={detectPaidPromotion}
+              onReset={reset}
+            />
+          </>
         )}
 
         {activeTab === 'planner' && (
-          <BudgetPlannerTab
-            input={budgetInput}
-            result={budgetResult}
-            onInputChange={updateBudgetInput}
-            onCalculate={calculateBudget}
-          />
+          <>
+            {budgetResult && (
+              <div className="flex justify-end mb-4">
+                <ExportMenu
+                  options={[
+                    {
+                      id: 'csv-planner',
+                      label: tExport('budgetPlanner'),
+                      format: 'csv',
+                      action: () => exportBudgetPlannerCSV(budgetResult),
+                    },
+                    {
+                      id: 'txt-planner',
+                      label: tExport('fullReport'),
+                      format: 'txt',
+                      action: () => exportBudgetPlannerTxt(budgetResult),
+                    },
+                    {
+                      id: 'pdf-planner',
+                      label: tExport('pdfReport'),
+                      format: 'pdf',
+                      action: () => exportBudgetPlannerPdf(budgetResult, { tier: pdfTier, locale }),
+                    },
+                    {
+                      id: 'xlsx-planner',
+                      label: tExport('excelReport'),
+                      format: 'xlsx',
+                      action: () => exportBudgetPlannerXlsx(budgetResult, locale),
+                    },
+                  ]}
+                />
+              </div>
+            )}
+            <BudgetPlannerTab
+              input={budgetInput}
+              result={budgetResult}
+              onInputChange={updateBudgetInput}
+              onCalculate={calculateBudget}
+            />
+          </>
         )}
       </div>
 
