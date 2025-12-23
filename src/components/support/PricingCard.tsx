@@ -30,6 +30,21 @@ export default function PricingCard({
   const config = TIER_CONFIG[tier];
   const features = config.features;
 
+  // Build export formats text based on tier capabilities
+  const getExportFormatsText = () => {
+    const formats: string[] = [];
+    if (features.canExportCsv) formats.push('CSV');
+    if (features.canExportTxt) formats.push('TXT');
+    if (features.canExportPdf) formats.push('PDF');
+    if (features.canExportXlsx) formats.push('XLSX');
+
+    if (formats.length === 0) return null;
+    if (formats.length === 4) return t('features.exportAll');
+    return t('features.exportFormats', { formats: formats.join(', ') });
+  };
+
+  const exportText = getExportFormatsText();
+
   // Build simplified features list
   const featuresList = [
     {
@@ -51,12 +66,8 @@ export default function PricingCard({
       included: features.noAds,
     },
     {
-      text: t('features.exportCsv'),
-      included: features.canExportCsv,
-    },
-    {
-      text: t('features.exportPdf'),
-      included: features.canExportPdf,
+      text: exportText || t('features.noExport'),
+      included: !!exportText,
     },
   ];
 
