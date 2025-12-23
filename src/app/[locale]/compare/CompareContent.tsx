@@ -27,6 +27,9 @@ import TierLockedButton from '@/components/shared/premium/TierLockedButton';
 import ExportMenu from '@/components/shared/ExportMenu';
 import { exportChannelCompareCSV, exportChannelCompareDetailCSV } from '@/lib/export-csv';
 import { exportChannelCompareTxt } from '@/lib/export-txt';
+import { exportChannelComparePdf } from '@/lib/export-pdf';
+import { exportChannelCompareXlsx } from '@/lib/export-xlsx';
+import { useLocale } from 'next-intl';
 
 interface ChannelInputData {
   id: string;
@@ -47,6 +50,11 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
   const tExport = useTranslations('premium.export');
   const tAbout = useTranslations('toolsAbout');
   const tConn = useTranslations('toolConnections');
+  const locale = useLocale() as 'es' | 'en';
+
+  // Determine PDF tier based on current tier
+  const pdfTier: 'pro' | 'vip' = tier === 'vip' ? 'vip' : 'pro';
+
   const [channels, setChannels] = useState<ChannelInputData[]>([
     { id: '1', url: '', loading: false, data: null, error: null },
     { id: '2', url: '', loading: false, data: null, error: null },
@@ -407,6 +415,22 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
                   label: tExport('fullReport'),
                   format: 'txt',
                   action: () => exportChannelCompareTxt(channelData),
+                },
+                {
+                  id: 'pdf-report',
+                  label: tExport('fullReport'),
+                  format: 'pdf',
+                  action: async () => {
+                    await exportChannelComparePdf(channelData, { tier: pdfTier, locale });
+                  },
+                },
+                {
+                  id: 'xlsx-full',
+                  label: tExport('fullReport'),
+                  format: 'xlsx',
+                  action: async () => {
+                    await exportChannelCompareXlsx(channelData, locale);
+                  },
                 },
               ]}
             />

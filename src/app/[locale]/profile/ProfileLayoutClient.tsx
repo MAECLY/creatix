@@ -3,7 +3,7 @@
 import { ReactNode, createContext, useContext, useState } from 'react';
 import { User } from '@supabase/supabase-js';
 import { useTranslations } from 'next-intl';
-import { usePremium } from '@/hooks/usePremium';
+import { usePremium } from '@/contexts/PremiumContext';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
 import SearchHistoryModal from '@/components/home/history/SearchHistoryModal';
 import { useRouter } from 'next/navigation';

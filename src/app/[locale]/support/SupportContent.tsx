@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { usePremium } from '@/hooks/usePremium';
+import { usePremium } from '@/contexts/PremiumContext';
 import PricingCard from '@/components/support/PricingCard';
 import ComparisonTable from '@/components/support/ComparisonTable';
 import FAQSection from '@/components/support/FAQSection';

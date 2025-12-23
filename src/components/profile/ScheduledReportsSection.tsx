@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { createClient } from '@/lib/supabase/client';
-import { usePremium } from '@/hooks/usePremium';
+import { usePremium } from '@/contexts/PremiumContext';
 import PremiumGate from '@/components/shared/premium/PremiumGate';
 import FormCard from '@/components/shared/forms/FormCard';
 

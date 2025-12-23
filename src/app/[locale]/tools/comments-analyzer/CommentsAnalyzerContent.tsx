@@ -20,6 +20,9 @@ import { Tag, FileText, Search, Image as ImageIcon } from 'lucide-react';
 import ExportMenu from '@/components/shared/ExportMenu';
 import { exportCommentsCSV, exportCommentsKeywordsCSV, exportTopFansCSV } from '@/lib/export-csv';
 import { exportCommentsAnalyzerTxt } from '@/lib/export-txt';
+import { exportCommentsAnalyzerPdf } from '@/lib/export-pdf';
+import { exportCommentsAnalyzerXlsx } from '@/lib/export-xlsx';
+import { useLocale } from 'next-intl';
 
 interface CommentsAnalyzerContentProps {
   hasBasicAccess: boolean;
@@ -55,6 +58,10 @@ export default function CommentsAnalyzerContent({
   const tExport = useTranslations('premium.export');
   const tAbout = useTranslations('toolsAbout');
   const tConn = useTranslations('toolConnections');
+  const locale = useLocale() as 'es' | 'en';
+
+  // Determine PDF tier (pro can export PDF, vip gets thumbnails)
+  const pdfTier: 'pro' | 'vip' = hasAdvancedAccess ? 'vip' : 'pro';
 
   const [mode, setMode] = useState<AnalysisMode>(initialMode || 'video');
   const [url, setUrl] = useState('');
@@ -401,6 +408,22 @@ export default function CommentsAnalyzerContent({
                       label: tExport('fullReport'),
                       format: 'txt',
                       action: () => exportCommentsAnalyzerTxt(result),
+                    },
+                    {
+                      id: 'pdf-report',
+                      label: tExport('fullReport'),
+                      format: 'pdf',
+                      action: async () => {
+                        await exportCommentsAnalyzerPdf(result, { tier: pdfTier, locale });
+                      },
+                    },
+                    {
+                      id: 'xlsx-full',
+                      label: tExport('fullReport'),
+                      format: 'xlsx',
+                      action: async () => {
+                        await exportCommentsAnalyzerXlsx(result, locale);
+                      },
                     },
                   ]}
                 />

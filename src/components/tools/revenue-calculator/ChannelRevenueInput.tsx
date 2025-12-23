@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { validateYouTubeChannelUrl } from '@/lib/validation';
 
 interface ChannelRevenueInputProps {
   onSubmit: (channelUrl: string) => void;
@@ -15,14 +16,35 @@ export function ChannelRevenueInput({
   error,
 }: ChannelRevenueInputProps) {
   const t = useTranslations('tools.revenueCalculator');
+  const tErrors = useTranslations('errors');
   const [url, setUrl] = useState('');
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (url.trim()) {
-      onSubmit(url.trim());
+    setValidationError(null);
+
+    if (!url.trim() || loading) return;
+
+    // Validate the URL before submitting
+    const validation = validateYouTubeChannelUrl(url.trim());
+    if (!validation.isValid && validation.errorKey) {
+      setValidationError(validation.errorKey);
+      return;
+    }
+
+    onSubmit(url.trim());
+  };
+
+  // Clear validation error when input changes
+  const handleInputChange = (value: string) => {
+    setUrl(value);
+    if (validationError) {
+      setValidationError(null);
     }
   };
+
+  const displayError = validationError ? tErrors(validationError) : error;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -38,7 +60,7 @@ export function ChannelRevenueInput({
             id="channel-url"
             type="text"
             value={url}
-            onChange={(e) => setUrl(e.target.value)}
+            onChange={(e) => handleInputChange(e.target.value)}
             placeholder={t('analysis.placeholder')}
             className="flex-1 px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500"
             disabled={loading}
@@ -93,9 +115,9 @@ export function ChannelRevenueInput({
         </div>
       </div>
 
-      {error && (
+      {displayError && (
         <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
-          <p className="text-sm text-red-400">{error}</p>
+          <p className="text-sm text-red-400">{displayError}</p>
         </div>
       )}
 

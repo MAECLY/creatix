@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
-import { usePremium } from '@/hooks/usePremium';
+import { usePremium } from '@/contexts/PremiumContext';
 
 interface AdWrapperProps {
   children: ReactNode;

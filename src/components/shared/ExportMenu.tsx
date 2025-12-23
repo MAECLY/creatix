@@ -2,13 +2,15 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { usePremium } from '@/hooks/usePremium';
+import { usePremium } from '@/contexts/PremiumContext';
 
 export interface ExportOption {
   id: string;
   label: string;
-  format: 'csv' | 'txt' | 'pdf';
+  format: 'csv' | 'txt' | 'pdf' | 'xlsx';
   action: () => void | Promise<void>;
+  /** Optional tier requirement for VIP-only PDF features */
+  tier?: 'pro' | 'vip';
 }
 
 interface ExportMenuProps {
@@ -18,21 +20,28 @@ interface ExportMenuProps {
 
 export default function ExportMenu({ options, disabled = false }: ExportMenuProps) {
   const t = useTranslations('premium.export');
-  const { canUseFeature } = usePremium();
+  const { canUseFeature, loading } = usePremium();
   const [exporting, setExporting] = useState<string | null>(null);
   const [showDropdown, setShowDropdown] = useState(false);
 
   const canExportCsv = canUseFeature('canExportCsv');
   const canExportTxt = canUseFeature('canExportTxt');
   const canExportPdf = canUseFeature('canExportPdf');
+  const canExportXlsx = canUseFeature('canExportXlsx');
 
   // Filter options based on user's permissions
   const availableOptions = options.filter((opt) => {
     if (opt.format === 'csv') return canExportCsv;
     if (opt.format === 'txt') return canExportTxt;
     if (opt.format === 'pdf') return canExportPdf;
+    if (opt.format === 'xlsx') return canExportXlsx;
     return false;
   });
+
+  // Don't render if still loading premium status
+  if (loading) {
+    return null;
+  }
 
   // Don't render if user has no export permissions or no available options
   if (availableOptions.length === 0) {
@@ -55,6 +64,7 @@ export default function ExportMenu({ options, disabled = false }: ExportMenuProp
   const csvOptions = availableOptions.filter((o) => o.format === 'csv');
   const txtOptions = availableOptions.filter((o) => o.format === 'txt');
   const pdfOptions = availableOptions.filter((o) => o.format === 'pdf');
+  const xlsxOptions = availableOptions.filter((o) => o.format === 'xlsx');
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -200,6 +210,36 @@ export default function ExportMenu({ options, disabled = false }: ExportMenuProp
                     ) : (
                       <svg className="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                      </svg>
+                    )}
+                    {option.label}
+                  </button>
+                ))}
+              </>
+            )}
+
+            {/* XLSX Section */}
+            {xlsxOptions.length > 0 && (
+              <>
+                <div className="px-4 py-2 bg-zinc-900/50 text-xs font-semibold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+                  XLSX
+                </div>
+                {xlsxOptions.map((option) => (
+                  <button
+                    key={option.id}
+                    onClick={() => handleExport(option)}
+                    disabled={exporting === option.id}
+                    className="w-full px-4 py-2 text-left text-sm text-zinc-300 hover:bg-zinc-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {exporting === option.id ? (
+                      <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                      </svg>
+                    ) : (
+                      <svg className="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                       </svg>
                     )}
                     {option.label}

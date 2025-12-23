@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useAdsAnalyzer } from '@/hooks/useAdsAnalyzer';
 import {
   ROIEstimatorTab,
@@ -26,6 +26,18 @@ import {
   exportAdsDetectorTxt,
   exportBudgetPlannerTxt,
 } from '@/lib/export-txt';
+import {
+  exportROIEstimatorPdf,
+  exportVideoSelectorPdf,
+  exportAdsDetectorPdf,
+  exportBudgetPlannerPdf,
+} from '@/lib/export-pdf';
+import {
+  exportROIEstimatorXlsx,
+  exportVideoSelectorXlsx,
+  exportAdsDetectorXlsx,
+  exportBudgetPlannerXlsx,
+} from '@/lib/export-xlsx';
 
 interface AdsAnalyzerContentProps {
   hasAccess: boolean;
@@ -80,6 +92,8 @@ export default function AdsAnalyzerContent({
   const tAbout = useTranslations('toolsAbout');
   const searchParams = useSearchParams();
   const hasInitialized = useRef(false);
+  const locale = useLocale() as 'es' | 'en';
+  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
 
   const {
     activeTab,
@@ -264,6 +278,18 @@ export default function AdsAnalyzerContent({
                       format: 'txt',
                       action: () => exportAdsROITxt(roiResult),
                     },
+                    {
+                      id: 'pdf-roi',
+                      label: tExport('pdfReport'),
+                      format: 'pdf',
+                      action: () => exportROIEstimatorPdf(roiResult, { tier: pdfTier, locale }),
+                    },
+                    {
+                      id: 'xlsx-roi',
+                      label: tExport('excelReport'),
+                      format: 'xlsx',
+                      action: () => exportROIEstimatorXlsx(roiResult, locale),
+                    },
                   ]}
                 />
               </div>
@@ -294,6 +320,18 @@ export default function AdsAnalyzerContent({
                       label: tExport('fullReport'),
                       format: 'txt',
                       action: () => exportVideoSelectorTxt(videoSelectorResult),
+                    },
+                    {
+                      id: 'pdf-selector',
+                      label: tExport('pdfReport'),
+                      format: 'pdf',
+                      action: () => exportVideoSelectorPdf(videoSelectorResult, { tier: pdfTier, locale }),
+                    },
+                    {
+                      id: 'xlsx-selector',
+                      label: tExport('excelReport'),
+                      format: 'xlsx',
+                      action: () => exportVideoSelectorXlsx(videoSelectorResult, locale),
                     },
                   ]}
                 />
@@ -326,6 +364,18 @@ export default function AdsAnalyzerContent({
                       format: 'txt',
                       action: () => exportAdsDetectorTxt(adsDetectorResult),
                     },
+                    {
+                      id: 'pdf-detector',
+                      label: tExport('pdfReport'),
+                      format: 'pdf',
+                      action: () => exportAdsDetectorPdf(adsDetectorResult, { tier: pdfTier, locale }),
+                    },
+                    {
+                      id: 'xlsx-detector',
+                      label: tExport('excelReport'),
+                      format: 'xlsx',
+                      action: () => exportAdsDetectorXlsx(adsDetectorResult, locale),
+                    },
                   ]}
                 />
               </div>
@@ -356,6 +406,18 @@ export default function AdsAnalyzerContent({
                       label: tExport('fullReport'),
                       format: 'txt',
                       action: () => exportBudgetPlannerTxt(budgetResult),
+                    },
+                    {
+                      id: 'pdf-planner',
+                      label: tExport('pdfReport'),
+                      format: 'pdf',
+                      action: () => exportBudgetPlannerPdf(budgetResult, { tier: pdfTier, locale }),
+                    },
+                    {
+                      id: 'xlsx-planner',
+                      label: tExport('excelReport'),
+                      format: 'xlsx',
+                      action: () => exportBudgetPlannerXlsx(budgetResult, locale),
                     },
                   ]}
                 />

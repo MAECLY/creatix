@@ -1,6 +1,7 @@
 /**
  * TXT Export Module for Creatix YT
  * Generates formatted text reports with branding
+ * Supports ES and EN locales
  */
 
 import type { AnalyticsData } from './youtube';
@@ -22,6 +23,949 @@ import type {
 } from '@/types/revenue';
 
 // ============================================
+// TRANSLATIONS
+// ============================================
+
+type Locale = 'es' | 'en';
+
+interface Translations {
+  // Common
+  generated: string;
+  channel: string;
+  url: string;
+  subscribers: string;
+  videos: string;
+  totalViews: string;
+  date: string;
+  views: string;
+  likes: string;
+  comments: string;
+  duration: string;
+  yes: string;
+  no: string;
+  na: string;
+
+  // Headers
+  channelAnalysis: string;
+  titleAnalysis: string;
+  descriptionSEOAnalysis: string;
+  channelDescriptionsAnalysis: string;
+  channelComparison: string;
+  tagsAnalysis: string;
+  commentsAnalysis: string;
+  roiEstimator: string;
+  videoSelector: string;
+  adsDetector: string;
+  budgetPlanner: string;
+  revenueCalculator: string;
+  channelRevenueAnalysis: string;
+  trendingThumbnails: string;
+  thumbnailAnalysis: string;
+
+  // Sections
+  channelInfo: string;
+  keyMetrics: string;
+  top10Videos: string;
+  monthlyPerformance: string;
+  yearlyPerformance: string;
+  insights: string;
+  recommendations: string;
+
+  // Channel Analyzer
+  avgViews: string;
+  avgDuration: string;
+  totalDuration: string;
+  engagementRate: string;
+  totalLikes: string;
+  totalComments: string;
+  formatDistribution: string;
+  shorts: string;
+  regular: string;
+  longForm: string;
+  month: string;
+  average: string;
+  year: string;
+
+  // Title Generator
+  analyzedVideos: string;
+  titleLength: string;
+  currentAvg: string;
+  optimalRange: string;
+  distribution: string;
+  chars: string;
+  optimal: string;
+  successPatterns: string;
+  pattern: string;
+  usage: string;
+  avgViewsShort: string;
+  multiplier: string;
+  numbers: string;
+  questions: string;
+  emojis: string;
+  colons: string;
+  brackets: string;
+  powerWords: string;
+  mostSuccessfulTitles: string;
+  recommendedTemplates: string;
+  example: string;
+  confidence: string;
+
+  // Description Analyzer
+  videoInfo: string;
+  title: string;
+  seoScore: string;
+  generalScore: string;
+  componentBreakdown: string;
+  component: string;
+  score: string;
+  max: string;
+  status: string;
+  good: string;
+  improve: string;
+  length: string;
+  keywords: string;
+  links: string;
+  hashtags: string;
+  timestamps: string;
+  callToAction: string;
+  detectedKeywords: string;
+  relevance: string;
+  readability: string;
+  fleschScore: string;
+  gradeLevel: string;
+  readingTime: string;
+  difficulty: string;
+  easy: string;
+  medium: string;
+  hard: string;
+  words: string;
+  generalSummary: string;
+  avgSEOScore: string;
+  avgLength: string;
+  avgWords: string;
+  optimizationPatterns: string;
+  withLinks: string;
+  withTimestamps: string;
+  withHashtags: string;
+  withCTA: string;
+  mostUsedKeywords: string;
+  uses: string;
+  avgViewsProm: string;
+  ctaPatterns: string;
+  type: string;
+  phrase: string;
+  linkUsage: string;
+  bestDescriptions: string;
+  descriptionsToImprove: string;
+  goodPractices: string;
+  needsOptimization: string;
+
+  // Channel Compare
+  comparedChannels: string;
+  comparativeTable: string;
+  metric: string;
+  winner: string;
+  totalVideos: string;
+  avgViewsPerVideo: string;
+  uploadFrequency: string;
+  summary: string;
+  winsIn: string;
+
+  // Tags
+  totalTags: string;
+  tagsList: string;
+  noTagsWarning: string;
+  uniqueTagsFound: string;
+  avgTagsPerVideo: string;
+  videosWithTags: string;
+  videosWithoutTags: string;
+  top20Tags: string;
+  mostEffectiveTags: string;
+  viewsPerUse: string;
+  recommendation: string;
+  addMoreTags: string;
+  reduceTags: string;
+  goodTagRange: string;
+  tips: string;
+  tagTip1: string;
+  tagTip2: string;
+  tagTip3: string;
+  tagTip4: string;
+
+  // Comments
+  analyzedComments: string;
+  analysisDate: string;
+  video: string;
+  sentimentAnalysis: string;
+  overallSentiment: string;
+  positive: string;
+  neutral: string;
+  negative: string;
+  avgScore: string;
+  sentimentDistribution: string;
+  mostPositiveComments: string;
+  mostNegativeComments: string;
+  engagementMetrics: string;
+  avgLikesPerComment: string;
+  avgRepliesPerComment: string;
+  totalReplies: string;
+  topFans: string;
+  receivedLikes: string;
+  sent: string;
+  keywordsLabel: string;
+  positives: string;
+  negatives: string;
+  neutrals: string;
+  emojiAnalysis: string;
+  totalEmojis: string;
+  uniqueEmojis: string;
+  topEmojis: string;
+  detectedQuestions: string;
+  answered: string;
+  unanswered: string;
+  actionCenter: string;
+  unansweredQuestionsWarning: string;
+  negativeFeedbackWarning: string;
+  topFansToThank: string;
+
+  // Ads Analyzer
+  configuration: string;
+  budget: string;
+  objective: string;
+  audienceGrowth: string;
+  videoViews: string;
+  webTraffic: string;
+  niche: string;
+  region: string;
+  estimatedResults: string;
+  metricLabel: string;
+  minimum: string;
+  mid: string;
+  maximum: string;
+  estimatedROI: string;
+  costPerResult: string;
+  topVideosToPromote: string;
+  breakdown: string;
+  engagement: string;
+  velocity: string;
+  thumbnailQuality: string;
+  contentLength: string;
+  recency: string;
+  bestFormat: string;
+  avgEngagement: string;
+  bestDay: string;
+  bestHour: string;
+  overallAssessment: string;
+  likelyOrganic: string;
+  likelyPromoted: string;
+  mixed: string;
+  channelMetrics: string;
+  avgEngagementRate: string;
+  likeToViewRatio: string;
+  commentToViewRatio: string;
+  viewsToSubsRatio: string;
+  flaggedVideos: string;
+  paidProbability: string;
+  confidenceLevel: string;
+  detectedIndicators: string;
+  noFlaggedVideos: string;
+  goal: string;
+  estimatedBudget: string;
+  durationDays: string;
+  days: string;
+  dailyBudgetRecommended: string;
+  recommendedCampaignType: string;
+  recommendedStrategies: string;
+
+  // Revenue Calculator
+  parameters: string;
+  monthlyViewsLabel: string;
+  targetCountry: string;
+  formatDistributionLabel: string;
+  cpmEstimation: string;
+  baseCPM: string;
+  appliedMultipliers: string;
+  country: string;
+  season: string;
+  adjustedCPM: string;
+  estimatedRevenue: string;
+  period: string;
+  monthly: string;
+  yearly: string;
+  projections: string;
+  estViews: string;
+  revenue: string;
+  monthlyGrowthApplied: string;
+  sponsorshipRates: string;
+  range: string;
+  integration: string;
+  dedicatedVideo: string;
+  shortMention: string;
+  calculationBasis: string;
+
+  // Trending Thumbnails
+  filters: string;
+  category: string;
+  topTrendingVideos: string;
+  published: string;
+  thumbnailUrl: string;
+  quickStats: string;
+  uniqueChannels: string;
+  analyzedVideosCount: string;
+
+  // Thumbnail Previewer
+  imageInfo: string;
+  source: string;
+  customImage: string;
+  colorPalette: string;
+  dominantColor: string;
+  fullPalette: string;
+  textRecommendations: string;
+  recommendedTextColor: string;
+  light: string;
+  dark: string;
+  contrastRatio: string;
+  accessible: string;
+  improveContrast: string;
+  optimizationTips: string;
+  tip1: string;
+  tip2: string;
+  tip3: string;
+  tip4: string;
+  tip5: string;
+  tip6: string;
+
+  // Footer
+  footerSupport: string;
+}
+
+function getTranslations(locale: Locale): Translations {
+  if (locale === 'es') {
+    return {
+      // Common
+      generated: 'Generado',
+      channel: 'Canal',
+      url: 'URL',
+      subscribers: 'Suscriptores',
+      videos: 'Videos',
+      totalViews: 'Vistas Totales',
+      date: 'Fecha',
+      views: 'Vistas',
+      likes: 'Likes',
+      comments: 'Comentarios',
+      duration: 'Duración',
+      yes: 'Sí',
+      no: 'No',
+      na: 'N/A',
+
+      // Headers
+      channelAnalysis: 'ANÁLISIS DE CANAL',
+      titleAnalysis: 'ANÁLISIS DE TÍTULOS',
+      descriptionSEOAnalysis: 'ANÁLISIS SEO DE DESCRIPCIÓN',
+      channelDescriptionsAnalysis: 'ANÁLISIS SEO DE DESCRIPCIONES',
+      channelComparison: 'COMPARACIÓN DE CANALES',
+      tagsAnalysis: 'ANÁLISIS DE TAGS',
+      commentsAnalysis: 'ANÁLISIS DE COMENTARIOS',
+      roiEstimator: 'ESTIMADOR DE ROI - YOUTUBE ADS',
+      videoSelector: 'SELECTOR DE VIDEOS PARA PROMOCIÓN',
+      adsDetector: 'DETECTOR DE PROMOCIÓN PAGADA',
+      budgetPlanner: 'PLANIFICADOR DE PRESUPUESTO',
+      revenueCalculator: 'CALCULADORA DE INGRESOS',
+      channelRevenueAnalysis: 'ANÁLISIS DE INGRESOS DEL CANAL',
+      trendingThumbnails: 'THUMBNAILS EN TENDENCIA',
+      thumbnailAnalysis: 'ANÁLISIS DE THUMBNAIL',
+
+      // Sections
+      channelInfo: '📺 INFORMACIÓN DEL CANAL',
+      keyMetrics: '📊 MÉTRICAS CLAVE',
+      top10Videos: '🏆 TOP 10 VIDEOS POR VISTAS',
+      monthlyPerformance: '📅 RENDIMIENTO MENSUAL (Últimos 12 meses)',
+      yearlyPerformance: '📈 RENDIMIENTO ANUAL',
+      insights: '💡 INSIGHTS',
+      recommendations: '📌 RECOMENDACIONES',
+
+      // Channel Analyzer
+      avgViews: 'Vistas Promedio',
+      avgDuration: 'Duración Prom.',
+      totalDuration: 'Duración Total',
+      engagementRate: 'Engagement Rate',
+      totalLikes: 'Total Likes',
+      totalComments: 'Total Comentarios',
+      formatDistribution: 'Distribución de Formato',
+      shorts: 'Shorts (<1 min)',
+      regular: 'Regular (1-20 min)',
+      longForm: 'Long-form (>20 min)',
+      month: 'Mes',
+      average: 'Promedio',
+      year: 'Año',
+
+      // Title Generator
+      analyzedVideos: 'Videos analizados',
+      titleLength: '📏 LONGITUD DE TÍTULOS',
+      currentAvg: 'Promedio actual',
+      optimalRange: 'Rango óptimo',
+      distribution: 'Distribución',
+      chars: 'caracteres',
+      optimal: '⭐ ÓPTIMO',
+      successPatterns: '🎯 PATRONES DE ÉXITO',
+      pattern: 'Patrón',
+      usage: 'Uso',
+      avgViewsShort: 'Vistas Prom',
+      multiplier: 'Multiplicador',
+      numbers: 'Números',
+      questions: 'Preguntas',
+      emojis: 'Emojis',
+      colons: 'Dos puntos',
+      brackets: 'Corchetes',
+      powerWords: '💪 POWER WORDS MÁS EFECTIVAS',
+      mostSuccessfulTitles: '🏆 TÍTULOS MÁS EXITOSOS',
+      recommendedTemplates: '📝 PLANTILLAS RECOMENDADAS',
+      example: 'Ejemplo',
+      confidence: 'Confianza',
+
+      // Description Analyzer
+      videoInfo: '📺 INFORMACIÓN DEL VIDEO',
+      title: 'Título',
+      seoScore: '📊 PUNTUACIÓN SEO',
+      generalScore: 'Score General',
+      componentBreakdown: '📈 DESGLOSE DE COMPONENTES',
+      component: 'Componente',
+      score: 'Score',
+      max: 'Máx',
+      status: 'Estado',
+      good: '✓ Bien',
+      improve: '⚠ Mejorar',
+      length: 'Longitud',
+      keywords: 'Keywords',
+      links: 'Links',
+      hashtags: 'Hashtags',
+      timestamps: 'Timestamps',
+      callToAction: 'Call to Action',
+      detectedKeywords: '🔑 KEYWORDS DETECTADAS',
+      relevance: 'Relevancia',
+      readability: '📖 LEGIBILIDAD',
+      fleschScore: 'Flesch-Kincaid Score',
+      gradeLevel: 'Nivel de grado',
+      readingTime: 'Tiempo de lectura',
+      difficulty: 'Dificultad',
+      easy: '🟢 Fácil',
+      medium: '🟡 Media',
+      hard: '🔴 Difícil',
+      words: 'Palabras',
+      generalSummary: '📊 RESUMEN GENERAL',
+      avgSEOScore: 'Score SEO Promedio',
+      avgLength: 'Longitud Promedio',
+      avgWords: 'Palabras Promedio',
+      optimizationPatterns: '📈 PATRONES DE OPTIMIZACIÓN',
+      withLinks: 'Con Links',
+      withTimestamps: 'Con Timestamps',
+      withHashtags: 'Con Hashtags',
+      withCTA: 'Con CTA',
+      mostUsedKeywords: '🔑 KEYWORDS MÁS USADAS',
+      uses: 'usos',
+      avgViewsProm: 'vistas prom',
+      ctaPatterns: '📢 PATRONES DE CTA',
+      type: 'Tipo',
+      phrase: 'Frase',
+      linkUsage: '🔗 USO DE ENLACES',
+      bestDescriptions: '🏆 MEJORES DESCRIPCIONES',
+      descriptionsToImprove: '⚠️ DESCRIPCIONES A MEJORAR',
+      goodPractices: '✓ Buenas prácticas aplicadas',
+      needsOptimization: '✗ Necesita optimización',
+
+      // Channel Compare
+      comparedChannels: '📊 CANALES COMPARADOS',
+      comparativeTable: '📈 TABLA COMPARATIVA',
+      metric: 'Métrica',
+      winner: '🏆',
+      totalVideos: 'Videos totales',
+      avgViewsPerVideo: 'Vistas promedio',
+      uploadFrequency: 'Videos/mes',
+      summary: '🏆 RESUMEN',
+      winsIn: 'gana en',
+
+      // Tags
+      totalTags: 'Total de Tags',
+      tagsList: '🏷️ LISTA DE TAGS',
+      noTagsWarning: '⚠️ Este video no tiene tags configurados.',
+      uniqueTagsFound: 'Tags únicos encontrados',
+      avgTagsPerVideo: 'Promedio tags por video',
+      videosWithTags: 'Videos con tags',
+      videosWithoutTags: 'Videos sin tags',
+      top20Tags: '🏆 TOP 20 TAGS MÁS USADOS',
+      mostEffectiveTags: '💎 TAGS MÁS EFECTIVOS (por vistas/uso)',
+      viewsPerUse: 'vistas promedio por uso',
+      recommendation: 'Recomendación',
+      addMoreTags: '⚠️ Recomendación: Agrega más tags (6-15 es el rango óptimo)',
+      reduceTags: '⚠️ Recomendación: Reduce la cantidad de tags, enfócate en los más relevantes',
+      goodTagRange: '✓ Tu promedio de tags está en un buen rango',
+      tips: 'Tips',
+      tagTip1: 'Mantén entre 6-15 tags por video',
+      tagTip2: 'Incluye tags de marca y de tema',
+      tagTip3: 'Usa variaciones: singular y plural',
+      tagTip4: 'Evita tags irrelevantes (penalización)',
+
+      // Comments
+      analyzedComments: 'Comentarios analizados',
+      analysisDate: 'Fecha de análisis',
+      video: 'VIDEO',
+      sentimentAnalysis: '💭 ANÁLISIS DE SENTIMIENTO',
+      overallSentiment: 'Sentimiento General',
+      positive: 'Positivo',
+      neutral: 'Neutral',
+      negative: 'Negativo',
+      avgScore: 'Score Promedio',
+      sentimentDistribution: 'Distribución',
+      mostPositiveComments: '🟢 COMENTARIOS MÁS POSITIVOS',
+      mostNegativeComments: '🔴 COMENTARIOS MÁS NEGATIVOS',
+      engagementMetrics: '📊 MÉTRICAS DE ENGAGEMENT',
+      avgLikesPerComment: 'Likes promedio por comentario',
+      avgRepliesPerComment: 'Respuestas promedio por comentario',
+      totalReplies: 'Total de respuestas',
+      topFans: '⭐ TOP FANS',
+      receivedLikes: 'likes recibidos',
+      sent: 'Sent',
+      keywordsLabel: '🔑 PALABRAS CLAVE',
+      positives: 'Positivas',
+      negatives: 'Negativas',
+      neutrals: 'Neutras',
+      emojiAnalysis: '😀 ANÁLISIS DE EMOJIS',
+      totalEmojis: 'Total emojis',
+      uniqueEmojis: 'Emojis únicos',
+      topEmojis: 'Top emojis',
+      detectedQuestions: '❓ PREGUNTAS DETECTADAS',
+      answered: '✅ Respondida',
+      unanswered: '❗ Sin respuesta',
+      actionCenter: '🎯 CENTRO DE ACCIÓN',
+      unansweredQuestionsWarning: 'preguntas sin responder de fans activos',
+      negativeFeedbackWarning: 'comentarios negativos requieren atención',
+      topFansToThank: 'top fans para agradecer',
+
+      // Ads Analyzer
+      configuration: '💰 CONFIGURACIÓN',
+      budget: 'Presupuesto',
+      objective: 'Objetivo',
+      audienceGrowth: 'Crecimiento de audiencia',
+      videoViews: 'Vistas de video',
+      webTraffic: 'Tráfico web',
+      niche: 'Nicho',
+      region: 'Región',
+      estimatedResults: '📊 RESULTADOS ESTIMADOS',
+      metricLabel: 'Métrica',
+      minimum: 'Mínimo',
+      mid: 'Medio',
+      maximum: 'Máximo',
+      estimatedROI: 'ROI Estimado',
+      costPerResult: 'Costo/Resultado',
+      topVideosToPromote: '🏆 TOP 5 VIDEOS PARA PROMOCIONAR',
+      breakdown: 'Desglose',
+      engagement: 'Engagement',
+      velocity: 'Velocidad',
+      thumbnailQuality: 'Thumbnail',
+      contentLength: 'Duración',
+      recency: 'Recencia',
+      bestFormat: 'Mejor formato',
+      avgEngagement: 'Engagement promedio',
+      bestDay: 'Mejor día',
+      bestHour: 'Mejor hora',
+      overallAssessment: '📊 EVALUACIÓN GENERAL',
+      likelyOrganic: 'PROBABLEMENTE ORGÁNICO',
+      likelyPromoted: 'PROBABLEMENTE PROMOCIONADO',
+      mixed: 'MIXTO',
+      channelMetrics: '📈 MÉTRICAS DEL CANAL',
+      avgEngagementRate: 'Engagement promedio',
+      likeToViewRatio: 'Ratio likes/vistas',
+      commentToViewRatio: 'Ratio comments/vistas',
+      viewsToSubsRatio: 'Ratio vistas/subs',
+      flaggedVideos: '⚠️ VIDEOS FLAGUEADOS',
+      paidProbability: 'Probabilidad de pago',
+      confidenceLevel: 'Confianza',
+      detectedIndicators: 'Indicadores detectados',
+      noFlaggedVideos: '✓ No se detectaron videos con señales de promoción pagada.',
+      goal: '🎯 OBJETIVO',
+      estimatedBudget: '💰 PRESUPUESTO ESTIMADO',
+      durationDays: 'Duración',
+      days: 'días',
+      dailyBudgetRecommended: 'Presupuesto diario recomendado',
+      recommendedCampaignType: '📋 TIPO DE CAMPAÑA RECOMENDADA',
+      recommendedStrategies: '💡 ESTRATEGIAS RECOMENDADAS',
+
+      // Revenue Calculator
+      parameters: '📊 PARÁMETROS',
+      monthlyViewsLabel: 'Vistas mensuales',
+      targetCountry: 'País objetivo',
+      formatDistributionLabel: 'Distribución de formato',
+      cpmEstimation: '💰 ESTIMACIÓN DE CPM',
+      baseCPM: 'CPM Base',
+      appliedMultipliers: 'Multiplicadores aplicados',
+      country: 'País',
+      season: 'Temporada',
+      adjustedCPM: 'CPM Ajustado',
+      estimatedRevenue: '💵 INGRESOS ESTIMADOS',
+      period: 'Período',
+      monthly: 'Mensual',
+      yearly: 'Anual',
+      projections: '📈 PROYECCIONES',
+      estViews: 'Vistas Est.',
+      revenue: 'Revenue (min - med - max)',
+      monthlyGrowthApplied: 'Crecimiento mensual aplicado',
+      sponsorshipRates: '🤝 TARIFAS DE SPONSORSHIP',
+      range: 'Rango',
+      integration: 'Integración',
+      dedicatedVideo: 'Video dedicado',
+      shortMention: 'Mención corta',
+      calculationBasis: 'Base de cálculo',
+
+      // Trending Thumbnails
+      filters: '🔍 FILTROS',
+      category: 'Categoría',
+      topTrendingVideos: '🔥 TOP VIDEOS EN TENDENCIA',
+      published: 'Publicado',
+      thumbnailUrl: 'Thumbnail',
+      quickStats: '📊 ESTADÍSTICAS RÁPIDAS',
+      uniqueChannels: 'Canales únicos',
+      analyzedVideosCount: 'Videos analizados',
+
+      // Thumbnail Previewer
+      imageInfo: '🖼️ INFORMACIÓN DE IMAGEN',
+      source: 'Fuente',
+      customImage: 'Imagen personalizada',
+      colorPalette: '🎨 PALETA DE COLORES',
+      dominantColor: 'Color Dominante',
+      fullPalette: 'Paleta completa',
+      textRecommendations: '📝 RECOMENDACIONES DE TEXTO',
+      recommendedTextColor: 'Color de texto recomendado',
+      light: 'CLARO (blanco)',
+      dark: 'OSCURO (negro)',
+      contrastRatio: 'Ratio de contraste',
+      accessible: '✓ Accesible',
+      improveContrast: '⚠ Mejorar contraste',
+      optimizationTips: '💡 TIPS DE OPTIMIZACIÓN',
+      tip1: 'Los colores vibrantes captan más atención',
+      tip2: 'Usa máximo 3-4 palabras en el thumbnail',
+      tip3: 'El rostro humano aumenta CTR en 30%',
+      tip4: 'Evita elementos en las esquinas (se recortan)',
+      tip5: 'Mantén alta resolución (1280x720 mínimo)',
+      tip6: 'Usa contraste alto entre texto y fondo',
+
+      // Footer
+      footerSupport: '¿Te fue útil? Apóyanos en Ko-fi',
+    };
+  }
+
+  return {
+    // Common
+    generated: 'Generated',
+    channel: 'Channel',
+    url: 'URL',
+    subscribers: 'Subscribers',
+    videos: 'Videos',
+    totalViews: 'Total Views',
+    date: 'Date',
+    views: 'Views',
+    likes: 'Likes',
+    comments: 'Comments',
+    duration: 'Duration',
+    yes: 'Yes',
+    no: 'No',
+    na: 'N/A',
+
+    // Headers
+    channelAnalysis: 'CHANNEL ANALYSIS',
+    titleAnalysis: 'TITLE ANALYSIS',
+    descriptionSEOAnalysis: 'DESCRIPTION SEO ANALYSIS',
+    channelDescriptionsAnalysis: 'DESCRIPTIONS SEO ANALYSIS',
+    channelComparison: 'CHANNEL COMPARISON',
+    tagsAnalysis: 'TAGS ANALYSIS',
+    commentsAnalysis: 'COMMENTS ANALYSIS',
+    roiEstimator: 'ROI ESTIMATOR - YOUTUBE ADS',
+    videoSelector: 'VIDEO SELECTOR FOR PROMOTION',
+    adsDetector: 'PAID PROMOTION DETECTOR',
+    budgetPlanner: 'BUDGET PLANNER',
+    revenueCalculator: 'REVENUE CALCULATOR',
+    channelRevenueAnalysis: 'CHANNEL REVENUE ANALYSIS',
+    trendingThumbnails: 'TRENDING THUMBNAILS',
+    thumbnailAnalysis: 'THUMBNAIL ANALYSIS',
+
+    // Sections
+    channelInfo: '📺 CHANNEL INFORMATION',
+    keyMetrics: '📊 KEY METRICS',
+    top10Videos: '🏆 TOP 10 VIDEOS BY VIEWS',
+    monthlyPerformance: '📅 MONTHLY PERFORMANCE (Last 12 months)',
+    yearlyPerformance: '📈 YEARLY PERFORMANCE',
+    insights: '💡 INSIGHTS',
+    recommendations: '📌 RECOMMENDATIONS',
+
+    // Channel Analyzer
+    avgViews: 'Average Views',
+    avgDuration: 'Avg Duration',
+    totalDuration: 'Total Duration',
+    engagementRate: 'Engagement Rate',
+    totalLikes: 'Total Likes',
+    totalComments: 'Total Comments',
+    formatDistribution: 'Format Distribution',
+    shorts: 'Shorts (<1 min)',
+    regular: 'Regular (1-20 min)',
+    longForm: 'Long-form (>20 min)',
+    month: 'Month',
+    average: 'Average',
+    year: 'Year',
+
+    // Title Generator
+    analyzedVideos: 'Analyzed videos',
+    titleLength: '📏 TITLE LENGTH',
+    currentAvg: 'Current average',
+    optimalRange: 'Optimal range',
+    distribution: 'Distribution',
+    chars: 'characters',
+    optimal: '⭐ OPTIMAL',
+    successPatterns: '🎯 SUCCESS PATTERNS',
+    pattern: 'Pattern',
+    usage: 'Usage',
+    avgViewsShort: 'Avg Views',
+    multiplier: 'Multiplier',
+    numbers: 'Numbers',
+    questions: 'Questions',
+    emojis: 'Emojis',
+    colons: 'Colons',
+    brackets: 'Brackets',
+    powerWords: '💪 MOST EFFECTIVE POWER WORDS',
+    mostSuccessfulTitles: '🏆 MOST SUCCESSFUL TITLES',
+    recommendedTemplates: '📝 RECOMMENDED TEMPLATES',
+    example: 'Example',
+    confidence: 'Confidence',
+
+    // Description Analyzer
+    videoInfo: '📺 VIDEO INFORMATION',
+    title: 'Title',
+    seoScore: '📊 SEO SCORE',
+    generalScore: 'General Score',
+    componentBreakdown: '📈 COMPONENT BREAKDOWN',
+    component: 'Component',
+    score: 'Score',
+    max: 'Max',
+    status: 'Status',
+    good: '✓ Good',
+    improve: '⚠ Improve',
+    length: 'Length',
+    keywords: 'Keywords',
+    links: 'Links',
+    hashtags: 'Hashtags',
+    timestamps: 'Timestamps',
+    callToAction: 'Call to Action',
+    detectedKeywords: '🔑 DETECTED KEYWORDS',
+    relevance: 'Relevance',
+    readability: '📖 READABILITY',
+    fleschScore: 'Flesch-Kincaid Score',
+    gradeLevel: 'Grade Level',
+    readingTime: 'Reading Time',
+    difficulty: 'Difficulty',
+    easy: '🟢 Easy',
+    medium: '🟡 Medium',
+    hard: '🔴 Hard',
+    words: 'Words',
+    generalSummary: '📊 GENERAL SUMMARY',
+    avgSEOScore: 'Average SEO Score',
+    avgLength: 'Average Length',
+    avgWords: 'Average Words',
+    optimizationPatterns: '📈 OPTIMIZATION PATTERNS',
+    withLinks: 'With Links',
+    withTimestamps: 'With Timestamps',
+    withHashtags: 'With Hashtags',
+    withCTA: 'With CTA',
+    mostUsedKeywords: '🔑 MOST USED KEYWORDS',
+    uses: 'uses',
+    avgViewsProm: 'avg views',
+    ctaPatterns: '📢 CTA PATTERNS',
+    type: 'Type',
+    phrase: 'Phrase',
+    linkUsage: '🔗 LINK USAGE',
+    bestDescriptions: '🏆 BEST DESCRIPTIONS',
+    descriptionsToImprove: '⚠️ DESCRIPTIONS TO IMPROVE',
+    goodPractices: '✓ Good practices applied',
+    needsOptimization: '✗ Needs optimization',
+
+    // Channel Compare
+    comparedChannels: '📊 COMPARED CHANNELS',
+    comparativeTable: '📈 COMPARATIVE TABLE',
+    metric: 'Metric',
+    winner: '🏆',
+    totalVideos: 'Total videos',
+    avgViewsPerVideo: 'Average views',
+    uploadFrequency: 'Videos/month',
+    summary: '🏆 SUMMARY',
+    winsIn: 'wins in',
+
+    // Tags
+    totalTags: 'Total Tags',
+    tagsList: '🏷️ TAGS LIST',
+    noTagsWarning: '⚠️ This video has no tags configured.',
+    uniqueTagsFound: 'Unique tags found',
+    avgTagsPerVideo: 'Average tags per video',
+    videosWithTags: 'Videos with tags',
+    videosWithoutTags: 'Videos without tags',
+    top20Tags: '🏆 TOP 20 MOST USED TAGS',
+    mostEffectiveTags: '💎 MOST EFFECTIVE TAGS (by views/use)',
+    viewsPerUse: 'average views per use',
+    recommendation: 'Recommendation',
+    addMoreTags: '⚠️ Recommendation: Add more tags (6-15 is the optimal range)',
+    reduceTags: '⚠️ Recommendation: Reduce tags, focus on the most relevant ones',
+    goodTagRange: '✓ Your tag average is in a good range',
+    tips: 'Tips',
+    tagTip1: 'Keep between 6-15 tags per video',
+    tagTip2: 'Include brand and topic tags',
+    tagTip3: 'Use variations: singular and plural',
+    tagTip4: 'Avoid irrelevant tags (penalty)',
+
+    // Comments
+    analyzedComments: 'Analyzed comments',
+    analysisDate: 'Analysis date',
+    video: 'VIDEO',
+    sentimentAnalysis: '💭 SENTIMENT ANALYSIS',
+    overallSentiment: 'Overall Sentiment',
+    positive: 'Positive',
+    neutral: 'Neutral',
+    negative: 'Negative',
+    avgScore: 'Average Score',
+    sentimentDistribution: 'Distribution',
+    mostPositiveComments: '🟢 MOST POSITIVE COMMENTS',
+    mostNegativeComments: '🔴 MOST NEGATIVE COMMENTS',
+    engagementMetrics: '📊 ENGAGEMENT METRICS',
+    avgLikesPerComment: 'Average likes per comment',
+    avgRepliesPerComment: 'Average replies per comment',
+    totalReplies: 'Total replies',
+    topFans: '⭐ TOP FANS',
+    receivedLikes: 'likes received',
+    sent: 'Sent',
+    keywordsLabel: '🔑 KEYWORDS',
+    positives: 'Positive',
+    negatives: 'Negative',
+    neutrals: 'Neutral',
+    emojiAnalysis: '😀 EMOJI ANALYSIS',
+    totalEmojis: 'Total emojis',
+    uniqueEmojis: 'Unique emojis',
+    topEmojis: 'Top emojis',
+    detectedQuestions: '❓ DETECTED QUESTIONS',
+    answered: '✅ Answered',
+    unanswered: '❗ Unanswered',
+    actionCenter: '🎯 ACTION CENTER',
+    unansweredQuestionsWarning: 'unanswered questions from active fans',
+    negativeFeedbackWarning: 'negative comments need attention',
+    topFansToThank: 'top fans to thank',
+
+    // Ads Analyzer
+    configuration: '💰 CONFIGURATION',
+    budget: 'Budget',
+    objective: 'Objective',
+    audienceGrowth: 'Audience growth',
+    videoViews: 'Video views',
+    webTraffic: 'Web traffic',
+    niche: 'Niche',
+    region: 'Region',
+    estimatedResults: '📊 ESTIMATED RESULTS',
+    metricLabel: 'Metric',
+    minimum: 'Minimum',
+    mid: 'Mid',
+    maximum: 'Maximum',
+    estimatedROI: 'Estimated ROI',
+    costPerResult: 'Cost/Result',
+    topVideosToPromote: '🏆 TOP 5 VIDEOS TO PROMOTE',
+    breakdown: 'Breakdown',
+    engagement: 'Engagement',
+    velocity: 'Velocity',
+    thumbnailQuality: 'Thumbnail',
+    contentLength: 'Duration',
+    recency: 'Recency',
+    bestFormat: 'Best format',
+    avgEngagement: 'Average engagement',
+    bestDay: 'Best day',
+    bestHour: 'Best hour',
+    overallAssessment: '📊 OVERALL ASSESSMENT',
+    likelyOrganic: 'LIKELY ORGANIC',
+    likelyPromoted: 'LIKELY PROMOTED',
+    mixed: 'MIXED',
+    channelMetrics: '📈 CHANNEL METRICS',
+    avgEngagementRate: 'Average engagement',
+    likeToViewRatio: 'Like/view ratio',
+    commentToViewRatio: 'Comment/view ratio',
+    viewsToSubsRatio: 'Views/subs ratio',
+    flaggedVideos: '⚠️ FLAGGED VIDEOS',
+    paidProbability: 'Paid probability',
+    confidenceLevel: 'Confidence',
+    detectedIndicators: 'Detected indicators',
+    noFlaggedVideos: '✓ No videos with paid promotion signals detected.',
+    goal: '🎯 GOAL',
+    estimatedBudget: '💰 ESTIMATED BUDGET',
+    durationDays: 'Duration',
+    days: 'days',
+    dailyBudgetRecommended: 'Recommended daily budget',
+    recommendedCampaignType: '📋 RECOMMENDED CAMPAIGN TYPE',
+    recommendedStrategies: '💡 RECOMMENDED STRATEGIES',
+
+    // Revenue Calculator
+    parameters: '📊 PARAMETERS',
+    monthlyViewsLabel: 'Monthly views',
+    targetCountry: 'Target country',
+    formatDistributionLabel: 'Format distribution',
+    cpmEstimation: '💰 CPM ESTIMATION',
+    baseCPM: 'Base CPM',
+    appliedMultipliers: 'Applied multipliers',
+    country: 'Country',
+    season: 'Season',
+    adjustedCPM: 'Adjusted CPM',
+    estimatedRevenue: '💵 ESTIMATED REVENUE',
+    period: 'Period',
+    monthly: 'Monthly',
+    yearly: 'Yearly',
+    projections: '📈 PROJECTIONS',
+    estViews: 'Est. Views',
+    revenue: 'Revenue (min - mid - max)',
+    monthlyGrowthApplied: 'Monthly growth applied',
+    sponsorshipRates: '🤝 SPONSORSHIP RATES',
+    range: 'Range',
+    integration: 'Integration',
+    dedicatedVideo: 'Dedicated video',
+    shortMention: 'Short mention',
+    calculationBasis: 'Calculation basis',
+
+    // Trending Thumbnails
+    filters: '🔍 FILTERS',
+    category: 'Category',
+    topTrendingVideos: '🔥 TOP TRENDING VIDEOS',
+    published: 'Published',
+    thumbnailUrl: 'Thumbnail',
+    quickStats: '📊 QUICK STATS',
+    uniqueChannels: 'Unique channels',
+    analyzedVideosCount: 'Analyzed videos',
+
+    // Thumbnail Previewer
+    imageInfo: '🖼️ IMAGE INFORMATION',
+    source: 'Source',
+    customImage: 'Custom image',
+    colorPalette: '🎨 COLOR PALETTE',
+    dominantColor: 'Dominant Color',
+    fullPalette: 'Full palette',
+    textRecommendations: '📝 TEXT RECOMMENDATIONS',
+    recommendedTextColor: 'Recommended text color',
+    light: 'LIGHT (white)',
+    dark: 'DARK (black)',
+    contrastRatio: 'Contrast ratio',
+    accessible: '✓ Accessible',
+    improveContrast: '⚠ Improve contrast',
+    optimizationTips: '💡 OPTIMIZATION TIPS',
+    tip1: 'Vibrant colors capture more attention',
+    tip2: 'Use maximum 3-4 words on thumbnail',
+    tip3: 'Human face increases CTR by 30%',
+    tip4: 'Avoid elements in corners (cropped)',
+    tip5: 'Keep high resolution (1280x720 minimum)',
+    tip6: 'Use high contrast between text and background',
+
+    // Footer
+    footerSupport: 'Was it helpful? Support us on Ko-fi',
+  };
+}
+
+// ============================================
 // BRANDING & UTILITIES
 // ============================================
 
@@ -39,15 +983,20 @@ const CREATIX_HEADER = `
 ╚══════════════════════════════════════════════════════════════════╝
 `.trim();
 
-const CREATIX_FOOTER = `
+function getCreatixFooter(locale: Locale): string {
+  const t = getTranslations(locale);
+  return `
 ────────────────────────────────────────────────────────────────────
 🌐 https://creatix-yt.vercel.app
-💜 ¿Te fue útil? Apóyanos en Ko-fi: https://ko-fi.com/creatixyt
+💜 ${t.footerSupport}: https://ko-fi.com/creatixyt
 ────────────────────────────────────────────────────────────────────
 `.trim();
+}
 
-function createReportHeader(title: string, date: Date = new Date()): string {
-  const formattedDate = date.toLocaleString('es-ES', {
+function createReportHeader(title: string, locale: Locale = 'es', date: Date = new Date()): string {
+  const t = getTranslations(locale);
+  const localeCode = locale === 'es' ? 'es-ES' : 'en-US';
+  const formattedDate = date.toLocaleString(localeCode, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -58,7 +1007,7 @@ function createReportHeader(title: string, date: Date = new Date()): string {
   return `${CREATIX_HEADER}
 
 ${title.toUpperCase()}
-Generado: ${formattedDate}
+${t.generated}: ${formattedDate}
 ────────────────────────────────────────────────────────────────────
 `;
 }
@@ -152,27 +1101,29 @@ function downloadTxtFile(content: string, filename: string): void {
 // CHANNEL ANALYZER EXPORT
 // ============================================
 
-export function exportChannelAnalyzerTxt(data: AnalyticsData): void {
+export function exportChannelAnalyzerTxt(data: AnalyticsData, locale: Locale = 'es'): void {
+  const t = getTranslations(locale);
+  const localeCode = locale === 'es' ? 'es-ES' : 'en-US';
   const channel = data.channel;
-  let report = createReportHeader('ANÁLISIS DE CANAL');
+  let report = createReportHeader(t.channelAnalysis, locale);
 
   // Channel Info
-  report += createSubsection('📺 INFORMACIÓN DEL CANAL');
+  report += createSubsection(t.channelInfo);
   report += `
-   Canal:        ${channel.title}
-   URL:          youtube.com/${channel.customUrl || `channel/${channel.id}`}
-   Suscriptores: ${formatNumber(channel.subscriberCount)}
-   Videos:       ${formatNumber(data.totalVideos)}
-   Vistas Tot.:  ${formatNumber(data.totalViews)}
+   ${t.channel}:        ${channel.title}
+   ${t.url}:          youtube.com/${channel.customUrl || `channel/${channel.id}`}
+   ${t.subscribers}: ${formatNumber(channel.subscriberCount)}
+   ${t.videos}:       ${formatNumber(data.totalVideos)}
+   ${t.totalViews}:  ${formatNumber(data.totalViews)}
 `;
 
   // Key Metrics
-  report += createSubsection('📊 MÉTRICAS CLAVE');
+  report += createSubsection(t.keyMetrics);
   report += `
    ┌──────────────────┬──────────────────┐
-   │ Vistas Promedio  │ ${padLeft(formatNumber(Math.round(data.avgViews)), 16)} │
-   │ Duración Prom.   │ ${padLeft(formatDuration(Math.round(data.avgDuration)), 16)} │
-   │ Duración Total   │ ${padLeft(formatDuration(data.totalDuration), 16)} │
+   │ ${padRight(t.avgViews, 16)} │ ${padLeft(formatNumber(Math.round(data.avgViews)), 16)} │
+   │ ${padRight(t.avgDuration, 16)} │ ${padLeft(formatDuration(Math.round(data.avgDuration)), 16)} │
+   │ ${padRight(t.totalDuration, 16)} │ ${padLeft(formatDuration(data.totalDuration), 16)} │
    └──────────────────┴──────────────────┘
 `;
 
@@ -181,12 +1132,12 @@ export function exportChannelAnalyzerTxt(data: AnalyticsData): void {
     .sort((a, b) => b.viewCount - a.viewCount)
     .slice(0, 10);
 
-  report += createSubsection('🏆 TOP 10 VIDEOS POR VISTAS');
+  report += createSubsection(t.top10Videos);
   topVideos.forEach((video, index) => {
     const title = video.title.length > 55 ? video.title.substring(0, 52) + '...' : video.title;
     report += `
    ${index + 1}. ${title}
-      • Vistas: ${formatNumber(video.viewCount)} | Likes: ${formatNumber(video.likeCount)} | Fecha: ${new Date(video.publishedAt).toLocaleDateString('es-ES')}
+      • ${t.views}: ${formatNumber(video.viewCount)} | ${t.likes}: ${formatNumber(video.likeCount)} | ${t.date}: ${new Date(video.publishedAt).toLocaleDateString(localeCode)}
       • URL: https://youtu.be/${video.id}
 `;
   });
@@ -197,9 +1148,9 @@ export function exportChannelAnalyzerTxt(data: AnalyticsData): void {
     .slice(0, 12);
 
   if (monthlyEntries.length > 0) {
-    report += createSubsection('📅 RENDIMIENTO MENSUAL (Últimos 12 meses)');
+    report += createSubsection(t.monthlyPerformance);
     report += `
-   Mes          │ Videos │ Vistas    │ Promedio
+   ${t.month}          │ ${t.videos} │ ${t.views}    │ ${t.average}
    ─────────────┼────────┼───────────┼───────────`;
 
     monthlyEntries.forEach(([month, stats]) => {
@@ -214,9 +1165,9 @@ export function exportChannelAnalyzerTxt(data: AnalyticsData): void {
     .sort(([a], [b]) => b.localeCompare(a));
 
   if (yearlyEntries.length > 0) {
-    report += createSubsection('📈 RENDIMIENTO ANUAL');
+    report += createSubsection(t.yearlyPerformance);
     report += `
-   Año   │ Videos │ Vistas     │ Promedio
+   ${t.year}   │ ${t.videos} │ ${t.views}     │ ${t.average}
    ──────┼────────┼────────────┼────────────`;
 
     yearlyEntries.forEach(([year, stats]) => {
@@ -235,21 +1186,21 @@ export function exportChannelAnalyzerTxt(data: AnalyticsData): void {
   const regular = data.videos.filter(v => v.durationSeconds >= 60 && v.durationSeconds < 1200);
   const longForm = data.videos.filter(v => v.durationSeconds >= 1200);
 
-  report += createSubsection('💡 INSIGHTS');
+  report += createSubsection(t.insights);
   report += `
-   • Engagement Rate: ${formatPercentage(engagementRate)}
-   • Total Likes: ${formatNumber(totalLikes)}
-   • Total Comentarios: ${formatNumber(totalComments)}
+   • ${t.engagementRate}: ${formatPercentage(engagementRate)}
+   • ${t.totalLikes}: ${formatNumber(totalLikes)}
+   • ${t.totalComments}: ${formatNumber(totalComments)}
 
-   Distribución de Formato:
-   • Shorts (<1 min):     ${shorts.length} videos (${formatPercentage((shorts.length / data.videos.length) * 100)})
-   • Regular (1-20 min):  ${regular.length} videos (${formatPercentage((regular.length / data.videos.length) * 100)})
-   • Long-form (>20 min): ${longForm.length} videos (${formatPercentage((longForm.length / data.videos.length) * 100)})
+   ${t.formatDistribution}:
+   • ${t.shorts}:     ${shorts.length} videos (${formatPercentage((shorts.length / data.videos.length) * 100)})
+   • ${t.regular}:  ${regular.length} videos (${formatPercentage((regular.length / data.videos.length) * 100)})
+   • ${t.longForm}: ${longForm.length} videos (${formatPercentage((longForm.length / data.videos.length) * 100)})
 `;
 
-  report += '\n' + CREATIX_FOOTER;
+  report += '\n' + getCreatixFooter(locale);
 
-  const filename = `${sanitizeFilename(channel.title)}_informe_${new Date().toISOString().split('T')[0]}.txt`;
+  const filename = `${sanitizeFilename(channel.title)}_report_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
 }
 
@@ -259,9 +1210,11 @@ export function exportChannelAnalyzerTxt(data: AnalyticsData): void {
 
 export function exportTitleGeneratorTxt(
   analysis: ExtendedTitleAnalysis,
-  templates: TitleTemplate[]
+  templates: TitleTemplate[],
+  locale: Locale = 'es'
 ): void {
-  let report = createReportHeader('ANÁLISIS DE TÍTULOS');
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.titleAnalysis, locale);
 
   report += createSubsection('📺 CANAL');
   report += `
@@ -325,9 +1278,9 @@ export function exportTitleGeneratorTxt(
     });
   }
 
-  report += '\n\n' + CREATIX_FOOTER;
+  report += '\n\n' + getCreatixFooter(locale);
 
-  const filename = `${sanitizeFilename(analysis.channelTitle)}_titulos_${new Date().toISOString().split('T')[0]}.txt`;
+  const filename = `${sanitizeFilename(analysis.channelTitle)}_titles_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
 }
 
@@ -335,8 +1288,9 @@ export function exportTitleGeneratorTxt(
 // DESCRIPTION ANALYZER EXPORT
 // ============================================
 
-export function exportDescriptionAnalyzerSingleTxt(result: SingleDescriptionResult): void {
-  let report = createReportHeader('ANÁLISIS SEO DE DESCRIPCIÓN');
+export function exportDescriptionAnalyzerSingleTxt(result: SingleDescriptionResult, locale: Locale = 'es'): void {
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.descriptionSEOAnalysis, locale);
 
   report += createSubsection('📺 INFORMACIÓN DEL VIDEO');
   report += `
@@ -383,14 +1337,15 @@ export function exportDescriptionAnalyzerSingleTxt(result: SingleDescriptionResu
    Palabras:             ${result.wordCount}
 `;
 
-  report += '\n' + CREATIX_FOOTER;
+  report += '\n' + getCreatixFooter(locale);
 
   const filename = `descripcion_${result.videoId}_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
 }
 
-export function exportDescriptionAnalyzerChannelTxt(result: ChannelDescriptionAnalysis): void {
-  let report = createReportHeader('ANÁLISIS SEO DE DESCRIPCIONES');
+export function exportDescriptionAnalyzerChannelTxt(result: ChannelDescriptionAnalysis, locale: Locale = 'es'): void {
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.channelDescriptionsAnalysis, locale);
 
   report += createSubsection('📺 CANAL');
   report += `
@@ -467,7 +1422,7 @@ export function exportDescriptionAnalyzerChannelTxt(result: ChannelDescriptionAn
     });
   }
 
-  report += '\n\n' + CREATIX_FOOTER;
+  report += '\n\n' + getCreatixFooter(locale);
 
   const filename = `${sanitizeFilename(result.channelTitle)}_descripciones_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
@@ -478,9 +1433,11 @@ export function exportDescriptionAnalyzerChannelTxt(result: ChannelDescriptionAn
 // ============================================
 
 export function exportChannelCompareTxt(
-  channels: (BasicChannelData | EnhancedChannelData)[]
+  channels: (BasicChannelData | EnhancedChannelData)[],
+  locale: Locale = 'es'
 ): void {
-  let report = createReportHeader('COMPARACIÓN DE CANALES');
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.channelComparison, locale);
 
   report += createSubsection('📊 CANALES COMPARADOS');
   channels.forEach((ch, index) => {
@@ -585,7 +1542,7 @@ ${header}
    ${ch.title} gana en: ${wins.join(', ')}`;
   });
 
-  report += '\n\n' + CREATIX_FOOTER;
+  report += '\n\n' + getCreatixFooter(locale);
 
   const filename = `comparacion_canales_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
@@ -595,8 +1552,9 @@ ${header}
 // TAGS EXTRACTOR EXPORT
 // ============================================
 
-export function exportTagsSingleTxt(result: SingleVideoTagsResult): void {
-  let report = createReportHeader('ANÁLISIS DE TAGS');
+export function exportTagsSingleTxt(result: SingleVideoTagsResult, locale: Locale = 'es'): void {
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.tagsAnalysis, locale);
 
   report += createSubsection('📺 INFORMACIÓN DEL VIDEO');
   report += `
@@ -620,14 +1578,15 @@ export function exportTagsSingleTxt(result: SingleVideoTagsResult): void {
 `;
   }
 
-  report += '\n\n' + CREATIX_FOOTER;
+  report += '\n\n' + getCreatixFooter(locale);
 
   const filename = `tags_${result.videoId}_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
 }
 
-export function exportTagsChannelTxt(result: ExtendedTagAnalysis): void {
-  let report = createReportHeader('ANÁLISIS DE TAGS');
+export function exportTagsChannelTxt(result: ExtendedTagAnalysis, locale: Locale = 'es'): void {
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.tagsAnalysis, locale);
 
   report += createSubsection('📺 CANAL');
   report += `
@@ -684,7 +1643,7 @@ export function exportTagsChannelTxt(result: ExtendedTagAnalysis): void {
    • Evita tags irrelevantes (penalización)
 `;
 
-  report += '\n' + CREATIX_FOOTER;
+  report += '\n' + getCreatixFooter(locale);
 
   const filename = `${sanitizeFilename(result.channelTitle)}_tags_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
@@ -696,9 +1655,11 @@ export function exportTagsChannelTxt(result: ExtendedTagAnalysis): void {
 
 export function exportCommentsAnalyzerTxt(
   result: EnhancedAnalysisResult,
-  videoTitle?: string
+  videoTitle?: string,
+  locale: Locale = 'es'
 ): void {
-  let report = createReportHeader('ANÁLISIS DE COMENTARIOS');
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.commentsAnalysis, locale);
 
   const modeLabel = result.mode === 'video' ? 'VIDEO' : 'CANAL';
   report += createSubsection(`📺 ${modeLabel}`);
@@ -824,7 +1785,7 @@ export function exportCommentsAnalyzerTxt(
     }
   }
 
-  report += '\n\n' + CREATIX_FOOTER;
+  report += '\n\n' + getCreatixFooter(locale);
 
   const filename = `comentarios_${result.mode}_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
@@ -834,8 +1795,9 @@ export function exportCommentsAnalyzerTxt(
 // ADS ANALYZER EXPORT
 // ============================================
 
-export function exportAdsROITxt(result: ROIEstimatorResult): void {
-  let report = createReportHeader('ESTIMADOR DE ROI - YOUTUBE ADS');
+export function exportAdsROITxt(result: ROIEstimatorResult, locale: Locale = 'es'): void {
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.roiEstimator, locale);
 
   report += createSubsection('💰 CONFIGURACIÓN');
   report += `
@@ -877,14 +1839,15 @@ export function exportAdsROITxt(result: ROIEstimatorResult): void {
     });
   }
 
-  report += '\n\n' + CREATIX_FOOTER;
+  report += '\n\n' + getCreatixFooter(locale);
 
   const filename = `roi_estimacion_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
 }
 
-export function exportVideoSelectorTxt(result: VideoSelectorResult): void {
-  let report = createReportHeader('SELECTOR DE VIDEOS PARA PROMOCIÓN');
+export function exportVideoSelectorTxt(result: VideoSelectorResult, locale: Locale = 'es'): void {
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.videoSelector, locale);
 
   report += createSubsection('📺 CANAL');
   report += `
@@ -932,14 +1895,15 @@ export function exportVideoSelectorTxt(result: VideoSelectorResult): void {
    Mejor hora: ${result.insights.optimalPublishHour}:00`;
   }
 
-  report += '\n\n' + CREATIX_FOOTER;
+  report += '\n\n' + getCreatixFooter(locale);
 
   const filename = `${sanitizeFilename(result.channelTitle)}_videos_promocion_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
 }
 
-export function exportAdsDetectorTxt(result: AdsDetectorResult): void {
-  let report = createReportHeader('DETECTOR DE PROMOCIÓN PAGADA');
+export function exportAdsDetectorTxt(result: AdsDetectorResult, locale: Locale = 'es'): void {
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.adsDetector, locale);
 
   report += createSubsection('📺 CANAL');
   report += `
@@ -987,14 +1951,15 @@ export function exportAdsDetectorTxt(result: AdsDetectorResult): void {
 `;
   }
 
-  report += '\n' + CREATIX_FOOTER;
+  report += '\n' + getCreatixFooter(locale);
 
   const filename = `${sanitizeFilename(result.channelTitle)}_ads_detector_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
 }
 
-export function exportBudgetPlannerTxt(result: BudgetPlannerResult): void {
-  let report = createReportHeader('PLANIFICADOR DE PRESUPUESTO');
+export function exportBudgetPlannerTxt(result: BudgetPlannerResult, locale: Locale = 'es'): void {
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.budgetPlanner, locale);
 
   report += createSubsection('🎯 OBJETIVO');
   report += `
@@ -1027,7 +1992,7 @@ export function exportBudgetPlannerTxt(result: BudgetPlannerResult): void {
     });
   }
 
-  report += '\n\n' + CREATIX_FOOTER;
+  report += '\n\n' + getCreatixFooter(locale);
 
   const filename = `budget_planner_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
@@ -1039,9 +2004,11 @@ export function exportBudgetPlannerTxt(result: BudgetPlannerResult): void {
 
 export function exportRevenueCalculatorTxt(
   input: RevenueCalculatorInput,
-  result: RevenueEstimate
+  result: RevenueEstimate,
+  locale: Locale = 'es'
 ): void {
-  let report = createReportHeader('CALCULADORA DE INGRESOS');
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.revenueCalculator, locale);
 
   report += createSubsection('📊 PARÁMETROS');
   report += `
@@ -1082,14 +2049,15 @@ export function exportRevenueCalculatorTxt(
    └─────────────┴────────────┴────────────┴────────────┘
 `;
 
-  report += '\n' + CREATIX_FOOTER;
+  report += '\n' + getCreatixFooter(locale);
 
   const filename = `revenue_calculator_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
 }
 
-export function exportRevenueAnalysisTxt(result: ChannelRevenueAnalysis): void {
-  let report = createReportHeader('ANÁLISIS DE INGRESOS DEL CANAL');
+export function exportRevenueAnalysisTxt(result: ChannelRevenueAnalysis, locale: Locale = 'es'): void {
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.channelRevenueAnalysis, locale);
 
   report += createSubsection('📺 CANAL');
   report += `
@@ -1147,7 +2115,7 @@ export function exportRevenueAnalysisTxt(result: ChannelRevenueAnalysis): void {
     });
   }
 
-  report += '\n\n' + CREATIX_FOOTER;
+  report += '\n\n' + getCreatixFooter(locale);
 
   const filename = `${sanitizeFilename(result.channelTitle)}_revenue_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
@@ -1172,9 +2140,11 @@ interface TrendingVideo {
 export function exportTrendingThumbnailsTxt(
   videos: TrendingVideo[],
   region: string,
-  category: string
+  category: string,
+  locale: Locale = 'es'
 ): void {
-  let report = createReportHeader('THUMBNAILS EN TENDENCIA');
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.trendingThumbnails, locale);
 
   report += createSubsection('🔍 FILTROS');
   report += `
@@ -1209,7 +2179,7 @@ export function exportTrendingThumbnailsTxt(
    Videos analizados:   ${videos.length}
 `;
 
-  report += '\n' + CREATIX_FOOTER;
+  report += '\n' + getCreatixFooter(locale);
 
   const filename = `trending_${region}_${category}_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);
@@ -1227,8 +2197,9 @@ interface ThumbnailAnalysis {
   contrastRatio?: number;
 }
 
-export function exportThumbnailPreviewerTxt(analysis: ThumbnailAnalysis): void {
-  let report = createReportHeader('ANÁLISIS DE THUMBNAIL');
+export function exportThumbnailPreviewerTxt(analysis: ThumbnailAnalysis, locale: Locale = 'es'): void {
+  const t = getTranslations(locale);
+  let report = createReportHeader(t.thumbnailAnalysis, locale);
 
   report += createSubsection('🖼️ INFORMACIÓN DE IMAGEN');
   report += `
@@ -1263,7 +2234,7 @@ export function exportThumbnailPreviewerTxt(analysis: ThumbnailAnalysis): void {
    • Usa contraste alto entre texto y fondo
 `;
 
-  report += '\n' + CREATIX_FOOTER;
+  report += '\n' + getCreatixFooter(locale);
 
   const filename = `thumbnail_analisis_${new Date().toISOString().split('T')[0]}.txt`;
   downloadTxtFile(report, filename);

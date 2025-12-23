@@ -2,8 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { usePremium } from '@/hooks/usePremium';
-import { type PremiumTier } from '@/lib/kofi';
+import { usePremium, type PremiumTier } from '@/contexts/PremiumContext';
 import TierUpgradeModal, { TierBadge } from './TierUpgradeModal';
 
 interface TierLockedButtonProps {
@@ -59,10 +58,10 @@ export default function TierLockedButton({
       ? 'px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white'
       : 'px-4 py-2 bg-zinc-700/50 text-zinc-400 cursor-pointer hover:bg-zinc-700',
     secondary: hasAccess
-      ? 'px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700'
-      : 'px-3 py-1.5 bg-zinc-800/50 text-zinc-500 cursor-pointer hover:bg-zinc-800 border border-zinc-700/50',
+      ? 'px-3 py-1.5 bg-zinc-800 hover:bg-cyan-600 text-zinc-300 hover:text-white border border-zinc-700 hover:border-cyan-500'
+      : 'px-3 py-1.5 bg-zinc-800/50 text-zinc-500 cursor-pointer hover:bg-zinc-700 hover:text-zinc-300 border border-zinc-700/50 hover:border-zinc-600',
     ghost: hasAccess
-      ? 'px-2 py-1 text-zinc-400 hover:text-white hover:bg-zinc-800'
+      ? 'px-2 py-1 text-zinc-400 hover:text-cyan-400 hover:bg-zinc-800'
       : 'px-2 py-1 text-zinc-500 cursor-pointer hover:text-zinc-400 hover:bg-zinc-800/50',
   };
 

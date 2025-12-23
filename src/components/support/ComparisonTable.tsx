@@ -23,9 +23,14 @@ interface ComparisonTableProps {
 export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
   const t = useTranslations('support');
   const [expandedTools, setExpandedTools] = useState<Record<string, boolean>>({});
+  const [exportsExpanded, setExportsExpanded] = useState(false);
 
   const toggleTool = (key: string) => {
     setExpandedTools((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const toggleExports = () => {
+    setExportsExpanded((prev) => !prev);
   };
 
   // Tools with their sub-features grouped
@@ -253,15 +258,15 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
     },
   ];
 
-  // General platform features (not tied to specific tools)
-  const platformFeatures: Feature[] = [
+  // Export features (collapsible section)
+  const exportFeatures: Feature[] = [
     {
-      key: 'noAds',
+      key: 'exportTxt',
       values: {
-        free: TIER_CONFIG.free.features.noAds,
-        supporter: TIER_CONFIG.supporter.features.noAds,
-        pro: TIER_CONFIG.pro.features.noAds,
-        vip: TIER_CONFIG.vip.features.noAds,
+        free: TIER_CONFIG.free.features.canExportTxt,
+        supporter: TIER_CONFIG.supporter.features.canExportTxt,
+        pro: TIER_CONFIG.pro.features.canExportTxt,
+        vip: TIER_CONFIG.vip.features.canExportTxt,
       },
     },
     {
@@ -280,6 +285,28 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
         supporter: TIER_CONFIG.supporter.features.canExportPdf,
         pro: TIER_CONFIG.pro.features.canExportPdf,
         vip: TIER_CONFIG.vip.features.canExportPdf,
+      },
+    },
+    {
+      key: 'exportXlsx',
+      values: {
+        free: TIER_CONFIG.free.features.canExportXlsx,
+        supporter: TIER_CONFIG.supporter.features.canExportXlsx,
+        pro: TIER_CONFIG.pro.features.canExportXlsx,
+        vip: TIER_CONFIG.vip.features.canExportXlsx,
+      },
+    },
+  ];
+
+  // General platform features (not tied to specific tools)
+  const platformFeatures: Feature[] = [
+    {
+      key: 'noAds',
+      values: {
+        free: TIER_CONFIG.free.features.noAds,
+        supporter: TIER_CONFIG.supporter.features.noAds,
+        pro: TIER_CONFIG.pro.features.noAds,
+        vip: TIER_CONFIG.vip.features.noAds,
       },
     },
     {
@@ -321,10 +348,13 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
       commentAnalysis: t('features.commentAnalysis'),
       // Compare features
       historicalCrossChannel: t('features.historicalCrossChannel'),
-      // Platform features
-      noAds: t('table.noAds'),
+      // Export features
+      exportTxt: t('features.exportTxt'),
       exportCsv: t('features.exportCsv'),
       exportPdf: t('features.exportPdf'),
+      exportXlsx: t('features.exportXlsx'),
+      // Platform features
+      noAds: t('table.noAds'),
       scheduledReports: t('features.scheduledReports'),
     };
     return labels[key] || key;
@@ -389,6 +419,56 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
               />
             ))}
 
+            {/* Exports Section Header (Collapsible) */}
+            <tr
+              className="bg-zinc-900/80 border-y border-white/5 cursor-pointer hover:bg-zinc-800/80 transition-colors"
+              onClick={toggleExports}
+            >
+              <td colSpan={5} className="px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <svg
+                    className={`w-4 h-4 text-cyan-400 transition-transform ${exportsExpanded ? 'rotate-90' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                  <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">
+                    {t('table.exportsSection')}
+                  </span>
+                </div>
+              </td>
+            </tr>
+
+            {/* Export Features Rows (Collapsible) */}
+            {exportsExpanded && exportFeatures.map((feature, index) => (
+              <motion.tr
+                key={feature.key}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className={`
+                  ${index % 2 === 0 ? 'bg-zinc-800/20' : 'bg-zinc-800/40'}
+                  hover:bg-zinc-700/30 transition-colors
+                `}
+              >
+                <td className="px-4 py-3 text-sm text-zinc-300 pl-8">
+                  {getFeatureLabel(feature.key)}
+                </td>
+                {tiers.map((tier) => (
+                  <TierCell
+                    key={tier}
+                    value={feature.values[tier]}
+                    tier={tier}
+                    isCurrentTier={tier === currentTier}
+                    isHighlighted={tier === 'pro'}
+                  />
+                ))}
+              </motion.tr>
+            ))}
+
             {/* Platform Features Section Header */}
             <tr className="bg-zinc-900/80 border-y border-white/5">
               <td colSpan={5} className="px-4 py-3">
@@ -434,6 +514,7 @@ export default function ComparisonTable({ currentTier }: ComparisonTableProps) {
       {/* Mobile Comparison */}
       <MobileComparison
         toolsWithFeatures={toolsWithFeatures}
+        exportFeatures={exportFeatures}
         platformFeatures={platformFeatures}
         currentTier={currentTier}
         getLabel={getFeatureLabel}

@@ -65,7 +65,7 @@ export default function LanguageTab({ data }: LanguageTabProps) {
         <div className="bg-zinc-800/50 rounded-xl p-6">
           <h3 className="text-lg font-semibold text-white mb-4">{t('languageTab.distribution')}</h3>
           <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <PieChart>
                 <Pie
                   data={pieData}

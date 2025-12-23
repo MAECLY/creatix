@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import {
   analyzeImageColors,
   type ColorAnalysisResult,
@@ -9,16 +9,71 @@ import {
   YOUTUBE_LIGHT_BG,
 } from '@/lib/colorAnalysis';
 import ColorSwatch from './ColorSwatch';
+import ExportMenu, { type ExportOption } from '@/components/shared/ExportMenu';
+import { exportThumbnailAnalysisCSV } from '@/lib/export-csv';
+import { exportThumbnailPreviewerTxt } from '@/lib/export-txt';
+import { exportThumbnailPreviewerPdf } from '@/lib/export-pdf';
+import { exportThumbnailPreviewerXlsx } from '@/lib/export-xlsx';
+import { usePremium } from '@/contexts/PremiumContext';
 
 interface ColorPaletteAnalyzerProps {
   thumbnailUrl: string | null;
+  videoId?: string | null;
 }
 
-export default function ColorPaletteAnalyzer({ thumbnailUrl }: ColorPaletteAnalyzerProps) {
+export default function ColorPaletteAnalyzer({ thumbnailUrl, videoId }: ColorPaletteAnalyzerProps) {
   const t = useTranslations('tools.thumbnailPreviewer.colorPalette');
+  const tExport = useTranslations('premium.export');
+  const locale = useLocale() as 'es' | 'en';
+  const { tier } = usePremium();
+  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
   const [analysis, setAnalysis] = useState<ColorAnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Prepare export options when analysis is available
+  const getExportOptions = useCallback((): ExportOption[] => {
+    if (!analysis) return [];
+
+    const thumbnailData = {
+      videoId: videoId || undefined,
+      dominantColor: analysis.colors[0]?.hex || '#000000',
+      paletteColors: analysis.colors.map(c => c.hex),
+      darkThemeScore: analysis.darkThemeScore,
+      lightThemeScore: analysis.lightThemeScore,
+      overallScore: analysis.overallScore,
+      recommendations: analysis.recommendations,
+      textColorRecommendation: analysis.darkThemeScore > analysis.lightThemeScore ? 'light' as const : 'dark' as const,
+      contrastRatio: Math.max(analysis.darkThemeScore, analysis.lightThemeScore) / 100,
+    };
+
+    return [
+      {
+        id: 'csv-thumbnail',
+        label: t('dominantColors'),
+        format: 'csv',
+        action: () => exportThumbnailAnalysisCSV(thumbnailData),
+      },
+      {
+        id: 'txt-report',
+        label: tExport('fullReport'),
+        format: 'txt',
+        action: () => exportThumbnailPreviewerTxt(thumbnailData),
+      },
+      {
+        id: 'pdf-thumbnail',
+        label: tExport('pdfReport'),
+        format: 'pdf',
+        action: () => exportThumbnailPreviewerPdf(thumbnailData, { tier: pdfTier, locale }),
+      },
+      {
+        id: 'xlsx-thumbnail',
+        label: tExport('excelReport'),
+        format: 'xlsx',
+        action: () => exportThumbnailPreviewerXlsx(thumbnailData, { locale }),
+      },
+    ];
+  }, [analysis, videoId, t, tExport, pdfTier, locale]);
 
   const analyzeColors = useCallback(async (url: string) => {
     setLoading(true);
@@ -96,8 +151,17 @@ export default function ColorPaletteAnalyzer({ thumbnailUrl }: ColorPaletteAnaly
     return null;
   }
 
+  const exportOptions = getExportOptions();
+
   return (
     <div className="space-y-8">
+      {/* Export Button */}
+      {exportOptions.length > 0 && (
+        <div className="flex justify-end">
+          <ExportMenu options={exportOptions} />
+        </div>
+      )}
+
       {/* Score Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <ScoreCard

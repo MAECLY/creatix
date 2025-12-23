@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useTagsExtractor } from '@/hooks/useTagsExtractor';
 import {
   VideoTagsInput,
@@ -14,6 +14,8 @@ import type { PremiumTier } from '@/lib/kofi';
 import ExportMenu from '@/components/shared/ExportMenu';
 import { exportTagsSingleCSV, exportTagsChannelCSV, exportTagEffectivenessCSV } from '@/lib/export-csv';
 import { exportTagsSingleTxt, exportTagsChannelTxt } from '@/lib/export-txt';
+import { exportTagsExtractorPdf, exportSingleVideoTagsPdf } from '@/lib/export-pdf';
+import { exportTagsExtractorXlsx, exportSingleVideoTagsXlsx } from '@/lib/export-xlsx';
 
 interface TagsExtractorContentProps {
   hasAccess: boolean;
@@ -28,7 +30,9 @@ export default function TagsExtractorContent({
   const tExport = useTranslations('premium.export');
   const tAbout = useTranslations('toolsAbout');
   const searchParams = useSearchParams();
+  const locale = useLocale() as 'es' | 'en';
   const hasInitialized = useRef(false);
+  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
 
   const {
     mode,
@@ -201,6 +205,22 @@ export default function TagsExtractorContent({
                   format: 'txt',
                   action: () => exportTagsSingleTxt(singleVideoResult),
                 },
+                {
+                  id: 'pdf-report',
+                  label: tExport('fullReport'),
+                  format: 'pdf',
+                  action: async () => {
+                    await exportSingleVideoTagsPdf(singleVideoResult, { tier: pdfTier, locale });
+                  },
+                },
+                {
+                  id: 'xlsx-full',
+                  label: tExport('fullReport'),
+                  format: 'xlsx',
+                  action: async () => {
+                    await exportSingleVideoTagsXlsx(singleVideoResult, locale);
+                  },
+                },
               ]}
             />
           </div>
@@ -235,6 +255,22 @@ export default function TagsExtractorContent({
                   label: tExport('fullReport'),
                   format: 'txt',
                   action: () => exportTagsChannelTxt(channelAnalysisResult),
+                },
+                {
+                  id: 'pdf-report',
+                  label: tExport('fullReport'),
+                  format: 'pdf',
+                  action: async () => {
+                    await exportTagsExtractorPdf(channelAnalysisResult, { tier: pdfTier, locale });
+                  },
+                },
+                {
+                  id: 'xlsx-full',
+                  label: tExport('fullReport'),
+                  format: 'xlsx',
+                  action: async () => {
+                    await exportTagsExtractorXlsx(channelAnalysisResult, locale);
+                  },
                 },
               ]}
             />

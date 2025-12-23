@@ -460,15 +460,26 @@ export async function POST(request: NextRequest) {
 
   const stream = new ReadableStream({
     async start(controller) {
+      let isClosed = false;
+
       const send = (data: object) => {
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+        if (!isClosed) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+        }
+      };
+
+      const closeController = () => {
+        if (!isClosed) {
+          isClosed = true;
+          controller.close();
+        }
       };
 
       try {
         // Validate API key
         if (!YOUTUBE_API_KEY) {
           send({ type: 'error', message: 'YouTube API key no configurada. Agrega YOUTUBE_API_KEY a tu archivo .env.local' });
-          controller.close();
+          closeController();
           return;
         }
 
@@ -476,7 +487,7 @@ export async function POST(request: NextRequest) {
 
         if (!url) {
           send({ type: 'error', message: 'URL es requerida' });
-          controller.close();
+          closeController();
           return;
         }
 
@@ -487,7 +498,7 @@ export async function POST(request: NextRequest) {
 
         if (!channelIdentifier) {
           send({ type: 'error', message: 'URL de canal invalida. Formatos soportados: youtube.com/channel/ID, youtube.com/@handle, youtube.com/user/username' });
-          controller.close();
+          closeController();
           return;
         }
 
@@ -612,7 +623,7 @@ export async function POST(request: NextRequest) {
         console.error('YouTube API error:', error);
         send({ type: 'error', message: error instanceof Error ? error.message : 'Error al obtener datos de YouTube' });
       } finally {
-        controller.close();
+        closeController();
       }
     },
   });

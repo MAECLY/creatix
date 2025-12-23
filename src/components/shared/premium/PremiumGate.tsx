@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
-import { usePremium } from '@/hooks/usePremium';
-import { type PremiumTier, type PremiumFeatures, TIER_CONFIG } from '@/lib/kofi';
+import { usePremium, type PremiumTier, type PremiumFeatures } from '@/contexts/PremiumContext';
+import { TIER_CONFIG } from '@/lib/kofi';
 
 interface PremiumGateProps {
   children: React.ReactNode;
@@ -309,4 +309,4 @@ export function AnalysisLimitIndicator() {
 }
 
 // Import the hook for the indicator
-import { useAnalysisLimit } from '@/hooks/usePremium';
+import { useAnalysisLimit } from '@/contexts/PremiumContext';

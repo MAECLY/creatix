@@ -17,6 +17,9 @@ import {
   exportRevenueProjectionsCSV,
 } from '@/lib/export-csv';
 import { exportRevenueCalculatorTxt, exportRevenueAnalysisTxt } from '@/lib/export-txt';
+import { exportRevenueCalculatorPdf, exportRevenueAnalysisPdf } from '@/lib/export-pdf';
+import { exportRevenueCalculatorXlsx, exportRevenueAnalysisXlsx } from '@/lib/export-xlsx';
+import { useLocale } from 'next-intl';
 
 interface RevenueCalculatorContentProps {
   hasAccess: boolean;
@@ -52,6 +55,7 @@ export default function RevenueCalculatorContent({
   const tExport = useTranslations('premium.export');
   const tAbout = useTranslations('toolsAbout');
   const tConn = useTranslations('toolConnections');
+  const locale = useLocale() as 'es' | 'en';
   const searchParams = useSearchParams();
   const hasInitialized = useRef(false);
 
@@ -182,6 +186,22 @@ export default function RevenueCalculatorContent({
                     format: 'txt',
                     action: () => exportRevenueCalculatorTxt(calculatorInput, calculatorResult),
                   },
+                  {
+                    id: 'pdf-calculator',
+                    label: tExport('fullReport'),
+                    format: 'pdf',
+                    action: async () => {
+                      await exportRevenueCalculatorPdf(calculatorInput, calculatorResult, { tier: 'vip', locale });
+                    },
+                  },
+                  {
+                    id: 'xlsx-calculator',
+                    label: tExport('fullReport'),
+                    format: 'xlsx',
+                    action: async () => {
+                      await exportRevenueCalculatorXlsx(calculatorInput, calculatorResult, locale);
+                    },
+                  },
                 ]}
               />
             </div>
@@ -217,6 +237,22 @@ export default function RevenueCalculatorContent({
                     label: tExport('fullReport'),
                     format: 'txt',
                     action: () => exportRevenueAnalysisTxt(channelAnalysis),
+                  },
+                  {
+                    id: 'pdf-analysis',
+                    label: tExport('fullReport'),
+                    format: 'pdf',
+                    action: async () => {
+                      await exportRevenueAnalysisPdf(channelAnalysis, { tier: 'vip', locale });
+                    },
+                  },
+                  {
+                    id: 'xlsx-analysis',
+                    label: tExport('fullReport'),
+                    format: 'xlsx',
+                    action: async () => {
+                      await exportRevenueAnalysisXlsx(channelAnalysis, locale);
+                    },
                   },
                 ]}
               />

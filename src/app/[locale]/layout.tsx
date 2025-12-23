@@ -1,6 +1,7 @@
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import Script from 'next/script';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { routing } from '@/i18n/routing';
@@ -11,6 +12,7 @@ import KofiWidget from '@/components/shared/premium/KofiWidget';
 import FeedbackButtonWrapper from '@/components/feedback/FeedbackButtonWrapper';
 import { AdSocialBarWrapper } from '@/components/ads';
 import { generatePageMetadata, generateJsonLd, generateOrganizationJsonLd } from '@/lib/seo';
+import ClientProviders from '@/components/providers/ClientProviders';
 
 type Props = {
   children: React.ReactNode;
@@ -62,26 +64,25 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={locale} suppressHydrationWarning>
       <head>
         {/* Google tag (gtag.js) */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-665E46F8KW" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-665E46F8KW"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', 'G-665E46F8KW');`,
-          }}
-        />
+gtag('config', 'G-665E46F8KW');`}
+        </Script>
         {/* End Google tag */}
         {/* Google Tag Manager */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        <Script id="google-tag-manager" strategy="afterInteractive">
+          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-TCHX6QS3');`,
-          }}
-        />
+})(window,document,'script','dataLayer','GTM-TCHX6QS3');`}
+        </Script>
         {/* End Google Tag Manager */}
         <meta name="google-site-verification" content="lv9rz9XCpF070JJgZoQ_6UXGcnps1fEZqlpxxjSxFD8" />
         {/* Bing Webmaster Tools - Get your code at https://www.bing.com/webmasters */}
@@ -109,14 +110,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </noscript>
         {/* End Google Tag Manager (noscript) */}
         <NextIntlClientProvider messages={messages}>
-          <div className="flex-1">
-            {children}
-          </div>
-          <Footer />
-          <CookieBanner />
-          <KofiWidget />
-          <FeedbackButtonWrapper />
-          <AdSocialBarWrapper />
+          <ClientProviders>
+            <div className="flex-1">
+              {children}
+            </div>
+            <Footer />
+            <CookieBanner />
+            <KofiWidget />
+            <FeedbackButtonWrapper />
+            <AdSocialBarWrapper />
+          </ClientProviders>
         </NextIntlClientProvider>
         <Analytics />
         <SpeedInsights />

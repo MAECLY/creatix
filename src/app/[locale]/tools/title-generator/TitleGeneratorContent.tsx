@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useTitleGenerator } from '@/hooks/useTitleGenerator';
 import {
   ChannelInput,
@@ -22,6 +22,8 @@ import {
   exportTitleTemplatesCSV,
 } from '@/lib/export-csv';
 import { exportTitleGeneratorTxt } from '@/lib/export-txt';
+import { exportTitleGeneratorPdf } from '@/lib/export-pdf';
+import { exportTitleGeneratorXlsx } from '@/lib/export-xlsx';
 
 interface TitleGeneratorContentProps {
   hasAccess: boolean;
@@ -67,7 +69,9 @@ export default function TitleGeneratorContent({
   const tAbout = useTranslations('toolsAbout');
   const tc = useTranslations('toolConnections');
   const searchParams = useSearchParams();
+  const locale = useLocale() as 'es' | 'en';
   const hasInitialized = useRef(false);
+  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
 
   const {
     loading,
@@ -247,6 +251,25 @@ export default function TitleGeneratorContent({
                       label: tExport('fullReport'),
                       format: 'txt',
                       action: () => exportTitleGeneratorTxt(analysis, templates),
+                    },
+                    {
+                      id: 'pdf-report',
+                      label: tExport('fullReport'),
+                      format: 'pdf',
+                      action: async () => {
+                        await exportTitleGeneratorPdf(analysis, templates, {
+                          tier: pdfTier,
+                          locale,
+                        });
+                      },
+                    },
+                    {
+                      id: 'xlsx-full',
+                      label: tExport('fullReport'),
+                      format: 'xlsx',
+                      action: async () => {
+                        await exportTitleGeneratorXlsx(analysis, templates, locale);
+                      },
                     },
                   ];
                   return <ExportMenu options={exportOptions} />;
