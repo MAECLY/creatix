@@ -29,7 +29,7 @@ type Props = {
 
 // Founder data
 const founder = {
-  name: 'Miguel Angel',
+  name: 'Miguel Angel Esparza Calero',
   photo: 'https://kysgvkhdfhgufiswmfgs.supabase.co/storage/v1/object/public/assets/founder.jpg',
   twitter: 'https://x.com/MigelAngel_ec',
   kofi: 'https://ko-fi.com/migelangelec',

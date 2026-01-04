@@ -321,6 +321,6 @@ MIT
 
 ## Autor
 
-**Miguel Angel** - [@MigelAngel_ec](https://x.com/MigelAngel_ec)
+**Miguel Angel Esparza Calero** - [@MigelAngel_ec](https://x.com/MigelAngel_ec)
 
 [Ko-fi](https://ko-fi.com/migelangelec) | [GitHub](https://github.com/MigelAngelEC)
