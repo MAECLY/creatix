@@ -65,14 +65,14 @@ export default async function LocaleLayout({ children, params }: Props) {
       <head>
         {/* Google tag (gtag.js) */}
         <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-665E46F8KW"
+          src="https://www.googletagmanager.com/gtag/js?id=G-0TCKDLQ5WS"
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', 'G-665E46F8KW');`}
+gtag('config', 'G-0TCKDLQ5WS');`}
         </Script>
         {/* End Google tag */}
         {/* Google Tag Manager */}
