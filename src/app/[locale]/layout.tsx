@@ -81,7 +81,7 @@ gtag('config', 'G-665E46F8KW');`}
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-TCHX6QS3');`}
+})(window,document,'script','dataLayer','GTM-KQW345M8');`}
         </Script>
         {/* End Google Tag Manager */}
         <meta name="google-site-verification" content="lv9rz9XCpF070JJgZoQ_6UXGcnps1fEZqlpxxjSxFD8" />
@@ -102,7 +102,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-TCHX6QS3"
+            src="https://www.googletagmanager.com/ns.html?id=GTM-KQW345M8"
             height="0"
             width="0"
             style={{ display: 'none', visibility: 'hidden' }}
