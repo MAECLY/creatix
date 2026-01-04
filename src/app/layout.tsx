@@ -22,6 +22,9 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Creatix YT",
   description: "Smart Creator Tools - YouTube analytics and optimization suite",
+  verification: {
+    google: "tX6T86y0oQM8CmWYapjnDT_xsGxHoFTQxPvF0TwCILw",
+  },
 };
 
 export default function RootLayout({
