@@ -36,20 +36,22 @@ export async function proxy(request: NextRequest) {
 
   if (isProtectedPath(pathWithoutLocale)) {
     const cookie = request.cookies.get(SESSION_COOKIE)?.value;
-    let signedIn = false;
+    let status: 'valid' | 'rejected' | 'error' = 'rejected';
     if (cookie) {
-      const { verifySession } = await import('@/server/auth/session');
-      signedIn = (await verifySession(cookie)) !== null;
+      const { verifySessionDetailed } = await import('@/server/auth/session');
+      status = (await verifySessionDetailed(cookie)).status;
     }
 
-    if (!signedIn) {
+    if (status !== 'valid') {
       const url = request.nextUrl.clone();
       url.pathname = `/${locale}/auth/login`;
       url.search = '';
       url.searchParams.set('redirectTo', safeRedirectPath(`${pathWithoutLocale}${search}`, '/profile'));
       const response = NextResponse.redirect(url);
-      if (cookie) {
+      if (cookie && status === 'rejected') {
         // Expired or revoked: drop it so the next visit skips verification.
+        // A transient error (Firebase/WIF outage) keeps the cookie: it may
+        // still be valid once the check can run again.
         response.cookies.delete(SESSION_COOKIE);
         response.cookies.delete(SESSION_HINT_COOKIE);
       }

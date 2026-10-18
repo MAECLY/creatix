@@ -107,6 +107,15 @@ describe('POST /api/auth/session', () => {
     expect(await res.json()).toEqual({ user: null });
     expect(res.headers.getSetCookie().some((c) => c.startsWith('__session=;') || /__session=.*Max-Age=0/.test(c))).toBe(true);
   });
+
+  it('GET keeps the cookies when the check fails transiently (Firebase/WIF outage)', async () => {
+    auth.verifySessionCookie.mockRejectedValue(new TypeError('fetch failed'));
+    const { GET } = await import('@/app/api/auth/session/route');
+    const res = await GET(new Request(`${ORIGIN}/api/auth/session`, { headers: { cookie: '__session=valid; creatix_signed_in=1' } }));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ user: null, error: 'auth_unavailable' });
+    expect(res.headers.getSetCookie()).toEqual([]);
+  });
 });
 
 describe('POST /api/auth/logout', () => {

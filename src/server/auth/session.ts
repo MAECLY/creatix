@@ -102,14 +102,31 @@ export async function getSessionCookie(source?: CookieSource): Promise<string | 
 }
 
 /**
- * Verifies a session cookie value. Returns `null` for a missing, invalid,
- * expired or revoked cookie, and when firebase-admin is not configured.
+ * Outcome of checking a session cookie:
+ * - `valid`: the cookie verified; `user` is the signed-in user.
+ * - `rejected`: Firebase definitively rejected it (forged, expired, revoked,
+ *   disabled or deleted user). Callers may delete the cookies.
+ * - `error`: the check could not run (STS/WIF exchange, network, quota, or
+ *   firebase-admin not configured). The cookie may still be valid, so callers
+ *   must keep it.
  */
-export async function verifySession(cookie: string | null | undefined): Promise<AppUser | null> {
-  if (!cookie) return null;
+export type SessionCheck =
+  | { status: 'valid'; user: AppUser }
+  | { status: 'rejected' }
+  | { status: 'error' };
+
+/**
+ * Verifies a session cookie value and says why it failed, if it did. Only
+ * valid cookies and definitive rejections are cached; transient errors are
+ * retried on the next request.
+ */
+export async function verifySessionDetailed(cookie: string | null | undefined): Promise<SessionCheck> {
+  if (!cookie) return { status: 'rejected' };
 
   const cached = verifyCache.get(cookie);
-  if (cached && cached.expires > now()) return cached.user;
+  if (cached && cached.expires > now()) {
+    return cached.user ? { status: 'valid', user: cached.user } : { status: 'rejected' };
+  }
 
   let user: AppUser | null = null;
   try {
@@ -122,7 +139,12 @@ export async function verifySession(cookie: string | null | undefined): Promise<
       console.warn('[auth] session cookie present but firebase-admin is not configured');
     }
     // Do not cache transient failures (network, quota): only invalid cookies.
-    if (!isDefinitiveRejection(code)) return null;
+    if (!isDefinitiveRejection(code)) {
+      if (code !== 'AdminNotConfiguredError') {
+        console.warn('[auth] session verification failed transiently:', code ?? 'unknown');
+      }
+      return { status: 'error' };
+    }
   }
 
   if (verifyCache.size >= VERIFY_CACHE_MAX) {
@@ -130,7 +152,17 @@ export async function verifySession(cookie: string | null | undefined): Promise<
     if (oldest !== undefined) verifyCache.delete(oldest);
   }
   verifyCache.set(cookie, { user, expires: now() + VERIFY_CACHE_TTL_MS });
-  return user;
+  return user ? { status: 'valid', user } : { status: 'rejected' };
+}
+
+/**
+ * Verifies a session cookie value. Returns `null` for a missing, invalid,
+ * expired or revoked cookie, and also when the check could not run (use
+ * `verifySessionDetailed` to tell the two apart before deleting cookies).
+ */
+export async function verifySession(cookie: string | null | undefined): Promise<AppUser | null> {
+  const check = await verifySessionDetailed(cookie);
+  return check.status === 'valid' ? check.user : null;
 }
 
 function isDefinitiveRejection(code: string | undefined): boolean {
@@ -153,7 +185,11 @@ export async function getCurrentUser(source?: CookieSource): Promise<AppUser | n
 /** Like `getCurrentUser`, plus fresh fields from the user record. */
 export async function getCurrentUserFresh(source?: CookieSource): Promise<AppUser | null> {
   const user = await getCurrentUser(source);
-  if (!user) return null;
+  return user ? withFreshRecord(user) : null;
+}
+
+/** Reloads the user record for fresh fields; falls back to the cookie claims. */
+export async function withFreshRecord(user: AppUser): Promise<AppUser> {
   try {
     const { getAdminAuth } = await import('@/server/firebase/admin');
     return mapUserRecord(await getAdminAuth().getUser(user.uid));

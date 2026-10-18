@@ -16,6 +16,7 @@ import {
   mapDecodedToken,
   readCookie,
   verifySession,
+  verifySessionDetailed,
 } from '@/server/auth/session';
 
 const decoded = {
@@ -119,6 +120,24 @@ describe('verification cache', () => {
     forgetSession('c');
     await verifySession('c');
     expect(auth.verifySessionCookie).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('verifySessionDetailed', () => {
+  it('tells a valid cookie, a definitive rejection and a transient error apart', async () => {
+    auth.verifySessionCookie.mockResolvedValueOnce(decoded);
+    await expect(verifySessionDetailed('ok')).resolves.toMatchObject({ status: 'valid', user: { uid: 'u1' } });
+
+    auth.verifySessionCookie.mockRejectedValueOnce(Object.assign(new Error('revoked'), { code: 'auth/session-cookie-revoked' }));
+    await expect(verifySessionDetailed('revoked')).resolves.toEqual({ status: 'rejected' });
+    // Cached rejection stays a rejection.
+    await expect(verifySessionDetailed('revoked')).resolves.toEqual({ status: 'rejected' });
+
+    auth.verifySessionCookie.mockRejectedValueOnce(Object.assign(new Error('sts'), { code: 'app/invalid-credential' }));
+    await expect(verifySessionDetailed('valid-but-unchecked')).resolves.toEqual({ status: 'error' });
+
+    auth.verifySessionCookie.mockRejectedValueOnce(new TypeError('fetch failed'));
+    await expect(verifySessionDetailed('network')).resolves.toEqual({ status: 'error' });
   });
 });
 

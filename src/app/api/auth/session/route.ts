@@ -2,11 +2,13 @@ import { RECENT_SIGN_IN_MS, SESSION_MAX_AGE_MS } from '@/lib/auth/constants';
 import { clearSessionCookies, setSessionCookies } from '@/server/auth/cookies';
 import { checkCsrf } from '@/server/auth/csrf';
 import { authUnavailable, json, readJson } from '@/server/auth/routeUtils';
-import { getCurrentUserFresh, getSessionCookie, mapDecodedToken } from '@/server/auth/session';
+import { getSessionCookie, mapDecodedToken, verifySessionDetailed, withFreshRecord } from '@/server/auth/session';
 import { getAdminAuth, isAdminConfigured } from '@/server/firebase/admin';
 
 /**
- * GET  /api/auth/session            -> `{ user }` (fresh from the user record) or `{ user: null }`.
+ * GET  /api/auth/session            -> `{ user }` (fresh from the user record) or `{ user: null }`;
+ *                                       `503 { user: null, error: 'auth_unavailable' }` when the cookie
+ *                                       could not be checked (the cookies are kept).
  * POST /api/auth/session {idToken}  -> verifies a recent Firebase ID token and sets the
  *                                       httpOnly `__session` cookie (7 days).
  */
@@ -15,10 +17,14 @@ export async function GET(request: Request) {
   const cookie = await getSessionCookie(request);
   if (!cookie) return json({ user: null });
 
-  const user = await getCurrentUserFresh(request);
-  const response = json({ user });
+  const check = await verifySessionDetailed(cookie);
+  if (check.status === 'valid') return json({ user: await withFreshRecord(check.user) });
+  // Transient failure (Firebase/WIF outage): keep the cookies, they may still be valid.
+  if (check.status === 'error') return json({ user: null, error: 'auth_unavailable' }, 503);
+
   // Expired or revoked: drop the stale cookies so the client stops asking.
-  if (!user) clearSessionCookies(response, request);
+  const response = json({ user: null });
+  clearSessionCookies(response, request);
   return response;
 }
 
