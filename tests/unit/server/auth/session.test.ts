@@ -15,6 +15,7 @@ import {
   getCurrentUserFresh,
   mapDecodedToken,
   readCookie,
+  revokeCachedSessions,
   verifySession,
   verifySessionDetailed,
 } from '@/server/auth/session';
@@ -119,6 +120,35 @@ describe('verification cache', () => {
     await verifySession('c');
     forgetSession('c');
     await verifySession('c');
+    expect(auth.verifySessionCookie).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('revokeCachedSessions', () => {
+  it('evicts cached entries of the uid', async () => {
+    auth.verifySessionCookie.mockResolvedValue(decoded);
+    await verifySession('c1');
+    revokeCachedSessions('u1');
+    clock += 1;
+    await verifySession('c1');
+    expect(auth.verifySessionCookie).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not cache a verification that was in flight when the uid was revoked', async () => {
+    let resolve!: (value: typeof decoded) => void;
+    auth.verifySessionCookie.mockReturnValueOnce(new Promise((r) => (resolve = r)));
+    const pending = verifySession('c1');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(auth.verifySessionCookie).toHaveBeenCalledTimes(1);
+
+    clock += 10;
+    revokeCachedSessions('u1');
+    clock += 10;
+    resolve(decoded);
+    expect(await pending).toMatchObject({ uid: 'u1' });
+
+    auth.verifySessionCookie.mockRejectedValue(Object.assign(new Error('revoked'), { code: 'auth/session-cookie-revoked' }));
+    await expect(verifySession('c1')).resolves.toBeNull();
     expect(auth.verifySessionCookie).toHaveBeenCalledTimes(2);
   });
 });

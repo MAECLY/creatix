@@ -170,6 +170,9 @@ export async function verifySessionDetailed(
     }
   }
 
+  // Taken before the Firebase call: a revocation that lands while the check is
+  // in flight (cachedAt <= revokedAt) still rejects the cached entry.
+  const startedAt = now();
   let user: AppUser | null = null;
   try {
     const { getAdminAuth } = await import('@/server/firebase/admin');
@@ -194,8 +197,7 @@ export async function verifySessionDetailed(
       const oldest = verifyCache.keys().next().value;
       if (oldest !== undefined) verifyCache.delete(oldest);
     }
-    const at = now();
-    verifyCache.set(cookie, { user, expires: at + VERIFY_CACHE_TTL_MS, cachedAt: at });
+    verifyCache.set(cookie, { user, expires: startedAt + VERIFY_CACHE_TTL_MS, cachedAt: startedAt });
   }
   return user ? { status: 'valid', user } : { status: 'rejected' };
 }
