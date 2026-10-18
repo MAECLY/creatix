@@ -63,7 +63,10 @@
       "@fast-csv/format": "^5.0.5"
     },
     "rimraf": "^5.0.10",
-    "glob": "^10.4.0"
+    "glob": "^10.4.0",
+    "jwks-rsa": {
+      "jose": "^5.10.0"
+    }
   },
   "devDependencies": {
     "@lingual/i18n-check": "^0.8.16",
