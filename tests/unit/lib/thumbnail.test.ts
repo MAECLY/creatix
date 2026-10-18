@@ -11,6 +11,7 @@ import {
   validateImageFile,
 } from '@/lib/thumbnail';
 import { CROPPING_CONTEXTS, SAFE_ZONE_PERCENTAGE, getSafeZoneDimensions } from '@/lib/croppingContexts';
+import { getScoreBgClass, getScoreColorClass } from '@/lib/thumbnailAnalysis';
 
 const ID = 'dQw4w9WgXcQ';
 
@@ -125,6 +126,20 @@ describe('formatViewCount', () => {
     [2_000_000_000, '2.0B'],
   ])('formatViewCount(%i) = %s', (n, text) => {
     expect(formatViewCount(n)).toBe(text);
+  });
+});
+
+describe('score color classes', () => {
+  it.each([
+    [95, 'text-green-500', 'bg-green-500'],
+    [80, 'text-green-500', 'bg-green-500'],
+    [79, 'text-yellow-500', 'bg-yellow-500'],
+    [60, 'text-yellow-500', 'bg-yellow-500'],
+    [40, 'text-orange-500', 'bg-orange-500'],
+    [39, 'text-red-500', 'bg-red-500'],
+  ])('score %i -> %s / %s', (score, text, bg) => {
+    expect(getScoreColorClass(score)).toBe(text);
+    expect(getScoreBgClass(score)).toBe(bg);
   });
 });
 

@@ -6,6 +6,7 @@ import {
   detectLinks,
   extractHashtags,
   extractKeywords,
+  generateChannelAnalysis,
   generateRecommendations,
   getWordCount,
   hasTimestamps,
@@ -109,6 +110,60 @@ describe('calculateReadability', () => {
 
   it('estimates reading time at 200 words per minute', () => {
     expect(calculateReadability('word '.repeat(450)).readingTime).toBe('3 mins');
+  });
+});
+
+describe('generateChannelAnalysis', () => {
+  const video = (videoId: string, description: string, viewCount: number) => ({
+    videoId,
+    title: `Video ${videoId}`,
+    description,
+    viewCount,
+    likeCount: 0,
+    commentCount: 0,
+    publishedAt: '2024-01-01T00:00:00Z',
+    thumbnailUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+  });
+
+  it('counts every description that uses timestamps and hashtags', () => {
+    // Regression: the global regexes were shared across videos, so every
+    // second matching description was skipped.
+    const videos = ['a', 'b', 'c', 'd'].map((id) => video(id, '0:00 Intro #tips', 100));
+    const r = generateChannelAnalysis(videos, 'Chan', 'thumb');
+    expect(r.totalVideosAnalyzed).toBe(4);
+    expect(r.descriptionsWithTimestamps).toMatchObject({ count: 4, percentage: 100 });
+    expect(r.descriptionsWithHashtags).toMatchObject({ count: 4, percentage: 100 });
+  });
+
+  it('ranks descriptions by SEO score and recommends improvements', () => {
+    const r = generateChannelAnalysis(
+      [video('rich', richDescription, 5000), video('bare', 'Short text', 100)],
+      'Chan',
+      'thumb',
+    );
+    expect(r.topPerformingDescriptions[0].videoId).toBe('rich');
+    expect(r.worstPerformingDescriptions[0].videoId).toBe('bare');
+    expect(r.descriptionsWithCTA).toMatchObject({ count: 1, percentage: 50, avgViews: 5000 });
+    expect(r.avgSEOScore).toBe(53); // (88 + 17) / 2
+    expect(r.recommendations).toEqual([]);
+
+    const weak = generateChannelAnalysis([video('x', 'Short text', 10), video('y', 'Tiny', 10)], 'Chan', 'thumb');
+    expect(weak.recommendations.map((rec) => rec.key)).toEqual(
+      expect.arrayContaining([
+        'channel.lowAvgScore',
+        'channel.lowTimestampsUsage',
+        'channel.lowCTAUsage',
+        'channel.shortDescriptions',
+      ]),
+    );
+  });
+
+  it('returns an empty analysis without videos', () => {
+    expect(generateChannelAnalysis([], 'Chan', 'thumb')).toMatchObject({
+      channelTitle: 'Chan',
+      totalVideosAnalyzed: 0,
+      recommendations: [],
+    });
   });
 });
 
