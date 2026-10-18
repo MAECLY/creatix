@@ -66,6 +66,9 @@
     "glob": "^10.4.0",
     "jwks-rsa": {
       "jose": "^5.10.0"
+    },
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "^1.13.6"
     }
   },
   "devDependencies": {
