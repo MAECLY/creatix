@@ -116,4 +116,19 @@ describe('CSV exports', () => {
     const yearly = await readBlob(downloads[1].blob);
     expect(yearly).toContain('2024');
   });
+
+  it('neutralizes formula injection in third-party video titles', async () => {
+    const titles = ['=HYPERLINK("http://evil","x")', '+cmd|calc', '-1+1', '@SUM(A1)'];
+    const malicious = generateAnalytics(
+      makeChannel(),
+      titles.map((title, i) => makeVideo({ id: `vid${i}`.padEnd(11, '0'), title })),
+    );
+    exportChannelVideosCSV(malicious, 'en');
+
+    const parsed = Papa.parse<Record<string, string>>(await readBlob(downloads[0].blob), {
+      header: true,
+      skipEmptyLines: true,
+    });
+    expect(parsed.data.map((row) => row.Title).sort()).toEqual(titles.map((title) => `'${title}`).sort());
+  });
 });
