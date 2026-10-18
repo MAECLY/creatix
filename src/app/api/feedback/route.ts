@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-import { createClient as createBrowserClient } from '@/lib/supabase/server';
 import { sendFeedbackNotification } from '@/lib/email';
+import { getCurrentUser } from '@/server/auth/session';
+import { feedback } from '@/server/data';
+import { getClientIp } from '@/server/request';
 
 // Valid feature categories
 const VALID_CATEGORIES = [
@@ -16,23 +17,6 @@ const VALID_CATEGORIES = [
 
 type FeatureCategory = (typeof VALID_CATEGORIES)[number];
 
-// Supabase admin client for bypassing RLS
-function getSupabaseAdmin() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!supabaseUrl || !serviceRoleKey) {
-    throw new Error('Missing Supabase configuration');
-  }
-
-  return createClient(supabaseUrl, serviceRoleKey, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  });
-}
-
 // Validation constants
 const MIN_FEATURES_LENGTH = 20;
 const MIN_GOALS_LENGTH = 20;
@@ -41,20 +25,13 @@ const MAX_GOALS_LENGTH = 1000;
 const MAX_CONTEXT_LENGTH = 1000;
 
 /**
- * POST - Submit user feedback
+ * POST - Submit user feedback. Open to anonymous visitors; rate limited per
+ * uid when signed in, otherwise per client IP.
  */
 export async function POST(request: NextRequest) {
   try {
-    // Get authenticated user (required)
-    const supabase = await createBrowserClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-    }
+    const user = await getCurrentUser();
+    const subject = user ? `uid:${user.uid}` : `ip:${getClientIp(request.headers) ?? 'unknown'}`;
 
     // Parse request body
     const body = await request.json();
@@ -155,72 +132,39 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const adminClient = getSupabaseAdmin();
-
-    // Check rate limit using database function
-    const { data: rateLimitResult, error: rateLimitError } = await adminClient.rpc(
-      'check_feedback_rate_limit',
-      { p_user_id: user.id }
-    );
-
-    if (rateLimitError) {
-      console.error('Rate limit check error:', rateLimitError);
+    const rateLimit = await feedback.checkRateLimit(subject);
+    if (!rateLimit.allowed) {
+      if (rateLimit.reason === 'hourly_limit') {
+        return NextResponse.json(
+          { error: 'rate_limit_hourly', retryAfterMinutes: rateLimit.retryAfterMinutes },
+          { status: 429 }
+        );
+      }
       return NextResponse.json(
-        { error: 'rate_limit_error' },
-        { status: 500 }
+        { error: 'rate_limit_daily', retryAfterHours: rateLimit.retryAfterHours },
+        { status: 429 }
       );
     }
 
-    if (!rateLimitResult?.allowed) {
-      const reason = rateLimitResult?.reason;
-      if (reason === 'hourly_limit') {
-        return NextResponse.json(
-          {
-            error: 'rate_limit_hourly',
-            retryAfterMinutes: Math.ceil(rateLimitResult.retry_after_minutes || 60),
-          },
-          { status: 429 }
-        );
-      }
-      if (reason === 'daily_limit') {
-        return NextResponse.json(
-          {
-            error: 'rate_limit_daily',
-            retryAfterHours: Math.ceil(rateLimitResult.retry_after_hours || 24),
-          },
-          { status: 429 }
-        );
-      }
-      return NextResponse.json({ error: 'rate_limit' }, { status: 429 });
-    }
-
-    // Insert feedback
-    const { error: insertError } = await adminClient.from('user_feedback').insert({
-      user_id: user.id,
-      email: user.email || '',
-      feature_category,
-      desired_features: trimmedFeatures,
-      channel_goals: trimmedGoals,
-      channel_url: trimmedChannelUrl,
-      additional_context: trimmedContext,
-      source,
-      locale,
+    await feedback.create({
+      subject,
+      uid: user?.uid ?? null,
+      email: user?.email ?? null,
+      featureCategory: feature_category,
+      desiredFeatures: trimmedFeatures,
+      channelGoals: trimmedGoals,
+      channelUrl: trimmedChannelUrl,
+      additionalContext: trimmedContext,
+      source: typeof source === 'string' ? source.slice(0, 32) : 'modal',
+      locale: locale === 'en' ? 'en' : 'es',
     });
-
-    if (insertError) {
-      console.error('Failed to insert feedback:', insertError);
-      return NextResponse.json(
-        { error: 'insert_failed' },
-        { status: 500 }
-      );
-    }
 
     // Send admin notification email (non-blocking)
     sendFeedbackNotification({
       category: feature_category,
       features: trimmedFeatures,
       goals: trimmedGoals,
-      email: user.email || 'Unknown',
+      email: user?.email || 'Anonymous',
       channelUrl: trimmedChannelUrl || undefined,
       locale,
     }).catch((err) => {
@@ -230,7 +174,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: 'Feedback submitted successfully',
-      remainingToday: rateLimitResult?.remaining_today ?? 0,
+      remainingToday: Math.max(0, rateLimit.remainingToday - 1),
     });
   } catch (error) {
     console.error('Feedback submission error:', error);
@@ -242,41 +186,28 @@ export async function POST(request: NextRequest) {
 }
 
 /**
- * GET - Get user's own feedback history
+ * GET - The signed-in user's own feedback history.
  */
 export async function GET() {
   try {
-    const supabase = await createBrowserClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const user = await getCurrentUser();
+    if (!user) {
       return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
     }
 
-    const { data: feedback, error: fetchError } = await supabase
-      .from('user_feedback')
-      .select('id, feature_category, desired_features, channel_goals, status, created_at')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(10);
-
-    if (fetchError) {
-      console.error('Failed to fetch feedback:', fetchError);
-      return NextResponse.json(
-        { error: 'fetch_failed' },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json({ feedback });
+    const records = await feedback.listByUser(user.uid, 10);
+    return NextResponse.json({
+      feedback: records.map((r) => ({
+        id: r.id,
+        feature_category: r.featureCategory,
+        desired_features: r.desiredFeatures,
+        channel_goals: r.channelGoals,
+        status: r.status,
+        created_at: r.createdAt,
+      })),
+    });
   } catch (error) {
     console.error('Feedback fetch error:', error);
-    return NextResponse.json(
-      { error: 'internal_error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'internal_error' }, { status: 500 });
   }
 }

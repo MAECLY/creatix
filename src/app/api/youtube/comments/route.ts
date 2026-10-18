@@ -1,6 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
-import { TIER_CONFIG, type PremiumTier } from '@/lib/kofi';
 import { analyzeComments, type YouTubeComment } from '@/lib/comments';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
@@ -27,38 +25,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'YouTube API key not configured' },
         { status: 500 }
-      );
-    }
-
-    // Check if user has premium access
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
-
-    // Check premium tier
-    const { data: premiumData } = await supabase
-      .from('user_premium')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
-
-    const isPremium = premiumData?.is_premium &&
-      premiumData?.premium_until &&
-      new Date(premiumData.premium_until) > new Date();
-
-    const tier: PremiumTier = isPremium ? premiumData.tier : 'free';
-    const hasAccess = TIER_CONFIG[tier].features.commentAnalysis;
-
-    if (!hasAccess) {
-      return NextResponse.json(
-        { error: 'VIP subscription required' },
-        { status: 403 }
       );
     }
 

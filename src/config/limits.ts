@@ -21,6 +21,9 @@ export const FEEDBACK_DAILY_LIMIT = 10;
 /** Maximum entries kept in a user's search history. */
 export const HISTORY_MAX_ENTRIES = 100;
 
+/** Channels that can be compared side by side. */
+export const COMPARE_MAX_CHANNELS = 5;
+
 /** Videos fetched per channel by the compare tool (same for everyone). */
 export const COMPARE_MAX_VIDEOS = 50;
 
