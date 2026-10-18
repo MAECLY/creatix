@@ -1,0 +1,64 @@
+# Relanzamiento de Creatix en Firebase: tracker
+
+Objetivo: relanzar Creatix como herramienta **100% gratis y open source (AGPL-3.0)**:
+- Front y API en **Vercel Pro**: proyecto `creatix`, equipo `migelangelecs-projects`.
+- **Firebase Spark**: proyecto `youtube-analytics-profile`, nombre visible "Creatix".
+- **Resend Free**: dominio `maecly.com`, 100 correos al día.
+- DNS en **Cloudflare**: zona `3fd532fe3ec5022c584073a96c3886e8`.
+
+El repo es **privado hasta terminar**. Al final se transfiere a `MAECLY` y se hace público, previa confirmación de Miguel.
+
+## Reglas
+- Rama de integración: `relaunch` (sale de `main`). Cada fase va en una rama `feat/*` o `chore/*` con PR hacia `relaunch`.
+  - `main` = producción en Vercel. Solo se toca en la fase P8.
+- Commits granulares, conventional, con push y **sin Co-Authored-By**.
+- PRs en inglés, sin "Generated with Claude Code" ni enlaces a conversaciones.
+- Mergear solo con los gates locales en verde (`npm run lint`, `npm run typecheck`, `npm run build`, tests, `npm run i18n:check`) y un comentario de evidencia en el PR.
+- E2E:
+  - Chrome DevTools MCP para lo que no necesita sesión.
+  - Claude-in-Chrome para lo que requiere login.
+- Nada de Blaze, Cloud Functions, Supabase ni pagos.
+- No guardar estadísticas de canales ajenos más de 30 días: lo prohíbe la política de la API de YouTube.
+- Mostrar las estimaciones con la etiqueta "no son datos de YouTube".
+
+## Alcance
+**Se queda:**
+- Herramientas: analizador de canal (SSE), comparar canales, tags, títulos, descripción, comentarios, previsualizador de miniaturas, trending, calculadora de ingresos (etiquetada como estimación), análisis de anuncios.
+- Exportar a PDF, XLSX, CSV y TXT para todos.
+- i18n es/en, SEO y PWA.
+- Login opcional con Google y email/contraseña (Firebase Auth).
+- Historial y favoritos sincronizados.
+- Límite diario por IP o usuario, que protege la cuota de la API de YouTube.
+- Feedback con aviso por email.
+- FAQ y dispositivos de miniaturas como datos estáticos.
+- Informes programados por email del canal propio (Vercel Cron + Resend).
+
+**Se va:**
+- Ko-fi, niveles premium y canje de trials.
+- Twitch (requiere Blaze).
+- Repo separado de admin.
+- Snapshots históricos y comparación histórica.
+- Email secundario y cambio de contraseña con código propio.
+- Anuncios de Adsterra.
+- Supabase (SQL, edge functions, plantillas).
+
+## Fases
+
+| Fase | Contenido | Estado | Evidencia |
+|---|---|---|---|
+| P-prep | WIP archivado en `archive/redeem-wip` (creatix) y `archive/turnstile-login-wip` (creatix-admin); rama `relaunch` creada; Firebase añadido y renombrado | ✅ | commits en las ramas de archivo |
+| P0 Infra | Web app de Firebase y su config; Auth (email/contraseña y Google); Firestore (nam5); credenciales de Admin para Vercel (preferir Workload Identity Federation con Vercel OIDC, si no, clave de cuenta de servicio); variables de entorno en Vercel (Preview y Development); `vercel link` al proyecto `creatix`; `firebase.json`, `.firebaserc`, reglas e índices en el repo | ⏳ | |
+| P1 Tests | Vitest + Testing Library + Playwright; tests de regresión base sobre la lógica pura de `src/lib` antes de tocar nada; scripts `test`, `test:e2e`, `test:rules` | ⏳ | |
+| P2 Poda | Eliminar Supabase, Ko-fi, premium/PremiumGate, Twitch, Adsterra, historial/snapshots, email secundario, cambio de contraseña, indexnow si no aplica; las herramientas quedan libres; textos de precios/premium fuera de la UI y de i18n | ⏳ | |
+| P3 Auth | Firebase Auth en el cliente; cookie de sesión (`createSessionCookie`, CSRF); `proxy.ts` con `verifySessionCookie`; login, registro, reset, verificación de email, logout, Google; perfil y cuentas; correos de auth con `generate*Link` y Resend (plantillas es/en) | ⏳ | |
+| P4 Datos | Firestore: `channelHandleCache`, `usage` (límites diarios con transacción e incremento), `users/{uid}/history`, `feedback`; reglas de seguridad y test con el emulador; índices; FAQ y dispositivos estáticos | ⏳ | |
+| P5 Informes | Vercel Cron, ruta protegida con `CRON_SECRET`, informes semanales/mensuales del canal propio vía Resend, baja de un clic, límite según la cuota de Resend | ⏳ | |
+| P6 Licencia/marca | LICENSE AGPL-3.0, TRADEMARKS (7e), CLA, CONTRIBUTING, THIRD-PARTY-NOTICES, README es/en (como versorium-app), SPDX, enlace al código en el footer, privacidad y términos actualizados | ⏳ | |
+| P7 QA | Unitarios, integración, funcionales, API, E2E, regresión, UI/responsive, manejo de errores, permisos (reglas), smoke, logs/monitorización, contra el preview de Vercel de la rama `relaunch` | ⏳ | |
+| P8 Lanzamiento | Variables de entorno de producción; PR `relaunch`→`main`; deploy a producción; smoke en `creatix-yt.maecly.com`; limpiar DNS `send.creatix-yt*`; archivar el repo y el proyecto Vercel de `creatix-admin`; **preguntar** antes de transferir a MAECLY y hacerlo público | ⏳ | |
+
+## Acciones manuales de Miguel (si una CLI no puede)
+- (ninguna por ahora)
+
+## Registro
+- 2026-10-18: tracker creado.
