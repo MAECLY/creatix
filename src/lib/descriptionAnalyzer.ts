@@ -594,13 +594,13 @@ export function generateChannelAnalysis(
   const descriptionsWithTimestamps = analyzePatternStats(
     analysisResults,
     avgViews,
-    (v) => TIMESTAMP_PATTERN.test(v.description)
+    (v) => hasTimestamps(v.description)
   );
 
   const descriptionsWithHashtags = analyzePatternStats(
     analysisResults,
     avgViews,
-    (v) => HASHTAG_PATTERN.test(v.description)
+    (v) => extractHashtags(v.description).length > 0
   );
 
   const descriptionsWithCTA = analyzePatternStats(
@@ -814,10 +814,10 @@ function generateDescriptionTemplates(
   videos.forEach(video => {
     const structure: string[] = [];
 
-    if (TIMESTAMP_PATTERN.test(video.description)) {
+    if (hasTimestamps(video.description)) {
       structure.push('timestamps');
     }
-    if (HASHTAG_PATTERN.test(video.description)) {
+    if (extractHashtags(video.description).length > 0) {
       structure.push('hashtags');
     }
     if (LINK_PATTERNS.youtube.some(p => p.test(video.description)) ||
