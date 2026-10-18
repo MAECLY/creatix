@@ -11,7 +11,7 @@ This page explains how to run the test suites. Phase P1 of the relaunch added th
 | Auth + data E2E | Playwright + Auth and Firestore emulators + YouTube fixture server | `tests/e2e-auth/**` | `npm run test:e2e:auth` |
 | Firestore rules | Vitest + `@firebase/rules-unit-testing` + Firestore emulator | `tests/rules/**` | `npm run test:rules` |
 
-Supported Node versions: 20.19+ and 22 (CI runs both). Use `npm`, because the repo commits `package-lock.json`.
+Supported Node versions: 22 and 24 (CI runs both). firebase-admin 14 and `@google-cloud/firestore` 9 require Node 22+ (`engines` in package.json). Use `npm`, because the repo commits `package-lock.json`.
 
 ## Quick start
 
@@ -117,7 +117,7 @@ E2E (`npm run test:e2e:auth`, Auth + Firestore emulators): Playwright also start
 `.github/workflows/ci.yml` runs on pushes and PRs to `main` and `relaunch`:
 
 - `lint`, `i18n-check`, `typecheck`
-- `unit-tests`: a matrix on Node 20 and 22 that runs `npm run test:coverage`. The coverage report is uploaded from the Node 22 run.
+- `unit-tests`: a matrix on Node 22 and 24 that runs `npm run test:coverage`. The coverage report is uploaded from the Node 22 run.
 - `build`
 - `e2e`: builds with the placeholder env and runs the Playwright smoke suite with `E2E_SERVER=start`. The report is uploaded on failure.
 - `auth-emulator` ("Firebase emulators"): installs `firebase-tools` and Java (Firestore emulator), then runs `npm run test:rules`, `npm run test:integration` and `npm run test:e2e:auth`.

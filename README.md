@@ -76,7 +76,7 @@ protect the shared YouTube API quota (see [`src/config/limits.ts`](src/config/li
 
 Creatix is designed to run on free tiers. You need:
 
-- **Node.js 20 or newer** and npm.
+- **Node.js 22 or newer** and npm.
 - A **YouTube Data API v3 key** (`YOUTUBE_API_KEY`), from a Google Cloud project
   with the YouTube Data API v3 enabled. The free quota is 10,000 units a day.
 - A **Firebase project on the Spark (free) plan** for accounts, history and usage

@@ -23,13 +23,13 @@ makes the script fail until it is reviewed.
 
 ## Summary
 
-517 production packages.
+521 production packages.
 
 | Licence | Packages |
 |---|---:|
-| MIT | 318 |
+| MIT | 319 |
 | Apache-2.0 | 109 |
-| ISC | 34 |
+| ISC | 37 |
 | BSD-3-Clause | 16 |
 | Apache-2.0 AND MIT | 11 |
 | LGPL-3.0-or-later | 10 |
@@ -120,15 +120,15 @@ https://github.com/lovell/sharp-libvips.
 | @formatjs/icu-skeleton-parser | 2.1.11 | MIT |  |
 | @formatjs/icu-skeleton-parser | 2.1.12 | MIT |  |
 | @formatjs/intl-localematcher | 0.8.14 | MIT |  |
-| @google-cloud/firestore | 9.3.1 | Apache-2.0 | yes |
-| @google-cloud/firestore-api | 0.2.0 | Apache-2.0 | yes |
+| @google-cloud/firestore | 9.3.1 | Apache-2.0 |  |
+| @google-cloud/firestore-api | 0.2.0 | Apache-2.0 |  |
 | @google-cloud/paginator | 7.2.0 | Apache-2.0 | yes |
 | @google-cloud/projectify | 6.2.0 | Apache-2.0 | yes |
 | @google-cloud/promisify | 6.2.0 | Apache-2.0 | yes |
 | @google-cloud/storage | 8.4.0 | Apache-2.0 | yes |
 | @grpc/grpc-js | 1.14.6 | Apache-2.0 |  |
 | @grpc/proto-loader | 0.7.15 | Apache-2.0 |  |
-| @grpc/proto-loader | 0.8.1 | Apache-2.0 | yes |
+| @grpc/proto-loader | 0.8.1 | Apache-2.0 |  |
 | @img/colour | 1.1.0 | MIT | yes |
 | @img/sharp-darwin-arm64 | 0.35.5 | Apache-2.0 | yes |
 | @img/sharp-darwin-x64 | 0.35.5 | Apache-2.0 | yes |
@@ -168,7 +168,7 @@ https://github.com/lovell/sharp-libvips.
 | @next/swc-win32-arm64-msvc | 16.4.2 | MIT | yes |
 | @next/swc-win32-x64-msvc | 16.4.2 | MIT | yes |
 | @nodable/entities | 3.1.0 | MIT | yes |
-| @opentelemetry/api | 1.9.1 | Apache-2.0 | yes |
+| @opentelemetry/api | 1.9.1 | Apache-2.0 |  |
 | @parcel/watcher | 2.6.0 | MIT |  |
 | @parcel/watcher-android-arm64 | 2.6.0 | MIT | yes |
 | @parcel/watcher-darwin-arm64 | 2.6.0 | MIT | yes |
@@ -330,13 +330,13 @@ https://github.com/lovell/sharp-libvips.
 | detect-libc | 2.1.2 | Apache-2.0 |  |
 | dompurify | 3.4.17 | (MPL-2.0 OR Apache-2.0) | yes |
 | duplexer2 | 0.1.4 | BSD-3-Clause |  |
-| duplexify | 4.1.3 | MIT | yes |
+| duplexify | 4.1.3 | MIT |  |
 | eastasianwidth | 0.2.0 | MIT |  |
 | ecdsa-sig-formatter | 1.0.11 | Apache-2.0 |  |
 | emoji-regex | 10.6.0 | MIT |  |
 | emoji-regex | 8.0.0 | MIT |  |
 | emoji-regex | 9.2.2 | MIT |  |
-| end-of-stream | 1.4.5 | MIT | yes |
+| end-of-stream | 1.4.5 | MIT |  |
 | es-toolkit | 1.43.0 | MIT |  |
 | escalade | 3.2.0 | MIT |  |
 | event-target-shim | 5.0.1 | MIT |  |
@@ -364,26 +364,27 @@ https://github.com/lovell/sharp-libvips.
 | framer-motion | 12.23.26 | MIT |  |
 | franc | 6.2.0 | MIT |  |
 | fs-extra | 11.3.3 | MIT |  |
-| functional-red-black-tree | 1.0.1 | MIT | yes |
-| gaxios | 7.1.3 | Apache-2.0 | yes |
-| gaxios | 7.3.1 | Apache-2.0 | yes |
+| functional-red-black-tree | 1.0.1 | MIT |  |
+| gaxios | 7.1.3 | Apache-2.0 |  |
+| gaxios | 7.3.1 | Apache-2.0 |  |
 | gaxios | 8.3.1 | Apache-2.0 |  |
-| gcp-metadata | 8.1.4 | Apache-2.0 | yes |
+| gcp-metadata | 8.1.4 | Apache-2.0 |  |
 | gcp-metadata | 9.2.1 | Apache-2.0 |  |
 | get-caller-file | 2.0.5 | ISC |  |
 | get-stream | 6.0.1 | MIT |  |
 | glob | 10.5.0 | ISC |  |
-| google-auth-library | 10.5.0 | Apache-2.0 | yes |
+| google-auth-library | 10.5.0 | Apache-2.0 |  |
 | google-auth-library | 11.3.1 | Apache-2.0 |  |
-| google-gax | 5.0.8 | Apache-2.0 | yes |
-| google-gax | 6.12.1 | Apache-2.0 | yes |
-| google-logging-utils | 1.1.3 | Apache-2.0 | yes |
+| google-gax | 5.0.8 | Apache-2.0 |  |
+| google-gax | 6.12.1 | Apache-2.0 |  |
+| google-logging-utils | 1.1.3 | Apache-2.0 |  |
 | google-logging-utils | 2.1.0 | Apache-2.0 |  |
 | graceful-fs | 4.2.11 | ISC |  |
-| gtoken | 8.0.0 | MIT | yes |
+| gtoken | 8.0.0 | MIT |  |
 | html-entities | 2.6.0 | MIT | yes |
 | html2canvas | 1.4.1 | MIT |  |
 | http-parser-js | 0.5.10 | MIT |  |
+| http-proxy-agent | 7.0.2 | MIT |  |
 | https-proxy-agent | 7.0.6 | MIT |  |
 | human-signals | 2.1.0 | Apache-2.0 |  |
 | icu-minify | 4.14.9 | MIT |  |
@@ -465,7 +466,8 @@ https://github.com/lovell/sharp-libvips.
 | normalize-strings | 1.1.1 | MIT |  |
 | npm-run-path | 4.0.1 | MIT |  |
 | object-assign | 4.1.1 | MIT |  |
-| object-hash | 3.0.0 | MIT | yes |
+| object-hash | 3.0.0 | MIT |  |
+| once | 1.4.0 | ISC |  |
 | onetime | 5.1.2 | MIT |  |
 | os-paths | 4.4.0 | MIT |  |
 | package-json-from-dist | 1.0.1 | BlueOak-1.0.0 |  |
@@ -485,8 +487,8 @@ https://github.com/lovell/sharp-libvips.
 | process | 0.11.10 | MIT |  |
 | process-nextick-args | 2.0.1 | MIT |  |
 | prop-types | 15.8.1 | MIT |  |
-| proto3-json-serializer | 3.0.4 | Apache-2.0 | yes |
-| proto3-json-serializer | 4.1.0 | Apache-2.0 | yes |
+| proto3-json-serializer | 3.0.4 | Apache-2.0 |  |
+| proto3-json-serializer | 4.1.0 | Apache-2.0 |  |
 | protobufjs | 7.6.6 | BSD-3-Clause |  |
 | raf | 3.4.1 | MIT | yes |
 | re2js | 2.8.8 | MIT |  |
@@ -508,9 +510,10 @@ https://github.com/lovell/sharp-libvips.
 | reselect | 5.1.1 | MIT |  |
 | resend | 6.34.1 | MIT |  |
 | retry | 0.13.1 | MIT | yes |
-| retry-request | 8.0.4 | MIT | yes |
-| retry-request | 9.1.0 | MIT | yes |
+| retry-request | 8.0.4 | MIT |  |
+| retry-request | 9.1.0 | MIT |  |
 | rgbcolor | 1.0.1 | MIT OR SEE LICENSE IN FEEL-FREE.md | yes |
+| rimraf | 5.0.10 | ISC |  |
 | safe-buffer | 5.1.2 | MIT |  |
 | safe-buffer | 5.2.1 | MIT |  |
 | saxes | 5.0.1 | ISC |  |
@@ -528,8 +531,8 @@ https://github.com/lovell/sharp-libvips.
 | stackblur-canvas | 2.7.0 | MIT | yes |
 | standardwebhooks | 1.1.1 | MIT |  |
 | stem-porter | 0.0.1 | MIT |  |
-| stream-events | 1.0.5 | MIT | yes |
-| stream-shift | 1.0.3 | MIT | yes |
+| stream-events | 1.0.5 | MIT |  |
+| stream-shift | 1.0.3 | MIT |  |
 | streamx | 2.23.0 | MIT |  |
 | string_decoder | 1.1.1 | MIT |  |
 | string_decoder | 1.3.0 | MIT |  |
@@ -539,12 +542,12 @@ https://github.com/lovell/sharp-libvips.
 | strip-ansi | 7.1.2 | MIT |  |
 | strip-final-newline | 2.0.0 | MIT |  |
 | strnum | 2.5.1 | MIT | yes |
-| stubs | 3.0.0 | MIT | yes |
+| stubs | 3.0.0 | MIT |  |
 | styled-jsx | 5.1.6 | MIT |  |
 | svg-pathdata | 6.0.3 | MIT | yes |
 | syllable | 5.0.1 | MIT |  |
 | tar-stream | 3.1.7 | MIT |  |
-| teeny-request | 10.1.4 | Apache-2.0 | yes |
+| teeny-request | 10.1.4 | Apache-2.0 |  |
 | teeny-request | 11.1.1 | Apache-2.0 | yes |
 | text-decoder | 1.2.3 | Apache-2.0 |  |
 | text-readability | 1.1.1 | ISC |  |
@@ -570,6 +573,7 @@ https://github.com/lovell/sharp-libvips.
 | which | 2.0.2 | ISC |  |
 | wrap-ansi | 7.0.0 | MIT |  |
 | wrap-ansi | 8.1.0 | MIT |  |
+| wrappy | 1.0.2 | ISC |  |
 | xdg-app-paths | 5.5.1 | MIT |  |
 | xdg-portable | 7.3.0 | MIT |  |
 | xml-naming | 0.3.0 | MIT | yes |

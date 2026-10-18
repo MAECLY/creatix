@@ -21,7 +21,7 @@ Contributions are welcome: bug reports, fixes, translations, ideas.
   npm run test:rules   # Firestore rules, when firestore.rules changes (needs the emulator)
   ```
 
-  Use npm (the repository ships a `package-lock.json`), Node 20 or newer.
+  Use npm (the repository ships a `package-lock.json`), Node 22 or newer.
 - **Keep it small and say why.** One change per pull request, in
   [Conventional Commits](https://www.conventionalcommits.org/) form with a
   scope: `fix(compare): …`, `feat(export): …`, `docs(readme): …`.

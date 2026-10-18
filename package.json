@@ -35,6 +35,7 @@
     "test:e2e:auth": "node scripts/emulators-exec.mjs auth,firestore \"playwright test --config playwright.auth.config.ts\""
   },
   "dependencies": {
+    "@google-cloud/firestore": "^9.3.1",
     "@swc/helpers": "^0.5.17",
     "@tsparticles/react": "^3.0.0",
     "@tsparticles/slim": "^3.9.1",
@@ -107,5 +108,8 @@
     "typescript": "^5",
     "vite": "^7.3.7",
     "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
