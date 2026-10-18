@@ -2,6 +2,17 @@
   "name": "creatix",
   "version": "0.1.0",
   "private": true,
+  "description": "Free, open-source tools for YouTube creators: channel analyzer, comparisons, tags, titles, thumbnails and more.",
+  "license": "AGPL-3.0-only",
+  "author": "Miguel Angel Esparza Calero (MAECLY)",
+  "homepage": "https://github.com/MAECLY/creatix#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MAECLY/creatix.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MAECLY/creatix/issues"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -16,6 +27,8 @@
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",
     "test:rules": "node scripts/test-rules.mjs",
+    "notices": "node scripts/notices.mjs",
+    "notices:check": "node scripts/notices.mjs --check",
     "tunnel": "cloudflared tunnel --url http://localhost:3000",
     "i18n:check": "i18n-check --source es --locales src/messages -f next-intl && i18n-check --source en --locales src/messages -f next-intl"
   },

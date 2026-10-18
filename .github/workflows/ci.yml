@@ -52,6 +52,9 @@ jobs:
       - name: Check translations
         run: npm run i18n:check
 
+      - name: Check third-party notices are up to date
+        run: npm run notices:check
+
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest

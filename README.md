@@ -1,48 +1,198 @@
-# Creatix YT
+<h1 align="center">Creatix YT</h1>
 
-Suite de herramientas gratuitas y de código abierto para creadores de YouTube.
+<p align="center">
+  <b>Free, open-source tools for YouTube creators.</b><br>
+  Analyze any public channel, compare channels, and polish your titles, tags, descriptions and thumbnails.
+</p>
 
-*Free, open-source creator tools for YouTube analytics and optimization.*
+<p align="center">
+  <b>100% free</b> · <b>No ads</b> · <b>No account needed</b> · <b>Open source</b>
+</p>
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss)
-![Firebase](https://img.shields.io/badge/Firebase-Spark-ffca28?logo=firebase)
+<p align="center">
+  <a href="https://creatix-yt.maecly.com/en"><img alt="Open Creatix" src="https://img.shields.io/badge/Open-creatix--yt.maecly.com-06b6d4?style=for-the-badge&labelColor=18181b"></a>
+</p>
 
-> Relanzamiento en curso: ver `docs/relaunch/TRACKER.md`. El README completo (es/en), la licencia AGPL-3.0 y la guía de contribución llegan en la fase P6.
+<p align="center">
+  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-7c3aed?style=flat-square&labelColor=18181b"></a>
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-06b6d4?style=flat-square&labelColor=18181b">
+  <img alt="Firebase Spark" src="https://img.shields.io/badge/Firebase-Spark-06b6d4?style=flat-square&labelColor=18181b">
+  <a href="README.es.md"><img alt="English and Spanish" src="https://img.shields.io/badge/English%20%C2%B7%20Espa%C3%B1ol-UI-06b6d4?style=flat-square&labelColor=18181b"></a>
+  <img alt="No ads" src="https://img.shields.io/badge/ads-none-06b6d4?style=flat-square&labelColor=18181b">
+</p>
 
-## Herramientas
+<p align="center">
+  <a href="https://creatix-yt.maecly.com/en"><b>Website</b></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#self-hosting">Self-hosting</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="README.es.md">Español</a>
+</p>
 
-Todas las herramientas y exportaciones (PDF, Excel, CSV y TXT) son gratis para todo el mundo. Solo hay límites diarios de análisis de canal para proteger la cuota de la API de YouTube (`src/config/limits.ts`).
+> [!NOTE]
+> **Relaunch in progress.** Creatix is being relaunched as a free, open-source
+> project on Vercel, Firebase (Spark plan) and Resend. Every tool already works
+> without an account; sign-in, synced history and scheduled email reports are
+> being rolled out phase by phase. Progress lives in
+> [`docs/relaunch/TRACKER.md`](docs/relaunch/TRACKER.md).
 
-| Herramienta | Descripción |
-|-------------|-------------|
-| **Channel Analyzer** | Estadísticas completas de cualquier canal público |
-| **Channel Compare** | Comparar hasta 5 canales lado a lado |
-| **Description Analyzer** | SEO scoring y análisis de descripciones |
-| **Thumbnail Previewer** | Vista previa en diferentes dispositivos y contextos |
-| **Title Generator** | Análisis de patrones de títulos exitosos |
-| **Trending Thumbnails** | Explorar miniaturas de vídeos en tendencia |
-| **Comments Analyzer** | Sentimiento, temas y detección de spam |
-| **Tags Extractor** | Extraer y analizar tags de vídeos |
-| **Ads Analyzer** | Detección de promociones pagadas y ROI |
-| **Revenue Calculator** | Estimación de ingresos (no son datos de YouTube) |
+---
 
-## Stack
+## Features
 
-| Capa | Tecnología |
-|------|------------|
-| Framework | Next.js 16 (App Router) en Vercel |
-| Auth y datos | Firebase Auth + Firestore (plan Spark) |
-| Email | Resend |
-| i18n | next-intl (es, en) |
+Ten tools, every export, for everyone. The only limits are daily ones that
+protect the shared YouTube API quota (see [`src/config/limits.ts`](src/config/limits.ts)).
 
-## Desarrollo
+| Tool | What it does |
+|---|---|
+| **Channel Analyzer** | Statistics and performance of any public channel, streamed as it loads: monthly and yearly trends, top videos, charts. |
+| **Channel Compare** | Up to 5 channels side by side: metrics, charts, title analysis and Shorts breakdown. |
+| **Tags Extractor** | Extract and analyze the tags of any video to improve SEO. |
+| **Title Generator** | Analyze a channel's title patterns and optimize your next title. |
+| **Description Analyzer** | Analyze and optimize video descriptions for SEO. |
+| **Comments Analyzer** | Sentiment, topics, languages and spam in a video's comments. |
+| **Thumbnail Previewer** | See how your thumbnail looks on phones, tablets, desktops and TVs. |
+| **Trending Thumbnails** | Explore the thumbnails of trending videos for inspiration. |
+| **Revenue Calculator** | Earnings estimates with CPM ranges, projections and sponsorship analysis. *Estimates, not YouTube data.* |
+| **Ads Analyzer** | Plan YouTube ad campaigns with ROI estimates, video selection and budget planning. |
+
+- **Exports for everyone:** PDF, Excel (XLSX), CSV and TXT, generated in your browser.
+- **English and Spanish**, with localized URLs (`/en`, `/es`).
+- **Installable** as a Progressive Web App.
+- **Optional account** (Google or email and password, through Firebase Auth) to sync your history and favourite channels. *Rolling out.*
+- **Scheduled email reports** about your own channel. *Rolling out.*
+
+## Screenshots
+
+> Screenshots will be added before the repository goes public.
+
+<!--
+<p align="center">
+  <img src=".github/readme/en/analyzer.webp" width="100%" alt="Channel Analyzer">
+</p>
+-->
+
+## Self-hosting
+
+Creatix is designed to run on free tiers. You need:
+
+- **Node.js 20 or newer** and npm.
+- A **YouTube Data API v3 key** (`YOUTUBE_API_KEY`), from a Google Cloud project
+  with the YouTube Data API v3 enabled. The free quota is 10,000 units a day.
+- A **Firebase project on the Spark (free) plan** for accounts, history and usage
+  counters. No Blaze plan and no Cloud Functions are needed. For local
+  development the Firebase emulators are enough.
+- *(Optional)* A **Resend** account and a verified domain to send emails.
+
+### Quick start
 
 ```bash
+git clone https://github.com/MAECLY/creatix.git
+cd creatix
 npm ci
-cp .env.example .env.local   # rellena YOUTUBE_API_KEY
-npm run dev
+cp .env.example .env.local    # set YOUTUBE_API_KEY at least
+npm run dev                   # http://localhost:3000
 ```
 
-Gates locales: `npm run lint`, `npm run typecheck`, `npm test`, `npm run i18n:check`, `npm run build`. La arquitectura (seams de auth y datos) está descrita en `CLAUDE.md`.
+The app starts without any backend credentials: the tools work with just
+`YOUTUBE_API_KEY`, and features that need Firebase or Resend stay disabled until
+they are configured.
+
+### Local Firebase with the emulators
+
+```bash
+npm install -g firebase-tools
+firebase emulators:start      # Auth on :9099, Firestore on :8080, UI on :4000
+```
+
+Then add to `.env.local`:
+
+```bash
+FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
+```
+
+### Deploying
+
+Any Node.js host works; the official instance runs on Vercel.
+
+1. Create a Firebase project (Spark plan), a web app, and enable Authentication
+   (email/password and Google) and Cloud Firestore. Deploy the rules with
+   `firebase deploy --only firestore`.
+2. Set the variables from [`.env.example`](.env.example) in your host:
+   `YOUTUBE_API_KEY`, `APP_URL`, the `NEXT_PUBLIC_FIREBASE_*` web config, the
+   Firebase Admin credentials (Workload Identity Federation or a service-account
+   key), and optionally `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `CRON_SECRET`.
+3. **Rebrand and point to your source.** The name "Creatix", the logo and the
+   official domain are not covered by the licence (see
+   [TRADEMARKS.md](TRADEMARKS.md)), and AGPL-3.0 section 13 requires a public
+   instance to link to the source code it runs. Set `SOURCE_REPO_URL` in
+   [`src/config/site.ts`](src/config/site.ts) to your fork, and remove the
+   analytics IDs of the official instance.
+
+## Architecture
+
+| Layer | Technology |
+|---|---|
+| Web app and API | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, on **Vercel** |
+| Accounts | **Firebase Authentication** (Spark plan), session cookie verified on the server |
+| Data | **Cloud Firestore** (Spark plan): history, favourites, usage counters, feedback |
+| Email | **Resend** (free plan) |
+| YouTube data | YouTube Data API v3, called only from the server |
+| i18n | next-intl (`es`, `en`) |
+| Exports | jsPDF, ExcelJS, Papa Parse, in the browser |
+
+Routes and hooks never call Firebase directly: auth and data go through small
+seams in `src/server/auth`, `src/server/data` and `useAuth()`, described in
+[CLAUDE.md](CLAUDE.md).
+
+## YouTube API Services
+
+Creatix uses YouTube API Services. By using it you agree to the
+[YouTube Terms of Service](https://www.youtube.com/t/terms), and the
+[Google Privacy Policy](https://policies.google.com/privacy) applies.
+
+- **30-day rule.** Statistics about channels that Creatix stores (history,
+  caches) are refreshed or deleted within 30 days, as the YouTube API Services
+  Developer Policies require. The retention window lives in
+  `YOUTUBE_DATA_RETENTION_DAYS` (`src/config/limits.ts`).
+- **Estimates are labelled.** Revenue, CPM and similar figures are calculated by
+  Creatix and always shown as estimates, never as YouTube data.
+- **Public data only.** Creatix reads public data and does not request access
+  to anyone's YouTube account.
+- Creatix is not affiliated with, endorsed by or sponsored by YouTube or Google.
+
+## Development
+
+```bash
+npm run dev          # development server
+npm run lint         # ESLint
+npm run typecheck    # TypeScript
+npm test             # Vitest unit tests
+npm run test:e2e     # Playwright smoke tests (no backend needed)
+npm run i18n:check   # Spanish/English parity
+npm run build        # production build
+npm run notices      # regenerate THIRD-PARTY-NOTICES.md
+```
+
+## Contributing
+
+Bug reports, translations and pull requests are welcome. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) and agree to the
+[Contributor License Agreement](CLA.md); you keep the copyright in what you
+write. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Report security issues privately, as described in [SECURITY.md](SECURITY.md).
+
+---
+
+Creatix is free software under the [GNU Affero General Public License v3.0](LICENSE).
+If you run a modified version for other people, you must offer them its source
+code. Contributions are accepted under the [CLA](CLA.md). The names "Creatix"
+and "Creatix YT" and the logo belong to MAECLY and are not covered by that
+licence; see [TRADEMARKS.md](TRADEMARKS.md). Third-party licences:
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). For a commercial licence or
+anything else, write to creatix@maecly.com.
+
+<p align="center">
+  <sub>Made by <a href="https://www.maecly.com/about">Miguel Angel Esparza Calero</a> · MAECLY · <a href="https://creatix-yt.maecly.com/en">creatix-yt.maecly.com</a></sub>
+</p>

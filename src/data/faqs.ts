@@ -119,8 +119,8 @@ export const FAQS: readonly FAQEntry[] = [
       en: 'Is Creatix open source?',
     },
     answer: {
-      es: 'Sí. El código se publica bajo la licencia AGPL-3.0: puedes estudiarlo, modificarlo y desplegar tu propia instancia, siempre que compartas tus cambios con la misma licencia.',
-      en: 'Yes. The code is released under the AGPL-3.0 license: you can study it, modify it and run your own instance, as long as you share your changes under the same license.',
+      es: 'Sí. El código se publica bajo la licencia AGPL-3.0: puedes estudiarlo, modificarlo y desplegar tu propia instancia. Si la distribuyes u ofreces una versión modificada a otras personas a través de la red, debes compartir su código con la misma licencia. El nombre y el logo de Creatix no están incluidos: un fork debe usar los suyos.',
+      en: 'Yes. The code is released under the AGPL-3.0 license: you can study it, modify it and run your own instance. If you distribute it or offer a modified version to other people over a network, you must share its source under the same license. The Creatix name and logo are not included: a fork must use its own.',
     },
   },
   {
