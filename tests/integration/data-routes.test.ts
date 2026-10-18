@@ -102,6 +102,19 @@ describe('/api/history on Firestore', () => {
     expect((await db.collection(`users/${uid}/history`).get()).size).toBe(0);
   });
 
+  it('GET still returns a bookmark made before the 60 newest searches', async () => {
+    const { cookie } = await signedInUser();
+    expect((await routes.history.POST(req('/api/history', { method: 'POST', body: channel('UCold'), cookie }))).status).toBe(200);
+    expect((await routes.history.PATCH(req('/api/history', { method: 'PATCH', body: { id: 'UCold' }, cookie }))).status).toBe(200);
+    for (let i = 0; i < 60; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 2));
+      expect((await routes.history.POST(req('/api/history', { method: 'POST', body: channel(`UCn${i}`), cookie }))).status).toBe(200);
+    }
+    const list = await (await routes.history.GET(req('/api/history', { cookie }))).json();
+    expect(list.history).toHaveLength(51);
+    expect(list.history.find((e: { id: string }) => e.id === 'UCold')).toMatchObject({ is_bookmarked: true });
+  });
+
   it("never exposes or changes another user's history", async () => {
     const alice = await signedInUser();
     const bob = await signedInUser();

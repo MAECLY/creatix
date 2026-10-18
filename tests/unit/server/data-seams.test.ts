@@ -227,6 +227,25 @@ describe('history (memory)', () => {
     expect(list[0].id).toBe('C59');
   });
 
+  it('keeps an old bookmark visible after 60 newer searches', async () => {
+    const c = clock('2026-10-18T10:00:00Z');
+    const store = createMemoryHistoryStore(c.now);
+    await store.upsert('u1', channel('OLD'));
+    await store.toggleBookmark('u1', 'OLD');
+    for (let i = 0; i < 60; i++) {
+      c.advance(1000);
+      await store.upsert('u1', channel(`C${i}`));
+    }
+    const list = await store.list('u1');
+    expect(list).toHaveLength(51);
+    expect(list[0].id).toBe('C59');
+    expect(list.at(-1)).toMatchObject({ id: 'OLD', is_bookmarked: true });
+    expect(new Set(list.map((e) => e.id)).size).toBe(list.length);
+    // A recent bookmark is listed once, not twice.
+    await store.toggleBookmark('u1', 'C59');
+    expect((await store.list('u1')).filter((e) => e.id === 'C59')).toHaveLength(1);
+  });
+
   it('isolates users', async () => {
     const store = createMemoryHistoryStore();
     await store.upsert('u1', channel('A'));

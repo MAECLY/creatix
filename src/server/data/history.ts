@@ -1,4 +1,4 @@
-import { HISTORY_LIST_LIMIT, HISTORY_MAX_ENTRIES } from '@/config/limits';
+import { HISTORY_BOOKMARK_LIST_LIMIT, HISTORY_LIST_LIMIT, HISTORY_MAX_ENTRIES } from '@/config/limits';
 import type { ChannelData, SearchHistoryEntry } from '@/types/history';
 
 export type { ChannelData, SearchHistoryEntry };
@@ -15,7 +15,11 @@ export type { ChannelData, SearchHistoryEntry };
  * and `video_count` are always `null` on the wire.
  */
 export interface HistoryStore {
-  /** Newest first, at most `HISTORY_LIST_LIMIT` entries. */
+  /**
+   * Newest first: the newest `limit` entries (at most `HISTORY_LIST_LIMIT`)
+   * plus every bookmarked entry however old it is (up to
+   * `HISTORY_BOOKMARK_LIST_LIMIT`), without duplicates.
+   */
   list(uid: string, options?: { limit?: number }): Promise<SearchHistoryEntry[]>;
   upsert(uid: string, channel: ChannelData): Promise<SearchHistoryEntry>;
   /** Returns the updated entry, or `null` when it does not belong to `uid`. */
@@ -27,6 +31,13 @@ export interface HistoryStore {
 /** Clamps a requested page size to `1..HISTORY_LIST_LIMIT`. */
 export function historyListLimit(limit?: number): number {
   return limit && Number.isInteger(limit) && limit > 0 ? Math.min(limit, HISTORY_LIST_LIMIT) : HISTORY_LIST_LIMIT;
+}
+
+/** Merges recent entries and bookmarks: deduplicated by id, newest first. */
+export function mergeHistoryLists(recent: SearchHistoryEntry[], bookmarks: SearchHistoryEntry[]): SearchHistoryEntry[] {
+  const byId = new Map<string, SearchHistoryEntry>();
+  for (const entry of [...recent, ...bookmarks]) if (!byId.has(entry.id)) byId.set(entry.id, entry);
+  return [...byId.values()].sort((a, b) => b.searched_at.localeCompare(a.searched_at));
 }
 
 /** Channel ids become document ids: YouTube ids are `[A-Za-z0-9_-]`. */
@@ -56,7 +67,9 @@ export function createMemoryHistoryStore(
 
   return {
     async list(uid, options) {
-      return sorted(bucket(uid)).slice(0, historyListLimit(options?.limit));
+      const all = sorted(bucket(uid));
+      const bookmarks = all.filter((e) => e.is_bookmarked).slice(0, HISTORY_BOOKMARK_LIST_LIMIT);
+      return mergeHistoryLists(all.slice(0, historyListLimit(options?.limit)), bookmarks);
     },
 
     async upsert(uid, channel) {

@@ -8,7 +8,7 @@ import type { ChannelData } from '@/types/history';
 /**
  * Signed-in user's search history and bookmarks (`users/{uid}/history`).
  *
- *   GET    /api/history?limit=N          list (newest first, at most 50)
+ *   GET    /api/history?limit=N          newest 50 plus every bookmark, newest first
  *   POST   /api/history   {channel...}   add or refresh a channel
  *   PATCH  /api/history   {id}           toggle bookmark
  *   DELETE /api/history?id=X             delete one entry

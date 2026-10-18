@@ -43,6 +43,13 @@ export const HISTORY_MAX_ENTRIES = 100;
 /** Entries returned by one history list (newest first): bounds Firestore reads per page view. */
 export const HISTORY_LIST_LIMIT = 50;
 
+/**
+ * Bookmarks returned by one history list on top of the newest entries, however
+ * old they are, so a saved channel never drops out of the Saved tab or the
+ * compare sidebar.
+ */
+export const HISTORY_BOOKMARK_LIST_LIMIT = 100;
+
 /** Channels that can be compared side by side. */
 export const COMPARE_MAX_CHANNELS = 5;
 

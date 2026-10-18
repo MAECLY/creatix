@@ -1,6 +1,6 @@
 import { Timestamp, type DocumentSnapshot, type Firestore } from 'firebase-admin/firestore';
-import { HISTORY_MAX_ENTRIES } from '@/config/limits';
-import { historyListLimit, isValidHistoryId, type HistoryStore, type SearchHistoryEntry } from '../history';
+import { HISTORY_BOOKMARK_LIST_LIMIT, HISTORY_MAX_ENTRIES } from '@/config/limits';
+import { historyListLimit, isValidHistoryId, mergeHistoryLists, type HistoryStore, type SearchHistoryEntry } from '../history';
 
 export const USERS_COLLECTION = 'users';
 export const HISTORY_SUBCOLLECTION = 'history';
@@ -15,7 +15,9 @@ const NOT_FOUND = 5;
  * Only the channel identity and the user's own data are stored; channel
  * statistics never are (YouTube API policy), so they are `null` on the wire.
  *
- * Costs: `list` reads at most `HISTORY_LIST_LIMIT` docs; `upsert` is one
+ * Costs: `list` runs two queries, the newest `HISTORY_LIST_LIMIT` docs and
+ * the bookmarked docs (at most `HISTORY_BOOKMARK_LIST_LIMIT`, composite index
+ * `bookmarked` + `lastSearchedAt` desc), so old bookmarks stay visible; `upsert` is one
  * transaction (1 read, 1 write) plus a `count()` aggregation and, only when
  * the user goes over `HISTORY_MAX_ENTRIES`, a trim of the oldest
  * non-bookmarked entries (composite index `bookmarked` + `lastSearchedAt`).
@@ -60,8 +62,16 @@ export function createFirestoreHistoryStore(
 
   return {
     async list(uid, options) {
-      const snapshot = await historyOf(uid).orderBy('lastSearchedAt', 'desc').limit(historyListLimit(options?.limit)).get();
-      return snapshot.docs.map(toEntry);
+      const collection = historyOf(uid);
+      const [recent, bookmarks] = await Promise.all([
+        collection.orderBy('lastSearchedAt', 'desc').limit(historyListLimit(options?.limit)).get(),
+        collection
+          .where('bookmarked', '==', true)
+          .orderBy('lastSearchedAt', 'desc')
+          .limit(HISTORY_BOOKMARK_LIST_LIMIT)
+          .get(),
+      ]);
+      return mergeHistoryLists(recent.docs.map(toEntry), bookmarks.docs.map(toEntry));
     },
 
     async upsert(uid, channel) {

@@ -190,6 +190,23 @@ describe('users/{uid}/history', () => {
     expect(page[0].id).toBe('UCx59');
   });
 
+  it('lists an old bookmark after 60 newer searches, without duplicates', async () => {
+    const c = clock('2026-10-18T10:00:00Z');
+    const store = mod.createFirestoreHistoryStore(db, c.now);
+    await store.upsert('u1', channel('UCold'));
+    await store.toggleBookmark('u1', 'UCold');
+    for (let i = 0; i < 60; i++) {
+      c.advance(1000);
+      await store.upsert('u1', channel(`UCn${i}`));
+    }
+    await store.toggleBookmark('u1', 'UCn59');
+    const list = await store.list('u1');
+    expect(list).toHaveLength(51);
+    expect(list[0]).toMatchObject({ id: 'UCn59', is_bookmarked: true });
+    expect(list.at(-1)).toMatchObject({ id: 'UCold', is_bookmarked: true });
+    expect(new Set(list.map((e) => e.id)).size).toBe(51);
+  });
+
   it('clear deletes the whole subcollection', async () => {
     const store = mod.createFirestoreHistoryStore(db);
     await store.upsert('u1', channel('UCa'));
