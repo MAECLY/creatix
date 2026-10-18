@@ -6,10 +6,7 @@ import {
   YouTubeVideo,
   ChannelInfo,
 } from '@/lib/youtube';
-import { getDailyAnalysisLimit } from '@/config/limits';
-import { getCurrentUser } from '@/server/auth/session';
-import { usage, type UsageSubject } from '@/server/data';
-import { getClientIp } from '@/server/request';
+import { enforceDailyLimit } from '@/server/usageLimit';
 import { resolveChannelIdByHandle } from '@/server/youtube/resolveHandle';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
@@ -139,37 +136,38 @@ async function getAllVideosFromPlaylist(
   return videos;
 }
 
+const jsonError = (status: number, error: string) => Response.json({ error }, { status });
+
 export async function POST(request: NextRequest) {
-  const user = await getCurrentUser();
-  const ip = getClientIp(request.headers);
-  const subject: UsageSubject | null = user
-    ? { kind: 'uid', id: user.uid }
-    : ip
-      ? { kind: 'ip', id: ip }
-      : null;
+  // Validate everything that costs no YouTube quota first, so bad input or a
+  // misconfigured server never uses up the visitor's daily analyses.
+  if (!YOUTUBE_API_KEY) {
+    return jsonError(500, 'YouTube API key no configurada. Agrega YOUTUBE_API_KEY a tu archivo .env.local');
+  }
+
+  let url: unknown;
+  try {
+    ({ url } = await request.json());
+  } catch {
+    return jsonError(400, 'URL es requerida');
+  }
+
+  if (typeof url !== 'string' || !url.trim()) {
+    return jsonError(400, 'URL es requerida');
+  }
+
+  const channelIdentifier = extractChannelId(url);
+  if (!channelIdentifier) {
+    return jsonError(
+      400,
+      'URL de canal invalida. Formatos soportados: youtube.com/channel/ID, youtube.com/@handle, youtube.com/user/username'
+    );
+  }
 
   // Daily limit protects the shared YouTube API quota. Unknown IPs (local dev)
-  // are not limited. Failures in the usage store never block an analysis.
-  if (subject) {
-    const limit = getDailyAnalysisLimit(Boolean(user));
-    try {
-      const result = await usage.checkAndIncrement(subject, limit);
-      if (!result.allowed) {
-        return new Response(
-          JSON.stringify({
-            error: user ? 'daily_limit_reached' : 'limit_reached',
-            message: user
-              ? 'Daily analysis limit reached'
-              : 'Daily analysis limit reached. Sign in to get more analyses per day.',
-            limit,
-          }),
-          { status: 429, headers: { 'Content-Type': 'application/json' } }
-        );
-      }
-    } catch (error) {
-      console.error('[usage] checkAndIncrement failed:', error);
-    }
-  }
+  // are not limited. A failed analysis gives its unit back.
+  const { response: limited, release } = await enforceDailyLimit(request, 'analysis');
+  if (limited) return limited;
 
   const encoder = new TextEncoder();
 
@@ -191,31 +189,8 @@ export async function POST(request: NextRequest) {
       };
 
       try {
-        // Validate API key
-        if (!YOUTUBE_API_KEY) {
-          send({ type: 'error', message: 'YouTube API key no configurada. Agrega YOUTUBE_API_KEY a tu archivo .env.local' });
-          closeController();
-          return;
-        }
-
-        const { url } = await request.json();
-
-        if (!url) {
-          send({ type: 'error', message: 'URL es requerida' });
-          closeController();
-          return;
-        }
-
-        // Step 1: Extract channel identifier
+        // Step 1: Resolve the channel identifier
         send({ type: 'progress', step: 1, message: 'Buscando canal...', progress: 10 });
-
-        const channelIdentifier = extractChannelId(url);
-
-        if (!channelIdentifier) {
-          send({ type: 'error', message: 'URL de canal invalida. Formatos soportados: youtube.com/channel/ID, youtube.com/@handle, youtube.com/user/username' });
-          closeController();
-          return;
-        }
 
         let channelId: string;
 
@@ -260,6 +235,7 @@ export async function POST(request: NextRequest) {
 
       } catch (error) {
         console.error('YouTube API error:', error);
+        await release();
         send({ type: 'error', message: error instanceof Error ? error.message : 'Error al obtener datos de YouTube' });
       } finally {
         closeController();

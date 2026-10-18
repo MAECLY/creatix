@@ -12,6 +12,16 @@ export const ANONYMOUS_DAILY_ANALYSIS_LIMIT = 5;
 /** Daily channel analyses per signed-in user, keyed by uid. */
 export const AUTHENTICATED_DAILY_ANALYSIS_LIMIT = 25;
 
+/**
+ * Daily requests per anonymous visitor (IP) to the quota-heavy JSON endpoints
+ * (related channels, comments analysis, compare, channel lookup). Shared by
+ * all of them; a compare of 5 channels uses 5.
+ */
+export const ANONYMOUS_DAILY_API_LIMIT = 20;
+
+/** Same as `ANONYMOUS_DAILY_API_LIMIT`, per signed-in user (uid). */
+export const AUTHENTICATED_DAILY_API_LIMIT = 60;
+
 /** Feedback submissions allowed per subject (uid or IP) in a rolling hour. */
 export const FEEDBACK_HOURLY_LIMIT = 3;
 
@@ -29,4 +39,8 @@ export const COMPARE_MAX_VIDEOS = 50;
 
 export function getDailyAnalysisLimit(isAuthenticated: boolean): number {
   return isAuthenticated ? AUTHENTICATED_DAILY_ANALYSIS_LIMIT : ANONYMOUS_DAILY_ANALYSIS_LIMIT;
+}
+
+export function getDailyApiLimit(isAuthenticated: boolean): number {
+  return isAuthenticated ? AUTHENTICATED_DAILY_API_LIMIT : ANONYMOUS_DAILY_API_LIMIT;
 }
