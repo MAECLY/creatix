@@ -302,12 +302,14 @@
     "terms": "Terms",
     "cookies": "Cookies",
     "doNotSell": "Do Not Sell",
-    "copyright": "© {year} Creatix YT.",
+    "copyright": "© {year} Creatix YT · MAECLY",
     "madeWith": "Made with love for creators",
     "social": {
       "twitter": "Follow us on X"
     },
-    "openSource": "Open source"
+    "openSource": "Open source",
+    "sourceCode": "Open source · AGPL-3.0",
+    "sourceCodeLabel": "Source code of Creatix on GitHub, licensed under AGPL-3.0"
   },
   "cookieBanner": {
     "title": "We use cookies",
