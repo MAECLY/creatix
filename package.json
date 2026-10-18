@@ -50,6 +50,7 @@
     "recharts": "^3.5.1",
     "resend": "^6.5.2",
     "sentiment": "^5.0.2",
+    "server-only": "^0.0.1",
     "text-readability": "^1.1.1",
     "tinycolor2": "^1.6.0"
   },
