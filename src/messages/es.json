@@ -3241,5 +3241,34 @@
       "privacy": "Privacidad",
       "technical": "Técnico"
     }
+  },
+  "redeem": {
+    "title": "Activar Prueba Gratuita",
+    "pageTitle": "Canjear Código",
+    "enterCode": "Ingresar código",
+    "codePlaceholder": "Ej: TRIAL-ABC123",
+    "submit": "Canjear",
+    "loading": "Cargando...",
+    "activating": "Activando...",
+    "activate": "Activar mi prueba gratuita",
+    "tierLabel": "Tier",
+    "durationLabel": "Duración",
+    "days": "{count} días",
+    "success": {
+      "title": "¡Trial Activado!",
+      "message": "Disfrutas de {tier} por {days} días",
+      "premiumUntil": "Premium hasta: {date}",
+      "redirecting": "Redirigiendo a tu perfil..."
+    },
+    "errors": {
+      "invalid": "Código inválido. Verifica e intenta de nuevo.",
+      "expired": "Este código ha expirado.",
+      "inactive": "Este código ya no está activo.",
+      "already_used": "Ya has canjeado este código antes.",
+      "limit_reached": "Este código ha alcanzado su límite de usos.",
+      "email_mismatch": "Este código está reservado para otro email.",
+      "generic": "Error al cargar información del trial."
+    },
+    "backHome": "Volver al inicio"
   }
 }

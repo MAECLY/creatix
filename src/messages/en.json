@@ -3241,5 +3241,34 @@
       "privacy": "Privacy",
       "technical": "Technical"
     }
+  },
+  "redeem": {
+    "title": "Activate Free Trial",
+    "pageTitle": "Redeem Code",
+    "enterCode": "Enter code",
+    "codePlaceholder": "E.g.: TRIAL-ABC123",
+    "submit": "Redeem",
+    "loading": "Loading...",
+    "activating": "Activating...",
+    "activate": "Activate my free trial",
+    "tierLabel": "Tier",
+    "durationLabel": "Duration",
+    "days": "{count} days",
+    "success": {
+      "title": "Trial Activated!",
+      "message": "Enjoy {tier} for {days} days",
+      "premiumUntil": "Premium until: {date}",
+      "redirecting": "Redirecting to your profile..."
+    },
+    "errors": {
+      "invalid": "Invalid code. Please check and try again.",
+      "expired": "This code has expired.",
+      "inactive": "This code is no longer active.",
+      "already_used": "You have already redeemed this code.",
+      "limit_reached": "This code has reached its usage limit.",
+      "email_mismatch": "This code is reserved for another email.",
+      "generic": "Error loading trial information."
+    },
+    "backHome": "Back to home"
   }
 }

@@ -22,7 +22,9 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const { tier, isPremium, daysRemaining } = usePremium();
+  const { tier, isPremium, daysRemaining, donationCount } = usePremium();
+  // Detect trial: user has premium but no donations
+  const isTrial = isPremium && donationCount === 0;
 
   useEffect(() => {
     const supabase = createClient();
@@ -172,6 +174,7 @@ export default function Header() {
                       isPremium={isPremium}
                       tier={tier}
                       daysRemaining={daysRemaining}
+                      isTrial={isTrial}
                       handleLogout={handleLogout}
                       setDropdownOpen={setDropdownOpen}
                       t={t}
@@ -244,6 +247,7 @@ export default function Header() {
           isPremium={isPremium}
           tier={tier}
           daysRemaining={daysRemaining}
+          isTrial={isTrial}
           handleLogout={handleLogout}
           setMobileMenuOpen={setMobileMenuOpen}
           t={t}
@@ -263,6 +267,7 @@ interface DesktopDropdownProps {
   isPremium: boolean;
   tier: PremiumTier;
   daysRemaining: number | null;
+  isTrial: boolean;
   handleLogout: () => void;
   setDropdownOpen: (open: boolean) => void;
   t: ReturnType<typeof useTranslations<'nav'>>;
@@ -275,6 +280,7 @@ function DesktopDropdown({
   isPremium,
   tier,
   daysRemaining,
+  isTrial,
   handleLogout,
   setDropdownOpen,
   t,
@@ -291,7 +297,7 @@ function DesktopDropdown({
           <p className="text-sm font-medium text-zinc-200 truncate">
             {displayName}
           </p>
-          {isPremium && <PremiumBadge tier={tier} size="sm" />}
+          {isPremium && <PremiumBadge tier={tier} size="sm" isTrial={isTrial} />}
         </div>
         <p className="text-xs text-zinc-500 truncate">{user.email}</p>
         {isPremium && daysRemaining && (
@@ -405,6 +411,7 @@ interface MobileMenuProps {
   isPremium: boolean;
   tier: PremiumTier;
   daysRemaining: number | null;
+  isTrial: boolean;
   handleLogout: () => void;
   setMobileMenuOpen: (open: boolean) => void;
   t: ReturnType<typeof useTranslations<'nav'>>;
@@ -419,6 +426,7 @@ function MobileMenu({
   isPremium,
   tier,
   daysRemaining,
+  isTrial,
   handleLogout,
   setMobileMenuOpen,
   t,
@@ -466,7 +474,7 @@ function MobileMenu({
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <p className="text-sm font-medium text-zinc-200 truncate">{displayName}</p>
-                {isPremium && <PremiumBadge tier={tier} size="sm" />}
+                {isPremium && <PremiumBadge tier={tier} size="sm" isTrial={isTrial} />}
               </div>
               <p className="text-xs text-zinc-500 truncate">{user.email}</p>
               {isPremium && daysRemaining && (

@@ -40,7 +40,7 @@ export async function updateSession(request: NextRequest, response: NextResponse
     : pathname;
 
   // Protected routes (without locale prefix)
-  const protectedRoutes = ['/profile'];
+  const protectedRoutes = ['/profile', '/redeem'];
   const isProtectedRoute = protectedRoutes.some((route) =>
     pathWithoutLocale.startsWith(route)
   );
