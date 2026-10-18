@@ -29,7 +29,6 @@ interface ThumbnailAnalysisData {
 }
 
 interface ExportOptions {
-  tier: 'pro' | 'vip';
   locale: 'es' | 'en';
 }
 
@@ -40,12 +39,11 @@ export async function exportThumbnailPreviewerPdf(
   data: ThumbnailAnalysisData,
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale } = options;
+  const { locale } = options;
   const t = getTranslations(locale);
 
   const pdf = new CreatixPDF({
     title: t.thumbnailAnalysis,
-    tier,
     locale,
   });
 

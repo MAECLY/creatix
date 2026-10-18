@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
-import { TIER_CONFIG, type PremiumTier } from '@/lib/kofi';
+import { withDailyLimit } from '@/server/usageLimit';
 import { analyzeCommentsEnhanced, type YouTubeComment } from '@/lib/comments-enhanced';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
@@ -171,45 +170,12 @@ async function fetchVideoComments(
   return comments;
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
         { error: 'YouTube API key not configured' },
         { status: 500 }
-      );
-    }
-
-    // Check if user has premium access
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
-
-    // Check premium tier
-    const { data: premiumData } = await supabase
-      .from('user_premium')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
-
-    const isPremium = premiumData?.is_premium &&
-      premiumData?.premium_until &&
-      new Date(premiumData.premium_until) > new Date();
-
-    const tier: PremiumTier = isPremium ? premiumData.tier : 'free';
-    const hasBasicAccess = TIER_CONFIG[tier].features.commentsAnalyzerBasic;
-    const hasAdvancedAccess = TIER_CONFIG[tier].features.commentsAnalyzerAdvanced;
-
-    if (!hasBasicAccess) {
-      return NextResponse.json(
-        { error: 'Pro subscription required' },
-        { status: 403 }
       );
     }
 
@@ -294,7 +260,7 @@ export async function POST(request: NextRequest) {
     // Analyze comments with enhanced analysis
     const analysis = analyzeCommentsEnhanced(allComments, {
       mode: mode === 'video' ? 'video' : 'channel',
-      includeAdvanced: hasAdvancedAccess,
+      includeAdvanced: true,
     });
 
     return NextResponse.json(analysis);
@@ -306,3 +272,6 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+// Fans out into up to 11 YouTube calls: counted against the daily API allowance.
+export const POST = withDailyLimit('api', handlePost);

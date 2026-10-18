@@ -8,9 +8,7 @@ import { routing } from '@/i18n/routing';
 import { geistSans, geistMono } from '../layout';
 import CookieBanner from '@/components/shared/cookies/CookieBanner';
 import Footer from '@/components/shared/layout/Footer';
-import KofiWidget from '@/components/shared/premium/KofiWidget';
-import FeedbackButtonWrapper from '@/components/feedback/FeedbackButtonWrapper';
-import { AdSocialBarWrapper } from '@/components/ads';
+import FeedbackButton from '@/components/feedback/FeedbackButton';
 import { generatePageMetadata, generateJsonLd, generateOrganizationJsonLd } from '@/lib/seo';
 import ClientProviders from '@/components/providers/ClientProviders';
 
@@ -116,9 +114,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             </div>
             <Footer />
             <CookieBanner />
-            <KofiWidget />
-            <FeedbackButtonWrapper />
-            <AdSocialBarWrapper />
+            <FeedbackButton />
           </ClientProviders>
         </NextIntlClientProvider>
         <Analytics />

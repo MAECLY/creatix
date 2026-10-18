@@ -35,9 +35,7 @@ jobs:
       - name: Build and analyze
         run: npm run build
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_BASE_URL: https://youtube-analytics-profiles.vercel.app
+          APP_URL: https://creatix-yt.maecly.com
           ANALYZE: true
 
       - name: Get bundle stats

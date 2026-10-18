@@ -2,7 +2,6 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { generatePageMetadata } from '@/lib/seo';
 import { Link } from '@/i18n/routing';
 import Header from '@/components/shared/layout/Header';
-import Image from 'next/image';
 import {
   Target,
   Eye,
@@ -20,7 +19,6 @@ import {
   Video,
   Lightbulb,
   Code,
-  Coffee,
 } from 'lucide-react';
 
 type Props = {
@@ -30,9 +28,8 @@ type Props = {
 // Founder data
 const founder = {
   name: 'Miguel Angel Esparza Calero',
-  photo: 'https://kysgvkhdfhgufiswmfgs.supabase.co/storage/v1/object/public/assets/founder.jpg',
+  initials: 'ME',
   twitter: 'https://x.com/MigelAngel_ec',
-  kofi: 'https://ko-fi.com/migelangelec',
 };
 
 // Timeline milestones
@@ -133,13 +130,13 @@ export default async function AboutPage({ params }: Props) {
               <div className="flex-shrink-0">
                 <div className="relative">
                   <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full blur-md opacity-50" />
-                  <Image
-                    src={founder.photo}
-                    alt={founder.name}
-                    width={140}
-                    height={140}
-                    className="relative w-32 h-32 md:w-36 md:h-36 rounded-full border-4 border-zinc-800 object-cover"
-                  />
+                  <div
+                    role="img"
+                    aria-label={founder.name}
+                    className="relative w-32 h-32 md:w-36 md:h-36 rounded-full border-4 border-zinc-800 bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center text-4xl font-bold text-white"
+                  >
+                    {founder.initials}
+                  </div>
                 </div>
               </div>
 
@@ -166,15 +163,6 @@ export default async function AboutPage({ params }: Props) {
                       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                     </svg>
                     @MigelAngel_ec
-                  </a>
-                  <a
-                    href={founder.kofi}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-pink-500/10 hover:bg-pink-500/20 border border-pink-500/30 rounded-lg text-pink-400 hover:text-pink-300 text-sm transition-all"
-                  >
-                    <Coffee className="w-4 h-4" />
-                    Ko-fi
                   </a>
                 </div>
               </div>
@@ -406,57 +394,26 @@ export default async function AboutPage({ params }: Props) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Premium Plans Card */}
-            <Link
-              href="/support"
-              className="group block p-6 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 border border-cyan-500/20 rounded-2xl hover:border-cyan-500/50 transition-all"
-            >
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Heart className="w-7 h-7 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-zinc-100 group-hover:text-cyan-400 transition-colors">
-                    {t('supportPremium')}
-                  </h3>
-                  <p className="text-sm text-zinc-500">Ko-fi</p>
-                </div>
+          <Link
+            href="/open-source"
+            className="group block max-w-2xl mx-auto p-6 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 border border-cyan-500/20 rounded-2xl hover:border-cyan-500/50 transition-all"
+          >
+            <div className="flex items-center gap-4 mb-4">
+              <div className="w-14 h-14 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <Heart className="w-7 h-7 text-white" />
               </div>
-              <p className="text-zinc-400 mb-4">{t('supportPremiumDesc')}</p>
-              <div className="flex items-center text-cyan-400 text-sm font-semibold">
-                {t('viewPlans')}
-                <svg className="w-4 h-4 ml-2 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
-            </Link>
-
-            {/* Partners Card */}
-            <Link
-              href="/partners"
-              className="group block p-6 bg-gradient-to-br from-green-500/10 to-emerald-600/10 border border-green-500/20 rounded-2xl hover:border-green-500/50 transition-all"
-            >
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-r from-green-500 to-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Users className="w-7 h-7 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-zinc-100 group-hover:text-green-400 transition-colors">
-                    {t('supportPartners')}
-                  </h3>
-                  <p className="text-sm text-zinc-500">{t('supportPartnersLabel')}</p>
-                </div>
-              </div>
-              <p className="text-zinc-400 mb-4">{t('supportPartnersDesc')}</p>
-              <div className="flex items-center text-green-400 text-sm font-semibold">
-                {t('viewPartners')}
-                <svg className="w-4 h-4 ml-2 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
-            </Link>
-          </div>
+              <h3 className="text-xl font-bold text-zinc-100 group-hover:text-cyan-400 transition-colors">
+                {t('supportOpenSource')}
+              </h3>
+            </div>
+            <p className="text-zinc-400 mb-4">{t('supportOpenSourceDesc')}</p>
+            <div className="flex items-center text-cyan-400 text-sm font-semibold">
+              {t('viewOpenSource')}
+              <svg className="w-4 h-4 ml-2 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </Link>
         </section>
 
         {/* Contact */}
@@ -467,13 +424,13 @@ export default async function AboutPage({ params }: Props) {
             </h2>
             <p className="text-zinc-400 mb-6">{t('contactDesc')}</p>
             <a
-              href="mailto:contact@creatix.com"
+              href="mailto:creatix@maecly.com"
               className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl hover:from-cyan-600 hover:to-blue-700 transition-all hover:scale-105"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
-              contact@creatix.com
+              creatix@maecly.com
             </a>
           </div>
         </section>

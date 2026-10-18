@@ -118,13 +118,13 @@ export interface EnhancedAnalysisResult {
     sentiment: 'positive' | 'negative' | 'neutral';
   }[];
 
-  // Topic Discovery (VIP)
+  // Topic Discovery
   topics?: TopicResult[];
 
-  // Language Detection (VIP)
+  // Language Detection
   languages?: LanguageResult;
 
-  // Readability (VIP)
+  // Readability
   readability?: {
     avgFleschScore: number;
     avgGradeLevel: number;
@@ -135,7 +135,7 @@ export interface EnhancedAnalysisResult {
     };
   };
 
-  // Emoji Analysis (VIP)
+  // Emoji Analysis
   emojiAnalysis?: {
     totalEmojis: number;
     uniqueEmojis: number;
@@ -147,13 +147,13 @@ export interface EnhancedAnalysisResult {
     };
   };
 
-  // Spam Detection (VIP)
+  // Spam Detection
   spamAnalysis?: SpamAnalysis;
 
-  // Questions (VIP)
+  // Questions
   questions?: QuestionComment[];
 
-  // Action Center (VIP)
+  // Action Center
   actionItems?: {
     unansweredQuestions: QuestionComment[];
     negativeFeedback: CommentSentiment[];
@@ -454,7 +454,7 @@ export function analyzeCommentsEnhanced(
   comments: YouTubeComment[],
   options: {
     mode: 'video' | 'channel';
-    includeAdvanced?: boolean; // VIP features
+    includeAdvanced?: boolean; // advanced analyses (topics, language, spam...)
   }
 ): EnhancedAnalysisResult {
   if (comments.length === 0) {
@@ -572,7 +572,7 @@ export function analyzeCommentsEnhanced(
     topKeywords: extractKeywords(analyzedComments),
   };
 
-  // VIP features
+  // Advanced analyses
   if (options.includeAdvanced) {
     const texts = comments.map(c => c.text);
 

@@ -7,5 +7,3 @@ export { default as TitleAnalysis } from './TitleAnalysis';
 export { default as MonetizationCard } from './MonetizationCard';
 export { default as CompareSidebar } from './CompareSidebar';
 export { default as ChannelInput } from './ChannelInput';
-export { default as HistoricalModeToggle } from './HistoricalModeToggle';
-export { default as MonthPicker } from './MonthPicker';

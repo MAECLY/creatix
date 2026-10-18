@@ -1,19 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { withDailyLimit } from '@/server/usageLimit';
 import { extractChannelId } from '@/lib/youtube';
+import { resolveChannelIdByHandle } from '@/server/youtube/resolveHandle';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
-
-/**
- * Get Supabase admin client (lazy initialization)
- */
-function getSupabaseAdmin() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
-}
 
 async function fetchFromYouTube(endpoint: string, params: Record<string, string>) {
   const url = new URL(`${YOUTUBE_API_BASE}/${endpoint}`);
@@ -30,65 +21,7 @@ async function fetchFromYouTube(endpoint: string, params: Record<string, string>
   return response.json();
 }
 
-/**
- * Get channel ID from handle with caching
- * Uses Supabase cache to avoid expensive search.list API calls (100 units each)
- */
-async function getChannelByHandle(handle: string): Promise<string> {
-  const normalizedHandle = handle.toLowerCase().replace('@', '');
-  const supabaseAdmin = getSupabaseAdmin();
-
-  // 1. Check cache first (0 API units)
-  try {
-    const { data: cached } = await supabaseAdmin
-      .from('channel_handle_cache')
-      .select('channel_id')
-      .eq('handle', normalizedHandle)
-      .single();
-
-    if (cached?.channel_id) {
-      return cached.channel_id;
-    }
-  } catch {
-    // Cache miss, continue to API call
-  }
-
-  // 2. Cache miss - call YouTube API (100 units)
-  const searchData = await fetchFromYouTube('search', {
-    part: 'snippet',
-    q: handle,
-    type: 'channel',
-    maxResults: '1',
-  });
-
-  if (!searchData.items || searchData.items.length === 0) {
-    throw new Error('Channel not found');
-  }
-
-  const channelId = searchData.items[0].snippet.channelId;
-  const channelTitle = searchData.items[0].snippet.title;
-  const thumbnailUrl = searchData.items[0].snippet.thumbnails?.default?.url;
-
-  // 3. Save to cache for future requests
-  try {
-    await supabaseAdmin.from('channel_handle_cache').upsert(
-      {
-        handle: normalizedHandle,
-        channel_id: channelId,
-        channel_title: channelTitle,
-        thumbnail_url: thumbnailUrl,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'handle' }
-    );
-  } catch {
-    // Don't fail the request if caching fails
-  }
-
-  return channelId;
-}
-
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
@@ -122,7 +55,7 @@ export async function GET(request: NextRequest) {
     if (channelIdentifier.type === 'id') {
       channelId = channelIdentifier.value;
     } else {
-      channelId = await getChannelByHandle(channelIdentifier.value);
+      channelId = await resolveChannelIdByHandle(channelIdentifier.value, fetchFromYouTube);
     }
 
     // Get channel info
@@ -156,7 +89,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
@@ -189,7 +122,7 @@ export async function POST(request: NextRequest) {
     if (channelIdentifier.type === 'id') {
       channelId = channelIdentifier.value;
     } else {
-      channelId = await getChannelByHandle(channelIdentifier.value);
+      channelId = await resolveChannelIdByHandle(channelIdentifier.value, fetchFromYouTube);
     }
 
     // Get channel info
@@ -223,3 +156,7 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+// Handle lookups may cost a search.list call: counted against the daily API allowance.
+export const GET = withDailyLimit('api', handleGet);
+export const POST = withDailyLimit('api', handlePost);

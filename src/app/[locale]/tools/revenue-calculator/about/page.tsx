@@ -55,7 +55,7 @@ export default async function RevenueCalculatorAboutPage({ params }: Props) {
       )}
       <ToolAboutPage
         toolKey="revenueCalculator"
-        requiredTier="VIP"
+        accent="amber"
         icon={RevenueIcon}
       />
     </>

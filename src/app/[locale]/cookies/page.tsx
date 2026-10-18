@@ -129,39 +129,6 @@ export default async function CookiesPage({ params }: Props) {
                 </table>
               </div>
             </div>
-
-            {/* Advertising cookies */}
-            <div className="bg-zinc-800/50 border border-zinc-700/50 rounded-xl p-6">
-              <h3 className="text-lg font-medium text-zinc-100 mb-2">
-                {t('advertisingTitle')}
-              </h3>
-              <p className="text-zinc-400 mb-4">{t('advertisingDesc')}</p>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-zinc-700">
-                      <th className="text-left py-2 text-zinc-300 font-medium">
-                        {t('tableHeader')}
-                      </th>
-                      <th className="text-left py-2 text-zinc-300 font-medium">
-                        {t('tablePurpose')}
-                      </th>
-                      <th className="text-left py-2 text-zinc-300 font-medium">
-                        {t('tableDuration')}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="border-b border-zinc-700/50">
-                      <td className="py-3 text-zinc-100">{t('cookieAdsterra')}</td>
-                      <td className="py-3 text-zinc-400">{t('cookieAdsterraPurpose')}</td>
-                      <td className="py-3 text-zinc-400">{t('cookieAdsterraDuration')}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p className="text-zinc-500 text-sm mt-4 italic">{t('advertisingNote')}</p>
-            </div>
           </section>
 
           {/* How to reject cookies */}
@@ -200,10 +167,6 @@ export default async function CookiesPage({ params }: Props) {
             </h2>
             <p className="text-zinc-400 mb-4">{t('thirdPartyCookiesDesc')}</p>
             <ul className="space-y-3">
-              <li className="flex items-start gap-3">
-                <span className="text-cyan-400 mt-1">•</span>
-                <span className="text-zinc-300">{t('thirdPartyAdsterra')}</span>
-              </li>
               <li className="flex items-start gap-3">
                 <span className="text-cyan-400 mt-1">•</span>
                 <span className="text-zinc-300">{t('thirdPartyGoogle')}</span>
@@ -286,10 +249,10 @@ export default async function CookiesPage({ params }: Props) {
             </h2>
             <p className="text-zinc-300 mb-2">{t('contactDesc')}</p>
             <a
-              href="mailto:contact@youtube-analytics.com"
+              href="mailto:creatix@maecly.com"
               className="text-cyan-400 hover:text-cyan-300 transition-colors"
             >
-              contact@youtube-analytics.com
+              creatix@maecly.com
             </a>
           </section>
         </div>

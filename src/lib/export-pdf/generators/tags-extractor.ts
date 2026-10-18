@@ -7,7 +7,6 @@ import type { ExtendedTagAnalysis, SingleVideoTagsResult } from '@/types/tags';
 import { CreatixPDF, PDF_COLORS, formatNumber } from '../core/pdf-document';
 
 interface ExportOptions {
-  tier: 'pro' | 'vip';
   locale: 'es' | 'en';
 }
 
@@ -18,14 +17,13 @@ export async function exportTagsExtractorPdf(
   analysis: ExtendedTagAnalysis,
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale } = options;
+  const { locale } = options;
   const t = getTranslations(locale);
   const channelName = analysis.channelTitle;
 
   const pdf = new CreatixPDF({
     title: t.tagsAnalysis,
     subtitle: channelName,
-    tier,
     locale,
     channelName,
   });
@@ -104,13 +102,12 @@ export async function exportSingleVideoTagsPdf(
   result: SingleVideoTagsResult,
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale } = options;
+  const { locale } = options;
   const t = getTranslations(locale);
 
   const pdf = new CreatixPDF({
     title: t.videoTags,
     subtitle: result.title,
-    tier,
     locale,
     channelName: result.channelTitle,
   });

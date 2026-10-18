@@ -1,0 +1,295 @@
+import { describe, expect, it } from 'vitest';
+import { YOUTUBE_DATA_RETENTION_DAYS, YOUTUBE_DATA_RETENTION_MS } from '@/config/limits';
+import { createMemoryHandleCache, isHandleCacheEntryExpired, normalizeHandle } from '@/server/data/handleCache';
+import { createMemoryUsageStore, usageDay, usageKey } from '@/server/data/usage';
+import { applyHistoryRetention, createMemoryHistoryStore } from '@/server/data/history';
+import { createMemoryFeedbackStore, evaluateFeedbackRateLimit, type FeedbackInput } from '@/server/data/feedback';
+import { getCurrentUser } from '@/server/auth/session';
+
+function clock(start: string) {
+  let t = new Date(start).getTime();
+  return {
+    now: () => new Date(t),
+    advance: (ms: number) => {
+      t += ms;
+    },
+  };
+}
+
+const HOUR = 60 * 60 * 1000;
+
+describe('getCurrentUser (temporary seam)', () => {
+  it('returns null until P3 wires Firebase sessions', async () => {
+    await expect(getCurrentUser()).resolves.toBeNull();
+  });
+});
+
+describe('handleCache (memory)', () => {
+  it('normalizes handles', () => {
+    expect(normalizeHandle('  @MrBeast ')).toBe('mrbeast');
+    expect(normalizeHandle('foo@bar')).toBe('foo@bar');
+  });
+
+  it('misses, then hits case-insensitively with or without @', async () => {
+    const c = clock('2026-10-18T10:00:00Z');
+    const cache = createMemoryHandleCache(c.now);
+    await expect(cache.get('mrbeast')).resolves.toBeNull();
+
+    await cache.set({ handle: '@MrBeast', channelId: 'UC123', channelTitle: 'MrBeast' });
+    await expect(cache.get('mrbeast')).resolves.toEqual({
+      handle: 'mrbeast',
+      channelId: 'UC123',
+      channelTitle: 'MrBeast',
+      updatedAt: '2026-10-18T10:00:00.000Z',
+    });
+    expect((await cache.get('@MRBEAST'))?.channelId).toBe('UC123');
+  });
+
+  it(`expires entries after ${YOUTUBE_DATA_RETENTION_DAYS} days (YouTube data retention)`, async () => {
+    const c = clock('2026-10-18T10:00:00Z');
+    const cache = createMemoryHandleCache(c.now);
+    await cache.set({ handle: 'a', channelId: 'UC1', channelTitle: 'A' });
+
+    c.advance(YOUTUBE_DATA_RETENTION_MS - 1);
+    expect((await cache.get('a'))?.channelId).toBe('UC1');
+
+    c.advance(1);
+    await expect(cache.get('a')).resolves.toBeNull();
+
+    // Writing again refreshes the entry.
+    await cache.set({ handle: 'a', channelId: 'UC1' });
+    expect((await cache.get('a'))?.updatedAt).toBe(c.now().toISOString());
+  });
+
+  it('treats unparseable timestamps as expired', () => {
+    expect(isHandleCacheEntryExpired('nope', new Date())).toBe(true);
+  });
+
+  it('overwrites an existing entry', async () => {
+    const cache = createMemoryHandleCache();
+    await cache.set({ handle: 'a', channelId: 'UC1' });
+    await cache.set({ handle: 'A', channelId: 'UC2' });
+    expect((await cache.get('a'))?.channelId).toBe('UC2');
+  });
+});
+
+describe('usage (memory)', () => {
+  it('builds UTC day keys', () => {
+    const d = new Date('2026-10-18T23:59:59Z');
+    expect(usageDay(d)).toBe('2026-10-18');
+    expect(usageKey({ kind: 'ip', id: '1.2.3.4' }, d)).toBe('2026-10-18:analysis:ip:1.2.3.4');
+    expect(usageKey({ kind: 'uid', id: 'u1' }, d, 'api')).toBe('2026-10-18:api:uid:u1');
+  });
+
+  it('counts buckets independently', async () => {
+    const store = createMemoryUsageStore();
+    const ip = { kind: 'ip', id: '1.2.3.4' } as const;
+    await store.checkAndIncrement(ip, 1, 'analysis');
+    expect((await store.checkAndIncrement(ip, 1, 'analysis')).allowed).toBe(false);
+    expect((await store.checkAndIncrement(ip, 1, 'api')).allowed).toBe(true);
+  });
+
+  it('release gives a unit back and never goes below zero', async () => {
+    const store = createMemoryUsageStore();
+    const ip = { kind: 'ip', id: '1.2.3.4' } as const;
+    await store.checkAndIncrement(ip, 2);
+    await store.checkAndIncrement(ip, 2);
+    await store.release(ip);
+    expect(await store.checkAndIncrement(ip, 2)).toMatchObject({ allowed: true, count: 2 });
+    await store.release(ip);
+    await store.release(ip);
+    await store.release(ip);
+    expect(await store.checkAndIncrement(ip, 2)).toMatchObject({ allowed: true, count: 1 });
+  });
+
+  it('allows up to the limit and rejects without incrementing', async () => {
+    const store = createMemoryUsageStore(clock('2026-10-18T10:00:00Z').now);
+    const ip = { kind: 'ip', id: '1.2.3.4' } as const;
+
+    const results = [];
+    for (let i = 0; i < 3; i++) results.push(await store.checkAndIncrement(ip, 3));
+    expect(results.map((r) => [r.allowed, r.count, r.remaining])).toEqual([
+      [true, 1, 2],
+      [true, 2, 1],
+      [true, 3, 0],
+    ]);
+
+    const rejected = await store.checkAndIncrement(ip, 3);
+    expect(rejected).toEqual({ allowed: false, count: 3, limit: 3, remaining: 0 });
+    expect((await store.checkAndIncrement(ip, 3)).count).toBe(3);
+  });
+
+  it('keeps ip and uid subjects separate', async () => {
+    const store = createMemoryUsageStore();
+    await store.checkAndIncrement({ kind: 'ip', id: 'x' }, 1);
+    expect((await store.checkAndIncrement({ kind: 'uid', id: 'x' }, 1)).allowed).toBe(true);
+    expect((await store.checkAndIncrement({ kind: 'ip', id: 'x' }, 1)).allowed).toBe(false);
+  });
+
+  it('resets on the next UTC day', async () => {
+    const c = clock('2026-10-18T23:30:00Z');
+    const store = createMemoryUsageStore(c.now);
+    const uid = { kind: 'uid', id: 'u1' } as const;
+    await store.checkAndIncrement(uid, 1);
+    expect((await store.checkAndIncrement(uid, 1)).allowed).toBe(false);
+    c.advance(HOUR);
+    expect(await store.checkAndIncrement(uid, 1)).toMatchObject({ allowed: true, count: 1 });
+  });
+});
+
+describe('history (memory)', () => {
+  const channel = (id: string) => ({
+    channel_id: id,
+    channel_title: `Channel ${id}`,
+    search_url: `https://youtube.com/channel/${id}`,
+  });
+
+  it('upserts one entry per channel and lists newest first', async () => {
+    const c = clock('2026-10-18T10:00:00Z');
+    const store = createMemoryHistoryStore(c.now);
+
+    await store.upsert('u1', channel('A'));
+    c.advance(1000);
+    await store.upsert('u1', channel('B'));
+    c.advance(1000);
+    const again = await store.upsert('u1', { ...channel('A'), subscriber_count: 10 });
+
+    expect(again).toMatchObject({ id: 'A', subscriber_count: 10, is_bookmarked: false, channel_thumbnail_url: null });
+    expect((await store.list('u1')).map((e) => e.id)).toEqual(['A', 'B']);
+    expect((await store.list('u1', { limit: 1 })).map((e) => e.id)).toEqual(['A']);
+  });
+
+  it(`drops channel statistics older than ${YOUTUBE_DATA_RETENTION_DAYS} days`, async () => {
+    const c = clock('2026-10-18T10:00:00Z');
+    const store = createMemoryHistoryStore(c.now);
+    await store.upsert('u1', { ...channel('A'), subscriber_count: 10, video_count: 3 });
+    await store.toggleBookmark('u1', 'A');
+
+    c.advance(YOUTUBE_DATA_RETENTION_MS - 1);
+    expect((await store.list('u1'))[0]).toMatchObject({ subscriber_count: 10, video_count: 3 });
+
+    c.advance(1);
+    const [stale] = await store.list('u1');
+    expect(stale).toMatchObject({ id: 'A', is_bookmarked: true, subscriber_count: null, video_count: null });
+    expect(await store.toggleBookmark('u1', 'A')).toMatchObject({ subscriber_count: null, video_count: null });
+
+    // Searching again refreshes the statistics.
+    const fresh = await store.upsert('u1', { ...channel('A'), subscriber_count: 12, video_count: 4 });
+    expect(fresh).toMatchObject({ subscriber_count: 12, video_count: 4 });
+  });
+
+  it('applyHistoryRetention returns the same object when nothing expires', () => {
+    const entry = {
+      id: 'A',
+      channel_id: 'A',
+      channel_title: 'A',
+      channel_thumbnail_url: null,
+      subscriber_count: 1,
+      video_count: 1,
+      search_url: 'u',
+      searched_at: '2026-10-18T10:00:00.000Z',
+      is_bookmarked: false,
+    };
+    expect(applyHistoryRetention(entry, new Date('2026-10-19T10:00:00Z'))).toBe(entry);
+  });
+
+  it('isolates users', async () => {
+    const store = createMemoryHistoryStore();
+    await store.upsert('u1', channel('A'));
+    await expect(store.list('u2')).resolves.toEqual([]);
+    await expect(store.toggleBookmark('u2', 'A')).resolves.toBeNull();
+    await expect(store.delete('u2', 'A')).resolves.toBe(false);
+    expect(await store.list('u1')).toHaveLength(1);
+  });
+
+  it('toggles bookmarks and keeps them across re-searches', async () => {
+    const store = createMemoryHistoryStore();
+    await store.upsert('u1', channel('A'));
+    expect((await store.toggleBookmark('u1', 'A'))?.is_bookmarked).toBe(true);
+    expect((await store.upsert('u1', channel('A'))).is_bookmarked).toBe(true);
+    expect((await store.toggleBookmark('u1', 'A'))?.is_bookmarked).toBe(false);
+    await expect(store.toggleBookmark('u1', 'missing')).resolves.toBeNull();
+  });
+
+  it('deletes and clears', async () => {
+    const store = createMemoryHistoryStore();
+    await store.upsert('u1', channel('A'));
+    await store.upsert('u1', channel('B'));
+    await expect(store.delete('u1', 'A')).resolves.toBe(true);
+    expect((await store.list('u1')).map((e) => e.id)).toEqual(['B']);
+    await store.clear('u1');
+    await expect(store.list('u1')).resolves.toEqual([]);
+  });
+
+  it('trims the oldest non-bookmarked entries beyond the cap', async () => {
+    const c = clock('2026-10-18T10:00:00Z');
+    const store = createMemoryHistoryStore(c.now, 2);
+    await store.upsert('u1', channel('A'));
+    await store.toggleBookmark('u1', 'A');
+    for (const id of ['B', 'C', 'D']) {
+      c.advance(1000);
+      await store.upsert('u1', channel(id));
+    }
+    expect((await store.list('u1')).map((e) => e.id).sort()).toEqual(['A', 'C', 'D']);
+  });
+});
+
+describe('feedback (memory)', () => {
+  const input = (subject: string, uid: string | null = null): FeedbackInput => ({
+    subject,
+    uid,
+    email: null,
+    featureCategory: 'other',
+    desiredFeatures: 'x'.repeat(20),
+    channelGoals: 'y'.repeat(20),
+    channelUrl: null,
+    additionalContext: null,
+    source: 'modal',
+    locale: 'en',
+  });
+
+  it('evaluates rolling hourly and daily windows', () => {
+    const now = Date.parse('2026-10-18T12:00:00Z');
+    const limits = { hourly: 2, daily: 3 };
+    expect(evaluateFeedbackRateLimit([], now, limits)).toEqual({ allowed: true, remainingToday: 3 });
+
+    const twoRecent = [now - 10 * 60000, now - 20 * 60000];
+    expect(evaluateFeedbackRateLimit(twoRecent, now, limits)).toEqual({
+      allowed: false,
+      reason: 'hourly_limit',
+      retryAfterMinutes: 40,
+    });
+
+    const threeToday = [now - 5 * HOUR, now - 3 * HOUR, now - 2 * HOUR];
+    expect(evaluateFeedbackRateLimit(threeToday, now, limits)).toEqual({
+      allowed: false,
+      reason: 'daily_limit',
+      retryAfterHours: 19,
+    });
+
+    expect(evaluateFeedbackRateLimit([now - 25 * HOUR], now, limits)).toEqual({ allowed: true, remainingToday: 3 });
+  });
+
+  it('creates records, rate limits per subject and lists by user', async () => {
+    const c = clock('2026-10-18T10:00:00Z');
+    const store = createMemoryFeedbackStore(c.now);
+
+    const first = await store.create(input('u1', 'u1'));
+    expect(first).toMatchObject({ id: 'fb_1', status: 'new', createdAt: '2026-10-18T10:00:00.000Z' });
+    c.advance(1000);
+    await store.create(input('u1', 'u1'));
+    c.advance(1000);
+    await store.create(input('u1', 'u1'));
+
+    expect(await store.checkRateLimit('u1')).toMatchObject({ allowed: false, reason: 'hourly_limit' });
+    expect(await store.checkRateLimit('1.2.3.4')).toMatchObject({ allowed: true });
+
+    c.advance(HOUR);
+    expect(await store.checkRateLimit('u1')).toMatchObject({ allowed: true, remainingToday: 7 });
+
+    await store.create(input('1.2.3.4'));
+    const mine = await store.listByUser('u1');
+    expect(mine.map((r) => r.id)).toEqual(['fb_3', 'fb_2', 'fb_1']);
+    expect(await store.listByUser('u1', 1)).toHaveLength(1);
+  });
+});

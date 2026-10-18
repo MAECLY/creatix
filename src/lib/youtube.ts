@@ -18,7 +18,7 @@ export interface YouTubeVideo {
   viewCount: number;
   likeCount: number;
   commentCount: number;
-  // New fields for premium features
+  // Fields used by the advanced insights
   tags?: string[];
   categoryId?: string;
 }
@@ -177,7 +177,7 @@ export function generateAnalytics(channel: ChannelInfo, videos: YouTubeVideo[]):
 }
 
 // ============================================
-// PREMIUM FEATURES - Phase 1: Supporter ($3+)
+// ADVANCED INSIGHTS - format, schedule and engagement
 // ============================================
 
 // Shorts vs Long-form Breakdown
@@ -436,7 +436,7 @@ export function generateEngagementMetrics(videos: YouTubeVideo[]): EngagementMet
 }
 
 // ============================================
-// PREMIUM FEATURES - Phase 3: VIP ($25+)
+// ADVANCED INSIGHTS - health, growth and monetization estimates
 // ============================================
 
 // Monetization Intelligence
@@ -555,7 +555,7 @@ export function generateMonetizationInsights(
 }
 
 // ============================================
-// PREMIUM FEATURES - Phase 2: Additional Pro Features
+// ADVANCED INSIGHTS - virality and categories
 // ============================================
 
 // Title Analysis

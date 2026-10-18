@@ -9,7 +9,6 @@ import { captureChart } from '../core/chart-capture';
 import { fetchThumbnailBase64 } from '../core/thumbnail-embed';
 
 interface ExportOptions {
-  tier: 'pro' | 'vip';
   locale: 'es' | 'en';
   chartElement?: HTMLElement | null;
 }
@@ -22,7 +21,7 @@ export async function exportTitleGeneratorPdf(
   templates: TitleTemplate[],
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale, chartElement } = options;
+  const { locale, chartElement } = options;
   const t = getTranslations(locale);
   const channelName = analysis.channelTitle;
 
@@ -30,7 +29,6 @@ export async function exportTitleGeneratorPdf(
   const pdf = new CreatixPDF({
     title: t.titleAnalysis,
     subtitle: channelName,
-    tier,
     locale,
     channelName,
   });
@@ -123,8 +121,8 @@ export async function exportTitleGeneratorPdf(
   pdf.newPage();
   pdf.addSection(t.topPerformingTitles, PDF_COLORS.success);
 
-  // For VIP users, fetch thumbnails
-  if (tier === 'vip' && analysis.topPerformingTitles.length > 0) {
+  // Fetch thumbnails
+  if (analysis.topPerformingTitles.length > 0) {
     const topTitles = analysis.topPerformingTitles.slice(0, 5);
 
     // Fetch thumbnails in parallel

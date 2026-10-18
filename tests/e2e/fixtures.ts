@@ -8,15 +8,13 @@ export const locales: Locale[] = ['es', 'en'];
 
 /**
  * Console errors that are expected while running without a backend
- * (placeholder Supabase URL, blocked third-party scripts). Anything else
- * fails the test.
+ * (blocked third-party scripts, no YouTube API key). Anything else fails
+ * the test.
  */
 const KNOWN_BACKEND_ERRORS: RegExp[] = [
-  /Failed to load resource/i, // blocked third-party / unreachable backend
+  /Failed to load resource/i, // blocked third-party resources
   /net::ERR_/i,
-  /127\.0\.0\.1:54399/, // placeholder Supabase URL from playwright.config.ts
-  /supabase/i,
-  /AuthRetryableFetchError|Failed to fetch|fetch failed/i,
+  /Failed to fetch|fetch failed/i,
 ];
 
 const isKnownError = (text: string) => KNOWN_BACKEND_ERRORS.some((re) => re.test(text));

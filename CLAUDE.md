@@ -4,144 +4,110 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Creatix YT is a Next.js 16 web application that provides smart creator tools for YouTube. It offers a comprehensive suite of analytics and optimization tools including channel analyzer, thumbnail previewer, title generator, tags extractor, comments analyzer, revenue calculator, and more. Includes premium tiers via Ko-fi donations.
+Creatix YT is a Next.js 16 web application with smart creator tools for YouTube: channel analyzer (SSE), channel comparison, tags extractor, title generator, description and comments analyzers, thumbnail previewer, trending thumbnails, revenue calculator (labelled as an estimate) and ads analyzer.
+
+The app is being relaunched as a **100% free, open-source (AGPL-3.0)** project: every tool and export (PDF, XLSX, CSV, TXT) is available to everyone, with no paid tiers and no ads. The relaunch plan, scope and phase status live in `docs/relaunch/TRACKER.md` (infra details in `docs/relaunch/INFRA.md`, test strategy in `docs/relaunch/TESTING.md`).
 
 ## Development Commands
 
 ```bash
-npm run dev       # Start development server (Turbopack)
-npm run build     # Production build
-npm run start     # Start production server
-npm run lint      # Run ESLint
-npm run typecheck # TypeScript type checking
-npm run tunnel    # Cloudflare tunnel to expose localhost (requires cloudflared)
+npm run dev        # Start development server (Turbopack)
+npm run build      # Production build (needs no backend credentials)
+npm run start      # Start production server
+npm run lint       # ESLint
+npm run typecheck  # TypeScript type checking
+npm test           # Vitest unit tests
+npm run test:e2e   # Playwright smoke tests (no backend required)
+npm run test:rules # Firestore security rules tests (emulator)
+npm run i18n:check # es/en translation parity
+npm run audit      # npm audit (high+)
 ```
 
 ## Post-Change Verification
 
-**IMPORTANT:** After making any code changes, always run the following checks before committing:
+Before committing, all of these must pass:
 
 ```bash
-npm run lint      # Check for ESLint errors/warnings
-npm run typecheck # Verify TypeScript types
-npm run build     # Ensure production build succeeds
-npm run audit     # Check for security vulnerabilities
+npm run lint && npm run typecheck && npm test && npm run i18n:check && npm run build
 ```
 
-All checks must pass before pushing changes. The CI pipeline will also run these automatically on PRs.
+Run `npm run test:e2e` when pages, routing or i18n change.
 
 ## Architecture
 
 ### Tech Stack
-- **Framework**: Next.js 16 with App Router + Turbopack
+- **Framework**: Next.js 16 (App Router, Turbopack), deployed on **Vercel**
 - **Language**: TypeScript (strict mode)
 - **Styling**: Tailwind CSS 4
-- **Auth**: Supabase Auth (email/password + Google OAuth)
-- **Database**: Supabase (PostgreSQL)
-- **Charts**: Recharts
+- **Auth**: Firebase Auth (P3, Spark plan: email/password + Google)
+- **Database**: Firestore (P4, Spark plan, never Blaze / Cloud Functions)
+- **Email**: Resend (free plan, sender `creatix@maecly.com`)
 - **i18n**: next-intl (locales: es, en)
-- **Animations**: Framer Motion
-- **Email**: Resend (transactional emails)
-- **Export**: jspdf, papaparse
+- **Charts / animations**: Recharts, Framer Motion
+- **Export**: jspdf + jspdf-autotable, exceljs, papaparse
+
+### Seams (auth and data)
+
+No route, page or hook talks to a storage or auth SDK directly. They go through seams that later phases implement:
+
+- `src/server/auth/session.ts` → `getCurrentUser(): Promise<AppUser | null>` (server). Returns `null` until P3 verifies the Firebase session cookie.
+- `src/contexts/AuthContext.tsx` → `AuthProvider` / `useAuth()` (client): `{ user, loading, signOut, signInWithPassword, signInWithGoogle, signUpWithPassword, sendPasswordReset, confirmPasswordReset }`. Actions throw `AuthUnavailableError` until P3. `AUTH_ENABLED` is the single flag that switches the auth screens from "coming soon" to working forms.
+- `src/server/data/` (interfaces + in-memory implementations marked `TODO(P4)`; Firestore replaces them):
+  - `handleCache` – channel @handle → channel id (saves `search.list` quota)
+  - `usage` – `checkAndIncrement(subject, limit)` daily counters by IP or uid
+  - `history` – per-user search history and bookmarks
+  - `feedback` – feedback records + rolling hourly/daily rate limit
+- `src/types/auth.ts` → `AppUser { uid, email, displayName, photoURL, emailVerified }`.
+
+### Limits and config
+
+- `src/config/limits.ts` – every usage limit in one place (anonymous 5 analyses/day by IP, signed-in 25/day by uid, feedback limits, compare limits).
+- `src/lib/app-url.ts` – `getAppUrl()` reads `APP_URL` (server) and falls back to `https://creatix-yt.maecly.com`. Use it for canonical URLs, sitemap, robots and emails; never hardcode domains.
+
+### Static data
+
+- `src/data/faqs.ts` – FAQ entries (es/en) rendered by `/faq` and the home FAQ.
+- `src/data/thumbnailDevices.ts` – devices for the thumbnail previewer.
 
 ### Internationalization (i18n)
 
-- Routes prefixed with locale: `/es/`, `/en/`
-- Default locale: `es`
-- Translation files: `src/messages/{locale}.json`
-- Routing config: `src/i18n/routing.ts`
-- Use `useTranslations()` hook in client components
-- Use `getTranslations()` in server components
-
-### Component Structure
-
-```
-src/components/
-├── shared/
-│   ├── layout/      # Header, Footer, Logo, LanguageSwitcher
-│   ├── premium/     # PremiumGate, KofiWidget
-│   ├── cookies/     # CookieBanner, CookieSettings
-│   └── modals/      # RegistrationPromptModal
-├── home/
-│   ├── analytics/   # Charts, VideoTable, TopVideos, StatCard
-│   └── history/     # SearchHistoryDropdown, SearchHistoryModal
-├── support/         # PricingCard, FAQSection
-├── auth/            # Auth-related components
-└── ads/             # AdsterraBanner, AdsterraNative
-```
+- Routes prefixed with locale: `/es/`, `/en/` (default `es`)
+- Translation files: `src/messages/{locale}.json`; routing: `src/i18n/routing.ts`
+- `useTranslations()` in client components, `getTranslations()` in server components
+- Keep `npm run i18n:check` green (same keys in both files)
 
 ### Key Directories
 
-- `src/app/[locale]/` - Localized pages (home, auth, profile, support, etc.)
-- `src/app/api/` - API routes (youtube, webhooks, verify-secondary-email)
-- `src/components/` - React components (organized by feature/page)
-- `src/hooks/` - Custom React hooks
-- `src/lib/` - Utilities and client libraries
-- `src/messages/` - i18n translation files (es.json, en.json)
-- `supabase/migrations/` - Database migrations
+- `src/app/[locale]/` – localized pages (home, tools, compare, faq, open-source, auth, profile, legal)
+- `src/app/api/` – API routes (`youtube/*`, `history`, `feedback`)
+- `src/server/` – server-only seams and helpers (`auth`, `data`, `youtube`, `request`)
+- `src/components/` – React components by feature
+- `src/hooks/` – custom hooks (`useYouTubeAnalysis`, `useSearchHistory`, ...)
+- `src/lib/` – pure logic, exports and utilities
+- `tests/unit/`, `tests/e2e/` – Vitest and Playwright suites
 
-### Custom Hooks
+### Data Flow (channel analyzer)
 
-- `useYouTubeAnalysis` - Channel analysis with SSE progress streaming
-- `useSearchHistory` - Search history management (authenticated users)
-- `usePremium` - User premium status and tier features
-
-### Data Flow
-
-1. User submits YouTube channel URL on the home page
-2. `POST /api/youtube` processes via Server-Sent Events (SSE):
-   - Extracts channel identifier (ID, handle, or username)
-   - Resolves channel ID using YouTube Data API v3
-   - Paginates through videos using `playlistItems` API
-   - Streams progress updates to frontend
-   - Returns analytics with `generateAnalytics()` from `src/lib/youtube.ts`
-3. Frontend displays results in tabbed interface (Overview, Monthly, Yearly, Top Videos, All Videos)
-
-### Premium System (Ko-fi)
-
-- Webhook endpoint: `/api/webhooks/kofi`
-- Tiers: free, supporter ($3+), pro ($10+), vip ($25+)
-- Configuration: `src/lib/kofi.ts`
-- Features per tier: analysis limits, CSV/PDF export, channel comparison
-- Secondary email linking for donation verification
-
-### Database Tables (Supabase)
-
-- `profiles` - User profiles with secondary email support
-- `donations` - Ko-fi donation records
-- `user_premium` - Premium status and tier tracking
-- `analysis_usage` - Rate limiting (IP addresses anonymized after 30 days)
-- `search_history` - User search history
-- `channel_handle_cache` - Cached channel handle → ID mappings
-- `privacy_cleanup_log` - GDPR compliance audit log
+1. The user submits a channel URL.
+2. `POST /api/youtube` checks the daily limit through the `usage` seam, then streams Server-Sent Events:
+   - resolves the channel id (`resolveChannelIdByHandle` → `handleCache` seam)
+   - paginates the uploads playlist with the YouTube Data API v3
+   - returns `generateAnalytics()` from `src/lib/youtube.ts`
+3. Signed-in users get the channel saved through `/api/history` (history seam).
 
 ### Environment Variables
 
-```
-# Required
-YOUTUBE_API_KEY=                  # YouTube Data API v3 key
-NEXT_PUBLIC_SUPABASE_URL=         # Supabase project URL
-NEXT_PUBLIC_SUPABASE_ANON_KEY=    # Supabase anonymous key
-
-# For Ko-fi webhooks and admin operations
-KOFI_VERIFICATION_TOKEN=          # Ko-fi webhook verification token
-SUPABASE_SERVICE_ROLE_KEY=        # Supabase service role key
-
-# For transactional emails
-RESEND_API_KEY=                   # Resend API key
-```
+See `.env.example`. Required for local work: `YOUTUBE_API_KEY`. Optional: `APP_URL`, Firebase web/admin config (P3/P4), `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ADMIN_EMAIL`, `CRON_SECRET`. `.env*` files are gitignored; never commit or print secret values.
 
 ### Path Aliases
 
-`@/*` maps to `./src/*` (configured in tsconfig.json)
+`@/*` maps to `./src/*` (tsconfig.json)
 
-### Privacy Compliance
+### Privacy
 
-The app is GDPR, CCPA, and PIPEDA compliant:
-- Cookie consent with granular options (essential, functional, analytics, advertising)
-- IP address anonymization after 30 days (`cleanup_old_ip_addresses()` SQL function)
-- "Do Not Sell" link for CCPA compliance
-- Data retention policies documented in Privacy Policy
+- Cookie consent with granular options (essential, functional, analytics); no ad cookies.
+- Statistics of third-party channels must not be kept for more than 30 days (YouTube API policy).
+- Revenue and monetization figures are estimates and must be labelled as "not YouTube data".
 
 ## Legacy Directory
 

@@ -10,7 +10,6 @@ interface DescriptionInputProps {
   onSubmit: (url: string) => void;
   loading: boolean;
   error: string | null;
-  hasChannelAccess: boolean;
 }
 
 export function DescriptionInput({
@@ -19,7 +18,6 @@ export function DescriptionInput({
   onSubmit,
   loading,
   error,
-  hasChannelAccess,
 }: DescriptionInputProps) {
   const t = useTranslations('tools.descriptionAnalyzer');
   const [url, setUrl] = useState('');
@@ -53,29 +51,18 @@ export function DescriptionInput({
         </button>
         <button
           type="button"
-          onClick={() => hasChannelAccess && onModeChange('channel')}
-          disabled={!hasChannelAccess}
+          onClick={() => onModeChange('channel')}
           className={`px-4 py-2 rounded-lg font-medium transition-all ${
             mode === 'channel'
               ? 'bg-cyan-600 text-white'
-              : hasChannelAccess
-                ? 'bg-zinc-800 text-zinc-400 hover:text-white'
-                : 'bg-zinc-800/50 text-zinc-600 cursor-not-allowed'
+              : 'bg-zinc-800 text-zinc-400 hover:text-white'
           }`}
         >
           <span className="flex items-center gap-2">
-            {!hasChannelAccess && (
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-            )}
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
             </svg>
             {t('channelTab')}
-            {!hasChannelAccess && (
-              <span className="ml-1 text-xs text-cyan-500">SUPPORTER</span>
-            )}
           </span>
         </button>
       </div>

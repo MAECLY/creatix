@@ -62,31 +62,11 @@ export default async function TermsPage({ params }: Props) {
             <p className="text-zinc-300 mb-4">{t('serviceDesc')}</p>
             <p className="text-zinc-400 mb-6">{t('serviceTools')}</p>
 
-            {/* Subscription Tiers */}
+            {/* Free service */}
             <h3 className="text-lg font-semibold text-zinc-100 mb-3">
-              {t('serviceTiersTitle')}
+              {t('serviceFreeTitle')}
             </h3>
-            <p className="text-zinc-400 mb-4">{t('serviceTiersIntro')}</p>
-            <div className="bg-zinc-800/50 rounded-xl p-4 border border-zinc-700/50">
-              <ul className="space-y-3">
-                <li className="flex items-start gap-3">
-                  <span className="text-zinc-400 mt-1">•</span>
-                  <span className="text-zinc-300">{t('serviceTierFree')}</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-cyan-400 mt-1">•</span>
-                  <span className="text-zinc-300">{t('serviceTierSupporter')}</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-purple-400 mt-1">•</span>
-                  <span className="text-zinc-300">{t('serviceTierPro')}</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-amber-400 mt-1">•</span>
-                  <span className="text-zinc-300">{t('serviceTierVip')}</span>
-                </li>
-              </ul>
-            </div>
+            <p className="text-zinc-400">{t('serviceFreeDesc')}</p>
           </section>
 
           {/* Acceptable use */}
@@ -113,39 +93,6 @@ export default async function TermsPage({ params }: Props) {
                 <span className="text-zinc-300">{t('use4')}</span>
               </li>
             </ul>
-          </section>
-
-          {/* Advertising */}
-          <section className="mb-10">
-            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
-              {t('adsTitle')}
-            </h2>
-            <p className="text-zinc-300 mb-4">{t('adsDesc')}</p>
-            <p className="text-zinc-400">{t('adsDisclaimer')}</p>
-          </section>
-
-          {/* Donations and Premium */}
-          <section className="mb-10">
-            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
-              {t('donationsTitle')}
-            </h2>
-            <p className="text-zinc-300 mb-4">{t('donationsDesc')}</p>
-            <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-4 mb-4">
-              <p className="text-cyan-300">{t('donationsProductsNote')}</p>
-            </div>
-            <p className="text-zinc-300 mb-4">{t('donationsBenefits')}</p>
-            <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
-              <p className="text-amber-300 font-medium">{t('donationsNoRefund')}</p>
-            </div>
-          </section>
-
-          {/* Affiliate links */}
-          <section className="mb-10">
-            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
-              {t('affiliateTitle')}
-            </h2>
-            <p className="text-zinc-300 mb-4">{t('affiliateDesc')}</p>
-            <p className="text-zinc-400">{t('affiliateTransparency')}</p>
           </section>
 
           {/* Intellectual property */}
@@ -248,10 +195,10 @@ export default async function TermsPage({ params }: Props) {
             </h2>
             <p className="text-zinc-300 mb-2">{t('contactDesc')}</p>
             <a
-              href="mailto:contact@youtube-analytics.com"
+              href="mailto:creatix@maecly.com"
               className="text-cyan-400 hover:text-cyan-300 transition-colors"
             >
-              contact@youtube-analytics.com
+              creatix@maecly.com
             </a>
           </section>
         </div>

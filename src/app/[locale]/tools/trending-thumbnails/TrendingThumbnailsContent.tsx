@@ -12,71 +12,29 @@ import {
   formatViewCount,
   formatTimeAgo,
 } from '@/types/trending';
-import type { PremiumTier } from '@/lib/kofi';
-import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import ToolLinkButton from '@/components/shared/ToolLinkButton';
 import ExportMenu from '@/components/shared/ExportMenu';
 import { exportTrendingThumbnailsCSV } from '@/lib/export-csv';
 import { exportTrendingThumbnailsTxt } from '@/lib/export-txt';
 import { exportTrendingThumbnailsPdf } from '@/lib/export-pdf';
 import { exportTrendingThumbnailsXlsx } from '@/lib/export-xlsx';
 
-interface TrendingThumbnailsContentProps {
-  hasAccess: boolean;
-  tier: PremiumTier;
-}
-
-export default function TrendingThumbnailsContent({
-  hasAccess,
-  tier,
-}: TrendingThumbnailsContentProps) {
+export default function TrendingThumbnailsContent() {
   const t = useTranslations('tools.trendingThumbnails');
-  const tExport = useTranslations('premium.export');
+  const tExport = useTranslations('insights.export');
   const tCat = useTranslations('tools.trendingThumbnails.categories');
   const tReg = useTranslations('tools.trendingThumbnails.regions');
   const tAbout = useTranslations('toolsAbout');
   const tc = useTranslations('toolConnections');
   const router = useRouter();
   const locale = useLocale() as 'es' | 'en';
-  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
 
   const { videos, loading, error, filters, setFilters, fetchTrending } =
     useTrendingThumbnails();
 
   useEffect(() => {
-    if (hasAccess) {
-      fetchTrending();
-    }
-  }, [hasAccess, fetchTrending]);
-
-  // Premium gate
-  if (!hasAccess) {
-    return (
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="text-center py-16">
-          <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
-            <svg className="w-10 h-10 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-          </div>
-          <h2 className="text-2xl font-bold text-white mb-4">
-            {t('premiumRequired.title')}
-          </h2>
-          <p className="text-zinc-400 mb-8 max-w-md mx-auto">
-            {t('premiumRequired.description')}
-          </p>
-          <Link
-            href="/support"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium rounded-lg transition-all"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-            </svg>
-            {t('premiumRequired.cta')}
-          </Link>
-        </div>
-      </div>
-    );
-  }
+    fetchTrending();
+  }, [fetchTrending]);
 
   const handleAnalyze = (videoId: string) => {
     // Navigate to thumbnail previewer with the video URL
@@ -91,9 +49,6 @@ export default function TrendingThumbnailsContent({
           <h1 className="text-3xl md:text-4xl font-bold text-white">
             {t('title')}
           </h1>
-          <span className="px-2 py-1 bg-gradient-to-r from-cyan-600/20 to-blue-600/20 border border-cyan-500/30 rounded text-xs font-medium text-cyan-400">
-            {t('supporterBadge')}
-          </span>
         </div>
         <p className="text-zinc-400">{t('description')}</p>
         <Link
@@ -187,7 +142,7 @@ export default function TrendingThumbnailsContent({
                   id: 'pdf-thumbnails',
                   label: tExport('pdfReport'),
                   format: 'pdf',
-                  action: () => exportTrendingThumbnailsPdf(videos, { tier: pdfTier, locale, region: filters.region, category: filters.category }),
+                  action: () => exportTrendingThumbnailsPdf(videos, { locale, region: filters.region, category: filters.category }),
                 },
                 {
                   id: 'xlsx-thumbnails',
@@ -257,56 +212,41 @@ export default function TrendingThumbnailsContent({
                       {t('analyze')}
                     </button>
                     <div className="flex flex-wrap gap-2 justify-center">
-                      <TierLockedButton
-                        requiredTier="pro"
-                        featureName={tc('extractTags')}
-                        featureDescription={tc('extractTagsDesc')}
+                      <ToolLinkButton
                         href={`/tools/tags-extractor?v=${video.videoId}&mode=single`}
                         variant="secondary"
                         className="text-xs px-2 py-1"
                       >
                         {tc('extractTags')}
-                      </TierLockedButton>
-                      <TierLockedButton
-                        requiredTier="pro"
-                        featureName={tc('checkPromotion')}
-                        featureDescription={tc('checkPromotionDesc')}
+                      </ToolLinkButton>
+                      <ToolLinkButton
                         href={`/tools/ads-analyzer?v=${video.videoId}&tab=detector`}
                         variant="secondary"
                         className="text-xs px-2 py-1"
                       >
                         {tc('checkPromotion')}
-                      </TierLockedButton>
-                      <TierLockedButton
-                        requiredTier="supporter"
-                        featureName={tc('viewPatterns')}
-                        featureDescription={tc('viewPatternsDesc')}
+                      </ToolLinkButton>
+                      <ToolLinkButton
                         href={`/tools/title-generator?channel=${encodeURIComponent(video.channelName)}`}
                         variant="secondary"
                         className="text-xs px-2 py-1"
                       >
                         {tc('viewPatterns')}
-                      </TierLockedButton>
-                      <TierLockedButton
-                        requiredTier="vip"
-                        featureName={tc('estimateRevenue')}
-                        featureDescription={tc('estimateRevenueDesc')}
+                      </ToolLinkButton>
+                      <ToolLinkButton
                         href={`/tools/revenue-calculator?channel=${encodeURIComponent(video.channelName)}`}
                         variant="secondary"
                         className="text-xs px-2 py-1"
                       >
                         {tc('estimateRevenue')}
-                      </TierLockedButton>
-                      <TierLockedButton
-                        requiredTier="pro"
-                        featureName={tc('analyzeComments')}
-                        featureDescription={tc('analyzeCommentsDesc')}
+                      </ToolLinkButton>
+                      <ToolLinkButton
                         href={`/tools/comments-analyzer?v=${video.videoId}&mode=video`}
                         variant="secondary"
                         className="text-xs px-2 py-1"
                       >
                         {tc('analyzeComments')}
-                      </TierLockedButton>
+                      </ToolLinkButton>
                     </div>
                   </div>
                 </div>

@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { extractVideoId } from '@/lib/thumbnail';
 import type { SingleVideoTagsResult, VideoTagsApiResponse } from '@/types/tags';
 
@@ -26,40 +25,6 @@ async function fetchFromYouTube(
 
 export async function POST(request: NextRequest) {
   try {
-    // Check authentication
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json<VideoTagsApiResponse>(
-        { success: false, error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
-
-    // Check premium tier (PRO or VIP required)
-    const { data: premiumData } = await supabase
-      .from('user_premium')
-      .select('tier, is_premium, premium_until')
-      .eq('user_id', user.id)
-      .single();
-
-    const tier = premiumData?.tier || 'free';
-    const isPremiumActive =
-      premiumData?.is_premium &&
-      new Date(premiumData.premium_until) > new Date();
-    const hasAccess =
-      isPremiumActive && (tier === 'pro' || tier === 'vip');
-
-    if (!hasAccess) {
-      return NextResponse.json<VideoTagsApiResponse>(
-        { success: false, error: 'PRO tier required' },
-        { status: 403 }
-      );
-    }
-
     // Parse request body
     const body = await request.json();
     const { url } = body;

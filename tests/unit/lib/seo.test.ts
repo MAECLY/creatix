@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const BASE = 'https://creatix.example';
 
-// seo.ts reads NEXT_PUBLIC_BASE_URL at import time.
+// seo.ts reads APP_URL (via getAppUrl) at import time.
 async function loadSeo() {
   vi.resetModules();
-  vi.stubEnv('NEXT_PUBLIC_BASE_URL', BASE);
+  vi.stubEnv('APP_URL', BASE);
   return import('@/lib/seo');
 }
 

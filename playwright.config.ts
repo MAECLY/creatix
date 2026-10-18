@@ -15,12 +15,8 @@ const externalBaseURL = process.env.E2E_BASE_URL;
 const baseURL = externalBaseURL ?? `http://localhost:${PORT}`;
 const useBuild = process.env.E2E_SERVER === 'start';
 
-// Placeholder public config so the current Supabase-based proxy can boot
-// without real credentials. Nothing listens on this port: auth calls fail
-// fast and the pages under test do not depend on them.
+// The app boots without any backend credentials since P2 (no Supabase).
 const placeholderEnv = {
-  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:54399',
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? 'e2e-placeholder-anon-key',
   NEXT_TELEMETRY_DISABLED: '1',
 };
 
@@ -28,9 +24,7 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  // `next dev` + the unreachable placeholder Supabase occasionally answers a
-  // first request with a 500 (FeedbackButtonWrapper auth race). It goes away
-  // with Supabase in P2; `next start` (CI) is not affected.
+  // `next dev` compiles routes on first hit, which can be slow on cold starts.
   retries: process.env.CI ? 2 : 1,
   workers: process.env.CI ? 2 : undefined,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],

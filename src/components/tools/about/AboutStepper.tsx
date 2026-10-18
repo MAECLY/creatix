@@ -21,7 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
+import type { AboutAccent } from './types';
 
 interface Step {
   title: string;
@@ -31,27 +31,27 @@ interface Step {
 interface AboutStepperProps {
   title: string;
   steps: Step[];
-  requiredTier: BadgeType;
+  accent: AboutAccent;
   toolKey: string;
 }
 
-const tierColors: Record<BadgeType, { gradient: string; text: string; bg: string }> = {
-  FREE: {
+const accentColors: Record<AboutAccent, { gradient: string; text: string; bg: string }> = {
+  emerald: {
     gradient: 'from-emerald-500 to-green-600',
     text: 'text-emerald-400',
     bg: 'bg-emerald-500/10',
   },
-  SUPPORTER: {
+  cyan: {
     gradient: 'from-cyan-500 to-blue-600',
     text: 'text-cyan-400',
     bg: 'bg-cyan-500/10',
   },
-  PRO: {
+  purple: {
     gradient: 'from-purple-500 to-pink-600',
     text: 'text-purple-400',
     bg: 'bg-purple-500/10',
   },
-  VIP: {
+  amber: {
     gradient: 'from-amber-500 to-orange-600',
     text: 'text-amber-400',
     bg: 'bg-amber-500/10',
@@ -68,8 +68,8 @@ const toolStepIcons: Record<string, LucideIcon[]> = {
   channelCompare: [Users, Search, GitCompare, TrendingUp],
 };
 
-export default function AboutStepper({ title, steps, requiredTier, toolKey }: AboutStepperProps) {
-  const colors = tierColors[requiredTier];
+export default function AboutStepper({ title, steps, accent, toolKey }: AboutStepperProps) {
+  const colors = accentColors[accent];
   const icons = toolStepIcons[toolKey] || [];
 
   return (

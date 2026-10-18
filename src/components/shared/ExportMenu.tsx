@@ -2,15 +2,12 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { usePremium } from '@/contexts/PremiumContext';
 
 export interface ExportOption {
   id: string;
   label: string;
   format: 'csv' | 'txt' | 'pdf' | 'xlsx';
   action: () => void | Promise<void>;
-  /** Optional tier requirement for VIP-only PDF features */
-  tier?: 'pro' | 'vip';
 }
 
 interface ExportMenuProps {
@@ -19,31 +16,13 @@ interface ExportMenuProps {
 }
 
 export default function ExportMenu({ options, disabled = false }: ExportMenuProps) {
-  const t = useTranslations('premium.export');
-  const { canUseFeature, loading } = usePremium();
+  const t = useTranslations('insights.export');
   const [exporting, setExporting] = useState<string | null>(null);
   const [showDropdown, setShowDropdown] = useState(false);
 
-  const canExportCsv = canUseFeature('canExportCsv');
-  const canExportTxt = canUseFeature('canExportTxt');
-  const canExportPdf = canUseFeature('canExportPdf');
-  const canExportXlsx = canUseFeature('canExportXlsx');
+  // Every export format is available to everyone.
+  const availableOptions = options;
 
-  // Filter options based on user's permissions
-  const availableOptions = options.filter((opt) => {
-    if (opt.format === 'csv') return canExportCsv;
-    if (opt.format === 'txt') return canExportTxt;
-    if (opt.format === 'pdf') return canExportPdf;
-    if (opt.format === 'xlsx') return canExportXlsx;
-    return false;
-  });
-
-  // Don't render if still loading premium status
-  if (loading) {
-    return null;
-  }
-
-  // Don't render if user has no export permissions or no available options
   if (availableOptions.length === 0) {
     return null;
   }

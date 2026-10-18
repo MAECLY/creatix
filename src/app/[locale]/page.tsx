@@ -21,13 +21,11 @@ import SocialProofBar from '@/components/home/SocialProofBar';
 import ToolsShowcase from '@/components/home/ToolsShowcase';
 import FeaturesSection from '@/components/home/FeaturesSection';
 import HowItWorks from '@/components/home/HowItWorks';
-import TestimonialsSection from '@/components/home/TestimonialsSection';
 import HomeFAQ from '@/components/home/HomeFAQ';
 import ExampleChannels from '@/components/home/ExampleChannels';
 import ExportButtons from '@/components/home/analytics/ExportButtons';
 import RegistrationPromptModal from '@/components/shared/modals/RegistrationPromptModal';
 import { ToolConnections } from '@/components/channel-analyzer';
-import { AdsterraBanner, AdsterraNative, AdWrapper } from '@/components/ads';
 import { X } from 'lucide-react';
 
 type TabType = 'overview' | 'monthly' | 'yearly' | 'top' | 'all';
@@ -174,18 +172,6 @@ export default function Home() {
           />
         )}
 
-        {/* Ad Banner - Below search form */}
-        {!loading && (
-          <AdWrapper>
-            <AdsterraBanner
-              adKey={process.env.NEXT_PUBLIC_ADSTERRA_BANNER_KEY || ''}
-              width={300}
-              height={250}
-              className="my-6"
-            />
-          </AdWrapper>
-        )}
-
         {/* Loading Progress */}
         {loading && (
           <div className="mb-12">
@@ -234,7 +220,7 @@ export default function Home() {
                 ))}
               </div>
 
-              {/* Export Buttons - Premium Feature */}
+              {/* Export Buttons */}
               <ExportButtons data={data} />
             </div>
 
@@ -398,18 +384,7 @@ export default function Home() {
 
             <FeaturesSection />
 
-            {/* Native Ad between sections */}
-            <AdWrapper>
-              <AdsterraNative
-                adKey={process.env.NEXT_PUBLIC_ADSTERRA_NATIVE_KEY || ''}
-                className="my-8 max-w-4xl mx-auto"
-              />
-            </AdWrapper>
-
             <HowItWorks />
-
-            {/* Testimonials - Social proof */}
-            <TestimonialsSection />
 
             {/* FAQ Section */}
             <HomeFAQ />

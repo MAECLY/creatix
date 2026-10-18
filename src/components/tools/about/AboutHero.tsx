@@ -3,49 +3,51 @@
 import { motion } from 'framer-motion';
 import { TypeAnimation } from 'react-type-animation';
 
-type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
+import type { AboutAccent } from './types';
 
 interface AboutHeroProps {
   title: string;
   subtitle: string;
   typeAnimationPhrases: string[];
-  requiredTier: BadgeType;
+  accent: AboutAccent;
+  badgeLabel: string;
   icon: React.ReactNode;
 }
 
-const badgeStyles: Record<BadgeType, string> = {
-  FREE: 'from-emerald-600/20 to-green-600/20 border-emerald-500/30 text-emerald-400',
-  SUPPORTER: 'from-cyan-600/20 to-blue-600/20 border-cyan-500/30 text-cyan-400',
-  PRO: 'from-purple-600/20 to-pink-600/20 border-purple-500/30 text-purple-400',
-  VIP: 'from-amber-600/20 to-orange-600/20 border-amber-500/30 text-amber-400',
+const badgeStyles: Record<AboutAccent, string> = {
+  emerald: 'from-emerald-600/20 to-green-600/20 border-emerald-500/30 text-emerald-400',
+  cyan: 'from-cyan-600/20 to-blue-600/20 border-cyan-500/30 text-cyan-400',
+  purple: 'from-purple-600/20 to-pink-600/20 border-purple-500/30 text-purple-400',
+  amber: 'from-amber-600/20 to-orange-600/20 border-amber-500/30 text-amber-400',
 };
 
-const tierGradients: Record<BadgeType, string> = {
-  FREE: 'from-emerald-400 to-green-500',
-  SUPPORTER: 'from-cyan-400 to-blue-500',
-  PRO: 'from-purple-400 to-pink-500',
-  VIP: 'from-amber-400 to-orange-500',
+const accentGradients: Record<AboutAccent, string> = {
+  emerald: 'from-emerald-400 to-green-500',
+  cyan: 'from-cyan-400 to-blue-500',
+  purple: 'from-purple-400 to-pink-500',
+  amber: 'from-amber-400 to-orange-500',
 };
 
-const iconBgColors: Record<BadgeType, string> = {
-  FREE: 'from-emerald-500/20 to-green-500/20',
-  SUPPORTER: 'from-cyan-500/20 to-blue-500/20',
-  PRO: 'from-purple-500/20 to-pink-500/20',
-  VIP: 'from-amber-500/20 to-orange-500/20',
+const iconBgColors: Record<AboutAccent, string> = {
+  emerald: 'from-emerald-500/20 to-green-500/20',
+  cyan: 'from-cyan-500/20 to-blue-500/20',
+  purple: 'from-purple-500/20 to-pink-500/20',
+  amber: 'from-amber-500/20 to-orange-500/20',
 };
 
-const iconTextColors: Record<BadgeType, string> = {
-  FREE: 'text-emerald-400',
-  SUPPORTER: 'text-cyan-400',
-  PRO: 'text-purple-400',
-  VIP: 'text-amber-400',
+const iconTextColors: Record<AboutAccent, string> = {
+  emerald: 'text-emerald-400',
+  cyan: 'text-cyan-400',
+  purple: 'text-purple-400',
+  amber: 'text-amber-400',
 };
 
 export default function AboutHero({
   title,
   subtitle,
   typeAnimationPhrases,
-  requiredTier,
+  accent,
+  badgeLabel,
   icon,
 }: AboutHeroProps) {
   // Build sequence for TypeAnimation
@@ -64,7 +66,7 @@ export default function AboutHero({
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.2, duration: 0.5 }}
         whileHover={{ scale: 1.1 }}
-        className={`inline-flex items-center justify-center w-20 h-20 mb-6 rounded-2xl bg-gradient-to-br ${iconBgColors[requiredTier]} ${iconTextColors[requiredTier]}`}
+        className={`inline-flex items-center justify-center w-20 h-20 mb-6 rounded-2xl bg-gradient-to-br ${iconBgColors[accent]} ${iconTextColors[accent]}`}
       >
         <div className="scale-125">{icon}</div>
       </motion.div>
@@ -77,14 +79,14 @@ export default function AboutHero({
         className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4"
       >
         <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold">
-          <span className={`bg-gradient-to-r ${tierGradients[requiredTier]} bg-clip-text text-transparent`}>
+          <span className={`bg-gradient-to-r ${accentGradients[accent]} bg-clip-text text-transparent`}>
             {title}
           </span>
         </h1>
         <span
-          className={`px-4 py-1.5 bg-gradient-to-r border rounded-full text-sm font-bold ${badgeStyles[requiredTier]}`}
+          className={`px-4 py-1.5 bg-gradient-to-r border rounded-full text-sm font-bold ${badgeStyles[accent]}`}
         >
-          {requiredTier}
+          {badgeLabel}
         </span>
       </motion.div>
 
