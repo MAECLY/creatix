@@ -3,45 +3,21 @@
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { useRouter, Link } from '@/i18n/routing';
-import { createClient } from '@/lib/supabase/client';
-import { User } from '@supabase/supabase-js';
+import { useAuth } from '@/contexts/AuthContext';
+import type { AppUser } from '@/types/auth';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from './LanguageSwitcher';
 import Logo from './Logo';
 import Breadcrumbs from './Breadcrumbs';
-import ToolsMegaMenu, { toolsByCategory, badgeStyles, categoryIcons, type Category } from './ToolsMegaMenu';
-import { PremiumBadge } from '@/components/shared/premium/PremiumGate';
-import { usePremium, type PremiumTier } from '@/contexts/PremiumContext';
+import ToolsMegaMenu, { toolsByCategory, categoryIcons, type Category } from './ToolsMegaMenu';
 
 export default function Header() {
   const t = useTranslations('nav');
-  const tPremium = useTranslations('premium');
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user, loading, signOut } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const { tier, isPremium, daysRemaining } = usePremium();
-
-  useEffect(() => {
-    const supabase = createClient();
-
-    // Get initial session
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setUser(user);
-      setLoading(false);
-    });
-
-    // Listen for auth changes
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -79,17 +55,15 @@ export default function Header() {
   }, [mobileMenuOpen]);
 
   const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await signOut();
     setDropdownOpen(false);
     setMobileMenuOpen(false);
     router.push('/');
     router.refresh();
   };
 
-  const displayName =
-    user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'User';
-  const avatarUrl = user?.user_metadata?.avatar_url;
+  const displayName = user?.displayName || user?.email?.split('@')[0] || 'User';
+  const avatarUrl = user?.photoURL ?? undefined;
 
   return (
     <>
@@ -104,10 +78,10 @@ export default function Header() {
           <nav className="hidden md:flex items-center gap-4 lg:gap-6">
             <ToolsMegaMenu />
             <Link
-              href="/support"
+              href="/open-source"
               className="text-zinc-300 hover:text-cyan-400 transition-colors text-sm font-medium"
             >
-              {t('pricing')}
+              {t('openSource')}
             </Link>
           </nav>
 
@@ -144,8 +118,6 @@ export default function Header() {
                           {displayName.charAt(0).toUpperCase()}
                         </div>
                       )}
-                      {/* Tier Badge Indicator */}
-                      <TierIndicator tier={tier} />
                     </div>
                     <svg
                       className={`w-4 h-4 text-zinc-400 transition-transform ${
@@ -169,13 +141,9 @@ export default function Header() {
                     <DesktopDropdown
                       user={user}
                       displayName={displayName}
-                      isPremium={isPremium}
-                      tier={tier}
-                      daysRemaining={daysRemaining}
                       handleLogout={handleLogout}
                       setDropdownOpen={setDropdownOpen}
                       t={t}
-                      tPremium={tPremium}
                     />
                   )}
                 </div>
@@ -241,13 +209,9 @@ export default function Header() {
           loading={loading}
           displayName={displayName}
           avatarUrl={avatarUrl}
-          isPremium={isPremium}
-          tier={tier}
-          daysRemaining={daysRemaining}
           handleLogout={handleLogout}
           setMobileMenuOpen={setMobileMenuOpen}
           t={t}
-          tPremium={tPremium}
         />
       </div>
     </>
@@ -258,27 +222,19 @@ export default function Header() {
  * Desktop dropdown menu component
  */
 interface DesktopDropdownProps {
-  user: User;
+  user: AppUser;
   displayName: string;
-  isPremium: boolean;
-  tier: PremiumTier;
-  daysRemaining: number | null;
   handleLogout: () => void;
   setDropdownOpen: (open: boolean) => void;
   t: ReturnType<typeof useTranslations<'nav'>>;
-  tPremium: ReturnType<typeof useTranslations<'premium'>>;
 }
 
 function DesktopDropdown({
   user,
   displayName,
-  isPremium,
-  tier,
-  daysRemaining,
   handleLogout,
   setDropdownOpen,
   t,
-  tPremium,
 }: DesktopDropdownProps) {
   return (
     <nav
@@ -287,18 +243,10 @@ function DesktopDropdown({
       className="absolute right-0 mt-2 w-56 bg-zinc-800 border border-zinc-700 rounded-xl shadow-lg overflow-hidden"
     >
       <div className="p-3 border-b border-zinc-700">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-medium text-zinc-200 truncate">
-            {displayName}
-          </p>
-          {isPremium && <PremiumBadge tier={tier} size="sm" />}
-        </div>
+        <p className="text-sm font-medium text-zinc-200 truncate">
+          {displayName}
+        </p>
         <p className="text-xs text-zinc-500 truncate">{user.email}</p>
-        {isPremium && daysRemaining && (
-          <p className="text-xs text-cyan-400 mt-1">
-            {tPremium('daysRemaining', { days: daysRemaining })}
-          </p>
-        )}
       </div>
       <div className="py-1">
         <Link
@@ -320,29 +268,6 @@ function DesktopDropdown({
             />
           </svg>
           {t('profile')}
-        </Link>
-        <Link
-          href="/support"
-          onClick={() => setDropdownOpen(false)}
-          className="flex items-center justify-between px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-700 transition-colors"
-        >
-          <div className="flex items-center gap-2">
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-              />
-            </svg>
-            {isPremium ? tPremium('badge') : tPremium('supportButton')}
-          </div>
-          <DropdownTierBadge tier={tier} />
         </Link>
         <Link
           href="/profile/settings"
@@ -398,17 +323,13 @@ function DesktopDropdown({
  * Mobile menu drawer component
  */
 interface MobileMenuProps {
-  user: User | null;
+  user: AppUser | null;
   loading: boolean;
   displayName: string;
   avatarUrl: string | undefined;
-  isPremium: boolean;
-  tier: PremiumTier;
-  daysRemaining: number | null;
   handleLogout: () => void;
   setMobileMenuOpen: (open: boolean) => void;
   t: ReturnType<typeof useTranslations<'nav'>>;
-  tPremium: ReturnType<typeof useTranslations<'premium'>>;
 }
 
 function MobileMenu({
@@ -416,13 +337,9 @@ function MobileMenu({
   loading,
   displayName,
   avatarUrl,
-  isPremium,
-  tier,
-  daysRemaining,
   handleLogout,
   setMobileMenuOpen,
   t,
-  tPremium,
 }: MobileMenuProps) {
   const tTools = useTranslations('tools');
 
@@ -461,19 +378,10 @@ function MobileMenu({
                   {displayName.charAt(0).toUpperCase()}
                 </div>
               )}
-              <TierIndicator tier={tier} />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <p className="text-sm font-medium text-zinc-200 truncate">{displayName}</p>
-                {isPremium && <PremiumBadge tier={tier} size="sm" />}
-              </div>
+              <p className="text-sm font-medium text-zinc-200 truncate">{displayName}</p>
               <p className="text-xs text-zinc-500 truncate">{user.email}</p>
-              {isPremium && daysRemaining && (
-                <p className="text-xs text-cyan-400 mt-0.5">
-                  {tPremium('daysRemaining', { days: daysRemaining })}
-                </p>
-              )}
             </div>
           </div>
         </div>
@@ -496,15 +404,15 @@ function MobileMenu({
           </MobileNavLink>
 
           <MobileNavLink
-            href="/support"
+            href="/open-source"
             onClick={() => setMobileMenuOpen(false)}
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
               </svg>
             }
           >
-            {t('pricing')}
+            {t('openSource')}
           </MobileNavLink>
         </div>
 
@@ -534,11 +442,6 @@ function MobileMenu({
                     </div>
                     <span className="flex-1 text-sm text-zinc-300">
                       {tTools(`${tool.translationKey}.title`)}
-                    </span>
-                    <span
-                      className={`flex-shrink-0 px-1.5 py-0.5 text-[9px] font-bold rounded bg-gradient-to-r border ${badgeStyles[tool.badge]}`}
-                    >
-                      {tool.badge}
                     </span>
                   </Link>
                 ))}
@@ -649,107 +552,5 @@ function MobileNavLink({ href, onClick, icon, children }: MobileNavLinkProps) {
       <span className="text-zinc-500">{icon}</span>
       <span className="text-sm font-medium">{children}</span>
     </Link>
-  );
-}
-
-/**
- * Small tier indicator badge that appears on the avatar
- */
-function TierIndicator({ tier }: { tier: PremiumTier }) {
-  const tierConfig = {
-    free: {
-      bg: 'bg-zinc-600',
-      icon: <span className="text-[7px] font-bold text-zinc-300">F</span>,
-    },
-    supporter: {
-      bg: 'bg-gradient-to-r from-cyan-400 to-cyan-500',
-      icon: (
-        <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-        </svg>
-      ),
-    },
-    pro: {
-      bg: 'bg-gradient-to-r from-blue-400 to-blue-600',
-      icon: (
-        <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      ),
-    },
-    vip: {
-      bg: 'bg-gradient-to-r from-purple-400 to-pink-500',
-      icon: (
-        <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-        </svg>
-      ),
-    },
-  };
-
-  const config = tierConfig[tier];
-
-  return (
-    <div
-      className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 ${config.bg} rounded-full flex items-center justify-center ring-2 ring-zinc-900 shadow-lg`}
-      title={tier.toUpperCase()}
-    >
-      {config.icon}
-    </div>
-  );
-}
-
-/**
- * Tier badge for dropdown menu - shows current tier with upgrade arrow for free users
- */
-function DropdownTierBadge({ tier }: { tier: PremiumTier }) {
-  const badgeConfig = {
-    free: {
-      bg: 'bg-zinc-600',
-      text: 'FREE',
-      showUpgrade: true,
-    },
-    supporter: {
-      bg: 'bg-gradient-to-r from-cyan-400 to-cyan-500',
-      text: 'SUPPORTER',
-      showUpgrade: false,
-    },
-    pro: {
-      bg: 'bg-gradient-to-r from-blue-400 to-blue-600',
-      text: 'PRO',
-      showUpgrade: false,
-    },
-    vip: {
-      bg: 'bg-gradient-to-r from-purple-400 to-pink-500',
-      text: 'VIP',
-      showUpgrade: false,
-    },
-  };
-
-  const config = badgeConfig[tier];
-
-  return (
-    <div className="flex items-center gap-1">
-      <span
-        className={`px-2 py-0.5 text-[10px] font-bold text-white rounded-full ${config.bg}`}
-      >
-        {config.text}
-      </span>
-      {config.showUpgrade && (
-        <svg
-          className="w-3 h-3 text-cyan-400"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M5 10l7-7m0 0l7 7m-7-7v18"
-          />
-        </svg>
-      )}
-    </div>
   );
 }

@@ -1,6 +1,4 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
 import FeedbackPageContent from './FeedbackPageContent';
 import { generatePageMetadata } from '@/lib/seo';
 
@@ -23,16 +21,6 @@ export async function generateMetadata({ params }: Props) {
 export default async function FeedbackPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-
-  // Check authentication - redirect to login if not authenticated
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect(`/${locale}/auth/login?returnTo=/${locale}/feedback`);
-  }
 
   return <FeedbackPageContent />;
 }

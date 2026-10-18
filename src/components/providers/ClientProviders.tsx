@@ -1,7 +1,7 @@
 'use client';
 
 import { type ReactNode } from 'react';
-import { PremiumProvider } from '@/contexts/PremiumContext';
+import { AuthProvider } from '@/contexts/AuthContext';
 
 interface ClientProvidersProps {
   children: ReactNode;
@@ -12,9 +12,5 @@ interface ClientProvidersProps {
  * Wraps the app with context providers that need to be on the client side.
  */
 export default function ClientProviders({ children }: ClientProvidersProps) {
-  return (
-    <PremiumProvider>
-      {children}
-    </PremiumProvider>
-  );
+  return <AuthProvider>{children}</AuthProvider>;
 }

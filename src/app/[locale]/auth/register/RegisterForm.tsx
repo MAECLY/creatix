@@ -1,13 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { createClient } from '@/lib/supabase/client';
+import { useTranslations } from 'next-intl';
+import { AUTH_ENABLED, useAuth } from '@/contexts/AuthContext';
 import GoogleButton from '@/components/auth/GoogleButton';
-import TwitchButton from '@/components/auth/TwitchButton';
+import AuthComingSoon from '@/components/auth/AuthComingSoon';
+
+const inputClass =
+  'w-full px-4 py-3 bg-zinc-700 border border-zinc-600 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20';
 
 export default function RegisterForm() {
+  const t = useTranslations('auth');
+  const { signUpWithPassword } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -15,49 +21,32 @@ export default function RegisterForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get('redirectTo') || '/';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
 
-    // Validate passwords match
     if (password !== confirmPassword) {
-      setError('Las contrasenas no coinciden');
-      setLoading(false);
+      setError(t('passwordsNoMatch'));
       return;
     }
-
-    // Validate password strength
     if (password.length < 6) {
-      setError('La contrasena debe tener al menos 6 caracteres');
-      setLoading(false);
+      setError(t('passwordMinLength'));
       return;
     }
 
-    const supabase = createClient();
-
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: fullName,
-        },
-        emailRedirectTo: `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}`,
-      },
-    });
-
-    if (error) {
-      setError(error.message);
+    setLoading(true);
+    try {
+      await signUpWithPassword({ email, password, displayName: fullName.trim() || undefined });
+      setSuccess(true);
+    } catch {
+      setError(t('registerError'));
+    } finally {
       setLoading(false);
-      return;
     }
-
-    setSuccess(true);
-    setLoading(false);
   };
 
   if (success) {
@@ -65,19 +54,10 @@ export default function RegisterForm() {
       <div className="min-h-screen bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800 flex items-center justify-center px-4">
         <div className="w-full max-w-md text-center">
           <div className="bg-zinc-800/50 rounded-2xl p-8 border border-zinc-700/50">
-            <div className="text-5xl mb-4">📧</div>
-            <h2 className="text-2xl font-bold text-zinc-100 mb-2">Revisa tu email</h2>
-            <p className="text-zinc-400">
-              Te hemos enviado un enlace de confirmacion a <strong className="text-zinc-200">{email}</strong>
-            </p>
-            <p className="text-zinc-500 text-sm mt-4">
-              Haz clic en el enlace del email para activar tu cuenta.
-            </p>
-            <Link
-              href="/auth/login"
-              className="inline-block mt-6 text-cyan-400 hover:text-cyan-300"
-            >
-              Volver al login
+            <h2 className="text-2xl font-bold text-zinc-100 mb-2">{t('verifyEmail.title')}</h2>
+            <p className="text-zinc-400">{t('verifyEmail.description', { email })}</p>
+            <Link href="/auth/login" className="inline-block mt-6 text-cyan-400 hover:text-cyan-300">
+              {t('forgotPassword.backToLogin')}
             </Link>
           </div>
         </div>
@@ -88,123 +68,128 @@ export default function RegisterForm() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800 flex items-center justify-center px-4">
       <div className="w-full max-w-md">
-        {/* Header */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-block">
             <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 bg-clip-text text-transparent">
               Creatix YT
             </h1>
           </Link>
-          <p className="text-zinc-400 mt-2">Crea tu cuenta</p>
+          <p className="text-zinc-400 mt-2">{t('registerTitle')}</p>
         </div>
 
-        {/* Card */}
         <div className="bg-zinc-800/50 rounded-2xl p-8 border border-zinc-700/50">
-          {/* OAuth Buttons */}
-          <div className="space-y-3">
-            <GoogleButton redirectTo={redirectTo} />
-            <TwitchButton redirectTo={redirectTo} />
-          </div>
+          {!AUTH_ENABLED && <AuthComingSoon />}
 
-          {/* Divider */}
-          <div className="flex items-center gap-4 my-6">
-            <div className="flex-1 h-px bg-zinc-700" />
-            <span className="text-zinc-500 text-sm">o</span>
-            <div className="flex-1 h-px bg-zinc-700" />
-          </div>
+          <fieldset disabled={!AUTH_ENABLED || loading} className="disabled:opacity-60">
+            <GoogleButton
+              disabled={!AUTH_ENABLED || loading}
+              onSuccess={() => {
+                router.push(redirectTo);
+                router.refresh();
+              }}
+              onError={() => setError(t('registerError'))}
+            />
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="fullName" className="block text-sm font-medium text-zinc-300 mb-2">
-                Nombre completo
-              </label>
-              <input
-                id="fullName"
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-4 py-3 bg-zinc-700 border border-zinc-600 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20"
-                placeholder="Tu nombre"
-              />
+            <div className="flex items-center gap-4 my-6">
+              <div className="flex-1 h-px bg-zinc-700" />
+              <span className="text-zinc-500 text-sm">{t('orContinueWith')}</span>
+              <div className="flex-1 h-px bg-zinc-700" />
             </div>
 
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-zinc-300 mb-2">
-                Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full px-4 py-3 bg-zinc-700 border border-zinc-600 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20"
-                placeholder="tu@email.com"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-zinc-300 mb-2">
-                Contrasena
-              </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full px-4 py-3 bg-zinc-700 border border-zinc-600 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20"
-                placeholder="••••••••"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-zinc-300 mb-2">
-                Confirmar contrasena
-              </label>
-              <input
-                id="confirmPassword"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                className="w-full px-4 py-3 bg-zinc-700 border border-zinc-600 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20"
-                placeholder="••••••••"
-              />
-            </div>
-
-            {error && (
-              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm">
-                {error}
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label htmlFor="fullName" className="block text-sm font-medium text-zinc-300 mb-2">
+                  {t('fullName')}
+                </label>
+                <input
+                  id="fullName"
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  autoComplete="name"
+                  className={inputClass}
+                  placeholder={t('fullNamePlaceholder')}
+                />
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl hover:from-cyan-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            >
-              {loading ? 'Creando cuenta...' : 'Crear Cuenta'}
-            </button>
-          </form>
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-zinc-300 mb-2">
+                  {t('email')}
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  className={inputClass}
+                  placeholder={t('emailPlaceholder')}
+                />
+              </div>
 
-          {/* Login link */}
+              <div>
+                <label htmlFor="password" className="block text-sm font-medium text-zinc-300 mb-2">
+                  {t('password')}
+                </label>
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="new-password"
+                  className={inputClass}
+                  placeholder="••••••••"
+                />
+                <p className="text-zinc-500 text-xs mt-1">{t('passwordMinLength')}</p>
+              </div>
+
+              <div>
+                <label htmlFor="confirmPassword" className="block text-sm font-medium text-zinc-300 mb-2">
+                  {t('confirmPassword')}
+                </label>
+                <input
+                  id="confirmPassword"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  autoComplete="new-password"
+                  className={inputClass}
+                  placeholder="••••••••"
+                />
+              </div>
+
+              {error && (
+                <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="w-full px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl hover:from-cyan-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              >
+                {loading ? `${t('registerButton')}...` : t('registerButton')}
+              </button>
+            </form>
+          </fieldset>
+
           <p className="text-center text-zinc-400 text-sm mt-6">
-            Ya tienes cuenta?{' '}
+            {t('hasAccount')}{' '}
             <Link
               href={`/auth/login${redirectTo !== '/' ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ''}`}
               className="text-cyan-400 hover:text-cyan-300"
             >
-              Inicia sesion
+              {t('loginButton')}
             </Link>
           </p>
         </div>
 
-        {/* Back to home */}
         <p className="text-center mt-6">
           <Link href="/" className="text-zinc-500 hover:text-zinc-400 text-sm">
-            ← Volver al inicio
+            ← {t('backToHome')}
           </Link>
         </p>
       </div>

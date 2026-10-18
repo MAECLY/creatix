@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { generatePageMetadata } from '@/lib/seo';
 import ResetPasswordForm from './ResetPasswordForm';
@@ -22,5 +23,9 @@ export default async function ResetPasswordPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <ResetPasswordForm />;
+  return (
+    <Suspense fallback={null}>
+      <ResetPasswordForm />
+    </Suspense>
+  );
 }
