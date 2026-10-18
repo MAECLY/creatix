@@ -22,6 +22,15 @@ export const ANONYMOUS_DAILY_API_LIMIT = 20;
 /** Same as `ANONYMOUS_DAILY_API_LIMIT`, per signed-in user (uid). */
 export const AUTHENTICATED_DAILY_API_LIMIT = 60;
 
+/**
+ * Days we may keep YouTube API data about third-party channels (YouTube API
+ * Services policy: refresh or delete after 30 days). Handle cache entries
+ * older than this are misses; history drops channel statistics older than this.
+ */
+export const YOUTUBE_DATA_RETENTION_DAYS = 30;
+
+export const YOUTUBE_DATA_RETENTION_MS = YOUTUBE_DATA_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+
 /** Feedback submissions allowed per subject (uid or IP) in a rolling hour. */
 export const FEEDBACK_HOURLY_LIMIT = 3;
 

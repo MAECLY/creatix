@@ -1,4 +1,4 @@
-import { HISTORY_MAX_ENTRIES } from '@/config/limits';
+import { HISTORY_MAX_ENTRIES, YOUTUBE_DATA_RETENTION_MS } from '@/config/limits';
 import type { ChannelData, SearchHistoryEntry } from '@/types/history';
 
 export type { ChannelData, SearchHistoryEntry };
@@ -7,15 +7,38 @@ export type { ChannelData, SearchHistoryEntry };
  * Per-user search history and bookmarks. One entry per channel: searching the
  * same channel again refreshes it instead of duplicating it. P4 backs this
  * with `users/{uid}/history` in Firestore.
+ *
+ * Retention: `subscriber_count` and `video_count` are YouTube API statistics
+ * about third-party channels and may not be kept longer than
+ * `YOUTUBE_DATA_RETENTION_DAYS`. Every implementation must return them as
+ * `null` once `searched_at` is older than that (see `applyHistoryRetention`)
+ * and overwrite the stored values with `null` when it does (Spark has no
+ * scheduled functions, so stripping happens on read). Searching the channel
+ * again refreshes them. Bookmarks keep the entry, never stale statistics.
  */
 export interface HistoryStore {
-  /** Newest first. */
+  /** Newest first, with statistics past the retention window removed. */
   list(uid: string, options?: { limit?: number }): Promise<SearchHistoryEntry[]>;
   upsert(uid: string, channel: ChannelData): Promise<SearchHistoryEntry>;
   /** Returns the updated entry, or `null` when it does not belong to `uid`. */
   toggleBookmark(uid: string, id: string): Promise<SearchHistoryEntry | null>;
   delete(uid: string, id: string): Promise<boolean>;
   clear(uid: string): Promise<void>;
+}
+
+/**
+ * Drops channel statistics older than the retention window. Returns the same
+ * object when nothing changes.
+ */
+export function applyHistoryRetention(
+  entry: SearchHistoryEntry,
+  now: Date,
+  retentionMs: number = YOUTUBE_DATA_RETENTION_MS,
+): SearchHistoryEntry {
+  const searched = Date.parse(entry.searched_at);
+  const expired = Number.isNaN(searched) || now.getTime() - searched >= retentionMs;
+  if (!expired || (entry.subscriber_count == null && entry.video_count == null)) return entry;
+  return { ...entry, subscriber_count: null, video_count: null };
 }
 
 /**
@@ -41,9 +64,17 @@ export function createMemoryHistoryStore(
   const sorted = (entries: Map<string, SearchHistoryEntry>) =>
     [...entries.values()].sort((a, b) => b.searched_at.localeCompare(a.searched_at));
 
+  /** Strips expired statistics in place, so stale values are not kept. */
+  const retain = (entries: Map<string, SearchHistoryEntry>, entry: SearchHistoryEntry) => {
+    const kept = applyHistoryRetention(entry, now());
+    if (kept !== entry) entries.set(kept.id, kept);
+    return kept;
+  };
+
   return {
     async list(uid, options) {
-      const all = sorted(bucket(uid));
+      const entries = bucket(uid);
+      const all = sorted(entries).map((entry) => retain(entries, entry));
       return options?.limit ? all.slice(0, options.limit) : all;
     },
 
@@ -74,7 +105,7 @@ export function createMemoryHistoryStore(
       const entries = bucket(uid);
       const entry = entries.get(id);
       if (!entry) return null;
-      const updated = { ...entry, is_bookmarked: !entry.is_bookmarked };
+      const updated = applyHistoryRetention({ ...entry, is_bookmarked: !entry.is_bookmarked }, now());
       entries.set(id, updated);
       return updated;
     },

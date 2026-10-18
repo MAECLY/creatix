@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createMemoryHandleCache, normalizeHandle } from '@/server/data/handleCache';
+import { YOUTUBE_DATA_RETENTION_DAYS, YOUTUBE_DATA_RETENTION_MS } from '@/config/limits';
+import { createMemoryHandleCache, isHandleCacheEntryExpired, normalizeHandle } from '@/server/data/handleCache';
 import { createMemoryUsageStore, usageDay, usageKey } from '@/server/data/usage';
-import { createMemoryHistoryStore } from '@/server/data/history';
+import { applyHistoryRetention, createMemoryHistoryStore } from '@/server/data/history';
 import { createMemoryFeedbackStore, evaluateFeedbackRateLimit, type FeedbackInput } from '@/server/data/feedback';
 import { getCurrentUser } from '@/server/auth/session';
 
@@ -42,6 +43,26 @@ describe('handleCache (memory)', () => {
       updatedAt: '2026-10-18T10:00:00.000Z',
     });
     expect((await cache.get('@MRBEAST'))?.channelId).toBe('UC123');
+  });
+
+  it(`expires entries after ${YOUTUBE_DATA_RETENTION_DAYS} days (YouTube data retention)`, async () => {
+    const c = clock('2026-10-18T10:00:00Z');
+    const cache = createMemoryHandleCache(c.now);
+    await cache.set({ handle: 'a', channelId: 'UC1', channelTitle: 'A' });
+
+    c.advance(YOUTUBE_DATA_RETENTION_MS - 1);
+    expect((await cache.get('a'))?.channelId).toBe('UC1');
+
+    c.advance(1);
+    await expect(cache.get('a')).resolves.toBeNull();
+
+    // Writing again refreshes the entry.
+    await cache.set({ handle: 'a', channelId: 'UC1' });
+    expect((await cache.get('a'))?.updatedAt).toBe(c.now().toISOString());
+  });
+
+  it('treats unparseable timestamps as expired', () => {
+    expect(isHandleCacheEntryExpired('nope', new Date())).toBe(true);
   });
 
   it('overwrites an existing entry', async () => {
@@ -136,6 +157,40 @@ describe('history (memory)', () => {
     expect(again).toMatchObject({ id: 'A', subscriber_count: 10, is_bookmarked: false, channel_thumbnail_url: null });
     expect((await store.list('u1')).map((e) => e.id)).toEqual(['A', 'B']);
     expect((await store.list('u1', { limit: 1 })).map((e) => e.id)).toEqual(['A']);
+  });
+
+  it(`drops channel statistics older than ${YOUTUBE_DATA_RETENTION_DAYS} days`, async () => {
+    const c = clock('2026-10-18T10:00:00Z');
+    const store = createMemoryHistoryStore(c.now);
+    await store.upsert('u1', { ...channel('A'), subscriber_count: 10, video_count: 3 });
+    await store.toggleBookmark('u1', 'A');
+
+    c.advance(YOUTUBE_DATA_RETENTION_MS - 1);
+    expect((await store.list('u1'))[0]).toMatchObject({ subscriber_count: 10, video_count: 3 });
+
+    c.advance(1);
+    const [stale] = await store.list('u1');
+    expect(stale).toMatchObject({ id: 'A', is_bookmarked: true, subscriber_count: null, video_count: null });
+    expect(await store.toggleBookmark('u1', 'A')).toMatchObject({ subscriber_count: null, video_count: null });
+
+    // Searching again refreshes the statistics.
+    const fresh = await store.upsert('u1', { ...channel('A'), subscriber_count: 12, video_count: 4 });
+    expect(fresh).toMatchObject({ subscriber_count: 12, video_count: 4 });
+  });
+
+  it('applyHistoryRetention returns the same object when nothing expires', () => {
+    const entry = {
+      id: 'A',
+      channel_id: 'A',
+      channel_title: 'A',
+      channel_thumbnail_url: null,
+      subscriber_count: 1,
+      video_count: 1,
+      search_url: 'u',
+      searched_at: '2026-10-18T10:00:00.000Z',
+      is_bookmarked: false,
+    };
+    expect(applyHistoryRetention(entry, new Date('2026-10-19T10:00:00Z'))).toBe(entry);
   });
 
   it('isolates users', async () => {
