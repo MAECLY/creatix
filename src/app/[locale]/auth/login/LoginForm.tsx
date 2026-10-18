@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { AUTH_ENABLED, useAuth } from '@/contexts/AuthContext';
 import GoogleButton from '@/components/auth/GoogleButton';
 import AuthComingSoon from '@/components/auth/AuthComingSoon';
+import { safeRedirectPath } from '@/lib/safe-redirect';
 
 type LoginMode = 'password' | 'forgotPassword';
 
@@ -21,7 +22,7 @@ export default function LoginForm() {
   const [mode, setMode] = useState<LoginMode>('password');
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get('redirectTo') || '/';
+  const redirectTo = safeRedirectPath(searchParams.get('redirectTo'));
 
   const goToRedirect = () => {
     router.push(redirectTo);

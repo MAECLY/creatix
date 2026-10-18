@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { AUTH_ENABLED, useAuth } from '@/contexts/AuthContext';
 import GoogleButton from '@/components/auth/GoogleButton';
 import AuthComingSoon from '@/components/auth/AuthComingSoon';
+import { safeRedirectPath } from '@/lib/safe-redirect';
 
 const inputClass =
   'w-full px-4 py-3 bg-zinc-700 border border-zinc-600 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20';
@@ -23,7 +24,7 @@ export default function RegisterForm() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get('redirectTo') || '/';
+  const redirectTo = safeRedirectPath(searchParams.get('redirectTo'));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
