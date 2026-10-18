@@ -117,11 +117,20 @@ describe('usage keys and hashing', () => {
     expect(usageSubjectHash({ kind: 'global', id: 'a/b c' }, 's')).toBe('a-b-c');
   });
 
-  it('requires USAGE_HASH_SECRET on Vercel and falls back to a dev salt locally', () => {
+  it('requires USAGE_HASH_SECRET with real credentials and allows the dev salt only without them', () => {
     expect(getUsageHashSecret({ USAGE_HASH_SECRET: 'abc' })).toBe('abc');
     expect(getUsageHashSecret({})).toBeTruthy();
     expect(getUsageHashSecret({ VERCEL: '1', FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080' })).toBeTruthy();
     expect(() => getUsageHashSecret({ VERCEL: '1' })).toThrow(UsageHashSecretMissingError);
+    // Self-hosted with a service account key (no VERCEL): real database, so no public salt.
+    expect(() =>
+      getUsageHashSecret({ FIREBASE_PROJECT_ID: 'p', FIREBASE_CLIENT_EMAIL: 'sa@p.iam.gserviceaccount.com', FIREBASE_PRIVATE_KEY: 'k' }),
+    ).toThrow(UsageHashSecretMissingError);
+    expect(
+      getUsageHashSecret({ FIREBASE_CLIENT_EMAIL: 'sa@p.iam.gserviceaccount.com', FIREBASE_PRIVATE_KEY: 'k', USAGE_HASH_SECRET: 's' }),
+    ).toBe('s');
+    // The Auth emulator alone is not a real database.
+    expect(getUsageHashSecret({ FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099' })).toBeTruthy();
   });
 });
 

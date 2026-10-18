@@ -136,7 +136,7 @@ Account deletion (`accountData.deleteUserData`): `recursiveDelete(users/{uid})`,
 Expiry without TTL (Spark): handle cache and usage counters are checked on read (`expiresAt`/`updatedAt`); counters are keyed by day, so old ones are never read again. P5's cron removes documents with `expiresAt < now`.
 
 ### `USAGE_HASH_SECRET`
-Random 32-byte hex, added on 2026-10-18 to Vercel **Preview** (Sensitive) and **Development** (different values). Required on Vercel: without it the Firestore counters throw (limits fail open, email and password reset fail closed). Local development and the emulators use a fixed dev salt. **Production must get its own value in P8.**
+Random 32-byte hex, added on 2026-10-18 to Vercel **Preview** (Sensitive) and **Development** (different values). Required on Vercel and whenever real credentials (WIF or a service account key, e.g. a self-hosted `next start`) reach a real Firestore: without it the Firestore counters throw (limits fail open, email and password reset fail closed). Only the Firestore emulator and local runs without real credentials use the fixed, public dev salt. **Production must get its own value in P8.**
 
 ## Vercel
 

@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { resolveCredentialMode } from '@/server/firebase/env';
 
 /**
  * Daily usage counters (rate limiting).
@@ -90,7 +91,7 @@ type Env = Record<string, string | undefined>;
 
 const DEV_HASH_SECRET = 'creatix-dev-usage-salt';
 
-/** Thrown when Firestore counters run on Vercel without `USAGE_HASH_SECRET`. */
+/** Thrown when counters would reach a real Firestore without `USAGE_HASH_SECRET`. */
 export class UsageHashSecretMissingError extends Error {
   constructor() {
     super('USAGE_HASH_SECRET is not set');
@@ -99,14 +100,20 @@ export class UsageHashSecretMissingError extends Error {
 }
 
 /**
- * Server salt for subject hashes. Required on Vercel; local development and
- * the emulators fall back to a fixed, non-secret dev value.
+ * Server salt for subject hashes. The fixed, published dev value is only
+ * accepted for the Firestore emulator and for local runs without real
+ * credentials. On Vercel, or whenever real credentials (WIF or a service
+ * account key, e.g. a self-hosted `next start`) can reach a real database,
+ * `USAGE_HASH_SECRET` is required: an HMAC keyed with a public constant would
+ * let anyone brute-force the IPs behind the counter ids.
  */
 export function getUsageHashSecret(env: Env = process.env): string {
   const secret = env.USAGE_HASH_SECRET;
   if (secret) return secret;
-  if (!env.VERCEL || env.FIRESTORE_EMULATOR_HOST) return DEV_HASH_SECRET;
-  throw new UsageHashSecretMissingError();
+  if (env.FIRESTORE_EMULATOR_HOST) return DEV_HASH_SECRET;
+  const mode = resolveCredentialMode(env);
+  if (env.VERCEL || mode === 'wif' || mode === 'service-account') throw new UsageHashSecretMissingError();
+  return DEV_HASH_SECRET;
 }
 
 /** HMAC-SHA256 of the subject (first 32 hex chars). Global keys stay readable. */
