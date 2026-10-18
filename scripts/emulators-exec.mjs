@@ -4,8 +4,9 @@
 //   e.g. node scripts/emulators-exec.mjs auth "vitest run --config vitest.integration.config.mts"
 //
 // - Uses the `demo-creatix` project id: `demo-*` projects never reach Google.
-// - Needs Java 11+ for the emulators. Uses JAVA_HOME / PATH, and falls back to
-//   Homebrew's keg-only OpenJDK (`brew install openjdk`) on macOS.
+// - The Auth emulator runs on Node. Firestore (P4) and the other emulators need
+//   Java 11+: JAVA_HOME / PATH, falling back to Homebrew's keg-only OpenJDK
+//   (`brew install openjdk`) on macOS.
 // - Uses the `firebase` CLI from PATH, otherwise `npx firebase-tools`.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -20,7 +21,9 @@ if (!only || !command) {
 const env = { ...process.env };
 const has = (bin, args = ['--version']) => spawnSync(bin, args, { stdio: 'ignore', env }).status === 0;
 
-if (!has('java', ['-version'])) {
+const needsJava = only.split(',').some((name) => name.trim() !== 'auth');
+
+if (needsJava && !has('java', ['-version'])) {
   const candidates = [
     env.JAVA_HOME && path.join(env.JAVA_HOME, 'bin'),
     '/opt/homebrew/opt/openjdk/bin',
