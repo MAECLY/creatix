@@ -9,6 +9,18 @@ import { applyOobCode, clearAccounts, listOobCodes, PROJECT_ID, signIn, signUp, 
  * directly with `Request` objects.
  */
 
+// `after()` needs a Next request scope; collect the tasks and run them on demand.
+const afterTasks = vi.hoisted(() => [] as Array<() => unknown>);
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  after: (task: () => unknown) => {
+    afterTasks.push(task);
+  },
+}));
+async function flushAfter() {
+  while (afterTasks.length) await afterTasks.shift()!();
+}
+
 process.env.FIREBASE_PROJECT_ID = PROJECT_ID;
 process.env.APP_URL = 'http://localhost:3000';
 
@@ -139,6 +151,7 @@ describe('/api/auth/password-reset', () => {
     const res = await routes.reset.POST(post('/api/auth/password-reset', { email, locale: 'en' }, { ip: '10.0.0.1' }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
+    await flushAfter();
     const codes = (await listOobCodes()).filter((c) => c.email === email && c.requestType === 'PASSWORD_RESET');
     expect(codes.length).toBeGreaterThan(0);
   });
@@ -148,6 +161,7 @@ describe('/api/auth/password-reset', () => {
     const res = await routes.reset.POST(post('/api/auth/password-reset', { email }, { ip: '10.0.0.2' }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
+    await flushAfter();
     expect((await listOobCodes()).some((c) => c.email === email)).toBe(false);
   });
 

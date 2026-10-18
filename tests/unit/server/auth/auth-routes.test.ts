@@ -11,6 +11,19 @@ const auth = vi.hoisted(() => ({
   getUser: vi.fn(),
 }));
 const sent = vi.hoisted(() => ({ sendEmail: vi.fn() }));
+// `after()` needs a Next request scope; collect the tasks and run them on demand.
+const afterTasks = vi.hoisted(() => [] as Array<() => unknown>);
+
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  after: (task: () => unknown) => {
+    afterTasks.push(task);
+  },
+}));
+
+async function flushAfter() {
+  while (afterTasks.length) await afterTasks.shift()!();
+}
 
 vi.mock('@/server/firebase/admin', () => ({
   getAdminAuth: () => auth,
@@ -41,6 +54,7 @@ beforeEach(() => {
   vi.resetModules();
   for (const fn of Object.values(auth)) fn.mockReset();
   sent.sendEmail.mockReset().mockResolvedValue({ ok: true, id: 'x', transport: 'resend' });
+  afterTasks.length = 0;
 });
 
 describe('GET /api/auth/csrf', () => {
@@ -153,6 +167,7 @@ describe('POST /api/auth/password-reset', () => {
     const res = await POST(post('/api/auth/password-reset', { email: 'Ana@Example.com', locale: 'en' }, { 'x-forwarded-for': '1.1.1.1' }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
+    await flushAfter();
     expect(auth.generatePasswordResetLink).toHaveBeenCalledWith('ana@example.com', {
       url: 'https://creatix-yt.maecly.com/en/auth/action',
       handleCodeInApp: false,
@@ -169,7 +184,21 @@ describe('POST /api/auth/password-reset', () => {
     const res = await POST(post('/api/auth/password-reset', { email: 'ghost@example.com' }, { 'x-forwarded-for': '1.1.1.2' }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
+    await flushAfter();
     expect(sent.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('responds before the account lookup and the email send (no timing oracle)', async () => {
+    const pending = new Promise<never>(() => {});
+    auth.generatePasswordResetLink.mockReturnValue(pending);
+    sent.sendEmail.mockReturnValue(pending);
+    const { POST } = await import('@/app/api/auth/password-reset/route');
+    const res = await POST(post('/api/auth/password-reset', { email: 'slow@example.com' }, { 'x-forwarded-for': '1.1.1.3' }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    // The lookup and send are deferred until after the response.
+    expect(auth.generatePasswordResetLink).not.toHaveBeenCalled();
+    expect(afterTasks).toHaveLength(1);
   });
 
   it(`rate limits per address (${PASSWORD_RESET_DAILY_LIMIT_PER_EMAIL}/day) whether or not it exists`, async () => {
