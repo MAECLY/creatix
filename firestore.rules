@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Placeholder: deny all client access until P4 defines the real rules.
+// Server code uses firebase-admin, which bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
