@@ -312,18 +312,9 @@
     "sourceCodeLabel": "Source code of Creatix on GitHub, licensed under AGPL-3.0"
   },
   "cookieBanner": {
-    "title": "We use cookies",
-    "description": "We use cookies to improve your experience on our site. You can accept all, only essential ones, or configure your preferences.",
-    "acceptAll": "Accept all",
-    "rejectAll": "Essential only",
-    "settings": "Settings",
-    "essential": "Essential",
-    "essentialDesc": "Required for basic site functionality. Cannot be disabled.",
-    "functional": "Functional",
-    "functionalDesc": "Allow saving your preferences and improving your experience.",
-    "analytics": "Analytics",
-    "analyticsDesc": "Help us understand how you use the site to improve it.",
-    "save": "Save preferences",
+    "title": "Only essential storage",
+    "description": "Creatix uses no advertising or analytics cookies. It only stores what the site needs to work, such as your sign-in session and your language.",
+    "dismiss": "Got it",
     "moreInfo": "More information"
   },
   "privacy": {
@@ -431,7 +422,7 @@
     "cookieLocalePurpose": "Remembers the language you chose",
     "cookieLocaleDuration": "Until you close the browser",
     "cookieConsent": "cookie-consent (local storage)",
-    "cookieConsentPurpose": "Remembers your answer to the cookie banner",
+    "cookieConsentPurpose": "Remembers that you dismissed the cookie notice",
     "cookieConsentDuration": "Until you clear your browser data",
     "analyticsTitle": "Analytics",
     "analyticsDesc": "The official instance uses Google Analytics to count visits in aggregate. Vercel Web Analytics and Speed Insights also measure visits and performance, but without cookies.",

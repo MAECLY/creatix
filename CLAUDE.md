@@ -113,7 +113,7 @@ See `.env.example`. Required for local work: `YOUTUBE_API_KEY`. Optional: `APP_U
 
 ### Privacy
 
-- Cookie consent with granular options (essential, functional, analytics); no ad cookies.
+- Only essential storage: no analytics, tag manager or ad cookies (Vercel Web Analytics and Speed Insights are cookieless). The cookie banner is an informational notice (`src/lib/cookies.ts`). Any new optional cookie must be opt-in before it is set and listed in the cookie policy.
 - Statistics of third-party channels must not be kept for more than 30 days (YouTube API policy).
 - Revenue and monetization figures are estimates and must be labelled as "not YouTube data".
 
