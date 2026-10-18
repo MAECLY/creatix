@@ -1,17 +1,5 @@
-import { Resend } from 'resend';
+import { sendEmail } from '@/server/email/send';
 
-// Lazy initialization of Resend client
-let resend: Resend | null = null;
-
-function getResendClient(): Resend {
-  if (!resend) {
-    resend = new Resend(process.env.RESEND_API_KEY);
-  }
-  return resend;
-}
-
-// Email sender configuration
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'Creatix <creatix@maecly.com>';
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
 
 // Feature category labels for emails
@@ -159,27 +147,25 @@ export async function sendFeedbackNotification(feedback: {
     </html>
   `;
 
-  try {
-    const { error } = await getResendClient().emails.send({
-      from: FROM_EMAIL,
-      to: ADMIN_EMAIL,
-      subject,
-      html,
-    });
+  const text = [
+    `New feature feedback: ${categoryLabel}`,
+    '',
+    `Requested features:\n${feedback.features}`,
+    '',
+    `Channel goals:\n${feedback.goals}`,
+    feedback.channelUrl ? `\nChannel: ${feedback.channelUrl}` : '',
+    '',
+    `From: ${feedback.email}`,
+    `Locale: ${feedback.locale || 'es'}`,
+    `Submitted: ${timestamp}`,
+  ].join('\n');
 
-    if (error) {
-      console.error('Feedback notification error:', error);
-      return { success: false, error: error.message };
-    }
-
-    return { success: true };
-  } catch (err) {
-    console.error('Feedback notification send error:', err);
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : 'Failed to send notification',
-    };
+  // Goes through the shared Resend daily guard (src/server/email/send.ts).
+  const result = await sendEmail({ to: ADMIN_EMAIL, subject, html, text });
+  if (!result.ok) {
+    return { success: false, error: result.error ?? result.reason };
   }
+  return { success: true };
 }
 
 /**

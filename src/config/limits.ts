@@ -46,6 +46,24 @@ export const COMPARE_MAX_CHANNELS = 5;
 /** Videos fetched per channel by the compare tool (same for everyone). */
 export const COMPARE_MAX_VIDEOS = 50;
 
+/** Password reset emails requested per client IP per UTC day. */
+export const PASSWORD_RESET_DAILY_LIMIT_PER_IP = 5;
+
+/** Password reset emails per email address per UTC day (counted whether or not the account exists). */
+export const PASSWORD_RESET_DAILY_LIMIT_PER_EMAIL = 3;
+
+/** Verification emails a signed-in user can request per UTC day. */
+export const VERIFY_EMAIL_DAILY_LIMIT_PER_UID = 5;
+
+/** Resend free plan: 100 emails per day. */
+export const RESEND_DAILY_QUOTA = 100;
+
+/**
+ * Emails we allow ourselves per UTC day, below the Resend quota so a burst
+ * never gets the account throttled. Checked before every send.
+ */
+export const EMAIL_DAILY_SEND_LIMIT = 90;
+
 export function getDailyAnalysisLimit(isAuthenticated: boolean): number {
   return isAuthenticated ? AUTHENTICATED_DAILY_ANALYSIS_LIMIT : ANONYMOUS_DAILY_ANALYSIS_LIMIT;
 }

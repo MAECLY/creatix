@@ -116,7 +116,7 @@
     "continueWithGoogle": "Continuar con Google",
     "loginButton": "Iniciar Sesión",
     "registerButton": "Crear Cuenta",
-    "passwordMinLength": "Mínimo 6 caracteres",
+    "passwordMinLength": "Mínimo 8 caracteres",
     "passwordsNoMatch": "Las contraseñas no coinciden",
     "backToHome": "Volver al inicio",
     "forgotPassword": {
@@ -125,9 +125,10 @@
       "description": "Ingresa tu email y te enviaremos un enlace para restablecerla",
       "sendLink": "Enviar enlace",
       "sending": "Enviando...",
-      "success": "¡Revisa tu email! Te hemos enviado un enlace para restablecer tu contraseña.",
+      "success": "Si existe una cuenta con ese email, te hemos enviado un enlace para restablecer la contraseña.",
       "backToLogin": "Volver a iniciar sesión",
-      "error": "Error al enviar el enlace. Verifica tu email e intenta de nuevo."
+      "error": "Error al enviar el enlace. Verifica tu email e intenta de nuevo.",
+      "rateLimited": "Has pedido demasiados enlaces. Inténtalo de nuevo mañana."
     },
     "resetPassword": {
       "title": "Restablecer contraseña",
@@ -140,17 +141,50 @@
       "error": "Error al cambiar la contraseña. El enlace puede haber expirado.",
       "goToLogin": "Ir a iniciar sesión"
     },
-    "comingSoon": {
-      "title": "Las cuentas llegan pronto",
-      "description": "Mientras tanto puedes usar todas las herramientas sin registrarte."
-    },
     "loginError": "No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo.",
     "registerError": "No se pudo crear la cuenta. Inténtalo de nuevo.",
     "emailPlaceholder": "tu@email.com",
     "fullNamePlaceholder": "Tu nombre",
     "verifyEmail": {
       "title": "Revisa tu email",
-      "description": "Te hemos enviado un enlace de confirmación a {email}."
+      "description": "Te hemos enviado un enlace de confirmación a {email}.",
+      "notice": "Tu email aún no está verificado. Abre el enlace que te enviamos para confirmarlo.",
+      "resend": "Reenviar email de verificación",
+      "resending": "Enviando...",
+      "resent": "Te hemos enviado un nuevo enlace de verificación.",
+      "resendError": "No se pudo enviar el email. Inténtalo más tarde.",
+      "rateLimited": "Has pedido demasiados emails hoy. Inténtalo mañana.",
+      "continue": "Continuar",
+      "signInFirst": "Inicia sesión para reenviar el email de verificación."
+    },
+    "passwordTooWeak": "La contraseña debe tener al menos 8 caracteres y 2 de: mayúscula, número o símbolo.",
+    "acceptTerms": "Acepto los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>",
+    "mustAcceptTerms": "Debes aceptar los términos y la política de privacidad.",
+    "alreadySignedIn": "Ya has iniciado sesión.",
+    "errors": {
+      "invalidCredential": "Email o contraseña incorrectos.",
+      "emailInUse": "Ya existe una cuenta con este email. Inicia sesión o recupera tu contraseña.",
+      "weakPassword": "La contraseña es demasiado débil.",
+      "invalidEmail": "El email no es válido.",
+      "tooManyRequests": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      "popupClosed": "Se cerró la ventana de Google antes de terminar.",
+      "network": "Error de red. Revisa tu conexión.",
+      "unavailable": "El inicio de sesión no está disponible ahora mismo.",
+      "recentSignIn": "Por seguridad, vuelve a iniciar sesión e inténtalo de nuevo.",
+      "accountMismatch": "Esa cuenta no es la que tiene la sesión iniciada.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "action": {
+      "title": "Creatix YT",
+      "loading": "Comprobando el enlace...",
+      "invalidLink": "El enlace no es válido o ha caducado. Pide uno nuevo.",
+      "verified": "¡Email verificado! Ya puedes usar tu cuenta.",
+      "verifyError": "No se pudo verificar el email. El enlace puede haber caducado o ya se usó.",
+      "resetFor": "Nueva contraseña para {email}",
+      "recovered": "Hemos restaurado tu email a {email}. Si no pediste el cambio, restablece tu contraseña.",
+      "recoverError": "No se pudo restaurar el email. El enlace puede haber caducado.",
+      "goToProfile": "Ir a mi perfil",
+      "requestNewLink": "Pedir un enlace nuevo"
     }
   },
   "progress": {
@@ -264,6 +298,41 @@
     "settings": {
       "title": "Configuración",
       "description": "Gestiona tu información personal y preferencias"
+    },
+    "account": {
+      "title": "Cuenta",
+      "description": "Tu información personal",
+      "verified": "Verificado",
+      "notVerified": "Sin verificar",
+      "providers": "Acceso con",
+      "providerPassword": "Email y contraseña",
+      "providerGoogle": "Google",
+      "nameRequired": "Escribe un nombre (máximo 80 caracteres).",
+      "saveError": "No se pudo guardar. Inténtalo de nuevo."
+    },
+    "security": {
+      "title": "Contraseña",
+      "description": "Te enviaremos un enlace por email para elegir una contraseña nueva.",
+      "googleOnly": "Entras con Google. Con el enlace también puedes crear una contraseña.",
+      "sendReset": "Enviar email para cambiar la contraseña",
+      "sending": "Enviando...",
+      "sent": "Revisa tu bandeja de entrada: te hemos enviado el enlace.",
+      "error": "No se pudo enviar el email. Inténtalo más tarde."
+    },
+    "sessions": {
+      "title": "Sesiones",
+      "description": "Cierra la sesión en todos los dispositivos y navegadores donde hayas entrado.",
+      "signOutEverywhere": "Cerrar sesión en todas partes"
+    },
+    "danger": {
+      "title": "Eliminar cuenta",
+      "description": "Borra para siempre tu cuenta y tu historial de búsquedas. No se puede deshacer.",
+      "confirmWithPassword": "Confirma con tu contraseña",
+      "confirmWithGoogle": "Confirmar con Google y eliminar",
+      "delete": "Eliminar mi cuenta",
+      "deleting": "Eliminando...",
+      "confirmPrompt": "¿Seguro? Esta acción no se puede deshacer.",
+      "error": "No se pudo eliminar la cuenta."
     }
   },
   "yearly": {
@@ -3039,5 +3108,29 @@
     "ctaTools": "Ver herramientas",
     "ctaFeedback": "Enviar feedback",
     "ctaFaq": "Preguntas frecuentes"
+  },
+  "emails": {
+    "footer": "Creatix YT · Herramientas gratis y de código abierto para creadores",
+    "verifyEmail": {
+      "subject": "Confirma tu email en Creatix YT",
+      "preheader": "Un clic para activar tu cuenta.",
+      "heading": "Confirma tu email",
+      "greeting": "Hola, {name}:",
+      "greetingAnonymous": "Hola:",
+      "body": "Gracias por crear tu cuenta en Creatix YT. Pulsa el botón para confirmar tu dirección de email.",
+      "button": "Confirmar email",
+      "fallback": "Si el botón no funciona, copia este enlace en tu navegador:",
+      "ignore": "Si no creaste una cuenta, ignora este email."
+    },
+    "passwordReset": {
+      "subject": "Restablece tu contraseña de Creatix YT",
+      "preheader": "Elige una contraseña nueva.",
+      "heading": "Restablece tu contraseña",
+      "body": "Hemos recibido una petición para cambiar la contraseña de tu cuenta. Pulsa el botón para elegir una nueva.",
+      "button": "Elegir contraseña nueva",
+      "fallback": "Si el botón no funciona, copia este enlace en tu navegador:",
+      "expiry": "El enlace caduca en 1 hora y solo se puede usar una vez.",
+      "ignore": "Si no lo pediste tú, ignora este email: tu contraseña no cambiará."
+    }
   }
 }

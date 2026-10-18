@@ -116,7 +116,7 @@
     "continueWithGoogle": "Continue with Google",
     "loginButton": "Sign In",
     "registerButton": "Create Account",
-    "passwordMinLength": "Minimum 6 characters",
+    "passwordMinLength": "Minimum 8 characters",
     "passwordsNoMatch": "Passwords don't match",
     "backToHome": "Back to home",
     "forgotPassword": {
@@ -125,9 +125,10 @@
       "description": "Enter your email and we'll send you a link to reset it",
       "sendLink": "Send link",
       "sending": "Sending...",
-      "success": "Check your email! We've sent you a link to reset your password.",
+      "success": "If an account exists for that email, we have sent you a link to reset your password.",
       "backToLogin": "Back to sign in",
-      "error": "Error sending the link. Verify your email and try again."
+      "error": "Error sending the link. Verify your email and try again.",
+      "rateLimited": "Too many reset links requested. Try again tomorrow."
     },
     "resetPassword": {
       "title": "Reset password",
@@ -140,17 +141,50 @@
       "error": "Error changing password. The link may have expired.",
       "goToLogin": "Go to sign in"
     },
-    "comingSoon": {
-      "title": "Accounts are coming soon",
-      "description": "In the meantime you can use every tool without signing up."
-    },
     "loginError": "Could not sign in. Check your details and try again.",
     "registerError": "Could not create the account. Please try again.",
     "emailPlaceholder": "you@email.com",
     "fullNamePlaceholder": "Your name",
     "verifyEmail": {
       "title": "Check your email",
-      "description": "We've sent a confirmation link to {email}."
+      "description": "We've sent a confirmation link to {email}.",
+      "notice": "Your email is not verified yet. Open the link we sent you to confirm it.",
+      "resend": "Resend verification email",
+      "resending": "Sending...",
+      "resent": "We have sent you a new verification link.",
+      "resendError": "Could not send the email. Try again later.",
+      "rateLimited": "Too many emails requested today. Try again tomorrow.",
+      "continue": "Continue",
+      "signInFirst": "Sign in to resend the verification email."
+    },
+    "passwordTooWeak": "Use at least 8 characters and 2 of: an uppercase letter, a number or a symbol.",
+    "acceptTerms": "I accept the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>",
+    "mustAcceptTerms": "You need to accept the terms and the privacy policy.",
+    "alreadySignedIn": "You are already signed in.",
+    "errors": {
+      "invalidCredential": "Wrong email or password.",
+      "emailInUse": "An account with this email already exists. Sign in or reset your password.",
+      "weakPassword": "The password is too weak.",
+      "invalidEmail": "The email address is not valid.",
+      "tooManyRequests": "Too many attempts. Wait a few minutes and try again.",
+      "popupClosed": "The Google window was closed before finishing.",
+      "network": "Network error. Check your connection.",
+      "unavailable": "Sign-in is not available right now.",
+      "recentSignIn": "For your security, sign in again and retry.",
+      "accountMismatch": "That account is not the one that is signed in.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "action": {
+      "title": "Creatix YT",
+      "loading": "Checking the link...",
+      "invalidLink": "This link is invalid or has expired. Request a new one.",
+      "verified": "Email verified! Your account is ready.",
+      "verifyError": "Could not verify the email. The link may have expired or was already used.",
+      "resetFor": "New password for {email}",
+      "recovered": "Your email was restored to {email}. If you did not request the change, reset your password.",
+      "recoverError": "Could not restore the email. The link may have expired.",
+      "goToProfile": "Go to my profile",
+      "requestNewLink": "Request a new link"
     }
   },
   "progress": {
@@ -264,6 +298,41 @@
     "settings": {
       "title": "Settings",
       "description": "Manage your personal information and preferences"
+    },
+    "account": {
+      "title": "Account",
+      "description": "Your personal information",
+      "verified": "Verified",
+      "notVerified": "Not verified",
+      "providers": "Sign-in method",
+      "providerPassword": "Email and password",
+      "providerGoogle": "Google",
+      "nameRequired": "Enter a name (80 characters max).",
+      "saveError": "Could not save. Please try again."
+    },
+    "security": {
+      "title": "Password",
+      "description": "We will email you a link to choose a new password.",
+      "googleOnly": "You sign in with Google. The link also lets you create a password.",
+      "sendReset": "Email me a password change link",
+      "sending": "Sending...",
+      "sent": "Check your inbox: we have sent you the link.",
+      "error": "Could not send the email. Try again later."
+    },
+    "sessions": {
+      "title": "Sessions",
+      "description": "Sign out of every device and browser where you are signed in.",
+      "signOutEverywhere": "Sign out everywhere"
+    },
+    "danger": {
+      "title": "Delete account",
+      "description": "Permanently deletes your account and your search history. This cannot be undone.",
+      "confirmWithPassword": "Confirm with your password",
+      "confirmWithGoogle": "Confirm with Google and delete",
+      "delete": "Delete my account",
+      "deleting": "Deleting...",
+      "confirmPrompt": "Are you sure? This cannot be undone.",
+      "error": "Could not delete the account."
     }
   },
   "yearly": {
@@ -3039,5 +3108,29 @@
     "ctaTools": "Browse tools",
     "ctaFeedback": "Send feedback",
     "ctaFaq": "FAQ"
+  },
+  "emails": {
+    "footer": "Creatix YT · Free, open-source tools for creators",
+    "verifyEmail": {
+      "subject": "Confirm your email for Creatix YT",
+      "preheader": "One click to activate your account.",
+      "heading": "Confirm your email",
+      "greeting": "Hi {name},",
+      "greetingAnonymous": "Hi,",
+      "body": "Thanks for creating your Creatix YT account. Press the button to confirm your email address.",
+      "button": "Confirm email",
+      "fallback": "If the button does not work, copy this link into your browser:",
+      "ignore": "If you did not create an account, ignore this email."
+    },
+    "passwordReset": {
+      "subject": "Reset your Creatix YT password",
+      "preheader": "Choose a new password.",
+      "heading": "Reset your password",
+      "body": "We received a request to change the password of your account. Press the button to choose a new one.",
+      "button": "Choose a new password",
+      "fallback": "If the button does not work, copy this link into your browser:",
+      "expiry": "The link expires in 1 hour and can only be used once.",
+      "ignore": "If you did not ask for this, ignore this email: your password will not change."
+    }
   }
 }
