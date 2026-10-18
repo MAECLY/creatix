@@ -37,9 +37,6 @@ yarn-error.log*
 # vercel
 .vercel
 
-# supabase cli
-supabase/.temp
-
 # firebase
 .firebase/
 firebase-debug.log*
