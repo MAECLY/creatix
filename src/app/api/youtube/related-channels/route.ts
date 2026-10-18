@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withDailyLimit } from '@/server/usageLimit';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
@@ -18,7 +19,7 @@ async function fetchFromYouTube(endpoint: string, params: Record<string, string>
   return response.json();
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
@@ -119,3 +120,6 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+// Quota-heavy (search.list): counted against the shared daily API allowance.
+export const GET = withDailyLimit('api', handleGet);

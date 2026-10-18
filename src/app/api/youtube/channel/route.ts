@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withDailyLimit } from '@/server/usageLimit';
 import { extractChannelId } from '@/lib/youtube';
 import { resolveChannelIdByHandle } from '@/server/youtube/resolveHandle';
 
@@ -20,7 +21,7 @@ async function fetchFromYouTube(endpoint: string, params: Record<string, string>
   return response.json();
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
@@ -88,7 +89,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
@@ -155,3 +156,7 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+// Handle lookups may cost a search.list call: counted against the daily API allowance.
+export const GET = withDailyLimit('api', handleGet);
+export const POST = withDailyLimit('api', handlePost);

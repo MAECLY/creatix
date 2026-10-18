@@ -120,7 +120,7 @@ export default function CommentsAnalyzerContent({
 
       if (!response.ok) {
         const data = await response.json();
-        throw new Error(data.error || t('errors.fetchFailed'));
+        throw new Error(data.message || data.error || t('errors.fetchFailed'));
       }
 
       const data = await response.json();

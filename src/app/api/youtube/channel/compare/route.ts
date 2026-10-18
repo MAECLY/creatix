@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withDailyLimit } from '@/server/usageLimit';
 import { extractChannelId } from '@/lib/youtube';
 import {
   type EnhancedChannelData,
@@ -256,7 +257,7 @@ function estimateRevenue(
   };
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
@@ -425,3 +426,6 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+// Handle lookups may cost a search.list call: counted against the daily API allowance.
+export const POST = withDailyLimit('api', handlePost);

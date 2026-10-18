@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withDailyLimit } from '@/server/usageLimit';
 import { analyzeCommentsEnhanced, type YouTubeComment } from '@/lib/comments-enhanced';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
@@ -169,7 +170,7 @@ async function fetchVideoComments(
   return comments;
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
@@ -271,3 +272,6 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+// Fans out into up to 11 YouTube calls: counted against the daily API allowance.
+export const POST = withDailyLimit('api', handlePost);
