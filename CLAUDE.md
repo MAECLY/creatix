@@ -71,6 +71,14 @@ Auth flow, cookies, WIF and emulator usage: `docs/relaunch/INFRA.md` ("Auth (P3)
 - `src/config/limits.ts` – every usage limit in one place (anonymous 5 analyses/day by IP, signed-in 25/day by uid, feedback limits, compare limits).
 - Auth email limits live there too: password reset 5/day per IP and 3/day per address, verification 5/day per uid, and `EMAIL_DAILY_SEND_LIMIT` (90/day) under the Resend free quota.
 - `src/lib/app-url.ts` – `getAppUrl()` reads `APP_URL` (server) and falls back to `https://creatix-yt.maecly.com`. Use it for canonical URLs, sitemap, robots and emails; never hardcode domains.
+- `src/config/site.ts` – `SOURCE_REPO_URL` (linked from the footer and `/open-source`, required by AGPL-3.0 §13), licence/trademark/contributing URLs, owner and `CONTACT_EMAIL`, and `LEGAL_LAST_UPDATED` (bump it when the privacy, terms or cookie pages change).
+
+### Licence and notices
+
+- Creatix is `AGPL-3.0-only` (`LICENSE`). The name, wordmark and logo are protected by the section 7(e) term in `TRADEMARKS.md`; contributions go under `CLA.md`.
+- `THIRD-PARTY-NOTICES.md` is generated from production dependencies in `package-lock.json` by `npm run notices` (`scripts/notices.mjs`). Rerun it after changing dependencies; `npm run notices:check` (run in CI) fails when it is stale or a licence is not AGPL-compatible.
+- No SPDX headers in source files (same convention as the other MAECLY repositories).
+- Legal pages (`/privacy`, `/terms`, `/cookies`) render through `src/components/legal/LegalPage.tsx`. Keep them in sync with what the app really does (providers, cookies, retention) and keep the YouTube ToS and Google Privacy Policy links.
 
 ### Static data
 
@@ -114,7 +122,7 @@ See `.env.example`. Required for local work: `YOUTUBE_API_KEY`. Optional: `APP_U
 
 ### Privacy
 
-- Cookie consent with granular options (essential, functional, analytics); no ad cookies.
+- Only essential storage: no analytics, tag manager or ad cookies (Vercel Web Analytics and Speed Insights are cookieless). The cookie banner is an informational notice (`src/lib/cookies.ts`). Any new optional cookie must be opt-in before it is set and listed in the cookie policy.
 - Statistics of third-party channels must not be kept for more than 30 days (YouTube API policy).
 - Revenue and monetization figures are estimates and must be labelled as "not YouTube data".
 
