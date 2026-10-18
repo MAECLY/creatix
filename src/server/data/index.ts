@@ -5,7 +5,7 @@
 export { handleCache, normalizeHandle } from './handleCache';
 export type { HandleCacheEntry, HandleCacheStore } from './handleCache';
 export { usage } from './usage';
-export type { UsageResult, UsageStore, UsageSubject } from './usage';
+export type { UsageBucket, UsageResult, UsageStore, UsageSubject } from './usage';
 export { history } from './history';
 export type { HistoryStore } from './history';
 export { feedback } from './feedback';

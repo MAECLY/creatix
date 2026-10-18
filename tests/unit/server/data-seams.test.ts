@@ -56,7 +56,29 @@ describe('usage (memory)', () => {
   it('builds UTC day keys', () => {
     const d = new Date('2026-10-18T23:59:59Z');
     expect(usageDay(d)).toBe('2026-10-18');
-    expect(usageKey({ kind: 'ip', id: '1.2.3.4' }, d)).toBe('2026-10-18:ip:1.2.3.4');
+    expect(usageKey({ kind: 'ip', id: '1.2.3.4' }, d)).toBe('2026-10-18:analysis:ip:1.2.3.4');
+    expect(usageKey({ kind: 'uid', id: 'u1' }, d, 'api')).toBe('2026-10-18:api:uid:u1');
+  });
+
+  it('counts buckets independently', async () => {
+    const store = createMemoryUsageStore();
+    const ip = { kind: 'ip', id: '1.2.3.4' } as const;
+    await store.checkAndIncrement(ip, 1, 'analysis');
+    expect((await store.checkAndIncrement(ip, 1, 'analysis')).allowed).toBe(false);
+    expect((await store.checkAndIncrement(ip, 1, 'api')).allowed).toBe(true);
+  });
+
+  it('release gives a unit back and never goes below zero', async () => {
+    const store = createMemoryUsageStore();
+    const ip = { kind: 'ip', id: '1.2.3.4' } as const;
+    await store.checkAndIncrement(ip, 2);
+    await store.checkAndIncrement(ip, 2);
+    await store.release(ip);
+    expect(await store.checkAndIncrement(ip, 2)).toMatchObject({ allowed: true, count: 2 });
+    await store.release(ip);
+    await store.release(ip);
+    await store.release(ip);
+    expect(await store.checkAndIncrement(ip, 2)).toMatchObject({ allowed: true, count: 1 });
   });
 
   it('allows up to the limit and rejects without incrementing', async () => {
