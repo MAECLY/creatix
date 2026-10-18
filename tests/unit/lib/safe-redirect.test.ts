@@ -24,8 +24,20 @@ describe('safeRedirectPath', () => {
     '/\t/evil.example',
     '/\n/evil.example',
     ' /tools',
+    // Dot segments that normalize into a protocol-relative path.
+    '/.//evil.example',
+    '/a/..//evil.example',
+    '/%2e//evil.example',
+    '/%2E%2E//evil.example',
+    '/././/evil.example/path?x=1',
+    'https://evil',
   ])('falls back for %j', (value) => {
     expect(safeRedirectPath(value)).toBe('/');
+  });
+
+  it('normalizes harmless dot segments into a same-origin path', () => {
+    expect(safeRedirectPath('/a/../tools')).toBe('/tools');
+    expect(safeRedirectPath('/./profile/settings')).toBe('/profile/settings');
   });
 
   it('uses the given fallback', () => {
