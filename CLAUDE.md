@@ -18,9 +18,9 @@ npm run lint       # ESLint
 npm run typecheck  # TypeScript type checking
 npm test           # Vitest unit tests
 npm run test:e2e   # Playwright smoke tests (no backend required)
-npm run test:integration # Auth API routes vs the Firebase Auth emulator
-npm run test:e2e:auth    # Playwright auth journeys vs the Auth emulator
-npm run test:rules # Firestore security rules tests (emulator)
+npm run test:integration # Auth + data routes and Firestore stores vs the Auth/Firestore emulators
+npm run test:e2e:auth    # Playwright auth + data journeys vs the emulators (YouTube fixture server)
+npm run test:rules # Firestore rules tests: clients denied everywhere (Firestore emulator, Java)
 npm run i18n:check # es/en translation parity
 npm run audit      # npm audit (high+)
 ```
@@ -33,7 +33,7 @@ Before committing, all of these must pass:
 npm run lint && npm run typecheck && npm test && npm run i18n:check && npm run build
 ```
 
-Run `npm run test:e2e` when pages, routing or i18n change, and `npm run test:integration && npm run test:e2e:auth` when auth changes (they start the Auth emulator themselves; no real project).
+Run `npm run test:e2e` when pages, routing or i18n change, and `npm run test:rules && npm run test:integration && npm run test:e2e:auth` when auth, data or rules change (they start the Auth and Firestore emulators themselves with the `demo-creatix` project; the Firestore emulator needs Java, `brew install openjdk`).
 
 ## Architecture
 
@@ -52,16 +52,19 @@ Run `npm run test:e2e` when pages, routing or i18n change, and `npm run test:int
 
 No route, page or hook talks to a storage or auth SDK directly. They go through seams that later phases implement:
 
-- `src/server/auth/session.ts` → `getCurrentUser(request?)` / `getCurrentUserFresh(request?)` (server). Verifies the httpOnly `__session` Firebase session cookie with `verifySessionCookie(cookie, true)` (60 s in-memory cache per cookie) and maps it to `AppUser`. Route handlers pass the `Request` (or headers); server components omit it (reads `next/headers`). Requests without the cookie never load firebase-admin.
-- `src/server/firebase/admin.ts` → `getAdminApp()` / `getAdminAuth()`: firebase-admin initialized once, from the Auth emulator, Vercel WIF (OIDC → service account impersonation) or a service account key. P4 reuses it for Firestore. Server only.
-- `src/server/auth/csrf.ts` → `checkCsrf(request)`: same-origin check + double-submit token (`GET /api/auth/csrf`, header `x-csrf-token`). Every state-changing `/api/auth/*` route calls it.
+- `src/server/auth/session.ts` → `getCurrentUser(request?)` / `getCurrentUserFresh(request?)` (server). Verifies the httpOnly `__session` Firebase session cookie with `verifySessionCookie(cookie, true)` and maps it to `AppUser`. Reads use a 60 s per-instance cache; mutating requests (non-GET `Request`) always skip it, and `revokeCachedSessions(uid)` (logout, delete) evicts the uid. Route handlers pass the `Request` (or headers); server components omit it (reads `next/headers`). Requests without the cookie never load firebase-admin.
+- `src/server/firebase/admin.ts` → `getAdminApp()` / `getAdminAuth()` / `getAdminFirestore()`: firebase-admin initialized once, from the emulators, Vercel WIF (OIDC → service account impersonation) or a service account key. Server only. `src/server/firebase/env.ts` has the env checks (`isAdminConfigured`, `isFirestoreConfigured`) without importing the SDK.
+- `src/server/auth/csrf.ts` → `checkCsrf(request)`: same origin (403), `Content-Type: application/json` (415) and double-submit token (`GET /api/auth/csrf`, cookie path `/`, header `x-csrf-token`, 403). Every state-changing route calls it (`/api/auth/*`, `/api/history` POST/PATCH/DELETE, `/api/feedback` POST); the client uses `csrfFetch` / `authPost` from `src/lib/auth/api.ts`.
+- `src/server/request.ts` → `getClientIp(headers)`: `x-vercel-forwarded-for`, then `x-real-ip` (set by Vercel). Never the leftmost `X-Forwarded-For`. `null` off Vercel.
 - `src/contexts/AuthContext.tsx` → `AuthProvider` / `useAuth()` (client): `{ user, loading, signOut, signInWithPassword, signInWithGoogle, signUpWithPassword, sendPasswordReset, confirmPasswordReset, verifyPasswordResetCode, applyActionCode, resendVerification, refreshUser, updateDisplayName, deleteAccount }`. Firebase web SDK (`src/lib/firebase/client.ts`, in-memory persistence) signs in, the ID token is exchanged at `POST /api/auth/session` for the cookie, then the client SDK signs out. `AUTH_ENABLED` is `true`.
-- Auth emails go through Resend, not Firebase templates: `src/emails/auth.ts` (copy under `emails` in the messages files), `src/server/email/send.ts` (daily guard below the free quota), links point to `/{locale}/auth/action`.
-- `src/server/data/` (interfaces + in-memory implementations marked `TODO(P4)`; Firestore replaces them):
-  - `handleCache` – channel @handle → channel id (saves `search.list` quota)
-  - `usage` – `checkAndIncrement(subject, limit, bucket)` daily counters by IP, uid, email hash or a global key (buckets: `analysis`, `api`, `passwordReset`, `verifyEmail`, `email`)
-  - `history` – per-user search history and bookmarks
-  - `feedback` – feedback records + rolling hourly/daily rate limit
+- Auth emails go through Resend, not Firebase templates: `src/emails/auth.ts` (copy under `emails` in the messages files), `src/server/email/send.ts` (`sendEmail(message, kind)`: global guard of 90/day, `notification` emails capped at 20/day so auth keeps the rest), links point to `/{locale}/auth/action`.
+- `src/server/data/` (interfaces + memory implementations; Firestore implementations in `src/server/data/firestore/`). `index.ts` exports lazy delegates and picks the backend on first use: `DATA_BACKEND=memory|firestore`, else Firestore when `FIRESTORE_EMULATOR_HOST` is set or real admin credentials exist (WIF / service account), else memory (local dev without credentials, unit tests). All Firestore access is server side; `firestore.rules` deny every client.
+  - `handleCache` – `channelHandleCache/{handleLower}` `{channelId, updatedAt, expiresAt}`, 30-day expiry checked on read
+  - `usage` – `checkAndIncrement(subject, limit, bucket)` / `release` in `usage/{bucket}_{kind}_{hmac}_{yyyymmdd}` (transaction + increment; subject HMAC-SHA256 with `USAGE_HASH_SECRET`, never a raw IP). Buckets: `analysis`, `api`, `passwordReset`, `verifyEmail`, `email`, `emailNotification`, `feedback`, `feedbackHour` (hourly)
+  - `history` – `users/{uid}/history/{channelId}` `{channelId, title, thumbnail, searchUrl, bookmarked, lastSearchedAt}`; no channel statistics; lists capped at 50
+  - `feedback` – `feedback/{autoId}`, write only (rate limit lives in the route via usage buckets)
+  - `accountData` – `deleteUserData(uid)`: `users/{uid}` (recursive), `reports/{uid}`, the user's feedback; throws so account deletion fails closed
+- Firestore TTL policies need billing (not on Spark): expiry is enforced on read; P5's cron cleans expired docs.
 - `src/types/auth.ts` → `AppUser { uid, email, displayName, photoURL, emailVerified, providerIds? }`.
 
 Auth flow, cookies, WIF and emulator usage: `docs/relaunch/INFRA.md` ("Auth (P3)").
@@ -69,7 +72,7 @@ Auth flow, cookies, WIF and emulator usage: `docs/relaunch/INFRA.md` ("Auth (P3)
 ### Limits and config
 
 - `src/config/limits.ts` – every usage limit in one place (anonymous 5 analyses/day by IP, signed-in 25/day by uid, feedback limits, compare limits).
-- Auth email limits live there too: password reset 5/day per IP and 3/day per address, verification 5/day per uid, and `EMAIL_DAILY_SEND_LIMIT` (90/day) under the Resend free quota.
+- Auth email limits live there too: password reset 5/day per IP, 3/day per address and 40/day globally, verification 5/day per uid, `EMAIL_DAILY_SEND_LIMIT` (90/day) under the Resend free quota and `EMAIL_NOTIFICATION_DAILY_LIMIT` (20/day) for low-value emails. History: `HISTORY_MAX_ENTRIES` (100) and `HISTORY_LIST_LIMIT` (50).
 - `src/lib/app-url.ts` – `getAppUrl()` reads `APP_URL` (server) and falls back to `https://creatix-yt.maecly.com`. Use it for canonical URLs, sitemap, robots and emails; never hardcode domains.
 - `src/config/site.ts` – `SOURCE_REPO_URL` (linked from the footer and `/open-source`, required by AGPL-3.0 §13), licence/trademark/contributing URLs, owner and `CONTACT_EMAIL`, and `LEGAL_LAST_UPDATED` (bump it when the privacy, terms or cookie pages change).
 
@@ -101,7 +104,7 @@ Auth flow, cookies, WIF and emulator usage: `docs/relaunch/INFRA.md` ("Auth (P3)
 - `src/components/` – React components by feature
 - `src/hooks/` – custom hooks (`useYouTubeAnalysis`, `useSearchHistory`, ...)
 - `src/lib/` – pure logic, exports and utilities
-- `tests/unit/`, `tests/e2e/` – Vitest and Playwright suites; `tests/integration/`, `tests/e2e-auth/` – Auth emulator suites
+- `tests/unit/`, `tests/e2e/` – Vitest and Playwright suites; `tests/integration/`, `tests/e2e-auth/` – Auth + Firestore emulator suites (`tests/e2e-auth/youtube-fixture.mjs` stands in for the YouTube API); `tests/rules/` – Firestore rules tests
 
 ### Data Flow (channel analyzer)
 
@@ -110,11 +113,11 @@ Auth flow, cookies, WIF and emulator usage: `docs/relaunch/INFRA.md` ("Auth (P3)
    - resolves the channel id (`resolveChannelIdByHandle` → `handleCache` seam)
    - paginates the uploads playlist with the YouTube Data API v3
    - returns `generateAnalytics()` from `src/lib/youtube.ts`
-3. Signed-in users get the channel saved through `/api/history` (history seam).
+3. Signed-in users get the channel saved through `/api/history` (history seam). A signed-in user over the daily limit gets `429 daily_limit_reached` and the localized `errors.dailyLimitReached` message.
 
 ### Environment Variables
 
-See `.env.example`. Required for local work: `YOUTUBE_API_KEY`. Optional: `APP_URL`, Firebase web/admin config, emulator hosts (`FIREBASE_AUTH_EMULATOR_HOST`, `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST`), `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ADMIN_EMAIL`, `CRON_SECRET`. `.env*` files are gitignored; never commit or print secret values.
+See `.env.example`. Required for local work: `YOUTUBE_API_KEY`. Optional: `APP_URL`, Firebase web/admin config, emulator hosts (`FIREBASE_AUTH_EMULATOR_HOST`, `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST`), `DATA_BACKEND`, `USAGE_HASH_SECRET` (required on Vercel), `YOUTUBE_API_BASE_URL` (tests only), `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ADMIN_EMAIL`, `CRON_SECRET`. `.env*` files are gitignored; never commit or print secret values.
 
 ### Path Aliases
 
@@ -123,7 +126,8 @@ See `.env.example`. Required for local work: `YOUTUBE_API_KEY`. Optional: `APP_U
 ### Privacy
 
 - Only essential storage: no analytics, tag manager or ad cookies (Vercel Web Analytics and Speed Insights are cookieless). The cookie banner is an informational notice (`src/lib/cookies.ts`). Any new optional cookie must be opt-in before it is set and listed in the cookie policy.
-- Statistics of third-party channels must not be kept for more than 30 days (YouTube API policy).
+- Statistics of third-party channels must not be kept for more than 30 days (YouTube API policy). History stores no statistics at all; the handle cache keeps only handle → id for at most 30 days.
+- Rate-limit counters never store raw IPs (HMAC with `USAGE_HASH_SECRET`); feedback stores no IP.
 - Revenue and monetization figures are estimates and must be labelled as "not YouTube data".
 
 ## Legacy Directory

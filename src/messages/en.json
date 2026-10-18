@@ -352,7 +352,8 @@
     "invalidChannelFormat": "URL format not supported. Try: youtube.com/@channel or youtube.com/channel/UC...",
     "videoUrlNotChannel": "This is a video URL. Please enter a channel URL (e.g., youtube.com/@channelname)",
     "channelUrlNotVideo": "This is a channel URL. Please enter a video URL (e.g., youtube.com/watch?v=...)",
-    "duplicateChannel": "This channel is already added to the comparison"
+    "duplicateChannel": "This channel is already added to the comparison",
+    "dailyLimitReached": "You've reached today's analysis limit. Try again tomorrow."
   },
   "footer": {
     "tagline": "10 free tools for YouTube creators",
@@ -401,8 +402,8 @@
     "dataIntro": "Depending on what you use, Creatix handles the following data:",
     "dataAccount": "Account (optional): your email address, display name and, if you sign in with Google, your profile picture. Firebase Authentication (Google) stores them. Passwords are handled by Firebase and we never see them.",
     "dataHistory": "History and favourites (signed-in users only): the channels you analysed or saved, stored in Cloud Firestore (Google) so they sync across your devices.",
-    "dataUsage": "Usage limits: your IP address (anonymous visitors) or your user ID (signed-in users) is the key of a daily counter that protects the shared YouTube API quota.",
-    "dataFeedback": "Feedback: the message you send and, if you add it, your email address. It is stored so we can follow up, and forwarded to us by email through Resend.",
+    "dataUsage": "Usage limits: a keyed hash (HMAC) of your IP address (anonymous visitors) or of your user ID (signed-in users) identifies a daily counter that protects the shared YouTube API quota. The IP address is never stored in clear.",
+    "dataFeedback": "Feedback: the message you send and, if you are signed in, your user ID and email address. It is stored so we can follow up, and forwarded to us by email through Resend. We do not store your IP address with feedback.",
     "dataReports": "Scheduled reports (optional): if you subscribe, your email address, the channel the report is about and how often you want it. Reports are sent through Resend.",
     "dataAnalytics": "Analytics: Vercel Web Analytics and Speed Insights measure page views and performance in aggregate, without cookies. Creatix uses no other analytics or tag manager.",
     "dataLogs": "Technical logs: our host, Vercel, processes your IP address, browser and the pages you request in order to serve the site and protect it from abuse.",
@@ -441,7 +442,7 @@
     "retentionTitle": "How long we keep data",
     "retentionAccount": "Account, history and favourites: until you delete them or ask us to delete your account.",
     "retentionYoutube": "Statistics about YouTube channels: at most 30 days, then refreshed or deleted.",
-    "retentionUsage": "Usage counters (IP address or user ID): only for the day they count, deleted within 7 days.",
+    "retentionUsage": "Usage counters (hashed IP address or user ID): only for the day they count, deleted within 7 days.",
     "retentionFeedback": "Feedback: as long as needed to follow up, at most 12 months.",
     "retentionReports": "Report subscriptions: until you unsubscribe (every report has a one-click unsubscribe link) or ask us to delete your account.",
     "retentionLogs": "Hosting logs: as set by Vercel's retention, usually a few days.",

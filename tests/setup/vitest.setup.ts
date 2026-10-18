@@ -1,5 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 
+// Unit tests always use the in-memory data stores, even when the shell has
+// Firebase or emulator variables set. The Firestore stores are covered by the
+// emulator suites (`npm run test:integration`).
+process.env.DATA_BACKEND = 'memory';
+
 // Node >= 25 ships its own (disabled unless --localstorage-file is set)
 // `localStorage` / `sessionStorage` globals, which shadow the jsdom ones that
 // Vitest installs. Re-point them at jsdom's Storage so DOM tests behave the

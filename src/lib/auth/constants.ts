@@ -13,10 +13,10 @@ export const SESSION_COOKIE = '__session';
  */
 export const SESSION_HINT_COOKIE = 'creatix_signed_in';
 
-/** httpOnly double-submit CSRF cookie, scoped to `/api/auth`. */
+/** httpOnly double-submit CSRF cookie (path `/`), checked by every state-changing API route. */
 export const CSRF_COOKIE = 'creatix_csrf';
 
-/** Header that must echo the CSRF cookie on every state-changing auth request. */
+/** Header that must echo the CSRF cookie on every state-changing API request. */
 export const CSRF_HEADER = 'x-csrf-token';
 
 /** Session cookie lifetime: 7 days (Firebase allows 5 minutes to 2 weeks). */

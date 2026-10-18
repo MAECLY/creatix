@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   getAuth: vi.fn((app: unknown) => ({ kind: 'auth', app })),
   fromJSON: vi.fn(),
   getVercelOidcToken: vi.fn(async () => 'vercel-oidc-jwt'),
+  getFirestore: vi.fn((app: unknown) => ({ kind: 'firestore', app, settings: vi.fn() })),
+  firestoreCtor: vi.fn(),
 }));
 
 vi.mock('firebase-admin/app', () => ({
@@ -15,6 +17,14 @@ vi.mock('firebase-admin/app', () => ({
   cert: mocks.cert,
 }));
 vi.mock('firebase-admin/auth', () => ({ getAuth: mocks.getAuth }));
+vi.mock('firebase-admin/firestore', () => ({
+  getFirestore: mocks.getFirestore,
+  Firestore: class {
+    constructor(public options: unknown) {
+      mocks.firestoreCtor(options);
+    }
+  },
+}));
 vi.mock('google-auth-library', () => ({ ExternalAccountClient: { fromJSON: mocks.fromJSON } }));
 vi.mock('@vercel/oidc', () => ({ getVercelOidcToken: mocks.getVercelOidcToken }));
 
@@ -151,5 +161,28 @@ describe('WIF client', () => {
   it('rejects when the exchange yields no token', async () => {
     const client = { credentials: {}, getAccessToken: vi.fn(async () => ({ token: null })) };
     await expect(credentialFromAuthClient(client as never).getAccessToken()).rejects.toThrow(/no access token/);
+  });
+});
+
+describe('getAdminFirestore', () => {
+  it('builds the Firestore client with the WIF client as authClient (getFirestore rejects custom credentials)', async () => {
+    vi.resetModules();
+    const admin = await import('@/server/firebase/admin');
+    admin.getAdminFirestore({ VERCEL: '1', FIREBASE_PROJECT_ID: 'youtube-analytics-profile', ...WIF });
+    expect(mocks.firestoreCtor).toHaveBeenCalledWith(
+      expect.objectContaining({ projectId: 'youtube-analytics-profile', ignoreUndefinedProperties: true, authClient: expect.anything() }),
+    );
+    expect(mocks.getFirestore).not.toHaveBeenCalled();
+  });
+
+  it('uses getFirestore(app) with the emulator', async () => {
+    vi.resetModules();
+    mocks.firestoreCtor.mockClear();
+    const admin = await import('@/server/firebase/admin');
+    const db = admin.getAdminFirestore({ FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080', FIREBASE_PROJECT_ID: 'demo-creatix' });
+    expect(mocks.getFirestore).toHaveBeenCalled();
+    expect(mocks.firestoreCtor).not.toHaveBeenCalled();
+    // Memoized.
+    expect(admin.getAdminFirestore()).toBe(db);
   });
 });

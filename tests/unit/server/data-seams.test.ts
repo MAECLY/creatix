@@ -1,9 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { YOUTUBE_DATA_RETENTION_DAYS, YOUTUBE_DATA_RETENTION_MS } from '@/config/limits';
-import { createMemoryHandleCache, isHandleCacheEntryExpired, normalizeHandle } from '@/server/data/handleCache';
-import { createMemoryUsageStore, usageDay, usageKey } from '@/server/data/usage';
-import { applyHistoryRetention, createMemoryHistoryStore } from '@/server/data/history';
-import { createMemoryFeedbackStore, evaluateFeedbackRateLimit, type FeedbackInput } from '@/server/data/feedback';
+import {
+  createMemoryHandleCache,
+  isCacheableHandle,
+  isHandleCacheEntryExpired,
+  normalizeHandle,
+} from '@/server/data/handleCache';
+import {
+  createMemoryUsageStore,
+  getUsageHashSecret,
+  usageDay,
+  usageDocId,
+  usageKey,
+  usagePeriod,
+  usageSubjectHash,
+  UsageHashSecretMissingError,
+} from '@/server/data/usage';
+import { createMemoryHistoryStore, historyListLimit, isValidHistoryId } from '@/server/data/history';
+import { createMemoryFeedbackStore, type FeedbackInput } from '@/server/data/feedback';
+import { createMemoryAccountDataStore } from '@/server/data/account';
 import { getCurrentUser } from '@/server/auth/session';
 
 function clock(start: string) {
@@ -18,8 +33,8 @@ function clock(start: string) {
 
 const HOUR = 60 * 60 * 1000;
 
-describe('getCurrentUser (temporary seam)', () => {
-  it('returns null until P3 wires Firebase sessions', async () => {
+describe('getCurrentUser', () => {
+  it('returns null outside a request scope', async () => {
     await expect(getCurrentUser()).resolves.toBeNull();
   });
 });
@@ -35,11 +50,10 @@ describe('handleCache (memory)', () => {
     const cache = createMemoryHandleCache(c.now);
     await expect(cache.get('mrbeast')).resolves.toBeNull();
 
-    await cache.set({ handle: '@MrBeast', channelId: 'UC123', channelTitle: 'MrBeast' });
+    await cache.set({ handle: '@MrBeast', channelId: 'UC123' });
     await expect(cache.get('mrbeast')).resolves.toEqual({
       handle: 'mrbeast',
       channelId: 'UC123',
-      channelTitle: 'MrBeast',
       updatedAt: '2026-10-18T10:00:00.000Z',
     });
     expect((await cache.get('@MRBEAST'))?.channelId).toBe('UC123');
@@ -48,7 +62,7 @@ describe('handleCache (memory)', () => {
   it(`expires entries after ${YOUTUBE_DATA_RETENTION_DAYS} days (YouTube data retention)`, async () => {
     const c = clock('2026-10-18T10:00:00Z');
     const cache = createMemoryHandleCache(c.now);
-    await cache.set({ handle: 'a', channelId: 'UC1', channelTitle: 'A' });
+    await cache.set({ handle: 'a', channelId: 'UC1' });
 
     c.advance(YOUTUBE_DATA_RETENTION_MS - 1);
     expect((await cache.get('a'))?.channelId).toBe('UC1');
@@ -59,6 +73,12 @@ describe('handleCache (memory)', () => {
     // Writing again refreshes the entry.
     await cache.set({ handle: 'a', channelId: 'UC1' });
     expect((await cache.get('a'))?.updatedAt).toBe(c.now().toISOString());
+  });
+
+  it('only caches handles that are valid Firestore document ids', () => {
+    expect(isCacheableHandle('mrbeast')).toBe(true);
+    expect(isCacheableHandle('café.tv')).toBe(true);
+    for (const bad of ['', 'a/b', '.', '..', '__x__', 'x'.repeat(201)]) expect(isCacheableHandle(bad)).toBe(false);
   });
 
   it('treats unparseable timestamps as expired', () => {
@@ -73,14 +93,48 @@ describe('handleCache (memory)', () => {
   });
 });
 
-describe('usage (memory)', () => {
-  it('builds UTC day keys', () => {
+describe('usage keys and hashing', () => {
+  it('builds UTC day and hour periods', () => {
     const d = new Date('2026-10-18T23:59:59Z');
     expect(usageDay(d)).toBe('2026-10-18');
-    expect(usageKey({ kind: 'ip', id: '1.2.3.4' }, d)).toBe('2026-10-18:analysis:ip:1.2.3.4');
-    expect(usageKey({ kind: 'uid', id: 'u1' }, d, 'api')).toBe('2026-10-18:api:uid:u1');
+    expect(usagePeriod(d)).toBe('20261018');
+    expect(usagePeriod(d, 'feedbackHour')).toBe('2026101823');
+    expect(usageKey({ kind: 'ip', id: '1.2.3.4' }, d)).toBe('20261018:analysis:ip:1.2.3.4');
+    expect(usageKey({ kind: 'uid', id: 'u1' }, d, 'api')).toBe('20261018:api:uid:u1');
   });
 
+  it('builds deterministic document ids that never contain the raw IP', () => {
+    const d = new Date('2026-10-18T10:00:00Z');
+    const id = usageDocId({ kind: 'ip', id: '203.0.113.7' }, d, 'analysis', 'secret-a');
+    expect(id).toMatch(/^analysis_ip_[0-9a-f]{32}_20261018$/);
+    expect(id).not.toContain('203.0.113.7');
+    expect(usageDocId({ kind: 'ip', id: '203.0.113.7' }, d, 'analysis', 'secret-a')).toBe(id);
+    // Another salt gives another id: the hash cannot be precomputed without the secret.
+    expect(usageDocId({ kind: 'ip', id: '203.0.113.7' }, d, 'analysis', 'secret-b')).not.toBe(id);
+    // Kinds are part of the hash input, so an IP and a uid with the same text differ.
+    expect(usageSubjectHash({ kind: 'uid', id: 'x' }, 's')).not.toBe(usageSubjectHash({ kind: 'ip', id: 'x' }, 's'));
+    expect(usageDocId({ kind: 'global', id: 'resend' }, d, 'email', 's')).toBe('email_global_resend_20261018');
+    expect(usageSubjectHash({ kind: 'global', id: 'a/b c' }, 's')).toBe('a-b-c');
+  });
+
+  it('requires USAGE_HASH_SECRET with real credentials and allows the dev salt only without them', () => {
+    expect(getUsageHashSecret({ USAGE_HASH_SECRET: 'abc' })).toBe('abc');
+    expect(getUsageHashSecret({})).toBeTruthy();
+    expect(getUsageHashSecret({ VERCEL: '1', FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080' })).toBeTruthy();
+    expect(() => getUsageHashSecret({ VERCEL: '1' })).toThrow(UsageHashSecretMissingError);
+    // Self-hosted with a service account key (no VERCEL): real database, so no public salt.
+    expect(() =>
+      getUsageHashSecret({ FIREBASE_PROJECT_ID: 'p', FIREBASE_CLIENT_EMAIL: 'sa@p.iam.gserviceaccount.com', FIREBASE_PRIVATE_KEY: 'k' }),
+    ).toThrow(UsageHashSecretMissingError);
+    expect(
+      getUsageHashSecret({ FIREBASE_CLIENT_EMAIL: 'sa@p.iam.gserviceaccount.com', FIREBASE_PRIVATE_KEY: 'k', USAGE_HASH_SECRET: 's' }),
+    ).toBe('s');
+    // The Auth emulator alone is not a real database.
+    expect(getUsageHashSecret({ FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099' })).toBeTruthy();
+  });
+});
+
+describe('usage (memory)', () => {
   it('counts buckets independently', async () => {
     const store = createMemoryUsageStore();
     const ip = { kind: 'ip', id: '1.2.3.4' } as const;
@@ -152,45 +206,53 @@ describe('history (memory)', () => {
     c.advance(1000);
     await store.upsert('u1', channel('B'));
     c.advance(1000);
-    const again = await store.upsert('u1', { ...channel('A'), subscriber_count: 10 });
+    const again = await store.upsert('u1', { ...channel('A'), subscriber_count: 10, video_count: 3 });
 
-    expect(again).toMatchObject({ id: 'A', subscriber_count: 10, is_bookmarked: false, channel_thumbnail_url: null });
+    // Third-party statistics are never stored (YouTube API policy).
+    expect(again).toMatchObject({ id: 'A', subscriber_count: null, video_count: null, is_bookmarked: false, channel_thumbnail_url: null });
     expect((await store.list('u1')).map((e) => e.id)).toEqual(['A', 'B']);
     expect((await store.list('u1', { limit: 1 })).map((e) => e.id)).toEqual(['A']);
   });
 
-  it(`drops channel statistics older than ${YOUTUBE_DATA_RETENTION_DAYS} days`, async () => {
-    const c = clock('2026-10-18T10:00:00Z');
-    const store = createMemoryHistoryStore(c.now);
-    await store.upsert('u1', { ...channel('A'), subscriber_count: 10, video_count: 3 });
-    await store.toggleBookmark('u1', 'A');
-
-    c.advance(YOUTUBE_DATA_RETENTION_MS - 1);
-    expect((await store.list('u1'))[0]).toMatchObject({ subscriber_count: 10, video_count: 3 });
-
-    c.advance(1);
-    const [stale] = await store.list('u1');
-    expect(stale).toMatchObject({ id: 'A', is_bookmarked: true, subscriber_count: null, video_count: null });
-    expect(await store.toggleBookmark('u1', 'A')).toMatchObject({ subscriber_count: null, video_count: null });
-
-    // Searching again refreshes the statistics.
-    const fresh = await store.upsert('u1', { ...channel('A'), subscriber_count: 12, video_count: 4 });
-    expect(fresh).toMatchObject({ subscriber_count: 12, video_count: 4 });
+  it('clamps list sizes and validates channel ids', () => {
+    expect(historyListLimit()).toBe(50);
+    expect(historyListLimit(10)).toBe(10);
+    expect(historyListLimit(500)).toBe(50);
+    expect(historyListLimit(0)).toBe(50);
+    expect(historyListLimit(Number.NaN)).toBe(50);
+    expect(isValidHistoryId('UC_x-1')).toBe(true);
+    for (const bad of ['', 'a/b', '..', 'x'.repeat(65), 'a b']) expect(isValidHistoryId(bad)).toBe(false);
   });
 
-  it('applyHistoryRetention returns the same object when nothing expires', () => {
-    const entry = {
-      id: 'A',
-      channel_id: 'A',
-      channel_title: 'A',
-      channel_thumbnail_url: null,
-      subscriber_count: 1,
-      video_count: 1,
-      search_url: 'u',
-      searched_at: '2026-10-18T10:00:00.000Z',
-      is_bookmarked: false,
-    };
-    expect(applyHistoryRetention(entry, new Date('2026-10-19T10:00:00Z'))).toBe(entry);
+  it('lists at most 50 entries', async () => {
+    const c = clock('2026-10-18T10:00:00Z');
+    const store = createMemoryHistoryStore(c.now);
+    for (let i = 0; i < 60; i++) {
+      c.advance(1000);
+      await store.upsert('u1', channel(`C${i}`));
+    }
+    const list = await store.list('u1', { limit: 1000 });
+    expect(list).toHaveLength(50);
+    expect(list[0].id).toBe('C59');
+  });
+
+  it('keeps an old bookmark visible after 60 newer searches', async () => {
+    const c = clock('2026-10-18T10:00:00Z');
+    const store = createMemoryHistoryStore(c.now);
+    await store.upsert('u1', channel('OLD'));
+    await store.toggleBookmark('u1', 'OLD');
+    for (let i = 0; i < 60; i++) {
+      c.advance(1000);
+      await store.upsert('u1', channel(`C${i}`));
+    }
+    const list = await store.list('u1');
+    expect(list).toHaveLength(51);
+    expect(list[0].id).toBe('C59');
+    expect(list.at(-1)).toMatchObject({ id: 'OLD', is_bookmarked: true });
+    expect(new Set(list.map((e) => e.id)).size).toBe(list.length);
+    // A recent bookmark is listed once, not twice.
+    await store.toggleBookmark('u1', 'C59');
+    expect((await store.list('u1')).filter((e) => e.id === 'C59')).toHaveLength(1);
   });
 
   it('isolates users', async () => {
@@ -235,61 +297,44 @@ describe('history (memory)', () => {
 });
 
 describe('feedback (memory)', () => {
-  const input = (subject: string, uid: string | null = null): FeedbackInput => ({
-    subject,
+  const input = (uid: string | null = null): FeedbackInput => ({
+    category: 'other',
+    message: 'x'.repeat(20),
+    goals: 'y'.repeat(20),
+    channelUrl: null,
+    context: null,
     uid,
     email: null,
-    featureCategory: 'other',
-    desiredFeatures: 'x'.repeat(20),
-    channelGoals: 'y'.repeat(20),
-    channelUrl: null,
-    additionalContext: null,
-    source: 'modal',
     locale: 'en',
+    source: 'modal',
   });
 
-  it('evaluates rolling hourly and daily windows', () => {
-    const now = Date.parse('2026-10-18T12:00:00Z');
-    const limits = { hourly: 2, daily: 3 };
-    expect(evaluateFeedbackRateLimit([], now, limits)).toEqual({ allowed: true, remainingToday: 3 });
-
-    const twoRecent = [now - 10 * 60000, now - 20 * 60000];
-    expect(evaluateFeedbackRateLimit(twoRecent, now, limits)).toEqual({
-      allowed: false,
-      reason: 'hourly_limit',
-      retryAfterMinutes: 40,
-    });
-
-    const threeToday = [now - 5 * HOUR, now - 3 * HOUR, now - 2 * HOUR];
-    expect(evaluateFeedbackRateLimit(threeToday, now, limits)).toEqual({
-      allowed: false,
-      reason: 'daily_limit',
-      retryAfterHours: 19,
-    });
-
-    expect(evaluateFeedbackRateLimit([now - 25 * HOUR], now, limits)).toEqual({ allowed: true, remainingToday: 3 });
-  });
-
-  it('creates records, rate limits per subject and lists by user', async () => {
+  it('creates records and deletes a user\'s records', async () => {
     const c = clock('2026-10-18T10:00:00Z');
     const store = createMemoryFeedbackStore(c.now);
 
-    const first = await store.create(input('u1', 'u1'));
-    expect(first).toMatchObject({ id: 'fb_1', status: 'new', createdAt: '2026-10-18T10:00:00.000Z' });
-    c.advance(1000);
-    await store.create(input('u1', 'u1'));
-    c.advance(1000);
-    await store.create(input('u1', 'u1'));
+    const first = await store.create(input('u1'));
+    expect(first).toMatchObject({ id: 'fb_1', status: 'new', createdAt: '2026-10-18T10:00:00.000Z', uid: 'u1' });
+    await store.create(input('u1'));
+    await store.create(input(null));
 
-    expect(await store.checkRateLimit('u1')).toMatchObject({ allowed: false, reason: 'hourly_limit' });
-    expect(await store.checkRateLimit('1.2.3.4')).toMatchObject({ allowed: true });
+    await expect(store.deleteByUser('u1')).resolves.toBe(2);
+    expect(store.all().map((r) => r.uid)).toEqual([null]);
+  });
+});
 
-    c.advance(HOUR);
-    expect(await store.checkRateLimit('u1')).toMatchObject({ allowed: true, remainingToday: 7 });
+describe('account data (memory)', () => {
+  it('deletes the history and feedback of one user only', async () => {
+    const history = createMemoryHistoryStore();
+    const feedback = createMemoryFeedbackStore();
+    const account = createMemoryAccountDataStore(history, feedback);
+    await history.upsert('u1', { channel_id: 'A', channel_title: 'A', search_url: 'u' });
+    await history.upsert('u2', { channel_id: 'A', channel_title: 'A', search_url: 'u' });
+    await feedback.create({ category: 'other', message: 'm', goals: 'g', channelUrl: null, context: null, uid: 'u1', email: null, locale: 'es', source: 'modal' });
 
-    await store.create(input('1.2.3.4'));
-    const mine = await store.listByUser('u1');
-    expect(mine.map((r) => r.id)).toEqual(['fb_3', 'fb_2', 'fb_1']);
-    expect(await store.listByUser('u1', 1)).toHaveLength(1);
+    await account.deleteUserData('u1');
+    await expect(history.list('u1')).resolves.toEqual([]);
+    expect(await history.list('u2')).toHaveLength(1);
+    expect(feedback.all()).toEqual([]);
   });
 });

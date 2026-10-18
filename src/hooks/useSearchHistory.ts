@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { csrfFetch } from '@/lib/auth/api';
 import type { ChannelData, SearchHistoryEntry } from '@/types/history';
 
 export type { ChannelData, SearchHistoryEntry };
@@ -39,11 +40,7 @@ export function useSearchHistory() {
     if (!user) return null;
 
     try {
-      const response = await fetch('/api/history', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(channelData),
-      });
+      const response = await csrfFetch('/api/history', { method: 'POST', body: channelData });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const { entry } = (await response.json()) as { entry: SearchHistoryEntry };
       await fetchHistory();
@@ -58,11 +55,7 @@ export function useSearchHistory() {
     if (!user) return false;
 
     try {
-      const response = await fetch('/api/history', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
-      });
+      const response = await csrfFetch('/api/history', { method: 'PATCH', body: { id } });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const { entry } = (await response.json()) as { entry: SearchHistoryEntry };
       setHistory(prev => prev.map(h => (h.id === id ? entry : h)));
@@ -83,7 +76,7 @@ export function useSearchHistory() {
     if (!user) return false;
 
     try {
-      const response = await fetch(`/api/history?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const response = await csrfFetch(`/api/history?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       setHistory(prev => prev.filter(h => h.id !== id));
       return true;
@@ -97,7 +90,7 @@ export function useSearchHistory() {
     if (!user) return false;
 
     try {
-      const response = await fetch('/api/history', { method: 'DELETE' });
+      const response = await csrfFetch('/api/history', { method: 'DELETE' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       setHistory([]);
       return true;

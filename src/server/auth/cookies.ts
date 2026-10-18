@@ -50,7 +50,8 @@ export function setCsrfCookie(response: NextResponse, request: Request, token: s
     httpOnly: true,
     secure: shouldUseSecureCookies(request),
     sameSite: 'strict',
-    path: '/api/auth',
+    // Every state-changing API route checks it (`/api/history`, `/api/feedback`, `/api/auth/*`).
+    path: '/',
     maxAge: 60 * 60 * 24,
   });
 }

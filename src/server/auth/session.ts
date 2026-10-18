@@ -15,10 +15,17 @@ export type { AppUser };
  * - `getCurrentUserFresh(source?)` also loads the user record, for screens
  *   that show data that can change after sign-in (email verified, name).
  *
- * Verifications are cached in memory for `VERIFY_CACHE_TTL_MS` per cookie,
- * so a burst of requests from one page costs one revocation lookup. A
- * revocation therefore takes up to that long to reach a warm instance; the
- * logout route also evicts the cookie from this cache.
+ * Verifications are cached in memory for `VERIFY_CACHE_TTL_MS` (60 s) per
+ * cookie, so a burst of reads from one page costs one revocation lookup:
+ * - Mutating requests (any method other than GET/HEAD/OPTIONS when a
+ *   `Request` is passed, or `{ fresh: true }`) skip the cache entirely and
+ *   always run the revocation check.
+ * - Logout, account deletion and "sign out everywhere" call
+ *   `revokeCachedSessions(uid)`: every cached entry of that uid is dropped and
+ *   any entry cached before that moment is rejected.
+ * - The cache is per server instance. Another warm instance may keep serving
+ *   a revoked cookie for reads for up to the TTL; mutations are never served
+ *   from the cache, so they are rejected everywhere right away.
  *
  * firebase-admin is imported lazily: anonymous requests (no cookie) never
  * load or call it, and the build needs no credentials.
@@ -27,20 +34,50 @@ export type { AppUser };
 export const VERIFY_CACHE_TTL_MS = 60_000;
 const VERIFY_CACHE_MAX = 1000;
 
-type CacheEntry = { user: AppUser | null; expires: number };
+type CacheEntry = { user: AppUser | null; expires: number; cachedAt: number };
 const verifyCache = new Map<string, CacheEntry>();
+/** uid -> when its sessions were revoked on this instance. */
+const revokedAt = new Map<string, number>();
 
 let now: () => number = Date.now;
 
 /** Test hook: reset the verification cache (and optionally the clock). */
 export function __resetSessionCache(clock: () => number = Date.now) {
   verifyCache.clear();
+  revokedAt.clear();
   now = clock;
 }
 
 /** Drops a cookie from the verification cache (logout, account deletion). */
 export function forgetSession(cookie: string | null | undefined) {
   if (cookie) verifyCache.delete(cookie);
+}
+
+/**
+ * Evicts every cached verification of `uid` and rejects any entry cached
+ * before now (logout, account deletion, revoke). Per instance; see above.
+ */
+export function revokeCachedSessions(uid: string) {
+  const at = now();
+  revokedAt.set(uid, at);
+  for (const [cookie, entry] of verifyCache) {
+    if (entry.user?.uid === uid) verifyCache.delete(cookie);
+  }
+  // Entries older than the TTL are dead anyway: forget old revocations.
+  for (const [id, when] of revokedAt) {
+    if (at - when > VERIFY_CACHE_TTL_MS) revokedAt.delete(id);
+  }
+}
+
+function isRevokedEntry(entry: CacheEntry): boolean {
+  if (!entry.user) return false;
+  const when = revokedAt.get(entry.user.uid);
+  return when !== undefined && entry.cachedAt <= when;
+}
+
+export interface VerifyOptions {
+  /** Skip the cache and always ask Firebase (revocation check included). */
+  fresh?: boolean;
 }
 
 export function mapDecodedToken(decoded: DecodedIdToken): AppUser {
@@ -120,14 +157,22 @@ export type SessionCheck =
  * valid cookies and definitive rejections are cached; transient errors are
  * retried on the next request.
  */
-export async function verifySessionDetailed(cookie: string | null | undefined): Promise<SessionCheck> {
+export async function verifySessionDetailed(
+  cookie: string | null | undefined,
+  options: VerifyOptions = {},
+): Promise<SessionCheck> {
   if (!cookie) return { status: 'rejected' };
 
-  const cached = verifyCache.get(cookie);
-  if (cached && cached.expires > now()) {
-    return cached.user ? { status: 'valid', user: cached.user } : { status: 'rejected' };
+  if (!options.fresh) {
+    const cached = verifyCache.get(cookie);
+    if (cached && cached.expires > now() && !isRevokedEntry(cached)) {
+      return cached.user ? { status: 'valid', user: cached.user } : { status: 'rejected' };
+    }
   }
 
+  // Taken before the Firebase call: a revocation that lands while the check is
+  // in flight (cachedAt <= revokedAt) still rejects the cached entry.
+  const startedAt = now();
   let user: AppUser | null = null;
   try {
     const { getAdminAuth } = await import('@/server/firebase/admin');
@@ -147,11 +192,13 @@ export async function verifySessionDetailed(cookie: string | null | undefined): 
     }
   }
 
-  if (verifyCache.size >= VERIFY_CACHE_MAX) {
-    const oldest = verifyCache.keys().next().value;
-    if (oldest !== undefined) verifyCache.delete(oldest);
+  if (!options.fresh) {
+    if (verifyCache.size >= VERIFY_CACHE_MAX) {
+      const oldest = verifyCache.keys().next().value;
+      if (oldest !== undefined) verifyCache.delete(oldest);
+    }
+    verifyCache.set(cookie, { user, expires: startedAt + VERIFY_CACHE_TTL_MS, cachedAt: startedAt });
   }
-  verifyCache.set(cookie, { user, expires: now() + VERIFY_CACHE_TTL_MS });
   return user ? { status: 'valid', user } : { status: 'rejected' };
 }
 
@@ -160,8 +207,11 @@ export async function verifySessionDetailed(cookie: string | null | undefined): 
  * expired or revoked cookie, and also when the check could not run (use
  * `verifySessionDetailed` to tell the two apart before deleting cookies).
  */
-export async function verifySession(cookie: string | null | undefined): Promise<AppUser | null> {
-  const check = await verifySessionDetailed(cookie);
+export async function verifySession(
+  cookie: string | null | undefined,
+  options: VerifyOptions = {},
+): Promise<AppUser | null> {
+  const check = await verifySessionDetailed(cookie, options);
   return check.status === 'valid' ? check.user : null;
 }
 
@@ -177,9 +227,20 @@ function isDefinitiveRejection(code: string | undefined): boolean {
   );
 }
 
-/** Returns the signed-in user for the current request, or `null`. */
-export async function getCurrentUser(source?: CookieSource): Promise<AppUser | null> {
-  return verifySession(await getSessionCookie(source));
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+/** Mutating requests never use the verification cache. */
+export function isMutatingRequest(source: CookieSource): boolean {
+  return source instanceof Request && !SAFE_METHODS.has(source.method.toUpperCase());
+}
+
+/**
+ * Returns the signed-in user for the current request, or `null`. Pass the
+ * `Request` from route handlers so mutating methods skip the cache.
+ */
+export async function getCurrentUser(source?: CookieSource, options: VerifyOptions = {}): Promise<AppUser | null> {
+  const fresh = options.fresh ?? isMutatingRequest(source);
+  return verifySession(await getSessionCookie(source), { fresh });
 }
 
 /** Like `getCurrentUser`, plus fresh fields from the user record. */

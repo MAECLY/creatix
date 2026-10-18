@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -43,7 +43,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -65,7 +65,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -80,7 +80,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: ['20', '22']
+        node: ['22', '24']
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -96,9 +96,6 @@ jobs:
 
       - name: Run unit tests with coverage
         run: npm run test:coverage
-
-      - name: Run Firestore rules tests
-        run: npm run test:rules
 
       - name: Upload coverage report
         if: matrix.node == '22'
@@ -119,7 +116,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -178,7 +175,7 @@ jobs:
           retention-days: 7
 
   auth-emulator:
-    name: Auth emulator (integration + E2E)
+    name: Firebase emulators (rules + integration + E2E)
     runs-on: ubuntu-latest
     needs: [lint, typecheck, unit-tests]
     env:
@@ -193,7 +190,7 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      # The Auth emulator runs on Node; Java is set up for the Firestore emulator (P4).
+      # The Auth emulator runs on Node; the Firestore emulator needs Java.
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -209,10 +206,13 @@ jobs:
       - name: Install Playwright Chromium
         run: npm run test:e2e:install
 
-      - name: Integration tests (auth routes vs emulator)
+      - name: Firestore rules tests (clients denied everywhere)
+        run: npm run test:rules
+
+      - name: Integration tests (auth + data routes and Firestore stores vs emulators)
         run: npm run test:integration
 
-      - name: Auth E2E (Playwright vs emulator)
+      - name: Auth + data E2E (Playwright vs emulators, YouTube fixture server)
         run: npm run test:e2e:auth
 
       - name: Upload Playwright report

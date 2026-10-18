@@ -56,6 +56,20 @@ export async function clearAccounts() {
   await fetch(`${base()}/emulator/v1/projects/${PROJECT_ID}/accounts`, { method: 'DELETE' });
 }
 
+export function firestoreHost(): string {
+  const host = process.env.FIRESTORE_EMULATOR_HOST;
+  if (!host) throw new Error('FIRESTORE_EMULATOR_HOST is not set: run through `npm run test:integration`');
+  return host;
+}
+
+/** Deletes every document in the Firestore emulator (emulator-only endpoint). */
+export async function clearFirestore() {
+  const res = await fetch(`http://${firestoreHost()}/emulator/v1/projects/${PROJECT_ID}/databases/(default)/documents`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) throw new Error(`clearFirestore failed: ${res.status}`);
+}
+
 export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let counter = 0;

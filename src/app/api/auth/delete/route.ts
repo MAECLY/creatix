@@ -2,17 +2,21 @@ import { RECENT_SIGN_IN_MS } from '@/lib/auth/constants';
 import { clearSessionCookies } from '@/server/auth/cookies';
 import { checkCsrf } from '@/server/auth/csrf';
 import { authUnavailable, firebaseErrorCode, json, readJson } from '@/server/auth/routeUtils';
-import { forgetSession, getCurrentUser, getSessionCookie } from '@/server/auth/session';
-import { history } from '@/server/data';
+import { forgetSession, getCurrentUser, getSessionCookie, revokeCachedSessions } from '@/server/auth/session';
+import { accountData } from '@/server/data';
 import { getAdminAuth, isAdminConfigured } from '@/server/firebase/admin';
 
 /**
  * POST /api/auth/delete {idToken} -> deletes the signed-in account.
  *
  * Requires the session cookie *and* an ID token from a sign-in in the last
- * few minutes (the client re-authenticates first) for the same uid. Deletes
- * the user's data through the seams, then the Firebase user, then clears the
- * cookies.
+ * few minutes (the client re-authenticates first) for the same uid.
+ *
+ * Order matters and fails closed: first the user's data (`users/{uid}` with
+ * its history, `reports/{uid}`, their feedback). If that fails the route
+ * answers `500 delete_failed` and the Firebase user is kept, so the user can
+ * sign in and retry; only then is the Firebase user deleted, the session
+ * cache evicted for the uid and the cookies cleared.
  */
 export async function POST(request: Request) {
   const csrfError = checkCsrf(request);
@@ -39,9 +43,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    await history.clear(user.uid);
+    await accountData.deleteUserData(user.uid);
   } catch (error) {
-    console.error('[auth] could not clear history before deleting the account:', error);
+    console.error('[auth] could not delete user data; account kept:', (error as Error)?.message ?? error);
+    return json({ error: 'delete_failed' }, 500);
   }
 
   try {
@@ -52,6 +57,7 @@ export async function POST(request: Request) {
   }
 
   forgetSession(await getSessionCookie(request));
+  revokeCachedSessions(user.uid);
   const response = json({ ok: true });
   clearSessionCookies(response, request);
   return response;

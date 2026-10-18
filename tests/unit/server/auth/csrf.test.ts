@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { checkCsrf, createCsrfToken, hasValidCsrfToken, isSameOrigin } from '@/server/auth/csrf';
+import { checkCsrf, createCsrfToken, hasValidCsrfToken, isJsonRequest, isSameOrigin } from '@/server/auth/csrf';
 
 const TOKEN = 'a'.repeat(43);
 
@@ -52,8 +52,26 @@ describe('double-submit token', () => {
 describe('checkCsrf', () => {
   it('passes a same-origin request with a matching token', () => {
     expect(
-      checkCsrf(post({ origin: 'http://localhost:3000', 'x-csrf-token': TOKEN, cookie: `creatix_csrf=${TOKEN}` })),
+      checkCsrf(
+        post({
+          origin: 'http://localhost:3000',
+          'content-type': 'application/json; charset=utf-8',
+          'x-csrf-token': TOKEN,
+          cookie: `creatix_csrf=${TOKEN}`,
+        }),
+      ),
     ).toBeNull();
+  });
+
+  it('requires Content-Type application/json (415), which HTML forms cannot send', async () => {
+    for (const type of [undefined, 'text/plain', 'application/x-www-form-urlencoded', 'multipart/form-data', 'application/jsonp']) {
+      const headers: Record<string, string> = { origin: 'http://localhost:3000', 'x-csrf-token': TOKEN, cookie: `creatix_csrf=${TOKEN}` };
+      if (type) headers['content-type'] = type;
+      const res = checkCsrf(post(headers));
+      expect(res?.status).toBe(415);
+      expect(await res?.json()).toEqual({ error: 'unsupported_media_type' });
+    }
+    expect(isJsonRequest(post({ 'content-type': 'Application/JSON' }))).toBe(true);
   });
 
   it('rejects cross-origin requests even with a token', async () => {
@@ -63,7 +81,7 @@ describe('checkCsrf', () => {
   });
 
   it('rejects same-origin requests without the token', async () => {
-    const res = checkCsrf(post({ origin: 'http://localhost:3000' }));
+    const res = checkCsrf(post({ origin: 'http://localhost:3000', 'content-type': 'application/json' }));
     expect(res?.status).toBe(403);
     expect(await res?.json()).toEqual({ error: 'invalid_csrf' });
   });

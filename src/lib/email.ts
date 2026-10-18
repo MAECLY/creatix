@@ -160,8 +160,8 @@ export async function sendFeedbackNotification(feedback: {
     `Submitted: ${timestamp}`,
   ].join('\n');
 
-  // Goes through the shared Resend daily guard (src/server/email/send.ts).
-  const result = await sendEmail({ to: ADMIN_EMAIL, subject, html, text });
+  // Low-value email: its own daily sub-cap inside the Resend guard (src/server/email/send.ts).
+  const result = await sendEmail({ to: ADMIN_EMAIL, subject, html, text }, 'notification');
   if (!result.ok) {
     return { success: false, error: result.error ?? result.reason };
   }

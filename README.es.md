@@ -77,7 +77,7 @@ YouTube (ver [`src/config/limits.ts`](src/config/limits.ts)).
 
 Creatix está pensado para funcionar con planes gratuitos. Necesitas:
 
-- **Node.js 20 o superior** y npm.
+- **Node.js 22 o superior** y npm.
 - Una **clave de la YouTube Data API v3** (`YOUTUBE_API_KEY`), de un proyecto de
   Google Cloud con la YouTube Data API v3 activada. La cuota gratuita es de
   10.000 unidades al día.
