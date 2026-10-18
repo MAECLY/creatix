@@ -9,4 +9,10 @@ export interface AppUser {
   displayName: string | null;
   photoURL: string | null;
   emailVerified: boolean;
+  /**
+   * Linked sign-in providers (`password`, `google.com`). Filled from the user
+   * record when available (profile, `/api/auth/session`); otherwise the
+   * provider used for the current session.
+   */
+  providerIds?: string[];
 }

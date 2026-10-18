@@ -67,7 +67,7 @@ describe('/api/feedback', () => {
 
   it('only lists history for signed-in users', async () => {
     const { GET } = await import('@/app/api/feedback/route');
-    expect((await GET()).status).toBe(401);
+    expect((await GET(request('/api/feedback'))).status).toBe(401);
   });
 });
 
