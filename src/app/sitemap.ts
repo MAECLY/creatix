@@ -1,21 +1,20 @@
 import { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
+import { getAppUrl } from '@/lib/app-url';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://creatix-yt.vercel.app';
+  const baseUrl = getAppUrl();
   const locales = routing.locales;
 
   const staticPages = [
     // Main pages
     { path: '', priority: 1.0, changeFrequency: 'daily' as const },
-    { path: '/support', priority: 0.8, changeFrequency: 'weekly' as const },
+    { path: '/open-source', priority: 0.6, changeFrequency: 'monthly' as const },
     { path: '/faq', priority: 0.7, changeFrequency: 'weekly' as const },
 
     // Features
     { path: '/compare', priority: 0.7, changeFrequency: 'weekly' as const },
     { path: '/compare/about', priority: 0.5, changeFrequency: 'monthly' as const },
-    { path: '/historical', priority: 0.7, changeFrequency: 'weekly' as const },
-    { path: '/historical/about', priority: 0.5, changeFrequency: 'monthly' as const },
     { path: '/feedback', priority: 0.6, changeFrequency: 'monthly' as const },
 
     // Tools hub
@@ -43,7 +42,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     // Info pages
     { path: '/about', priority: 0.5, changeFrequency: 'monthly' as const },
-    { path: '/partners', priority: 0.4, changeFrequency: 'monthly' as const },
     { path: '/privacy', priority: 0.3, changeFrequency: 'monthly' as const },
     { path: '/cookies', priority: 0.3, changeFrequency: 'monthly' as const },
     { path: '/terms', priority: 0.3, changeFrequency: 'monthly' as const },

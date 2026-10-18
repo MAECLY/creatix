@@ -21,20 +21,18 @@ const routeKeyMap: Record<string, string> = {
   'channel-analyzer': 'channelAnalyzer',
   'profile': 'profile',
   'settings': 'settings',
-  'security': 'security',
-  'premium': 'premium',
-  'support': 'support',
+  'feedback': 'feedback',
+  'open-source': 'openSource',
   'about': 'about',
   'privacy': 'privacy',
   'terms': 'terms',
   'cookies': 'cookies',
   'compare': 'compare',
-  'historical': 'historical',
-  'partners': 'partners',
+  'faq': 'faq',
 };
 
 // Routes where breadcrumbs should be hidden
-const hiddenRoutes = ['/', '/auth/login', '/auth/register', '/auth/callback', '/auth/logout'];
+const hiddenRoutes = ['/', '/auth/login', '/auth/register'];
 
 export function useBreadcrumbs(): BreadcrumbItem[] | null {
   const pathname = usePathname();

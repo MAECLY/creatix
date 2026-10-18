@@ -13,6 +13,16 @@ const nextConfig: NextConfig = {
     };
     return config;
   },
+  async redirects() {
+    // Removed in the free relaunch: pricing became the open-source page and
+    // the paid-only historical comparison is gone.
+    return [
+      { source: '/:locale(es|en)/support', destination: '/:locale/open-source', permanent: true },
+      { source: '/:locale(es|en)/partners', destination: '/:locale/open-source', permanent: true },
+      { source: '/:locale(es|en)/historical/:path*', destination: '/:locale/compare', permanent: true },
+      { source: '/:locale(es|en)/profile/premium', destination: '/:locale/profile/settings', permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       {
@@ -26,10 +36,6 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'i.ytimg.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'kysgvkhdfhgufiswmfgs.supabase.co',
       },
     ],
   },
