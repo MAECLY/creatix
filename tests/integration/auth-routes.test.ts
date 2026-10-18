@@ -65,7 +65,7 @@ function post(path: string, body: unknown, { cookie = '', origin = ORIGIN, ip }:
       origin,
       'x-csrf-token': CSRF,
       cookie: [`creatix_csrf=${CSRF}`, cookie].filter(Boolean).join('; '),
-      ...(ip ? { 'x-forwarded-for': ip } : {}),
+      ...(ip ? { 'x-real-ip': ip } : {}),
     },
     body: JSON.stringify(body),
   });
