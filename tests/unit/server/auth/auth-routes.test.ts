@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PASSWORD_RESET_DAILY_LIMIT_PER_EMAIL, PASSWORD_RESET_DAILY_LIMIT_PER_IP } from '@/config/limits';
+import {
+  PASSWORD_RESET_DAILY_LIMIT_PER_EMAIL,
+  PASSWORD_RESET_DAILY_LIMIT_PER_IP,
+  PASSWORD_RESET_GLOBAL_DAILY_LIMIT,
+} from '@/config/limits';
 
 const auth = vi.hoisted(() => ({
   verifyIdToken: vi.fn(),
@@ -9,6 +13,8 @@ const auth = vi.hoisted(() => ({
   generatePasswordResetLink: vi.fn(),
   generateEmailVerificationLink: vi.fn(),
   getUser: vi.fn(),
+  deleteUser: vi.fn(),
+  updateUser: vi.fn(),
 }));
 const sent = vi.hoisted(() => ({ sendEmail: vi.fn() }));
 // `after()` needs a Next request scope; collect the tasks and run them on demand.
@@ -164,7 +170,7 @@ describe('POST /api/auth/password-reset', () => {
     vi.stubEnv('APP_URL', 'https://creatix-yt.maecly.com');
     auth.generatePasswordResetLink.mockResolvedValue(link);
     const { POST } = await import('@/app/api/auth/password-reset/route');
-    const res = await POST(post('/api/auth/password-reset', { email: 'Ana@Example.com', locale: 'en' }, { 'x-forwarded-for': '1.1.1.1' }));
+    const res = await POST(post('/api/auth/password-reset', { email: 'Ana@Example.com', locale: 'en' }, { 'x-vercel-forwarded-for': '1.1.1.1' }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     await flushAfter();
@@ -181,7 +187,7 @@ describe('POST /api/auth/password-reset', () => {
   it('answers the same for an unknown email and sends nothing', async () => {
     auth.generatePasswordResetLink.mockRejectedValue(Object.assign(new Error('nope'), { code: 'auth/email-not-found' }));
     const { POST } = await import('@/app/api/auth/password-reset/route');
-    const res = await POST(post('/api/auth/password-reset', { email: 'ghost@example.com' }, { 'x-forwarded-for': '1.1.1.2' }));
+    const res = await POST(post('/api/auth/password-reset', { email: 'ghost@example.com' }, { 'x-vercel-forwarded-for': '1.1.1.2' }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     await flushAfter();
@@ -193,7 +199,7 @@ describe('POST /api/auth/password-reset', () => {
     auth.generatePasswordResetLink.mockReturnValue(pending);
     sent.sendEmail.mockReturnValue(pending);
     const { POST } = await import('@/app/api/auth/password-reset/route');
-    const res = await POST(post('/api/auth/password-reset', { email: 'slow@example.com' }, { 'x-forwarded-for': '1.1.1.3' }));
+    const res = await POST(post('/api/auth/password-reset', { email: 'slow@example.com' }, { 'x-vercel-forwarded-for': '1.1.1.3' }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     // The lookup and send are deferred until after the response.
@@ -205,10 +211,10 @@ describe('POST /api/auth/password-reset', () => {
     auth.generatePasswordResetLink.mockRejectedValue(Object.assign(new Error('nope'), { code: 'auth/user-not-found' }));
     const { POST } = await import('@/app/api/auth/password-reset/route');
     for (let i = 0; i < PASSWORD_RESET_DAILY_LIMIT_PER_EMAIL; i++) {
-      const res = await POST(post('/api/auth/password-reset', { email: 'x@example.com' }, { 'x-forwarded-for': `2.2.2.${i}` }));
+      const res = await POST(post('/api/auth/password-reset', { email: 'x@example.com' }, { 'x-vercel-forwarded-for': `2.2.2.${i}` }));
       expect(res.status).toBe(200);
     }
-    const limited = await POST(post('/api/auth/password-reset', { email: 'X@example.com' }, { 'x-forwarded-for': '2.2.2.99' }));
+    const limited = await POST(post('/api/auth/password-reset', { email: 'X@example.com' }, { 'x-vercel-forwarded-for': '2.2.2.99' }));
     expect(limited.status).toBe(429);
   });
 
@@ -216,11 +222,44 @@ describe('POST /api/auth/password-reset', () => {
     auth.generatePasswordResetLink.mockRejectedValue(Object.assign(new Error('nope'), { code: 'auth/user-not-found' }));
     const { POST } = await import('@/app/api/auth/password-reset/route');
     for (let i = 0; i < PASSWORD_RESET_DAILY_LIMIT_PER_IP; i++) {
-      const res = await POST(post('/api/auth/password-reset', { email: `u${i}@example.com` }, { 'x-forwarded-for': '3.3.3.3' }));
+      const res = await POST(post('/api/auth/password-reset', { email: `u${i}@example.com` }, { 'x-vercel-forwarded-for': '3.3.3.3' }));
       expect(res.status).toBe(200);
     }
-    const limited = await POST(post('/api/auth/password-reset', { email: 'other@example.com' }, { 'x-forwarded-for': '3.3.3.3' }));
+    const limited = await POST(post('/api/auth/password-reset', { email: 'other@example.com' }, { 'x-vercel-forwarded-for': '3.3.3.3' }));
     expect(limited.status).toBe(429);
+  });
+
+  it('fails closed with a generic 429 when there is no trusted client IP', async () => {
+    const { POST } = await import('@/app/api/auth/password-reset/route');
+    // X-Forwarded-For alone is client controlled and ignored.
+    const res = await POST(post('/api/auth/password-reset', { email: 'a@b.co' }, { 'x-forwarded-for': '1.2.3.4' }));
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: 'rate_limited' });
+    await flushAfter();
+    expect(auth.generatePasswordResetLink).not.toHaveBeenCalled();
+  });
+
+  it(`stops at the global daily cap (${PASSWORD_RESET_GLOBAL_DAILY_LIMIT}) across IPs and addresses`, async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    auth.generatePasswordResetLink.mockRejectedValue(Object.assign(new Error('nope'), { code: 'auth/user-not-found' }));
+    const { POST } = await import('@/app/api/auth/password-reset/route');
+    for (let i = 0; i < PASSWORD_RESET_GLOBAL_DAILY_LIMIT; i++) {
+      const res = await POST(post('/api/auth/password-reset', { email: `g${i}@example.com` }, { 'x-vercel-forwarded-for': `10.0.${i}.1` }));
+      expect(res.status).toBe(200);
+    }
+    const limited = await POST(post('/api/auth/password-reset', { email: 'fresh@example.com' }, { 'x-vercel-forwarded-for': '10.9.9.9' }));
+    expect(limited.status).toBe(429);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('global password reset cap'));
+  });
+
+  it('fails closed when the counters are unavailable', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const data = await import('@/server/data');
+    vi.spyOn(data.usage, 'checkAndIncrement').mockRejectedValue(new Error('firestore down'));
+    const { POST } = await import('@/app/api/auth/password-reset/route');
+    const res = await POST(post('/api/auth/password-reset', { email: 'a@b.co' }, { 'x-vercel-forwarded-for': '1.1.1.1' }));
+    expect(res.status).toBe(429);
+    expect(afterTasks).toHaveLength(0);
   });
 
   it('validates the email and requires CSRF', async () => {
@@ -248,3 +287,142 @@ describe('POST /api/auth/verify-email', () => {
     expect(sent.sendEmail.mock.calls[0][0].text).toContain('/es/auth/action?mode=verifyEmail&oobCode=V1');
   });
 });
+
+describe('CSRF parity on every state-changing route', () => {
+  const routes = [
+    ['/api/auth/session', () => import('@/app/api/auth/session/route'), 'POST'],
+    ['/api/auth/logout', () => import('@/app/api/auth/logout/route'), 'POST'],
+    ['/api/auth/delete', () => import('@/app/api/auth/delete/route'), 'POST'],
+    ['/api/auth/profile', () => import('@/app/api/auth/profile/route'), 'POST'],
+    ['/api/auth/password-reset', () => import('@/app/api/auth/password-reset/route'), 'POST'],
+    ['/api/auth/verify-email', () => import('@/app/api/auth/verify-email/route'), 'POST'],
+    ['/api/history', () => import('@/app/api/history/route'), 'POST'],
+    ['/api/history', () => import('@/app/api/history/route'), 'PATCH'],
+    ['/api/history', () => import('@/app/api/history/route'), 'DELETE'],
+    ['/api/feedback', () => import('@/app/api/feedback/route'), 'POST'],
+  ] as const;
+
+  const call = async (path: string, load: () => Promise<unknown>, method: string, headers: Record<string, string>) => {
+    const mod = (await load()) as Record<string, (r: Request) => Promise<Response>>;
+    const base = {
+      'content-type': 'application/json',
+      origin: ORIGIN,
+      'x-csrf-token': CSRF,
+      cookie: `creatix_csrf=${CSRF}; __session=s`,
+    };
+    return mod[method](new Request(`${ORIGIN}${path}`, { method, headers: { ...base, ...headers }, body: '{}' }));
+  };
+
+  it.each(routes)('%s %s rejects cross-origin (403), non-JSON (415) and token-less (403) requests', async (path, load, method) => {
+    auth.verifySessionCookie.mockResolvedValue({ uid: 'u1', firebase: {} });
+    expect((await call(path, load, method, { origin: 'https://evil.example' })).status).toBe(403);
+    expect((await call(path, load, method, { 'content-type': 'text/plain' })).status).toBe(415);
+    expect((await call(path, load, method, { 'x-csrf-token': 'z'.repeat(43) })).status).toBe(403);
+    expect(auth.revokeRefreshTokens).not.toHaveBeenCalled();
+    expect(auth.deleteUser).not.toHaveBeenCalled();
+    expect(auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it('issues the CSRF cookie for the whole site (path /)', async () => {
+    const { GET } = await import('@/app/api/auth/csrf/route');
+    const cookie = (await GET(new Request(`${ORIGIN}/api/auth/csrf`))).headers.get('set-cookie') ?? '';
+    expect(cookie).toMatch(/Path=\/(;|$)/);
+  });
+});
+
+describe('session verification cache and revocation', () => {
+  const get = (cookie: string) => new Request(`${ORIGIN}/api/history`, { headers: { cookie: `__session=${cookie}` } });
+
+  it('logout evicts every cached verification of the uid', async () => {
+    auth.verifySessionCookie.mockResolvedValue({ uid: 'u1', firebase: {} });
+    const session = await import('@/server/auth/session');
+    session.__resetSessionCache();
+    // Two cookies of the same user, cached by reads.
+    expect(await session.getCurrentUser(get('phone'))).toMatchObject({ uid: 'u1' });
+    expect(await session.getCurrentUser(get('laptop'))).toMatchObject({ uid: 'u1' });
+    expect(auth.verifySessionCookie).toHaveBeenCalledTimes(2);
+
+    const { POST } = await import('@/app/api/auth/logout/route');
+    await POST(post('/api/auth/logout', {}, { cookie: `creatix_csrf=${CSRF}; __session=phone` }));
+    expect(auth.revokeRefreshTokens).toHaveBeenCalledWith('u1');
+
+    // Firebase now rejects the other cookie; the cache must not hide that.
+    auth.verifySessionCookie.mockRejectedValue(Object.assign(new Error('revoked'), { code: 'auth/session-cookie-revoked' }));
+    await expect(session.getCurrentUser(get('laptop'))).resolves.toBeNull();
+  });
+
+  it('rejects entries cached before a revocation, even on reads', async () => {
+    let t = 1_000_000;
+    const session = await import('@/server/auth/session');
+    session.__resetSessionCache(() => t);
+    auth.verifySessionCookie.mockResolvedValue({ uid: 'u2', firebase: {} });
+    await session.getCurrentUser(get('c1'));
+    t += 10;
+    session.revokeCachedSessions('u2');
+    t += 10;
+    auth.verifySessionCookie.mockRejectedValue(Object.assign(new Error('revoked'), { code: 'auth/session-cookie-revoked' }));
+    await expect(session.getCurrentUser(get('c1'))).resolves.toBeNull();
+  });
+
+  it('mutating requests always skip the cache', async () => {
+    const session = await import('@/server/auth/session');
+    session.__resetSessionCache();
+    auth.verifySessionCookie.mockResolvedValue({ uid: 'u3', firebase: {} });
+    await session.getCurrentUser(get('m'));
+    await session.getCurrentUser(get('m'));
+    expect(auth.verifySessionCookie).toHaveBeenCalledTimes(1);
+    const mutation = new Request(`${ORIGIN}/api/history`, { method: 'DELETE', headers: { cookie: '__session=m' } });
+    await session.getCurrentUser(mutation);
+    await session.getCurrentUser(mutation);
+    expect(auth.verifySessionCookie).toHaveBeenCalledTimes(3);
+    expect(session.VERIFY_CACHE_TTL_MS).toBeLessThanOrEqual(60_000);
+  });
+});
+
+describe('POST /api/auth/delete', () => {
+  const recent = () => ({ uid: 'u1', auth_time: nowSeconds() });
+
+  async function seed() {
+    const data = await import('@/server/data');
+    await data.history.upsert('u1', { channel_id: 'UCa', channel_title: 'A', search_url: 'u' });
+    await data.history.upsert('u2', { channel_id: 'UCa', channel_title: 'A', search_url: 'u' });
+    return data;
+  }
+
+  it('deletes the user data, then the Firebase user, and clears the cookies', async () => {
+    auth.verifySessionCookie.mockResolvedValue({ uid: 'u1', firebase: {} });
+    auth.verifyIdToken.mockResolvedValue(recent());
+    const data = await seed();
+    const { POST } = await import('@/app/api/auth/delete/route');
+    const res = await POST(post('/api/auth/delete', { idToken: 't' }, { cookie: `creatix_csrf=${CSRF}; __session=s` }));
+    expect(res.status).toBe(200);
+    expect(auth.deleteUser).toHaveBeenCalledWith('u1');
+    await expect(data.history.list('u1')).resolves.toEqual([]);
+    expect(await data.history.list('u2')).toHaveLength(1);
+    expect(res.headers.getSetCookie().find((c) => c.startsWith('__session='))).toMatch(/Max-Age=0/);
+  });
+
+  it('fails closed: keeps the Firebase user when the data cannot be deleted', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    auth.verifySessionCookie.mockResolvedValue({ uid: 'u1', firebase: {} });
+    auth.verifyIdToken.mockResolvedValue(recent());
+    const data = await seed();
+    vi.spyOn(data.accountData, 'deleteUserData').mockRejectedValue(new Error('firestore down'));
+    const { POST } = await import('@/app/api/auth/delete/route');
+    const res = await POST(post('/api/auth/delete', { idToken: 't' }, { cookie: `creatix_csrf=${CSRF}; __session=s` }));
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: 'delete_failed' });
+    expect(auth.deleteUser).not.toHaveBeenCalled();
+    expect(res.headers.getSetCookie()).toEqual([]);
+  });
+
+  it('requires a recent sign-in of the same user', async () => {
+    auth.verifySessionCookie.mockResolvedValue({ uid: 'u1', firebase: {} });
+    auth.verifyIdToken.mockResolvedValue({ uid: 'other', auth_time: nowSeconds() });
+    const { POST } = await import('@/app/api/auth/delete/route');
+    const res = await POST(post('/api/auth/delete', { idToken: 't' }, { cookie: `creatix_csrf=${CSRF}; __session=s` }));
+    expect(res.status).toBe(403);
+    expect(auth.deleteUser).not.toHaveBeenCalled();
+  });
+});
+
