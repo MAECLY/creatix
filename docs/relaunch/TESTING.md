@@ -47,7 +47,7 @@ These baseline regression tests target the pure logic in `src/lib` that survives
 | Title generator: patterns, power words, templates, `scoreTitle` | `titleGenerator.test.ts` |
 | Description analyzer: helpers, keywords, readability, SEO score, channel analysis | `descriptionAnalyzer.test.ts` |
 | Comments: sentiment, enhanced analysis, spam, language detection, topics/questions | `comments.test.ts` |
-| CSV downloads (BOM, escaping, locale headers) and XLSX helpers (formula-injection guard, formatting) | `export-csv.test.ts`, `export-xlsx-utils.test.ts` |
+| CSV downloads (BOM, quoting, locale headers, formula-injection guard via `toCsv`) and XLSX helpers (formula-injection guard, formatting) | `csv.test.ts`, `export-csv.test.ts`, `export-xlsx-utils.test.ts` |
 | SEO metadata and JSON-LD | `seo.test.ts` |
 | Color helpers, category benchmarks | `colors-benchmarks.test.ts` |
 | Cookie consent storage | `cookies.test.ts` |
@@ -79,7 +79,7 @@ npx playwright show-report                   # open the last HTML report
 
 ## Firestore rules tests
 
-`npm run test:rules` is a placeholder for now (`scripts/test-rules.mjs`): it only logs a message and exits 0. In P4 it becomes `firebase emulators:exec --only firestore "vitest run --config vitest.rules.config.mts"`, run with `@firebase/rules-unit-testing` against `firestore.rules`. Those tests need no Blaze plan and no Cloud Functions.
+`npm run test:rules` is a placeholder for now (`scripts/test-rules.mjs`). It fails closed: it exits 0 only when there is no `firestore.rules` or when the file is the P0 deny-all placeholder (every `allow` is `if false`). Any rule that can grant access makes it exit 1, so CI and the local gates go red until the emulator runner is wired. In P4 it becomes `firebase emulators:exec --only firestore "vitest run --config vitest.rules.config.mts"`, run with `@firebase/rules-unit-testing` against `firestore.rules`. Those tests need no Blaze plan and no Cloud Functions.
 
 ## CI
 
