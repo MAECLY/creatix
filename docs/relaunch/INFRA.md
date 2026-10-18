@@ -59,10 +59,54 @@ This file lists the cloud resources behind the relaunch. It holds **no secrets**
   - `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID=vercel`
 - **Environment scope.** Only `production` and `preview` OIDC tokens can impersonate the SA. The provider condition rejects `development` tokens, and the `workloadIdentityUser` binding is limited to `attribute.environment/production` and `attribute.environment/preview` (defense in depth). There is a single Firebase project that holds real users and data, and the SA has `roles/firebaseauth.admin` (create, delete and impersonate users, mint custom tokens) plus `roles/datastore.user`. A `VERCEL_OIDC_TOKEN` pulled to a laptop with `vercel env pull` (valid for about 12 h) must not be able to reach that.
 - Preview deploys of any branch still get admin access to the real project. Before P3 opens previews to untrusted branches, consider a separate preview SA with narrower roles.
-- P3 wires `firebase-admin` with an `external_account` credential whose subject token comes from `getVercelOidcToken()` (`@vercel/oidc`).
+- P3 wires `firebase-admin` with an `external_account` credential whose subject token comes from `getVercelOidcToken()` (`@vercel/oidc`). See "Auth (P3)" below.
 - **Local development uses the Firebase emulators**, not a pulled OIDC token: run `firebase emulators:start` and set `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099` and `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`. `firebase-admin` then talks to the emulators and needs no credentials. The four `GCP_*` values are still in `.env.local` so local and Development envs match, but they do nothing locally.
-- **Status: pending.** Creating IAM resources (SA, pool, role bindings) was blocked by the agent's permission policy, so Miguel must run the commands in "Manual actions" below.
+- **Status: done.** Miguel created the SA, pool, provider and bindings on 2026-10-18 with the commands in "Manual actions" below (the agent's permission policy blocks IAM changes).
 - Fallback: a dedicated SA key stored only as Vercel env vars (`FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`). Use it only if WIF cannot work.
+
+## Auth (P3)
+
+### Session flow
+1. The browser signs in with the Firebase web SDK (`src/lib/firebase/client.ts`): email/password, or Google with a popup (full-page redirect when the popup is blocked). The SDK uses `inMemoryPersistence`, so no Firebase token is stored in the browser.
+2. `AuthContext` gets a CSRF token (`GET /api/auth/csrf`, httpOnly `creatix_csrf` cookie scoped to `/api/auth`) and POSTs the fresh ID token to `/api/auth/session` with the `x-csrf-token` header.
+3. The route checks same origin (`Origin` must be the request host or `APP_URL`) and the double-submit token, runs `verifyIdToken(idToken, true)`, requires `auth_time` within 5 minutes and calls `createSessionCookie` (7 days). It sets `__session` (httpOnly, `Secure`, `SameSite=Lax`, path `/`) plus `creatix_signed_in=1`, a readable hint so the client only asks `GET /api/auth/session` when a session may exist.
+4. The client SDK is signed out right away (Firebase "manage session cookies" guidance). From then on the cookie is the only session; `useAuth().user` comes from `GET /api/auth/session`.
+5. Server side, `getCurrentUser(request?)` (`src/server/auth/session.ts`) runs `verifySessionCookie(cookie, true)`, which checks signature, expiry, revocation and disabled users. Results are cached in memory for 60 s per cookie; requests without a cookie never load firebase-admin.
+6. `proxy.ts` (Node runtime) guards `/profile`: no cookie, or a cookie that fails verification, redirects to `/{locale}/auth/login?redirectTo=<safe path>`. Public and static pages never touch Firebase. The profile layout verifies again and loads the fresh user record.
+7. `POST /api/auth/logout` clears the cookies and calls `revokeRefreshTokens(uid)`, which invalidates every session cookie of the user. Signing out therefore signs out everywhere (the profile's "Sign out everywhere" uses the same route).
+
+Other routes, all CSRF-protected: `POST /api/auth/password-reset`, `POST /api/auth/verify-email`, `POST /api/auth/profile` (display name) and `POST /api/auth/delete` (needs a re-authenticated ID token from the last 5 minutes for the same uid; clears history, deletes the user, clears the cookies).
+
+### Emails (Resend instead of Firebase templates)
+- `generatePasswordResetLink` / `generateEmailVerificationLink` with `actionCodeSettings.url = {APP_URL}/{locale}/auth/action`. The returned Firebase link is rewritten to `{APP_URL}/{locale}/auth/action?mode=...&oobCode=...`, so the code is consumed by our page (`applyActionCode`, `verifyPasswordResetCode`, `confirmPasswordReset`), never by the Firebase-hosted page. `APP_URL` hosts must be authorized domains (they are).
+- Templates: `src/emails/auth.ts`, copy in `src/messages/{es,en}.json` under `emails`. Sender `RESEND_FROM_EMAIL`.
+- Password reset answers `200 {ok:true}` whether or not the account exists, and is rate limited per IP (5/day) and per email hash (3/day) through the `usage` seam (`passwordReset` bucket). Verification emails: 5/day per uid.
+- Every send goes through `src/server/email/send.ts`, which stops at 90 emails/day (`EMAIL_DAILY_SEND_LIMIT`, below the Resend free 100/day). Until P4 the counter is per server instance; P4's Firestore `usage` makes it global.
+- Without `RESEND_API_KEY` nothing is sent: development and emulator runs log the message (with the link) to the server console; production refuses.
+
+### firebase-admin credentials (`src/server/firebase/admin.ts`)
+`getAdminApp()` / `getAdminAuth()` initialize one app (P4 reuses it for Firestore). First match wins:
+1. `FIREBASE_AUTH_EMULATOR_HOST` set: emulator, project id only.
+2. On Vercel (`VERCEL` or `VERCEL_OIDC_TOKEN`) with the four `GCP_*` vars: WIF. A google-auth-library `ExternalAccountClient` with audience `//iam.googleapis.com/projects/$GCP_PROJECT_NUMBER/locations/global/workloadIdentityPools/$GCP_WORKLOAD_IDENTITY_POOL_ID/providers/$GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID`, subject token type `urn:ietf:params:oauth:token-type:jwt`, a subject token supplier that calls `getVercelOidcToken()`, and impersonation of `$GCP_SERVICE_ACCOUNT_EMAIL`. It is wrapped as a firebase-admin `Credential` (`getAccessToken` returns the impersonated token and its `expires_in`).
+3. `FIREBASE_CLIENT_EMAIL` + `FIREBASE_PRIVATE_KEY`: service account key (fallback, unused).
+
+The project id comes from `FIREBASE_PROJECT_ID` (or `NEXT_PUBLIC_FIREBASE_PROJECT_ID`). Nothing runs at import time, so `next build` needs no credentials.
+
+### Local development with the emulator
+```bash
+firebase emulators:start --only auth --project demo-creatix   # Auth emulator on :9099, UI on :4000
+# .env.local
+FIREBASE_PROJECT_ID=demo-creatix
+FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-creatix
+NEXT_PUBLIC_FIREBASE_API_KEY=demo-api-key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=demo-creatix.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+```
+The Auth emulator runs on Node; Java is only needed for the Firestore emulator (P4; on macOS `brew install openjdk`, which `scripts/emulators-exec.mjs` finds even though the formula is keg-only). Email links appear in the `next dev` console and in the emulator UI. `npm run test:integration` and `npm run test:e2e:auth` start the emulator themselves.
+
+### Preview deployments
+Server-to-server calls to `/api/auth/session` on a preview work with WIF (the preview OIDC token is accepted). Browser sign-in on a preview also needs the preview host in the Firebase authorized domains (no wildcards). Only the `relaunch` alias is authorized today.
 
 ## Vercel
 

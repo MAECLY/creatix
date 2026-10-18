@@ -7,6 +7,8 @@ This page explains how to run the test suites. Phase P1 of the relaunch added th
 | Unit / integration | Vitest 4 (+ jsdom, Testing Library) | `tests/unit/**` | `npm test` |
 | Coverage | `@vitest/coverage-v8` | `coverage/` | `npm run test:coverage` |
 | E2E smoke | Playwright (Chromium, desktop + Pixel 7) | `tests/e2e/**` | `npm run test:e2e` |
+| Auth integration | Vitest + Firebase Auth emulator | `tests/integration/**` | `npm run test:integration` |
+| Auth E2E | Playwright + Firebase Auth emulator | `tests/e2e-auth/**` | `npm run test:e2e:auth` |
 | Firestore rules | Firebase emulator (added in P4) | `tests/rules/**` (P4) | `npm run test:rules` |
 
 Supported Node versions: 20.19+ and 22 (CI runs both). Use `npm`, because the repo commits `package-lock.json`.
@@ -77,6 +79,21 @@ npx playwright show-report                   # open the last HTML report
 
 > With `next dev`, the unreachable placeholder Supabase sometimes makes the first request return a 500. The cause is the `FeedbackButtonWrapper` auth call. Locally, Playwright retries once. `next start` is not affected, and the issue goes away when P2 removes Supabase.
 
+## Auth tests (P3)
+
+Unit tests (`npm test`, mocked firebase-admin):
+- `tests/unit/server/auth/admin.test.ts`: credential branching (emulator, WIF on Vercel, service account, none), WIF audience / impersonation URL / subject token supplier, the `Credential` wrapper.
+- `session.test.ts`: cookie parsing, claim mapping, revocation, the verification cache, fresh user records.
+- `csrf.test.ts`: same-origin rules (Origin, forwarded host, `APP_URL`, `Sec-Fetch-Site`) and the double-submit token.
+- `auth-routes.test.ts`: `/api/auth/csrf`, `/session` (cookie flags, stale sign-in, forged token), `/logout`, `/password-reset` (link rewritten to our handler, same answer for unknown emails, per-IP and per-address limits), `/verify-email`.
+- `tests/unit/emails/auth-emails.test.ts` and `tests/unit/server/email-send.test.ts`: templates in es/en, HTML escaping, the Resend daily guard.
+
+Emulator suites (no real project: they run with the `demo-creatix` project id through `scripts/emulators-exec.mjs`, which wraps `firebase emulators:exec --only auth`):
+- `npm run test:integration`: the route handlers with real emulator ID tokens and session cookies. Covers session creation, forged tokens and cookies, cross-origin POSTs, `/api/history` with missing/forged/valid cookies, logout revoking every session, reset codes (and none for unknown emails), the per-address limit, verification codes applied through the emulator, display name updates and account deletion (fresh token for the same uid only).
+- `npm run test:e2e:auth`: Playwright starts `next dev` on :3200 with the client SDK pointed at the emulator. Journeys: register (password rules and terms) → verify email (code read from `/emulator/v1/projects/demo-creatix/oobCodes`) → profile → sign out everywhere → protected again → sign in back to `redirectTo`; wrong password; forgot password → reset link → sign in with the new password. Permissions: anonymous `/profile` redirect with a safe `redirectTo`, forged cookie on `/profile`, APIs with missing/forged cookies, cross-origin and token-less session POSTs.
+
+The Auth emulator runs on Node, so these need no Java. The `firebase` CLI is used from PATH, otherwise `npx firebase-tools@15`.
+
 ## Firestore rules tests
 
 `npm run test:rules` is a placeholder for now (`scripts/test-rules.mjs`). It fails closed: it exits 0 only when there is no `firestore.rules` or when the file is the P0 deny-all placeholder (every `allow` is `if false`). Any rule that can grant access makes it exit 1, so CI and the local gates go red until the emulator runner is wired. In P4 it becomes `firebase emulators:exec --only firestore "vitest run --config vitest.rules.config.mts"`, run with `@firebase/rules-unit-testing` against `firestore.rules`. Those tests need no Blaze plan and no Cloud Functions.
@@ -89,10 +106,12 @@ npx playwright show-report                   # open the last HTML report
 - `unit-tests`: a matrix on Node 20 and 22 that runs `npm run test:coverage` and `npm run test:rules`. The coverage report is uploaded from the Node 22 run.
 - `build`
 - `e2e`: builds with the placeholder env and runs the Playwright smoke suite with `E2E_SERVER=start`. The report is uploaded on failure.
+- `auth-emulator`: installs `firebase-tools` and Java (for P4's Firestore emulator), then runs `npm run test:integration` and `npm run test:e2e:auth`.
 
 If GitHub Actions is unavailable (for example, a billing block), run the local gates before merging and paste the output as PR evidence:
 
 ```bash
 npm run lint && npm run typecheck && npm test && npm run test:rules && npm run i18n:check && npm run build
 npm run test:e2e
+npm run test:integration && npm run test:e2e:auth
 ```
