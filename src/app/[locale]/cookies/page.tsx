@@ -73,7 +73,7 @@ export default async function CookiesPage({ params }: Props) {
   const t = await getTranslations('cookiesPage');
 
   const headers: [string, string, string] = [t('tableHeader'), t('tablePurpose'), t('tableDuration')];
-  const row = (key: 'cookieSession' | 'cookieLocale' | 'cookieConsent'): CookieRow => ({
+  const row = (key: 'cookieSession' | 'cookieLocale' | 'cookieConsent' | 'cookieFeedback'): CookieRow => ({
     name: t(key),
     purpose: t(`${key}Purpose`),
     duration: t(`${key}Duration`),
@@ -91,7 +91,10 @@ export default async function CookiesPage({ params }: Props) {
         <div className="bg-zinc-800/50 border border-zinc-700/50 rounded-xl p-6 mb-4">
           <h3 className="text-lg font-medium text-zinc-100 mb-2">{t('essentialTitle')}</h3>
           <p className="text-zinc-400 mb-4">{t('essentialDesc')}</p>
-          <CookieTable headers={headers} rows={[row('cookieSession'), row('cookieLocale'), row('cookieConsent')]} />
+          <CookieTable
+            headers={headers}
+            rows={[row('cookieSession'), row('cookieLocale'), row('cookieConsent'), row('cookieFeedback')]}
+          />
         </div>
 
         <div className="bg-zinc-800/50 border border-zinc-700/50 rounded-xl p-6 mb-4">
