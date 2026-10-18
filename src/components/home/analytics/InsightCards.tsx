@@ -46,7 +46,7 @@ const FORMAT_COLORS = {
 };
 
 export function ShortsBreakdownCard({ data }: ShortsBreakdownCardProps) {
-  const t = useTranslations('premium');
+  const t = useTranslations('insights');
 
   const pieData = [
     { name: t('shorts'), value: data.shorts.count, color: FORMAT_COLORS.shorts },
@@ -85,9 +85,6 @@ export function ShortsBreakdownCard({ data }: ShortsBreakdownCardProps) {
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('shortsBreakdown')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-cyan-500/20 text-cyan-400 rounded-full">
-          {t('supporter')}
-        </span>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
@@ -190,7 +187,7 @@ interface UploadScheduleCardProps {
 const _DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function UploadScheduleCard({ data }: UploadScheduleCardProps) {
-  const t = useTranslations('premium');
+  const t = useTranslations('insights');
 
   const dayData = Object.entries(data.avgViewsByDay).map(([day, avgViews]) => ({
     day: day.slice(0, 3),
@@ -226,9 +223,6 @@ export function UploadScheduleCard({ data }: UploadScheduleCardProps) {
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('uploadSchedule')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-cyan-500/20 text-cyan-400 rounded-full">
-          {t('supporter')}
-        </span>
       </div>
 
       {/* Best Time Summary */}
@@ -299,7 +293,7 @@ interface EngagementScoreCardProps {
 }
 
 export function EngagementScoreCard({ data }: EngagementScoreCardProps) {
-  const t = useTranslations('premium');
+  const t = useTranslations('insights');
 
   const ratingColors = {
     excellent: { bg: 'bg-green-500/20', text: 'text-green-400', border: 'border-green-500/20' },
@@ -322,9 +316,6 @@ export function EngagementScoreCard({ data }: EngagementScoreCardProps) {
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('engagementScore')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-cyan-500/20 text-cyan-400 rounded-full">
-          {t('supporter')}
-        </span>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
@@ -383,13 +374,13 @@ export function EngagementScoreCard({ data }: EngagementScoreCardProps) {
   );
 }
 
-// Monetization Insights Component (VIP)
+// Monetization Insights Component
 interface MonetizationInsightsCardProps {
   data: MonetizationInsights;
 }
 
 export function MonetizationInsightsCard({ data }: MonetizationInsightsCardProps) {
-  const t = useTranslations('premium');
+  const t = useTranslations('insights');
 
   const revenueData = [
     { name: t('shorts'), value: data.revenueByFormat.shorts, color: '#f43f5e' },
@@ -408,9 +399,6 @@ export function MonetizationInsightsCard({ data }: MonetizationInsightsCardProps
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('monetization')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-purple-500/20 text-purple-400 rounded-full">
-          VIP
-        </span>
       </div>
 
       {/* Partner Program Status */}
@@ -520,7 +508,7 @@ interface ViralVideosCardProps {
 }
 
 export function ViralVideosCard({ data }: ViralVideosCardProps) {
-  const t = useTranslations('premium');
+  const t = useTranslations('insights');
 
   if (data.viralVideos.length === 0) {
     return (
@@ -622,13 +610,13 @@ export function ViralVideosCard({ data }: ViralVideosCardProps) {
   );
 }
 
-// Channel Health Score Component (VIP)
+// Channel Health Score Component
 interface ChannelHealthCardProps {
   data: ChannelHealthScore;
 }
 
 export function ChannelHealthCard({ data }: ChannelHealthCardProps) {
-  const t = useTranslations('premium');
+  const t = useTranslations('insights');
 
   const healthColors = {
     thriving: { bg: 'bg-green-500/20', text: 'text-green-400', border: 'border-green-500/30', stroke: '#22c55e' },
@@ -651,9 +639,6 @@ export function ChannelHealthCard({ data }: ChannelHealthCardProps) {
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('channelHealth')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-purple-500/20 text-purple-400 rounded-full">
-          VIP
-        </span>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
@@ -737,13 +722,13 @@ export function ChannelHealthCard({ data }: ChannelHealthCardProps) {
   );
 }
 
-// Growth Prediction Component (VIP)
+// Growth Prediction Component
 interface GrowthPredictionCardProps {
   data: GrowthPrediction;
 }
 
 export function GrowthPredictionCard({ data }: GrowthPredictionCardProps) {
-  const t = useTranslations('premium');
+  const t = useTranslations('insights');
 
   const trendColors = {
     declining: { bg: 'bg-red-500/20', text: 'text-red-400', icon: '📉' },
@@ -767,9 +752,6 @@ export function GrowthPredictionCard({ data }: GrowthPredictionCardProps) {
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('growthPrediction')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-purple-500/20 text-purple-400 rounded-full">
-          VIP
-        </span>
       </div>
 
       {/* Growth Trend */}
@@ -851,7 +833,7 @@ interface CategoryPerformanceCardProps {
 }
 
 export function CategoryPerformanceCard({ data }: CategoryPerformanceCardProps) {
-  const t = useTranslations('premium');
+  const t = useTranslations('insights');
 
   if (data.categories.length === 0) {
     return (
@@ -976,7 +958,7 @@ interface BenchmarkingCardProps {
 }
 
 export function BenchmarkingCard({ data }: BenchmarkingCardProps) {
-  const t = useTranslations('premium');
+  const t = useTranslations('insights');
 
   const ratingColors = {
     below_average: { bg: 'bg-red-500/20', text: 'text-red-400', border: 'border-red-500/30' },
@@ -1119,7 +1101,7 @@ interface RelatedChannelsCardProps {
 }
 
 export function RelatedChannelsCard({ channels, loading }: RelatedChannelsCardProps) {
-  const t = useTranslations('premium');
+  const t = useTranslations('insights');
 
   if (loading) {
     return (
@@ -1213,7 +1195,7 @@ export function RelatedChannelsCard({ channels, loading }: RelatedChannelsCardPr
   );
 }
 
-// Comment Analysis Component (VIP)
+// Comment Analysis Component
 interface CommentAnalysisCardProps {
   data: CommentAnalysisResult;
   loading?: boolean;
@@ -1226,16 +1208,13 @@ const SENTIMENT_COLORS = {
 };
 
 export function CommentAnalysisCard({ data, loading }: CommentAnalysisCardProps) {
-  const t = useTranslations('premium');
+  const t = useTranslations('insights');
 
   if (loading) {
     return (
       <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
         <div className="flex items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold text-zinc-200">{t('commentAnalysis')}</h3>
-          <span className="px-2 py-0.5 text-xs font-medium bg-purple-500/20 text-purple-400 rounded-full">
-            VIP
-          </span>
         </div>
         <div className="flex items-center justify-center py-12">
           <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
@@ -1249,9 +1228,6 @@ export function CommentAnalysisCard({ data, loading }: CommentAnalysisCardProps)
       <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
         <div className="flex items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold text-zinc-200">{t('commentAnalysis')}</h3>
-          <span className="px-2 py-0.5 text-xs font-medium bg-purple-500/20 text-purple-400 rounded-full">
-            VIP
-          </span>
         </div>
         <div className="text-center py-8">
           <p className="text-zinc-400">{t('noCommentsToAnalyze')}</p>
@@ -1278,9 +1254,6 @@ export function CommentAnalysisCard({ data, loading }: CommentAnalysisCardProps)
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('commentAnalysis')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-purple-500/20 text-purple-400 rounded-full">
-          VIP
-        </span>
       </div>
 
       {/* Overall Sentiment & Stats */}

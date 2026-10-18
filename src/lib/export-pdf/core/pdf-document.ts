@@ -24,8 +24,6 @@ export interface CreatixPDFOptions {
   title: string;
   /** Optional subtitle */
   subtitle?: string;
-  /** User's tier for feature gating */
-  tier: 'pro' | 'vip';
   /** Document locale for formatting */
   locale: 'es' | 'en';
   /** Optional channel name */
@@ -72,7 +70,7 @@ export class CreatixPDF {
       title: options.title,
       subject: `Creatix YT Report - ${options.title}`,
       author: 'Creatix YT',
-      creator: 'Creatix YT (creatix-yt.vercel.app)',
+      creator: 'Creatix YT (creatix-yt.maecly.com)',
     });
 
     // Add header to first page
@@ -317,7 +315,7 @@ export class CreatixPDF {
   }
 
   /**
-   * Add a thumbnail grid (VIP feature)
+   * Add a thumbnail grid
    */
   addThumbnailGrid(
     thumbnails: Array<ThumbnailData & { imageData?: string }>,
@@ -329,11 +327,6 @@ export class CreatixPDF {
       showViews?: boolean;
     }
   ): number {
-    if (this.options.tier !== 'vip') {
-      // Not available for this tier
-      return this.currentY;
-    }
-
     this.currentY = addThumbnailGrid(this.doc, thumbnails, this.currentY, options);
     return this.currentY;
   }
@@ -567,20 +560,6 @@ export class CreatixPDF {
    */
   getDoc(): jsPDF {
     return this.doc;
-  }
-
-  /**
-   * Get tier for feature checking
-   */
-  getTier(): 'pro' | 'vip' {
-    return this.options.tier;
-  }
-
-  /**
-   * Check if VIP features are available
-   */
-  isVIP(): boolean {
-    return this.options.tier === 'vip';
   }
 }
 

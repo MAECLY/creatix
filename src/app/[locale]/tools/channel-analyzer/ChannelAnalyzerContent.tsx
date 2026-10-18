@@ -20,7 +20,7 @@ import { compareToBenchmarks, type ChannelMetrics } from '@/lib/benchmarks';
 import { useYouTubeAnalysis } from '@/hooks/useYouTubeAnalysis';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
 import { useUrlValidation } from '@/hooks/useUrlValidation';
-import { usePremium } from '@/contexts/PremiumContext';
+import { useAuth } from '@/contexts/AuthContext';
 import StatsCard from '@/components/home/analytics/StatsCard';
 import { MonthlyBarChart, YearlyBarChart, ViewsTrendChart, YearDistributionPie } from '@/components/home/analytics/Charts';
 import TopVideos from '@/components/home/analytics/TopVideos';
@@ -45,20 +45,13 @@ import {
   RelatedChannelsCard,
   CommentAnalysisCard,
   type RelatedChannel,
-} from '@/components/home/analytics/PremiumFeatures';
+} from '@/components/home/analytics/InsightCards';
 import { type CommentAnalysisResult } from '@/lib/comments';
-import PremiumGate from '@/components/shared/premium/PremiumGate';
 import { X } from 'lucide-react';
-import type { PremiumTier } from '@/lib/kofi';
 
 type TabType = 'overview' | 'monthly' | 'yearly' | 'top' | 'all';
 
-interface ChannelAnalyzerContentProps {
-  isAuthenticated: boolean;
-  tier: PremiumTier;
-}
-
-export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialTier }: ChannelAnalyzerContentProps) {
+export default function ChannelAnalyzerContent() {
   const tHome = useTranslations('home');
   const tTabs = useTranslations('tabs');
   const tStats = useTranslations('stats');
@@ -69,7 +62,9 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
   const tErrors = useTranslations('errors');
   const tTools = useTranslations('tools.channelAnalyzer');
   const tAbout = useTranslations('toolsAbout');
-  const tPremium = useTranslations('premium');
+  const tInsights = useTranslations('insights');
+  const { user } = useAuth();
+  const isAuthenticated = !!user;
 
   const searchParams = useSearchParams();
   const hasInitializedFromParams = useRef(false);
@@ -81,11 +76,7 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [lastAnalyzedUrl, setLastAnalyzedUrl] = useState('');
 
-  // Premium features
-  const { canUseFeature, tier: hookTier, loading: premiumLoading } = usePremium();
-  const _tier = premiumLoading ? initialTier : hookTier;
-
-  // State for async premium features (comments and related channels)
+  // State for async insights (comments and related channels)
   const [relatedChannels, setRelatedChannels] = useState<RelatedChannel[]>([]);
   const [relatedChannelsLoading, setRelatedChannelsLoading] = useState(false);
   const [commentsData, setCommentsData] = useState<CommentAnalysisResult | null>(null);
@@ -101,19 +92,19 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
     isBookmarked,
   } = useSearchHistory();
 
-  // Compute premium insights data when analysis data is available
-  const premiumInsights = useMemo(() => {
+  // Compute advanced insights when analysis data is available
+  const insights = useMemo(() => {
     if (!data) return null;
 
     const videos = data.videos;
     const channel = data.channel;
 
-    // Supporter tier features
+    // Format, schedule and engagement
     const shortsBreakdown = generateShortsBreakdown(videos);
     const uploadSchedule = generateUploadScheduleAnalysis(videos);
     const engagementMetrics = generateEngagementMetrics(videos);
 
-    // Pro tier features
+    // Virality and categories
     const viralVideos = detectViralVideos(videos);
     const categoryPerformance = analyzeCategoryPerformance(videos);
 
@@ -127,7 +118,7 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
     };
     const benchmarking = compareToBenchmarks(channelMetrics);
 
-    // VIP tier features
+    // Health, growth and monetization estimates
     const channelHealth = calculateChannelHealthScore(channel, videos);
     const growthPrediction = predictGrowth(channel, videos);
     const monetization = generateMonetizationInsights(channel, videos);
@@ -145,9 +136,9 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
     };
   }, [data]);
 
-  // Fetch related channels when data is available and user has access
+  // Fetch related channels when data is available
   const fetchRelatedChannels = useCallback(async () => {
-    if (!data || !canUseFeature('relatedChannels')) return;
+    if (!data) return;
 
     setRelatedChannelsLoading(true);
     try {
@@ -161,11 +152,11 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
     } finally {
       setRelatedChannelsLoading(false);
     }
-  }, [data, canUseFeature]);
+  }, [data]);
 
-  // Fetch comments analysis when data is available and user has access
+  // Fetch comments analysis when data is available
   const fetchCommentsAnalysis = useCallback(async () => {
-    if (!data || !canUseFeature('commentAnalysis')) return;
+    if (!data) return;
 
     setCommentsLoading(true);
     try {
@@ -190,15 +181,15 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
     } finally {
       setCommentsLoading(false);
     }
-  }, [data, canUseFeature]);
+  }, [data]);
 
   // Trigger async fetches when data becomes available
   useEffect(() => {
-    if (data && !premiumLoading) {
+    if (data) {
       fetchRelatedChannels();
       fetchCommentsAnalysis();
     }
-  }, [data, premiumLoading, fetchRelatedChannels, fetchCommentsAnalysis]);
+  }, [data, fetchRelatedChannels, fetchCommentsAnalysis]);
 
   // Handle URL parameters on mount
   useEffect(() => {
@@ -400,7 +391,7 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
               ))}
             </div>
 
-            {/* Export Buttons - Premium Feature */}
+            {/* Export Buttons */}
             <ExportButtons
               data={data}
               chartRefs={{
@@ -466,92 +457,47 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
                 <YearDistributionPie data={data.yearlyStats} />
               </div>
 
-              {/* Premium Insights Section */}
-              {premiumInsights && (
+              {/* Advanced Insights Section */}
+              {insights && (
                 <div className="space-y-8">
                   {/* Section Header */}
                   <div className="flex items-center gap-3">
-                    <h2 className="text-xl font-semibold text-white">{tPremium('premiumInsights')}</h2>
+                    <h2 className="text-xl font-semibold text-white">{tInsights('advancedInsights')}</h2>
                     <div className="h-px flex-1 bg-gradient-to-r from-zinc-700 to-transparent" />
                   </div>
 
-                  {/* Supporter Tier Features */}
                   <div className="space-y-6">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-1 text-xs font-medium bg-cyan-500/20 text-cyan-400 rounded-full">
-                        {tPremium('supporter')}
-                      </span>
-                      <span className="text-sm text-zinc-500">{tPremium('tierFeatures')}</span>
-                    </div>
-
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      <PremiumGate requiredTier="supporter" feature="shortsBreakdown">
-                        <ShortsBreakdownCard data={premiumInsights.shortsBreakdown} />
-                      </PremiumGate>
-                      <PremiumGate requiredTier="supporter" feature="uploadScheduleAnalysis">
-                        <UploadScheduleCard data={premiumInsights.uploadSchedule} />
-                      </PremiumGate>
+                        <ShortsBreakdownCard data={insights.shortsBreakdown} />
+                        <UploadScheduleCard data={insights.uploadSchedule} />
                     </div>
 
-                    <PremiumGate requiredTier="supporter" feature="engagementScore">
-                      <EngagementScoreCard data={premiumInsights.engagementMetrics} />
-                    </PremiumGate>
+                      <EngagementScoreCard data={insights.engagementMetrics} />
                   </div>
 
-                  {/* Pro Tier Features */}
                   <div className="space-y-6">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-1 text-xs font-medium bg-purple-500/20 text-purple-400 rounded-full">
-                        {tPremium('pro')}
-                      </span>
-                      <span className="text-sm text-zinc-500">{tPremium('tierFeatures')}</span>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <ViralVideosCard data={insights.viralVideos} />
+                        <CategoryPerformanceCard data={insights.categoryPerformance} />
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      <PremiumGate requiredTier="pro" feature="viralDetection">
-                        <ViralVideosCard data={premiumInsights.viralVideos} />
-                      </PremiumGate>
-                      <PremiumGate requiredTier="pro" feature="categoryPerformance">
-                        <CategoryPerformanceCard data={premiumInsights.categoryPerformance} />
-                      </PremiumGate>
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      <PremiumGate requiredTier="pro" feature="benchmarking">
-                        <BenchmarkingCard data={premiumInsights.benchmarking} />
-                      </PremiumGate>
-                      <PremiumGate requiredTier="pro" feature="relatedChannels">
+                        <BenchmarkingCard data={insights.benchmarking} />
                         <RelatedChannelsCard
                           channels={relatedChannels}
                           loading={relatedChannelsLoading}
                         />
-                      </PremiumGate>
                     </div>
                   </div>
 
-                  {/* VIP Tier Features */}
                   <div className="space-y-6">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-1 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-                        {tPremium('vip')}
-                      </span>
-                      <span className="text-sm text-zinc-500">{tPremium('tierFeatures')}</span>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <ChannelHealthCard data={insights.channelHealth} />
+                        <GrowthPredictionCard data={insights.growthPrediction} />
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      <PremiumGate requiredTier="vip" feature="channelHealthScore">
-                        <ChannelHealthCard data={premiumInsights.channelHealth} />
-                      </PremiumGate>
-                      <PremiumGate requiredTier="vip" feature="growthPrediction">
-                        <GrowthPredictionCard data={premiumInsights.growthPrediction} />
-                      </PremiumGate>
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      <PremiumGate requiredTier="vip" feature="monetizationInsights">
-                        <MonetizationInsightsCard data={premiumInsights.monetization} />
-                      </PremiumGate>
-                      <PremiumGate requiredTier="vip" feature="commentAnalysis">
+                        <MonetizationInsightsCard data={insights.monetization} />
                         <CommentAnalysisCard
                           data={commentsData || {
                             totalComments: 0,
@@ -567,7 +513,6 @@ export default function ChannelAnalyzerContent({ isAuthenticated, tier: initialT
                           }}
                           loading={commentsLoading}
                         />
-                      </PremiumGate>
                     </div>
                   </div>
                 </div>

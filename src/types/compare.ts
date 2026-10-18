@@ -77,7 +77,7 @@ export interface EnhancedChannelData extends BasicChannelData {
   titlePatterns: TitleAnalysis;
   recentVideos: VideoBasic[]; // last 30 videos for trend analysis
 
-  // VIP features
+  // Monetization and health metrics
   estimatedMonthlyRevenue: { min: number; max: number };
   estimatedRPM: number;
   sponsorPotential: 'low' | 'medium' | 'high' | 'very_high';

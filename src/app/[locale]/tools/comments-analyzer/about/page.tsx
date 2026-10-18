@@ -55,7 +55,7 @@ export default async function CommentsAnalyzerAboutPage({ params }: Props) {
       )}
       <ToolAboutPage
         toolKey="commentsAnalyzer"
-        requiredTier="PRO"
+        accent="purple"
         icon={CommentsIcon}
       />
     </>

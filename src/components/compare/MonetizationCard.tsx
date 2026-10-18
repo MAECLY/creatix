@@ -106,7 +106,6 @@ export default function MonetizationCard({ channels }: MonetizationCardProps) {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-lg font-semibold text-zinc-100">{t('title')}</h3>
-              <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">VIP</span>
             </div>
             <p className="text-sm text-zinc-400">{t('subtitle')}</p>
           </div>

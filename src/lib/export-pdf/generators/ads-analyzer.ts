@@ -12,7 +12,6 @@ import type {
 import { CreatixPDF, PDF_COLORS, formatNumber, formatCurrency } from '../core/pdf-document';
 
 interface ExportOptions {
-  tier: 'pro' | 'vip';
   locale: 'es' | 'en';
 }
 
@@ -24,12 +23,11 @@ export async function exportROIEstimatorPdf(
   result: ROIEstimatorResult,
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale } = options;
+  const { locale } = options;
   const t = getTranslations(locale);
 
   const pdf = new CreatixPDF({
     title: t.roiEstimator,
-    tier,
     locale,
   });
 
@@ -121,12 +119,11 @@ export async function exportVideoSelectorPdf(
   result: VideoSelectorResult,
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale } = options;
+  const { locale } = options;
   const t = getTranslations(locale);
 
   const pdf = new CreatixPDF({
     title: t.videoSelector,
-    tier,
     locale,
   });
 
@@ -186,7 +183,7 @@ export async function exportVideoSelectorPdf(
   );
 
   // Score Breakdown for Top 3
-  if (tier === 'vip' && topVideos.length > 0) {
+  if (topVideos.length > 0) {
     pdf.addSection(t.scoreBreakdown, PDF_COLORS.accent);
 
     const top3 = topVideos.slice(0, 3);
@@ -225,12 +222,11 @@ export async function exportAdsDetectorPdf(
   result: AdsDetectorResult,
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale } = options;
+  const { locale } = options;
   const t = getTranslations(locale);
 
   const pdf = new CreatixPDF({
     title: t.adsDetector,
-    tier,
     locale,
   });
 
@@ -290,8 +286,8 @@ export async function exportAdsDetectorPdf(
       }))
     );
 
-    // Detailed indicators for VIP
-    if (tier === 'vip') {
+    // Detailed indicators
+    {
       pdf.addSection(t.detailedIndicators, PDF_COLORS.error);
 
       for (const video of result.flaggedVideos.slice(0, 5)) {
@@ -325,12 +321,11 @@ export async function exportBudgetPlannerPdf(
   result: BudgetPlannerResult,
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale } = options;
+  const { locale } = options;
   const t = getTranslations(locale);
 
   const pdf = new CreatixPDF({
     title: t.budgetPlanner,
-    tier,
     locale,
   });
 

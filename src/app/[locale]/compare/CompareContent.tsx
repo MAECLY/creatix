@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { motion, AnimatePresence } from 'framer-motion';
 import Header from '@/components/shared/layout/Header';
-import PremiumGate from '@/components/shared/premium/PremiumGate';
 import {
   ChannelCard,
   ComparisonCharts,
@@ -15,21 +14,19 @@ import {
   MonetizationCard,
   CompareSidebar,
   ChannelInput,
-  HistoricalModeToggle,
-  MonthPicker,
 } from '@/components/compare';
 import { EnhancedChannelData } from '@/types/compare';
-import { type PremiumTier, hasFeature, getFeaturesForTier } from '@/lib/kofi';
 import { useCompareValidation } from '@/hooks/useCompareValidation';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
 import { Plus, BarChart3, Loader2, History, Tag, MessageSquare, DollarSign, FileText } from 'lucide-react';
-import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import ToolLinkButton from '@/components/shared/ToolLinkButton';
 import ExportMenu from '@/components/shared/ExportMenu';
 import { exportChannelCompareCSV, exportChannelCompareDetailCSV } from '@/lib/export-csv';
 import { exportChannelCompareTxt } from '@/lib/export-txt';
 import { exportChannelComparePdf } from '@/lib/export-pdf';
 import { exportChannelCompareXlsx } from '@/lib/export-xlsx';
 import { useLocale } from 'next-intl';
+import { COMPARE_MAX_CHANNELS } from '@/config/limits';
 
 interface ChannelInputData {
   id: string;
@@ -39,21 +36,14 @@ interface ChannelInputData {
   error: string | null;
 }
 
-interface CompareContentProps {
-  maxChannels: number;
-  isPremium: boolean;
-  tier: string;
-}
+const maxChannels = COMPARE_MAX_CHANNELS;
 
-export default function CompareContent({ maxChannels, isPremium, tier }: CompareContentProps) {
-  const t = useTranslations('premium');
-  const tExport = useTranslations('premium.export');
+export default function CompareContent() {
+  const t = useTranslations('insights');
+  const tExport = useTranslations('insights.export');
   const tAbout = useTranslations('toolsAbout');
   const tConn = useTranslations('toolConnections');
   const locale = useLocale() as 'es' | 'en';
-
-  // Determine PDF tier based on current tier
-  const pdfTier: 'pro' | 'vip' = tier === 'vip' ? 'vip' : 'pro';
 
   const [channels, setChannels] = useState<ChannelInputData[]>([
     { id: '1', url: '', loading: false, data: null, error: null },
@@ -72,59 +62,6 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
   const [showResults, setShowResults] = useState(false);
   const [showSidebar, setShowSidebar] = useState(false);
 
-  // Historical mode state (VIP only)
-  const [isHistoricalMode, setIsHistoricalMode] = useState(false);
-  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
-  const [commonMonths, setCommonMonths] = useState<string[]>([]);
-  const [loadingMonths, setLoadingMonths] = useState(false);
-
-  const currentTier = tier as PremiumTier;
-  const _features = getFeaturesForTier(currentTier);
-  const canUseHistoricalMode = hasFeature(currentTier, 'historicalCrossChannel');
-
-  // Fetch common months when historical mode is enabled and we have channel data
-  const fetchCommonMonths = useCallback(async () => {
-    const validChannels = channels.filter(c => c.data?.id);
-    if (validChannels.length < 2 || !isHistoricalMode) {
-      setCommonMonths([]);
-      return;
-    }
-
-    setLoadingMonths(true);
-    try {
-      const channelIds = validChannels.slice(0, 2).map(c => c.data!.id).join(',');
-      const response = await fetch(`/api/historical/compare?channelIds=${channelIds}`);
-
-      if (response.ok) {
-        const data = await response.json();
-        setCommonMonths(data.commonMonths || []);
-      } else {
-        setCommonMonths([]);
-      }
-    } catch (error) {
-      console.error('Error fetching common months:', error);
-      setCommonMonths([]);
-    } finally {
-      setLoadingMonths(false);
-    }
-  }, [channels, isHistoricalMode]);
-
-  // Fetch common months when historical mode changes or channels are updated
-  useEffect(() => {
-    if (isHistoricalMode && showResults) {
-      fetchCommonMonths();
-    }
-  }, [isHistoricalMode, showResults, fetchCommonMonths]);
-
-  // Reset historical state when toggling off
-  const handleHistoricalModeToggle = useCallback((enabled: boolean) => {
-    setIsHistoricalMode(enabled);
-    if (!enabled) {
-      setSelectedMonth(null);
-      setCommonMonths([]);
-    }
-  }, []);
-
   const addChannel = useCallback(() => {
     if (channels.length < maxChannels) {
       setChannels([
@@ -132,7 +69,7 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
         { id: String(Date.now()), url: '', loading: false, data: null, error: null },
       ]);
     }
-  }, [channels, maxChannels]);
+  }, [channels]);
 
   const removeChannel = useCallback((id: string) => {
     if (channels.length > 2) {
@@ -169,7 +106,7 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
       }));
       validateChannel(newId, url, allChannels);
     }
-  }, [channels, maxChannels, updateChannelUrl, validateChannel]);
+  }, [channels, updateChannelUrl, validateChannel]);
 
   const handleSidebarDeselect = useCallback((url: string) => {
     const normalizedUrl = url.toLowerCase().replace(/\/$/, '').trim();
@@ -192,25 +129,11 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
     }
   }, [channels]);
 
-  // If not premium, show upgrade prompt
-  if (!isPremium || maxChannels === 0) {
-    return (
-      <div className="min-h-screen bg-zinc-900">
-        <Header />
-        <main className="max-w-4xl mx-auto px-4 py-12">
-          <PremiumGate minChannels={2} showUpgrade={true}>
-            <div />
-          </PremiumGate>
-        </main>
-      </div>
-    );
-  }
-
   const fetchChannelData = async (url: string): Promise<EnhancedChannelData> => {
     const response = await fetch('/api/youtube/channel/compare', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url, tier: currentTier }),
+      body: JSON.stringify({ url }),
     });
 
     if (!response.ok) {
@@ -306,17 +229,6 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
           <div className="flex items-center gap-4 mt-2">
             <span className="text-sm text-cyan-400">
               {t('compare.maxChannels', { max: maxChannels })}
-            </span>
-            <span
-              className={`text-xs px-2 py-0.5 rounded-full ${
-                currentTier === 'vip'
-                  ? 'bg-amber-500/20 text-amber-300'
-                  : currentTier === 'pro'
-                  ? 'bg-violet-500/20 text-violet-300'
-                  : 'bg-cyan-500/20 text-cyan-300'
-              }`}
-            >
-              {currentTier.toUpperCase()}
             </span>
           </div>
           <Link
@@ -421,7 +333,7 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
                   label: tExport('fullReport'),
                   format: 'pdf',
                   action: async () => {
-                    await exportChannelComparePdf(channelData, { tier: pdfTier, locale });
+                    await exportChannelComparePdf(channelData, { locale });
                   },
                 },
                 {
@@ -446,42 +358,11 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
               exit={{ opacity: 0, y: -20 }}
               className="space-y-8"
             >
-              {/* Results header with historical mode toggle */}
+              {/* Results header */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <h2 className="text-2xl font-bold text-zinc-100">{t('compare.results')}</h2>
 
-                {/* Historical mode toggle (VIP only) */}
-                {canUseHistoricalMode && channelData.length === 2 && (
-                  <div className="flex items-center gap-3">
-                    <HistoricalModeToggle
-                      isHistoricalMode={isHistoricalMode}
-                      onToggle={handleHistoricalModeToggle}
-                      disabled={comparing}
-                    />
-                    {isHistoricalMode && (
-                      <MonthPicker
-                        selectedMonth={selectedMonth}
-                        availableMonths={commonMonths}
-                        onSelect={setSelectedMonth}
-                        loading={loadingMonths}
-                        disabled={comparing}
-                      />
-                    )}
-                  </div>
-                )}
               </div>
-
-              {/* Historical mode info banner */}
-              {isHistoricalMode && selectedMonth && (
-                <div className="bg-amber-500/10 rounded-xl p-4 border border-amber-500/20">
-                  <p className="text-amber-300 text-sm">
-                    {t('compare.historicalMode.viewingMonth', { month: selectedMonth })}
-                  </p>
-                  <p className="text-amber-400/70 text-xs mt-1">
-                    {t('compare.historicalMode.dataNote')}
-                  </p>
-                </div>
-              )}
 
               {/* Channel cards */}
               <div
@@ -509,67 +390,11 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
               {/* Detailed Metrics Table */}
               <MetricsTable channels={channelData} />
 
-              {/* Shorts Breakdown (Supporter+) */}
-              {hasFeature(currentTier, 'shortsBreakdown') && (
-                <ShortsBreakdown channels={channelData} />
-              )}
+              <ShortsBreakdown channels={channelData} />
 
-              {/* Title Analysis (Pro+) */}
-              {hasFeature(currentTier, 'titleAnalysis') && (
-                <TitleAnalysis channels={channelData} />
-              )}
+              <TitleAnalysis channels={channelData} />
 
-              {/* Monetization Insights (VIP) */}
-              {hasFeature(currentTier, 'monetizationInsights') && (
-                <MonetizationCard channels={channelData} />
-              )}
-
-              {/* Upsell sections for lower tiers */}
-              {!hasFeature(currentTier, 'titleAnalysis') && (
-                <div className="bg-gradient-to-r from-violet-500/10 to-purple-500/10 rounded-2xl p-6 border border-violet-500/20">
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="text-xs bg-violet-500/20 text-violet-300 px-2 py-0.5 rounded-full">
-                      PRO
-                    </span>
-                    <h3 className="text-lg font-semibold text-zinc-100">
-                      Unlock Title Pattern Analysis
-                    </h3>
-                  </div>
-                  <p className="text-zinc-400 text-sm mb-4">
-                    Discover what makes titles perform best - emoji usage, numbers, capitalization
-                    patterns, and common words that drive clicks.
-                  </p>
-                  <Link
-                    href="/support"
-                    className="inline-flex items-center text-sm text-violet-400 hover:text-violet-300 transition-colors"
-                  >
-                    Upgrade to Pro &rarr;
-                  </Link>
-                </div>
-              )}
-
-              {!hasFeature(currentTier, 'monetizationInsights') && (
-                <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-2xl p-6 border border-amber-500/20">
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">
-                      VIP
-                    </span>
-                    <h3 className="text-lg font-semibold text-zinc-100">
-                      Unlock Monetization Insights
-                    </h3>
-                  </div>
-                  <p className="text-zinc-400 text-sm mb-4">
-                    Get estimated monthly revenue, sponsor potential analysis, channel health
-                    scores, and 6-month growth predictions.
-                  </p>
-                  <Link
-                    href="/support"
-                    className="inline-flex items-center text-sm text-amber-400 hover:text-amber-300 transition-colors"
-                  >
-                    Upgrade to VIP &rarr;
-                  </Link>
-                </div>
-              )}
+              <MonetizationCard channels={channelData} />
 
               {/* Tool Connections */}
               {channelData.length > 0 && (
@@ -588,60 +413,44 @@ export default function CompareContent({ maxChannels, isPremium, tier }: Compare
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {/* Title Generator */}
-                    <TierLockedButton
-                      requiredTier="supporter"
-                      featureName={tConn('analyzeTitles')}
-                      featureDescription={tConn('analyzeTitlesDesc')}
+                    <ToolLinkButton
                       href={`/tools/title-generator?channel=${encodeURIComponent(channelData[0].title)}`}
                       variant="secondary"
                       icon={<FileText className="w-4 h-4" />}
-                      showBadge
                       className="justify-start text-left"
                     >
                       {tConn('analyzeTitles')}
-                    </TierLockedButton>
+                    </ToolLinkButton>
 
                     {/* Tags Extractor */}
-                    <TierLockedButton
-                      requiredTier="pro"
-                      featureName={tConn('extractTags')}
-                      featureDescription={tConn('extractTagsDesc')}
+                    <ToolLinkButton
                       href={`/tools/tags-extractor?channel=${encodeURIComponent(channelData[0].title)}`}
                       variant="secondary"
                       icon={<Tag className="w-4 h-4" />}
-                      showBadge
                       className="justify-start text-left"
                     >
                       {tConn('extractTags')}
-                    </TierLockedButton>
+                    </ToolLinkButton>
 
                     {/* Comments Analyzer */}
-                    <TierLockedButton
-                      requiredTier="pro"
-                      featureName={tConn('analyzeComments')}
-                      featureDescription={tConn('analyzeCommentsDesc')}
+                    <ToolLinkButton
                       href={`/tools/comments-analyzer?channel=${encodeURIComponent(channelData[0].title)}&mode=channel`}
                       variant="secondary"
                       icon={<MessageSquare className="w-4 h-4" />}
-                      showBadge
                       className="justify-start text-left"
                     >
                       {tConn('analyzeComments')}
-                    </TierLockedButton>
+                    </ToolLinkButton>
 
                     {/* Revenue Calculator */}
-                    <TierLockedButton
-                      requiredTier="vip"
-                      featureName={tConn('estimateRevenue')}
-                      featureDescription={tConn('estimateRevenueDesc')}
+                    <ToolLinkButton
                       href={`/tools/revenue-calculator?channel=${encodeURIComponent(channelData[0].title)}`}
                       variant="secondary"
                       icon={<DollarSign className="w-4 h-4" />}
-                      showBadge
                       className="justify-start text-left"
                     >
                       {tConn('estimateRevenue')}
-                    </TierLockedButton>
+                    </ToolLinkButton>
                   </div>
                 </div>
               )}

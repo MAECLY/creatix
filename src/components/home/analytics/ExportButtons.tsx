@@ -12,7 +12,6 @@ import { exportChannelAnalyzerPdf } from '@/lib/export-pdf';
 import { exportChannelAnalyzerXlsx } from '@/lib/export-xlsx';
 import { captureChart } from '@/lib/export-pdf/core/chart-capture';
 import type { AnalyticsData } from '@/lib/youtube';
-import { usePremium } from '@/contexts/PremiumContext';
 
 interface ExportButtonsProps {
   data: AnalyticsData;
@@ -23,12 +22,8 @@ interface ExportButtonsProps {
 }
 
 export default function ExportButtons({ data, chartRefs }: ExportButtonsProps) {
-  const t = useTranslations('premium.export');
+  const t = useTranslations('insights.export');
   const locale = useLocale() as 'es' | 'en';
-  const { tier } = usePremium();
-
-  // Get premium tier for PDF features
-  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
 
   const exportOptions: ExportOption[] = [
     // CSV Options
@@ -64,7 +59,6 @@ export default function ExportButtons({ data, chartRefs }: ExportButtonsProps) {
       format: 'pdf',
       action: async () => {
         await exportChannelAnalyzerPdf(data, {
-          tier: pdfTier,
           locale,
           chartElements: {
             monthlyChart: chartRefs?.monthlyChart?.current ?? undefined,

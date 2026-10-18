@@ -12,9 +12,8 @@ import {
   TemplatesTab,
   CheckerTab,
 } from '@/components/tools/title-generator';
-import type { PremiumTier } from '@/lib/kofi';
 import type { TitleGeneratorTab } from '@/types/titleGenerator';
-import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import ToolLinkButton from '@/components/shared/ToolLinkButton';
 import ExportMenu, { type ExportOption } from '@/components/shared/ExportMenu';
 import {
   exportTitleAnalysisCSV,
@@ -24,11 +23,6 @@ import {
 import { exportTitleGeneratorTxt } from '@/lib/export-txt';
 import { exportTitleGeneratorPdf } from '@/lib/export-pdf';
 import { exportTitleGeneratorXlsx } from '@/lib/export-xlsx';
-
-interface TitleGeneratorContentProps {
-  hasAccess: boolean;
-  tier: PremiumTier;
-}
 
 const TABS: { id: TitleGeneratorTab; labelKey: string; icon: React.ReactNode }[] = [
   {
@@ -60,18 +54,14 @@ const TABS: { id: TitleGeneratorTab; labelKey: string; icon: React.ReactNode }[]
   },
 ];
 
-export default function TitleGeneratorContent({
-  hasAccess,
-  tier,
-}: TitleGeneratorContentProps) {
+export default function TitleGeneratorContent() {
   const t = useTranslations('tools.titleGenerator');
-  const tExport = useTranslations('premium.export');
+  const tExport = useTranslations('insights.export');
   const tAbout = useTranslations('toolsAbout');
   const tc = useTranslations('toolConnections');
   const searchParams = useSearchParams();
   const locale = useLocale() as 'es' | 'en';
   const hasInitialized = useRef(false);
-  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
 
   const {
     loading,
@@ -92,47 +82,14 @@ export default function TitleGeneratorContent({
 
   // Auto-load channel analysis based on URL parameter
   useEffect(() => {
-    if (!hasAccess || loading || hasInitialized.current || analysis) return;
+    if (loading || hasInitialized.current || analysis) return;
 
     if (channelParam) {
       hasInitialized.current = true;
       const channelUrl = `https://www.youtube.com/@${channelParam}`;
       analyzeChannel(channelUrl);
     }
-  }, [channelParam, hasAccess, loading, analysis, analyzeChannel]);
-
-  // Premium gate
-  if (!hasAccess) {
-    return (
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="text-center py-16">
-          <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
-            <svg className="w-10 h-10 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-          </div>
-          <h2 className="text-2xl font-bold text-white mb-4">
-            {t('premiumRequired.title')}
-          </h2>
-          <p className="text-zinc-400 mb-8 max-w-md mx-auto">
-            {t('premiumRequired.description')}
-          </p>
-          <Link
-            href="/support"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium rounded-lg transition-all"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-            </svg>
-            {t('premiumRequired.cta')}
-          </Link>
-          <p className="text-zinc-500 text-sm mt-4">
-            {t('currentTier')}: <span className="text-zinc-400 capitalize">{tier}</span>
-          </p>
-        </div>
-      </div>
-    );
-  }
+  }, [channelParam, loading, analysis, analyzeChannel]);
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
@@ -142,9 +99,6 @@ export default function TitleGeneratorContent({
           <h1 className="text-3xl md:text-4xl font-bold text-white">
             {t('title')}
           </h1>
-          <span className="px-2 py-1 bg-gradient-to-r from-cyan-600/20 to-blue-600/20 border border-cyan-500/30 rounded text-xs font-medium text-cyan-400">
-            {t('supporterBadge')}
-          </span>
         </div>
         <p className="text-zinc-400 text-lg">{t('description')}</p>
         <Link
@@ -192,36 +146,27 @@ export default function TitleGeneratorContent({
 
                 {/* Tool Connection Buttons */}
                 <div className="flex flex-wrap gap-2 mt-3">
-                  <TierLockedButton
-                    requiredTier="pro"
-                    featureName={tc('analyzeTags')}
-                    featureDescription={tc('analyzeTagsDesc')}
+                  <ToolLinkButton
                     href={`/tools/tags-extractor?channel=${encodeURIComponent(analysis.channelTitle)}`}
                     variant="secondary"
                     className="text-xs"
                   >
                     {tc('analyzeTags')}
-                  </TierLockedButton>
-                  <TierLockedButton
-                    requiredTier="pro"
-                    featureName={tc('findBestVideos')}
-                    featureDescription={tc('findBestVideosDesc')}
+                  </ToolLinkButton>
+                  <ToolLinkButton
                     href={`/tools/ads-analyzer?channel=${encodeURIComponent(analysis.channelTitle)}&tab=selector`}
                     variant="secondary"
                     className="text-xs"
                   >
                     {tc('findBestVideos')}
-                  </TierLockedButton>
-                  <TierLockedButton
-                    requiredTier="vip"
-                    featureName={tc('estimateRevenue')}
-                    featureDescription={tc('estimateRevenueDesc')}
+                  </ToolLinkButton>
+                  <ToolLinkButton
                     href={`/tools/revenue-calculator?channel=${encodeURIComponent(analysis.channelTitle)}`}
                     variant="secondary"
                     className="text-xs"
                   >
                     {tc('estimateRevenue')}
-                  </TierLockedButton>
+                  </ToolLinkButton>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -257,10 +202,7 @@ export default function TitleGeneratorContent({
                       label: tExport('fullReport'),
                       format: 'pdf',
                       action: async () => {
-                        await exportTitleGeneratorPdf(analysis, templates, {
-                          tier: pdfTier,
-                          locale,
-                        });
+                        await exportTitleGeneratorPdf(analysis, templates, { locale });
                       },
                     },
                     {

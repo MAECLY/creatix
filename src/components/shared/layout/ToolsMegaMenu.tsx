@@ -5,7 +5,6 @@ import { Link } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 
-type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
 type Category = 'creation' | 'analytics';
 
 interface Tool {
@@ -13,15 +12,7 @@ interface Tool {
   translationKey: string;
   href: string;
   icon: React.ReactNode;
-  badge: BadgeType;
 }
-
-const badgeStyles: Record<BadgeType, string> = {
-  FREE: 'from-emerald-600/20 to-green-600/20 border-emerald-500/30 text-emerald-400',
-  SUPPORTER: 'from-cyan-600/20 to-blue-600/20 border-cyan-500/30 text-cyan-400',
-  PRO: 'from-purple-600/20 to-pink-600/20 border-purple-500/30 text-purple-400',
-  VIP: 'from-amber-600/20 to-orange-600/20 border-amber-500/30 text-amber-400',
-};
 
 const categoryIcons: Record<Category, React.ReactNode> = {
   creation: (
@@ -47,7 +38,6 @@ const toolsByCategory: Record<Category, Tool[]> = {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
       ),
-      badge: 'SUPPORTER',
     },
     {
       id: 'trending-thumbnails',
@@ -58,7 +48,6 @@ const toolsByCategory: Record<Category, Tool[]> = {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
         </svg>
       ),
-      badge: 'SUPPORTER',
     },
     {
       id: 'title-generator',
@@ -69,7 +58,6 @@ const toolsByCategory: Record<Category, Tool[]> = {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
         </svg>
       ),
-      badge: 'SUPPORTER',
     },
     {
       id: 'tags-extractor',
@@ -80,7 +68,6 @@ const toolsByCategory: Record<Category, Tool[]> = {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
         </svg>
       ),
-      badge: 'PRO',
     },
     {
       id: 'description-analyzer',
@@ -91,7 +78,6 @@ const toolsByCategory: Record<Category, Tool[]> = {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
       ),
-      badge: 'FREE',
     },
   ],
   analytics: [
@@ -104,7 +90,6 @@ const toolsByCategory: Record<Category, Tool[]> = {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
       ),
-      badge: 'FREE',
     },
     {
       id: 'comments-analyzer',
@@ -115,7 +100,6 @@ const toolsByCategory: Record<Category, Tool[]> = {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
         </svg>
       ),
-      badge: 'PRO',
     },
     {
       id: 'ads-analyzer',
@@ -127,7 +111,6 @@ const toolsByCategory: Record<Category, Tool[]> = {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
         </svg>
       ),
-      badge: 'PRO',
     },
     {
       id: 'revenue-calculator',
@@ -138,7 +121,6 @@ const toolsByCategory: Record<Category, Tool[]> = {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       ),
-      badge: 'VIP',
     },
     {
       id: 'channel-compare',
@@ -149,7 +131,6 @@ const toolsByCategory: Record<Category, Tool[]> = {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
       ),
-      badge: 'SUPPORTER',
     },
   ],
 };
@@ -200,8 +181,8 @@ const itemVariants = {
 };
 
 // Export for use in Header.tsx mobile menu
-export { toolsByCategory, badgeStyles, categoryIcons };
-export type { Tool, Category, BadgeType };
+export { toolsByCategory, categoryIcons };
+export type { Tool, Category };
 
 export default function ToolsMegaMenu() {
   const t = useTranslations('tools');
@@ -341,12 +322,6 @@ export default function ToolsMegaMenu() {
                             <span className="text-sm font-medium text-zinc-200
                                            group-hover:text-cyan-400 transition-colors duration-200 truncate">
                               {t(`${tool.translationKey}.title`)}
-                            </span>
-                            <span
-                              className={`flex-shrink-0 px-1.5 py-0.5 text-[9px] font-bold rounded
-                                         bg-gradient-to-r border ${badgeStyles[tool.badge]}`}
-                            >
-                              {tool.badge}
                             </span>
                           </div>
                         </div>

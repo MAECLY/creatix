@@ -14,7 +14,6 @@ import { exportThumbnailAnalysisCSV } from '@/lib/export-csv';
 import { exportThumbnailPreviewerTxt } from '@/lib/export-txt';
 import { exportThumbnailPreviewerPdf } from '@/lib/export-pdf';
 import { exportThumbnailPreviewerXlsx } from '@/lib/export-xlsx';
-import { usePremium } from '@/contexts/PremiumContext';
 
 interface ColorPaletteAnalyzerProps {
   thumbnailUrl: string | null;
@@ -23,10 +22,8 @@ interface ColorPaletteAnalyzerProps {
 
 export default function ColorPaletteAnalyzer({ thumbnailUrl, videoId }: ColorPaletteAnalyzerProps) {
   const t = useTranslations('tools.thumbnailPreviewer.colorPalette');
-  const tExport = useTranslations('premium.export');
+  const tExport = useTranslations('insights.export');
   const locale = useLocale() as 'es' | 'en';
-  const { tier } = usePremium();
-  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
   const [analysis, setAnalysis] = useState<ColorAnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +61,7 @@ export default function ColorPaletteAnalyzer({ thumbnailUrl, videoId }: ColorPal
         id: 'pdf-thumbnail',
         label: tExport('pdfReport'),
         format: 'pdf',
-        action: () => exportThumbnailPreviewerPdf(thumbnailData, { tier: pdfTier, locale }),
+        action: () => exportThumbnailPreviewerPdf(thumbnailData, { locale }),
       },
       {
         id: 'xlsx-thumbnail',
@@ -73,7 +70,7 @@ export default function ColorPaletteAnalyzer({ thumbnailUrl, videoId }: ColorPal
         action: () => exportThumbnailPreviewerXlsx(thumbnailData, { locale }),
       },
     ];
-  }, [analysis, videoId, t, tExport, pdfTier, locale]);
+  }, [analysis, videoId, t, tExport, locale]);
 
   const analyzeColors = useCallback(async (url: string) => {
     setLoading(true);

@@ -11,7 +11,6 @@ import type {
 import { CreatixPDF, PDF_COLORS, formatNumber, formatCurrency } from '../core/pdf-document';
 
 interface ExportOptions {
-  tier: 'pro' | 'vip';
   locale: 'es' | 'en';
 }
 
@@ -23,12 +22,11 @@ export async function exportRevenueCalculatorPdf(
   result: RevenueEstimate,
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale } = options;
+  const { locale } = options;
   const t = getTranslations(locale);
 
   const pdf = new CreatixPDF({
     title: t.revenueCalculator,
-    tier,
     locale,
   });
 
@@ -106,12 +104,11 @@ export async function exportRevenueAnalysisPdf(
   analysis: ChannelRevenueAnalysis,
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale } = options;
+  const { locale } = options;
   const t = getTranslations(locale);
 
   const pdf = new CreatixPDF({
     title: `${t.revenueAnalysis}: ${analysis.channelTitle}`,
-    tier,
     locale,
   });
 

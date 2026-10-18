@@ -649,7 +649,7 @@ function getTranslations(locale: Locale): Translations {
       tip6: 'Usa contraste alto entre texto y fondo',
 
       // Footer
-      footerSupport: '¿Te fue útil? Apóyanos en Ko-fi',
+      footerSupport: 'Gratis y de código abierto (AGPL-3.0)',
     };
   }
 
@@ -961,7 +961,7 @@ function getTranslations(locale: Locale): Translations {
     tip6: 'Use high contrast between text and background',
 
     // Footer
-    footerSupport: 'Was it helpful? Support us on Ko-fi',
+    footerSupport: 'Free and open source (AGPL-3.0)',
   };
 }
 
@@ -987,8 +987,8 @@ function getCreatixFooter(locale: Locale): string {
   const t = getTranslations(locale);
   return `
 ────────────────────────────────────────────────────────────────────
-🌐 https://creatix-yt.vercel.app
-💜 ${t.footerSupport}: https://ko-fi.com/creatixyt
+🌐 https://creatix-yt.maecly.com
+💜 ${t.footerSupport}
 ────────────────────────────────────────────────────────────────────
 `.trim();
 }
@@ -1744,7 +1744,7 @@ export function exportCommentsAnalyzerTxt(
     }
   }
 
-  // VIP Features
+  // Advanced analysis
   if (result.emojiAnalysis) {
     report += createSubsection('\n😀 ANÁLISIS DE EMOJIS');
     report += `

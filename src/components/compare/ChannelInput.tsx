@@ -25,7 +25,7 @@ export default function ChannelInput({
   errorKey,
   disabled = false,
 }: ChannelInputProps) {
-  const t = useTranslations('premium');
+  const t = useTranslations('insights');
   const tErrors = useTranslations('errors');
 
   const getBorderClass = () => {

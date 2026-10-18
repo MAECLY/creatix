@@ -4,6 +4,9 @@
  */
 
 import type { jsPDF } from 'jspdf';
+import { DEFAULT_APP_URL } from '@/lib/app-url';
+
+const APP_HOST = new URL(DEFAULT_APP_URL).host;
 
 // RGB color type for jsPDF
 export type RGB = [number, number, number];
@@ -171,7 +174,7 @@ export function addBrandedFooter(
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(PDF_FONTS.tiny);
   doc.setTextColor(...PDF_COLORS.textMuted);
-  doc.text('creatix-yt.vercel.app', PDF_PAGE.marginLeft, footerY);
+  doc.text(APP_HOST, PDF_PAGE.marginLeft, footerY);
 
   // Page number centered
   doc.setTextColor(...PDF_COLORS.textSecondary);
@@ -182,9 +185,9 @@ export function addBrandedFooter(
     { align: 'center' }
   );
 
-  // Ko-fi link on right
+  // Open-source note on right
   doc.setTextColor(...PDF_COLORS.textMuted);
-  doc.text('ko-fi.com/migelangelec', PDF_PAGE.width - PDF_PAGE.marginRight, footerY, { align: 'right' });
+  doc.text('Free & open source (AGPL-3.0)', PDF_PAGE.width - PDF_PAGE.marginRight, footerY, { align: 'right' });
 }
 
 /**
@@ -217,24 +220,6 @@ export function addSectionHeader(
   doc.line(PDF_PAGE.marginLeft, yPosition + 12, PDF_PAGE.width - PDF_PAGE.marginRight, yPosition + 12);
 
   return yPosition + 18;
-}
-
-/**
- * Get tier badge color
- */
-export function getTierColor(tier: 'free' | 'supporter' | 'pro' | 'vip'): RGB {
-  switch (tier) {
-    case 'free':
-      return PDF_COLORS.textMuted;
-    case 'supporter':
-      return PDF_COLORS.info;
-    case 'pro':
-      return PDF_COLORS.secondary;
-    case 'vip':
-      return PDF_COLORS.warning;
-    default:
-      return PDF_COLORS.textMuted;
-  }
 }
 
 /**

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import type { ExtendedTitleAnalysis } from '@/types/titleGenerator';
 import { PatternCard } from './PatternCard';
-import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import ToolLinkButton from '@/components/shared/ToolLinkButton';
 
 interface PatternsTabProps {
   analysis: ExtendedTitleAnalysis;
@@ -193,10 +193,7 @@ export function PatternsTab({ analysis }: PatternsTabProps) {
                   </svg>
                   <span className="hidden sm:inline">{tc('viewThumbnail')}</span>
                 </button>
-                <TierLockedButton
-                  requiredTier="pro"
-                  featureName={tc('extractTags')}
-                  featureDescription={tc('extractTagsDesc')}
+                <ToolLinkButton
                   href={`/tools/tags-extractor?v=${video.videoId}&mode=single`}
                   variant="secondary"
                   className="text-xs"
@@ -205,7 +202,7 @@ export function PatternsTab({ analysis }: PatternsTabProps) {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                   </svg>
                   <span className="hidden sm:inline">{tc('extractTags')}</span>
-                </TierLockedButton>
+                </ToolLinkButton>
               </div>
             </div>
           ))}

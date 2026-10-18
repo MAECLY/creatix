@@ -5,25 +5,24 @@ import { motion } from 'framer-motion';
 import { HelpCircle } from 'lucide-react';
 import { AboutHero, AboutStepper, AboutFeatures, AboutDemo, AboutCTA } from './about';
 
-type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
+import type { AboutAccent } from './about/types';
 
 interface ToolAboutPageProps {
   toolKey: string;
-  requiredTier: BadgeType;
+  accent: AboutAccent;
   icon: React.ReactNode;
 }
 
-const tierColors: Record<BadgeType, string> = {
-  FREE: 'emerald',
-  SUPPORTER: 'cyan',
-  PRO: 'purple',
-  VIP: 'amber',
-};
+/** `channelAnalyzer` -> `/tools/channel-analyzer`; the compare tool lives at `/compare`. */
+function toolHref(toolKey: string): string {
+  if (toolKey === 'channelCompare') return '/compare';
+  return `/tools/${toolKey.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+}
 
-export default function ToolAboutPage({ toolKey, requiredTier, icon }: ToolAboutPageProps) {
+export default function ToolAboutPage({ toolKey, accent, icon }: ToolAboutPageProps) {
   const t = useTranslations('toolsAbout');
 
-  const color = tierColors[requiredTier];
+  const color = accent;
 
   // Parse typeAnimationPhrases from string separated by |
   const typeAnimationPhrases = t(`${toolKey}.typeAnimationPhrases`).split('|');
@@ -53,7 +52,8 @@ export default function ToolAboutPage({ toolKey, requiredTier, icon }: ToolAbout
           title={t(`${toolKey}.title`)}
           subtitle={t(`${toolKey}.subtitle`)}
           typeAnimationPhrases={typeAnimationPhrases}
-          requiredTier={requiredTier}
+          accent={accent}
+          badgeLabel={t('freeBadge')}
           icon={icon}
         />
 
@@ -80,17 +80,17 @@ export default function ToolAboutPage({ toolKey, requiredTier, icon }: ToolAbout
         <AboutStepper
           title={t('stepperTitle')}
           steps={steps}
-          requiredTier={requiredTier}
+          accent={accent}
           toolKey={toolKey}
         />
 
         {/* Features Grid */}
-        <AboutFeatures title={t('featuresTitle')} features={features} requiredTier={requiredTier} />
+        <AboutFeatures title={t('featuresTitle')} features={features} accent={accent} />
 
         {/* Demo Section */}
         <AboutDemo
           toolKey={toolKey}
-          requiredTier={requiredTier}
+          accent={accent}
           demoTitle={t(`${toolKey}.demoTitle`)}
           demoDescription={t(`${toolKey}.demoDescription`)}
         />
@@ -98,11 +98,10 @@ export default function ToolAboutPage({ toolKey, requiredTier, icon }: ToolAbout
         {/* CTA Section */}
         <AboutCTA
           title={t('accessTool')}
-          subtitle={t('requiresTier', { tier: requiredTier })}
-          signInText={t('signInToAccess')}
-          viewPlansText={t('viewPlans', { tier: requiredTier })}
-          requiredTier={requiredTier}
-          toolKey={toolKey}
+          subtitle={t('freeForEveryone')}
+          ctaText={t('openTool')}
+          href={toolHref(toolKey)}
+          accent={accent}
         />
       </div>
     </div>

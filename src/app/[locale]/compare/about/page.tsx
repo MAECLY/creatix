@@ -36,7 +36,7 @@ export default async function ChannelCompareAboutPage({ params }: Props) {
   return (
     <ToolAboutPage
       toolKey="channelCompare"
-      requiredTier="SUPPORTER"
+      accent="cyan"
       icon={CompareIcon}
     />
   );

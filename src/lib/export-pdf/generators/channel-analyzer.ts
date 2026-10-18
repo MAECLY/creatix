@@ -1,6 +1,6 @@
 /**
  * Channel Analyzer PDF Export
- * Generates a branded PDF report with charts and optional thumbnails (VIP)
+ * Generates a branded PDF report with charts and thumbnails
  */
 
 import type { AnalyticsData } from '@/lib/youtube';
@@ -9,7 +9,6 @@ import { captureChart } from '../core/chart-capture';
 import { fetchThumbnailBase64 } from '../core/thumbnail-embed';
 
 interface ExportOptions {
-  tier: 'pro' | 'vip';
   locale: 'es' | 'en';
   chartElements?: {
     monthlyChart?: HTMLElement | null;
@@ -24,7 +23,7 @@ export async function exportChannelAnalyzerPdf(
   data: AnalyticsData,
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale, chartElements } = options;
+  const { locale, chartElements } = options;
   const t = getTranslations(locale);
   const channelName = data.channel.title;
 
@@ -32,7 +31,6 @@ export async function exportChannelAnalyzerPdf(
   const pdf = new CreatixPDF({
     title: t.channelAnalysis,
     subtitle: channelName,
-    tier,
     locale,
     channelName,
   });
@@ -143,8 +141,8 @@ export async function exportChannelAnalyzerPdf(
 
   pdf.addSection(t.top10Videos, PDF_COLORS.success);
 
-  // For VIP users, fetch thumbnails and add video rows with thumbnails
-  if (tier === 'vip' && topVideos.length > 0) {
+  // Fetch thumbnails and add video rows with thumbnails
+  if (topVideos.length > 0) {
     // Fetch all thumbnails in parallel
     const thumbnailPromises = topVideos.map(async (video) => {
       try {

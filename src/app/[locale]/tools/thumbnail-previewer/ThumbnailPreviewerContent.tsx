@@ -14,13 +14,7 @@ import {
   CroppingPreview,
   ThumbnailAnalyzer,
 } from '@/components/tools/thumbnail-previewer';
-import type { PremiumTier } from '@/lib/kofi';
-import TierLockedButton from '@/components/shared/premium/TierLockedButton';
-
-interface ThumbnailPreviewerContentProps {
-  hasAccess: boolean;
-  tier: PremiumTier;
-}
+import ToolLinkButton from '@/components/shared/ToolLinkButton';
 
 type Tab = 'mockup' | 'download' | 'colors' | 'cropping' | 'analyzer';
 
@@ -72,10 +66,7 @@ const TABS: { id: Tab; labelKey: string; icon: React.ReactNode }[] = [
   },
 ];
 
-export default function ThumbnailPreviewerContent({
-  hasAccess,
-  tier: _tier,
-}: ThumbnailPreviewerContentProps) {
+export default function ThumbnailPreviewerContent() {
   const t = useTranslations('tools.thumbnailPreviewer');
   const tAbout = useTranslations('toolsAbout');
   const tc = useTranslations('toolConnections');
@@ -99,47 +90,17 @@ export default function ThumbnailPreviewerContent({
 
   // Auto-load thumbnail from URL parameter
   useEffect(() => {
-    if (videoIdParam && !thumbnail && !loading && hasAccess) {
+    if (videoIdParam && !thumbnail && !loading) {
       const youtubeUrl = `https://www.youtube.com/watch?v=${videoIdParam}`;
       loadFromUrl(youtubeUrl);
     }
-  }, [videoIdParam, thumbnail, loading, loadFromUrl, hasAccess]);
+  }, [videoIdParam, thumbnail, loading, loadFromUrl]);
 
   const currentUrl = getCurrentThumbnailUrl();
 
   const handleTabChange = useCallback((tab: Tab) => {
     setActiveTab(tab);
   }, [setActiveTab]);
-
-  // Premium gate
-  if (!hasAccess) {
-    return (
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="text-center py-16">
-          <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
-            <svg className="w-10 h-10 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-          </div>
-          <h2 className="text-2xl font-bold text-white mb-4">
-            {t('premiumFeature')}
-          </h2>
-          <p className="text-zinc-400 mb-8 max-w-md mx-auto">
-            {t('premiumDescription')}
-          </p>
-          <Link
-            href="/support"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium rounded-lg transition-all"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-            </svg>
-            {t('supportOnKofi')}
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
@@ -149,9 +110,6 @@ export default function ThumbnailPreviewerContent({
           <h1 className="text-3xl md:text-4xl font-bold text-white">
             {t('title')}
           </h1>
-          <span className="px-2 py-1 bg-gradient-to-r from-cyan-600/20 to-blue-600/20 border border-cyan-500/30 rounded text-xs font-medium text-cyan-400">
-            {t('badge')}
-          </span>
         </div>
         <p className="text-zinc-400">{t('description')}</p>
         <Link
@@ -201,26 +159,20 @@ export default function ThumbnailPreviewerContent({
                 {/* Tool Connection Buttons - only show when we have a video ID */}
                 {thumbnail.videoId && (
                   <div className="flex flex-wrap gap-2 mt-3">
-                    <TierLockedButton
-                      requiredTier="pro"
-                      featureName={tc('extractTags')}
-                      featureDescription={tc('extractTagsDesc')}
+                    <ToolLinkButton
                       href={`/tools/tags-extractor?v=${thumbnail.videoId}&mode=single`}
                       variant="secondary"
                       className="text-xs"
                     >
                       {tc('extractTags')}
-                    </TierLockedButton>
-                    <TierLockedButton
-                      requiredTier="pro"
-                      featureName={tc('checkPromotion')}
-                      featureDescription={tc('checkPromotionDesc')}
+                    </ToolLinkButton>
+                    <ToolLinkButton
                       href={`/tools/ads-analyzer?v=${thumbnail.videoId}&tab=detector`}
                       variant="secondary"
                       className="text-xs"
                     >
                       {tc('checkPromotion')}
-                    </TierLockedButton>
+                    </ToolLinkButton>
                   </div>
                 )}
               </div>

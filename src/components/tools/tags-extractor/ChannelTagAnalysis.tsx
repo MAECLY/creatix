@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import type { ExtendedTagAnalysis, TagsExportFormat } from '@/types/tags';
 import { TopTagsChart } from './TopTagsChart';
 import { TagEffectivenessTable } from './TagEffectivenessTable';
-import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import ToolLinkButton from '@/components/shared/ToolLinkButton';
 
 interface ChannelTagAnalysisProps {
   result: ExtendedTagAnalysis;
@@ -112,16 +112,13 @@ export function ChannelTagAnalysis({ result, onExport }: ChannelTagAnalysisProps
           </svg>
           {tc('optimizeAds')}
         </button>
-        <TierLockedButton
-          requiredTier="vip"
-          featureName={tc('estimateRevenue')}
-          featureDescription={tc('estimateRevenueDesc')}
+        <ToolLinkButton
           href={`/tools/revenue-calculator?channel=${encodeURIComponent(result.channelTitle)}`}
           variant="secondary"
           className="text-sm"
         >
           {tc('estimateRevenue')}
-        </TierLockedButton>
+        </ToolLinkButton>
       </div>
 
       {/* Top Tags Chart */}

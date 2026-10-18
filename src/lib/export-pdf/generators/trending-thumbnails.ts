@@ -7,7 +7,6 @@ import type { TrendingVideo } from '@/types/trending';
 import { CreatixPDF, PDF_COLORS, formatNumber } from '../core/pdf-document';
 
 interface ExportOptions {
-  tier: 'pro' | 'vip';
   locale: 'es' | 'en';
   region: string;
   category: string;
@@ -20,12 +19,11 @@ export async function exportTrendingThumbnailsPdf(
   videos: TrendingVideo[],
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale, region, category } = options;
+  const { locale, region, category } = options;
   const t = getTranslations(locale);
 
   const pdf = new CreatixPDF({
     title: t.trendingThumbnails,
-    tier,
     locale,
   });
 
@@ -106,8 +104,8 @@ export async function exportTrendingThumbnailsPdf(
     );
   }
 
-  // Thumbnail URLs (VIP only)
-  if (tier === 'vip') {
+  // Thumbnail URLs
+  {
     pdf.addSection(t.thumbnailUrls, PDF_COLORS.warning);
 
     pdf.addTable(

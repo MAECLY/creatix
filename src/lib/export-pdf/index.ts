@@ -10,7 +10,6 @@ export {
   addBrandedHeader,
   addBrandedFooter,
   addSectionHeader,
-  getTierColor,
   formatPercentage,
 } from './core/branding';
 export {

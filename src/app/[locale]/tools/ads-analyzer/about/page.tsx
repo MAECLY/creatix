@@ -61,7 +61,7 @@ export default async function AdsAnalyzerAboutPage({ params }: Props) {
       )}
       <ToolAboutPage
         toolKey="adsAnalyzer"
-        requiredTier="PRO"
+        accent="purple"
         icon={AdsIcon}
       />
     </>
