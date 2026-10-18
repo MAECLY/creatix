@@ -8,9 +8,10 @@ import {
 } from '@/lib/youtube';
 import { enforceDailyLimit } from '@/server/usageLimit';
 import { resolveChannelIdByHandle } from '@/server/youtube/resolveHandle';
+import { youtubeApiBase } from '@/server/youtube/apiBase';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
-const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
+const YOUTUBE_API_BASE = youtubeApiBase();
 
 async function fetchFromYouTube(endpoint: string, params: Record<string, string>) {
   const url = new URL(`${YOUTUBE_API_BASE}/${endpoint}`);

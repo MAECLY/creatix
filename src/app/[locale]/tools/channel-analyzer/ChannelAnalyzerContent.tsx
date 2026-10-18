@@ -82,7 +82,7 @@ export default function ChannelAnalyzerContent() {
   const [commentsData, setCommentsData] = useState<CommentAnalysisResult | null>(null);
   const [commentsLoading, setCommentsLoading] = useState(false);
 
-  const { loading, progress, steps, error, data, analyze, reset, limitReached, resetLimit } = useYouTubeAnalysis();
+  const { loading, progress, steps, error, data, analyze, reset, limitReached, dailyLimitReached, resetLimit } = useYouTubeAnalysis();
   const { validationState, errorKey, validateRealTime, validateFull, reset: resetValidation } = useUrlValidation();
   const {
     history,
@@ -355,6 +355,12 @@ export default function ChannelAnalyzerContent() {
       )}
 
       {/* Error Message */}
+      {dailyLimitReached && !loading && (
+        <div role="alert" data-testid="daily-limit-message" className="max-w-2xl mx-auto mb-8 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300">
+          <p>{tErrors('dailyLimitReached')}</p>
+        </div>
+      )}
+
       {error && !loading && (
         <div className="max-w-2xl mx-auto mb-8 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400">
           <p className="font-medium">{tCommon('error')}:</p>

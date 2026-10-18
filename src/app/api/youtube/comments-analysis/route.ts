@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withDailyLimit } from '@/server/usageLimit';
 import { analyzeCommentsEnhanced, type YouTubeComment } from '@/lib/comments-enhanced';
+import { youtubeApiBase } from '@/server/youtube/apiBase';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
-const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
+const YOUTUBE_API_BASE = youtubeApiBase();
 
 interface VideoInfo {
   videoId: string;
