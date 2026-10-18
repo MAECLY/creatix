@@ -29,20 +29,38 @@ function getCsrfToken(): Promise<string> {
   return csrfToken;
 }
 
-/** POST JSON to an auth route with the CSRF header. Retries once with a fresh token. */
-export async function authPost<T = unknown>(path: string, body: unknown = {}, retry = true): Promise<T> {
+/**
+ * Sends a state-changing JSON request to one of our API routes with the CSRF
+ * header (`/api/auth/*`, `/api/history`, `/api/feedback`). Retries once with a
+ * fresh token when the server says the token is stale. Returns the raw
+ * response so callers can read their own error codes.
+ */
+export async function csrfFetch(
+  path: string,
+  init: { method?: 'POST' | 'PATCH' | 'DELETE'; body?: unknown } = {},
+  retry = true,
+): Promise<Response> {
   const token = await getCsrfToken();
   const res = await fetch(path, {
-    method: 'POST',
+    method: init.method ?? 'POST',
     credentials: 'same-origin',
     headers: { 'content-type': 'application/json', [CSRF_HEADER]: token },
-    body: JSON.stringify(body),
+    body: JSON.stringify(init.body ?? {}),
   });
-  const data = (await res.json().catch(() => ({}))) as { error?: string } & T;
-  if (res.status === 403 && data.error === 'invalid_csrf' && retry) {
-    csrfToken = null;
-    return authPost<T>(path, body, false);
+  if (res.status === 403 && retry) {
+    const data = (await res.clone().json().catch(() => ({}))) as { error?: string };
+    if (data.error === 'invalid_csrf') {
+      csrfToken = null;
+      return csrfFetch(path, init, false);
+    }
   }
+  return res;
+}
+
+/** POST JSON to an auth route with the CSRF header; throws `AuthApiError` on failure. */
+export async function authPost<T = unknown>(path: string, body: unknown = {}): Promise<T> {
+  const res = await csrfFetch(path, { method: 'POST', body });
+  const data = (await res.json().catch(() => ({}))) as { error?: string } & T;
   if (!res.ok) throw new AuthApiError(data.error ?? 'request_failed', res.status);
   return data;
 }

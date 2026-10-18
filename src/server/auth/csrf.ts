@@ -5,15 +5,17 @@ import { getAppUrl } from '@/lib/app-url';
 import { readCookie } from './session';
 
 /**
- * CSRF protection for the state-changing auth routes. A request must pass
- * both checks:
+ * CSRF protection for every state-changing route that relies on the session
+ * cookie or must not be driven cross-site (`/api/auth/*`, `/api/history`
+ * POST/PATCH/DELETE, `/api/feedback` POST). A request must pass all checks:
  *
  * 1. Same origin: the `Origin` header (or, when a browser omits it,
  *    `Sec-Fetch-Site: same-origin`) must match the request host or `APP_URL`.
- * 2. Double submit: the `x-csrf-token` header must equal the httpOnly
- *    `creatix_csrf` cookie issued by `GET /api/auth/csrf`. A cross-site page
- *    can neither read the token nor set the custom header without a CORS
- *    preflight, which we never grant.
+ * 2. `Content-Type: application/json`, which a plain HTML form cannot send.
+ * 3. Double submit: the `x-csrf-token` header must equal the httpOnly
+ *    `creatix_csrf` cookie (path `/`) issued by `GET /api/auth/csrf`. A
+ *    cross-site page can neither read the token nor set the custom header
+ *    without a CORS preflight, which we never grant.
  *
  * The session cookie is also `SameSite=Lax`, so cross-site POSTs never carry it.
  */
@@ -63,10 +65,21 @@ export function hasValidCsrfToken(request: Request): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** `null` when the request passes both checks, otherwise a 403 response. */
+export function isJsonRequest(request: Request): boolean {
+  const type = request.headers.get('content-type');
+  return type !== null && type.split(';')[0].trim().toLowerCase() === 'application/json';
+}
+
+/**
+ * `null` when the request passes every check, otherwise the error response:
+ * 403 `cross_origin`, 415 `unsupported_media_type` or 403 `invalid_csrf`.
+ */
 export function checkCsrf(request: Request): NextResponse | null {
   if (!isSameOrigin(request)) {
     return NextResponse.json({ error: 'cross_origin' }, { status: 403 });
+  }
+  if (!isJsonRequest(request)) {
+    return NextResponse.json({ error: 'unsupported_media_type' }, { status: 415 });
   }
   if (!hasValidCsrfToken(request)) {
     return NextResponse.json({ error: 'invalid_csrf' }, { status: 403 });
