@@ -2,7 +2,7 @@ import 'server-only';
 
 import { cert, getApps, initializeApp, type App, type Credential } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
-import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { Firestore, getFirestore } from 'firebase-admin/firestore';
 import { ExternalAccountClient, type BaseExternalAccountClient } from 'google-auth-library';
 import { getVercelOidcToken } from '@vercel/oidc';
 import { getProjectId, readWifConfig, resolveCredentialMode, type AdminCredentialMode, type Env, type WifConfig } from './env';
@@ -123,9 +123,26 @@ let firestore: Firestore | null = null;
 /**
  * The shared Firestore instance (default database). `ignoreUndefinedProperties`
  * lets optional fields be passed as `undefined` instead of being stripped by hand.
+ *
+ * With WIF, firebase-admin's `getFirestore()` refuses custom credentials (it
+ * only accepts a service account key or application default credentials), so
+ * the Firestore client is built directly with the WIF external account client
+ * as its `authClient`. The emulator and service account modes go through
+ * `getFirestore(getAdminApp())`.
  */
 export function getAdminFirestore(env: Env = process.env): Firestore {
   if (firestore) return firestore;
+
+  if (resolveCredentialMode(env) === 'wif') {
+    const projectId = getProjectId(env);
+    if (!projectId) throw new AdminNotConfiguredError('FIREBASE_PROJECT_ID is not set');
+    firestore = new Firestore({
+      projectId,
+      authClient: createWifClient(readWifConfig(env)!),
+      ignoreUndefinedProperties: true,
+    });
+    return firestore;
+  }
   const db = getFirestore(getAdminApp(env));
   try {
     db.settings({ ignoreUndefinedProperties: true });
