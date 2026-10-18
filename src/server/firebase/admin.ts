@@ -2,26 +2,38 @@ import 'server-only';
 
 import { cert, getApps, initializeApp, type App, type Credential } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { ExternalAccountClient, type BaseExternalAccountClient } from 'google-auth-library';
 import { getVercelOidcToken } from '@vercel/oidc';
+import { getProjectId, readWifConfig, resolveCredentialMode, type AdminCredentialMode, type Env, type WifConfig } from './env';
+
+export {
+  getProjectId,
+  isAdminConfigured,
+  isFirestoreConfigured,
+  readWifConfig,
+  resolveCredentialMode,
+  type AdminCredentialMode,
+  type WifConfig,
+} from './env';
 
 /**
  * firebase-admin, initialized once per server instance.
  *
  * Credential selection, first match wins:
- *   1. `FIREBASE_AUTH_EMULATOR_HOST` set  -> emulator, project id only (no credentials).
+ *   1. `FIREBASE_AUTH_EMULATOR_HOST` or `FIRESTORE_EMULATOR_HOST` set -> emulator,
+ *      project id only (no credentials). firebase-admin reads both hosts itself.
  *   2. Running on Vercel with the four `GCP_*` WIF vars -> Workload Identity
  *      Federation: the Vercel OIDC token is exchanged at Google STS and the
  *      `GCP_SERVICE_ACCOUNT_EMAIL` service account is impersonated. No keys.
  *   3. `FIREBASE_CLIENT_EMAIL` + `FIREBASE_PRIVATE_KEY` -> service account key (fallback).
  *
- * Nothing runs at import time, so `next build` needs no credentials. P4 reuses
- * this module for Firestore (`getFirestore(getAdminApp())`).
+ * Nothing runs at import time, so `next build` needs no credentials. Firestore
+ * (`getAdminFirestore()`) reuses the same app and credential. All Firestore
+ * access is server side through this module; client rules deny everything.
  */
 
 const APP_NAME = 'creatix-admin';
-
-export type AdminCredentialMode = 'emulator' | 'wif' | 'service-account';
 
 /** Thrown when no credential source is configured for firebase-admin. */
 export class AdminNotConfiguredError extends Error {
@@ -29,38 +41,6 @@ export class AdminNotConfiguredError extends Error {
     super(message);
     this.name = 'AdminNotConfiguredError';
   }
-}
-
-type Env = Record<string, string | undefined>;
-
-export interface WifConfig {
-  projectNumber: string;
-  poolId: string;
-  providerId: string;
-  serviceAccountEmail: string;
-}
-
-export function getProjectId(env: Env = process.env): string | undefined {
-  return env.FIREBASE_PROJECT_ID || env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || env.GCLOUD_PROJECT || undefined;
-}
-
-export function readWifConfig(env: Env = process.env): WifConfig | null {
-  const projectNumber = env.GCP_PROJECT_NUMBER;
-  const poolId = env.GCP_WORKLOAD_IDENTITY_POOL_ID;
-  const providerId = env.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID;
-  const serviceAccountEmail = env.GCP_SERVICE_ACCOUNT_EMAIL;
-  if (!projectNumber || !poolId || !providerId || !serviceAccountEmail) return null;
-  return { projectNumber, poolId, providerId, serviceAccountEmail };
-}
-
-/** Which credential source `getAdminApp()` would use with this env. */
-export function resolveCredentialMode(env: Env = process.env): AdminCredentialMode | null {
-  if (env.FIREBASE_AUTH_EMULATOR_HOST) return 'emulator';
-  // On Vercel the OIDC token arrives per request (header) or as VERCEL_OIDC_TOKEN;
-  // `getVercelOidcToken()` reads either, so the VERCEL marker is enough here.
-  if ((env.VERCEL || env.VERCEL_OIDC_TOKEN) && readWifConfig(env)) return 'wif';
-  if (env.FIREBASE_CLIENT_EMAIL && env.FIREBASE_PRIVATE_KEY) return 'service-account';
-  return null;
 }
 
 export function wifAudience(config: WifConfig): string {
@@ -138,7 +118,21 @@ export function getAdminAuth(env: Env = process.env): Auth {
   return getAuth(getAdminApp(env));
 }
 
-/** True when `getAdminApp()` can initialize with the current env. */
-export function isAdminConfigured(env: Env = process.env): boolean {
-  return resolveCredentialMode(env) !== null && Boolean(getProjectId(env));
+let firestore: Firestore | null = null;
+
+/**
+ * The shared Firestore instance (default database). `ignoreUndefinedProperties`
+ * lets optional fields be passed as `undefined` instead of being stripped by hand.
+ */
+export function getAdminFirestore(env: Env = process.env): Firestore {
+  if (firestore) return firestore;
+  const db = getFirestore(getAdminApp(env));
+  try {
+    db.settings({ ignoreUndefinedProperties: true });
+  } catch {
+    // Already configured: a dev-server reload re-imports this module but
+    // firebase-admin keeps the same Firestore instance.
+  }
+  firestore = db;
+  return db;
 }
