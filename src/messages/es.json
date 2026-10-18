@@ -446,7 +446,7 @@
     "retentionReports": "Suscripciones a informes: hasta que te des de baja (cada informe incluye un enlace de baja de un clic) o nos pidas eliminar tu cuenta.",
     "retentionLogs": "Registros del alojamiento: según la retención de Vercel, normalmente unos días.",
     "deletionTitle": "Eliminar tu cuenta",
-    "deletionDesc": "Para eliminar tu cuenta, escribe a creatix@maecly.com desde el correo con el que te registraste. Borramos tu cuenta, tu historial, tus favoritos y tus suscripciones a informes en un plazo de 30 días.",
+    "deletionDesc": "Puedes eliminar tu cuenta desde tu perfil (Eliminar cuenta): se borran al momento tu cuenta y tus datos. También puedes escribir a creatix@maecly.com desde el correo con el que te registraste, y borramos tu cuenta, tu historial, tus favoritos y tus suscripciones a informes en un plazo de 30 días.",
     "securityTitle": "Seguridad",
     "securityDesc": "Los datos se guardan en Google Cloud a través de Firebase, cifrados en tránsito y en reposo. Las reglas de seguridad de Firestore garantizan que solo tú puedas leer tu historial. Las sesiones usan una cookie segura y HTTP-only.",
     "rightsTitle": "Tus derechos",
