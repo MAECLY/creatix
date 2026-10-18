@@ -6,7 +6,7 @@ export interface CookieConsent {
   essential: boolean; // Always true, cannot be disabled
   functional: boolean;
   analytics: boolean;
-  advertising: boolean; // For Adsterra and other ad cookies
+  advertising: boolean; // Kept for stored-consent compatibility; no ad cookies are set
   timestamp: number;
 }
 

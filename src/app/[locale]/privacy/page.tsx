@@ -32,9 +32,7 @@ export default async function PrivacyPage({ params }: Props) {
   });
 
   const thirdPartyLinks = {
-    supabase: 'https://supabase.com/privacy',
-    kofi: 'https://ko-fi.com/privacy',
-    adsterra: 'https://adsterra.com/privacy-policy/',
+    firebase: 'https://firebase.google.com/support/privacy',
     resend: 'https://resend.com/legal/privacy-policy',
     youtube: 'https://policies.google.com/privacy',
   };
@@ -77,10 +75,6 @@ export default async function PrivacyPage({ params }: Props) {
               <li className="flex items-start gap-3">
                 <span className="text-cyan-400 mt-1">•</span>
                 <span className="text-zinc-300">{t('dataSession')}</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="text-cyan-400 mt-1">•</span>
-                <span className="text-zinc-300">{t('dataPremium')}</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="text-cyan-400 mt-1">•</span>
@@ -187,9 +181,6 @@ export default async function PrivacyPage({ params }: Props) {
                   <tr>
                     <td className="py-2 text-zinc-400">{t('retentionLogs')}</td>
                   </tr>
-                  <tr>
-                    <td className="py-2 text-zinc-400">{t('retentionDonations')}</td>
-                  </tr>
                 </tbody>
               </table>
             </div>
@@ -204,19 +195,11 @@ export default async function PrivacyPage({ params }: Props) {
             <ul className="space-y-3">
               <li className="flex items-start gap-3">
                 <span className="text-cyan-400 mt-1">•</span>
-                <span className="text-zinc-300">{t('transfersSupabase')}</span>
+                <span className="text-zinc-300">{t('transfersFirebase')}</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="text-cyan-400 mt-1">•</span>
                 <span className="text-zinc-300">{t('transfersResend')}</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="text-cyan-400 mt-1">•</span>
-                <span className="text-zinc-300">{t('transfersKofi')}</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="text-cyan-400 mt-1">•</span>
-                <span className="text-zinc-300">{t('transfersAdsterra')}</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="text-cyan-400 mt-1">•</span>
@@ -264,42 +247,14 @@ export default async function PrivacyPage({ params }: Props) {
               <li className="flex items-start gap-3">
                 <span className="text-cyan-400 mt-1">•</span>
                 <div>
-                  <span className="text-zinc-300">{t('thirdPartyAds')}</span>
+                  <span className="text-zinc-300">{t('thirdPartyFirebase')}</span>
                   <a
-                    href={thirdPartyLinks.adsterra}
+                    href={thirdPartyLinks.firebase}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ml-2 text-cyan-400 hover:text-cyan-300 text-sm"
                   >
-                    {t('thirdPartyLinks.adsterra')} →
-                  </a>
-                </div>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="text-cyan-400 mt-1">•</span>
-                <div>
-                  <span className="text-zinc-300">{t('thirdPartyKofi')}</span>
-                  <a
-                    href={thirdPartyLinks.kofi}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ml-2 text-cyan-400 hover:text-cyan-300 text-sm"
-                  >
-                    {t('thirdPartyLinks.kofi')} →
-                  </a>
-                </div>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="text-cyan-400 mt-1">•</span>
-                <div>
-                  <span className="text-zinc-300">{t('thirdPartySupabase')}</span>
-                  <a
-                    href={thirdPartyLinks.supabase}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ml-2 text-cyan-400 hover:text-cyan-300 text-sm"
-                  >
-                    {t('thirdPartyLinks.supabase')} →
+                    {t('thirdPartyLinks.firebase')} →
                   </a>
                 </div>
               </li>
@@ -332,14 +287,6 @@ export default async function PrivacyPage({ params }: Props) {
                 </div>
               </li>
             </ul>
-          </section>
-
-          {/* Affiliate Links */}
-          <section className="mb-10">
-            <h2 className="text-xl font-semibold text-zinc-100 mb-4">
-              {t('affiliateTitle')}
-            </h2>
-            <p className="text-zinc-300">{t('affiliateDesc')}</p>
           </section>
 
           {/* Storage */}
@@ -497,10 +444,10 @@ export default async function PrivacyPage({ params }: Props) {
             </h2>
             <p className="text-zinc-300 mb-2">{t('contactDesc')}</p>
             <a
-              href="mailto:contact@youtube-analytics.com"
+              href="mailto:creatix@maecly.com"
               className="text-cyan-400 hover:text-cyan-300 transition-colors"
             >
-              contact@youtube-analytics.com
+              creatix@maecly.com
             </a>
             <p className="text-zinc-500 text-sm mt-4">{t('contactDpo')}</p>
           </section>
