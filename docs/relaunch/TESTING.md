@@ -7,9 +7,9 @@ This page explains how to run the test suites. Phase P1 of the relaunch added th
 | Unit / integration | Vitest 4 (+ jsdom, Testing Library) | `tests/unit/**` | `npm test` |
 | Coverage | `@vitest/coverage-v8` | `coverage/` | `npm run test:coverage` |
 | E2E smoke | Playwright (Chromium, desktop + Pixel 7) | `tests/e2e/**` | `npm run test:e2e` |
-| Auth integration | Vitest + Firebase Auth emulator | `tests/integration/**` | `npm run test:integration` |
-| Auth E2E | Playwright + Firebase Auth emulator | `tests/e2e-auth/**` | `npm run test:e2e:auth` |
-| Firestore rules | Firebase emulator (added in P4) | `tests/rules/**` (P4) | `npm run test:rules` |
+| Auth + data integration | Vitest + Auth and Firestore emulators | `tests/integration/**` | `npm run test:integration` |
+| Auth + data E2E | Playwright + Auth and Firestore emulators + YouTube fixture server | `tests/e2e-auth/**` | `npm run test:e2e:auth` |
+| Firestore rules | Vitest + `@firebase/rules-unit-testing` + Firestore emulator | `tests/rules/**` | `npm run test:rules` |
 
 Supported Node versions: 20.19+ and 22 (CI runs both). Use `npm`, because the repo commits `package-lock.json`.
 
@@ -30,7 +30,7 @@ npm run test:e2e         # starts `next dev` on :3100 and runs the smoke suite
 - Config: `vitest.config.mts`. Tests run in the Node environment by default. A file that needs the DOM opts in with `// @vitest-environment jsdom` on its first line. Examples: `cookies.test.ts`, `export-csv.test.ts`, `components/*.test.tsx`.
 - `TZ` is pinned to `UTC`, so date bucketing (monthly/yearly stats, best upload day/hour) gives the same result on every machine.
 - `@/` resolves to `src/`, as in the app.
-- `tests/setup/vitest.setup.ts` loads the `jest-dom` matchers. It also points `localStorage` and `sessionStorage` at jsdom's storage. Node 25 and later ship their own (disabled) storage globals, which would otherwise shadow jsdom's.
+- `tests/setup/vitest.setup.ts` sets `DATA_BACKEND=memory` (unit tests never touch Firestore, even with emulator variables in the shell) and loads the `jest-dom` matchers. It also points `localStorage` and `sessionStorage` at jsdom's storage. Node 25 and later ship their own (disabled) storage globals, which would otherwise shadow jsdom's.
 - Shared builders live in `tests/unit/fixtures.ts`: `makeVideo`, `makeChannel` and `daysAgo`.
 - Mocks are restored automatically between tests: `restoreMocks`, `unstubGlobals` and `unstubEnvs`.
 - For code that depends on the clock, use `vi.useFakeTimers()` and `vi.setSystemTime()`, then call `vi.useRealTimers()` in `afterEach`.
@@ -88,25 +88,39 @@ Unit tests (`npm test`, mocked firebase-admin):
 - `auth-routes.test.ts`: `/api/auth/csrf`, `/session` (cookie flags, stale sign-in, forged token), `/logout`, `/password-reset` (link rewritten to our handler, same answer for unknown emails, per-IP and per-address limits), `/verify-email`.
 - `tests/unit/emails/auth-emails.test.ts` and `tests/unit/server/email-send.test.ts`: templates in es/en, HTML escaping, the Resend daily guard.
 
-Emulator suites (no real project: they run with the `demo-creatix` project id through `scripts/emulators-exec.mjs`, which wraps `firebase emulators:exec --only auth`):
+Emulator suites (no real project: they run with the `demo-creatix` project id through `scripts/emulators-exec.mjs`, which wraps `firebase emulators:exec --only auth,firestore` since P4):
 - `npm run test:integration`: the route handlers with real emulator ID tokens and session cookies. Covers session creation, forged tokens and cookies, cross-origin POSTs, `/api/history` with missing/forged/valid cookies, logout revoking every session, reset codes (and none for unknown emails), the per-address limit, verification codes applied through the emulator, display name updates and account deletion (fresh token for the same uid only).
 - `npm run test:e2e:auth`: Playwright starts `next dev` on :3200 with the client SDK pointed at the emulator. Journeys: register (password rules and terms) → verify email (code read from `/emulator/v1/projects/demo-creatix/oobCodes`) → profile → sign out everywhere → protected again → sign in back to `redirectTo`; wrong password; forgot password → reset link → sign in with the new password. Permissions: anonymous `/profile` redirect with a safe `redirectTo`, forged cookie on `/profile`, APIs with missing/forged cookies, cross-origin and token-less session POSTs.
 
-The Auth emulator runs on Node, so these need no Java. The `firebase` CLI is used from PATH, otherwise `npx firebase-tools@15`.
+Since P4 these suites also start the Firestore emulator, which needs Java 11+ (macOS: `brew install openjdk`; `scripts/emulators-exec.mjs` finds the keg-only formula). The `firebase` CLI is used from PATH, otherwise `npx firebase-tools@15`.
 
-## Firestore rules tests
+## Data and security tests (P4)
 
-`npm run test:rules` is a placeholder for now (`scripts/test-rules.mjs`). It fails closed: it exits 0 only when there is no `firestore.rules` or when the file is the P0 deny-all placeholder (every `allow` is `if false`). Any rule that can grant access makes it exit 1, so CI and the local gates go red until the emulator runner is wired. In P4 it becomes `firebase emulators:exec --only firestore "vitest run --config vitest.rules.config.mts"`, run with `@firebase/rules-unit-testing` against `firestore.rules`. Those tests need no Blaze plan and no Cloud Functions.
+Unit tests (`npm test`, memory stores, mocked firebase-admin):
+- `tests/unit/server/data-seams.test.ts`: memory stores (handle cache expiry and cacheable handles, usage counters and release, history without statistics and the 50-entry list, feedback, account data), usage periods and HMAC document ids (no raw IP, salt and kind in the hash), `USAGE_HASH_SECRET` required on Vercel.
+- `tests/unit/server/data-factory.test.ts`: `isFirestoreConfigured`, `resolveDataBackend` (`DATA_BACKEND`, emulator, WIF, service account, Auth emulator only, nothing) and the lazy delegates.
+- `tests/unit/server/api-data-routes.test.ts`: `/api/history` and `/api/feedback` through the real session seam. Permissions: no cookie -> 401, forged cookie -> 401, cross-origin -> 403 before any Firebase call, missing/wrong CSRF token -> 403, non-JSON -> 415, another user's entries unreachable (list, bookmark, delete, clear). Behaviour: no statistics on the wire, id validation, https-only thumbnails, 503 on store errors, mutations never use the verification cache, feedback rate limits (hourly and daily usage buckets) and the allowance given back on store errors.
+- `tests/unit/server/auth/auth-routes.test.ts`: CSRF parity table (every state-changing route rejects cross-origin, non-JSON and token-less requests), CSRF cookie path `/`, session cache eviction on logout and `revokeCachedSessions`, password reset without a trusted IP (429), global reset cap, counters down (429), account deletion failing closed (`500 delete_failed`, Firebase user kept).
+- `tests/unit/server/limits-and-url.test.ts`: `getClientIp` prefers `x-vercel-forwarded-for`, then `x-real-ip`, and ignores `X-Forwarded-For` and `cf-connecting-ip`.
+- `tests/unit/server/email-send.test.ts`: notifications stop at 20/day while auth emails keep the rest of the 90/day guard, warnings when a guard trips, no send when the counter is unavailable.
+
+Firestore rules (`npm run test:rules`): `scripts/emulators-exec.mjs firestore "vitest run --config vitest.rules.config.mts"`. `tests/rules/firestore.rules.test.ts` seeds every path the app uses (`channelHandleCache`, `usage`, `users/{uid}`, `users/{uid}/history`, `feedback`, `reports/{uid}` and a subcollection, an unknown collection) and asserts that an anonymous visitor, the signed-in owner and another signed-in user all fail to get, create, update, delete, list, add and run collection group queries (120 assertions). A rule that grants any client access makes it fail.
+
+Integration (`npm run test:integration`, Auth + Firestore emulators):
+- `tests/integration/firestore-stores.test.ts`: the Firestore stores themselves. Handle cache layout and 30-day read expiry, usage transactions under concurrency (8 parallel calls, limit 5 -> exactly 5 allowed), hashed ids and `expiresAt`, release, buckets/subjects/days kept apart and shared between store instances, history layout without statistics, bookmarks, 50-entry lists, trimming beyond the cap (composite index), `clear`, feedback documents without empty fields, and account deletion of `users/{uid}`, `reports/{uid}` (with subcollections) and the user's feedback only.
+- `tests/integration/data-routes.test.ts`: the routes with real session cookies and real documents: history CRUD, cross-user isolation, missing/forged/cross-origin requests write nothing, feedback documents and hashed usage ids with no raw IP anywhere, the hourly feedback limit, and account deletion removing every user path before the Firebase user.
+
+E2E (`npm run test:e2e:auth`, Auth + Firestore emulators): Playwright also starts `tests/e2e-auth/youtube-fixture.mjs`, a stand-in for the YouTube Data API that the server reaches through `YOUTUBE_API_BASE_URL`. `tests/e2e-auth/data.spec.ts`: a signed-in user analyzes `@CreatixFixture` -> the entry is in `users/{uid}/history` (identity only) and the handle in `channelHandleCache` -> bookmark from the banner -> the recent searches list shows it -> delete from the history modal -> gone from Firestore and the API. Then the daily limit: the usage document for the uid is set to 25 in the emulator and the next analysis answers 429 and shows the localized limit message. Finally, history and feedback mutations without the CSRF token or from another origin are rejected. The config sends `x-real-ip` on every request, standing in for the Vercel edge.
 
 ## CI
 
 `.github/workflows/ci.yml` runs on pushes and PRs to `main` and `relaunch`:
 
 - `lint`, `i18n-check`, `typecheck`
-- `unit-tests`: a matrix on Node 20 and 22 that runs `npm run test:coverage` and `npm run test:rules`. The coverage report is uploaded from the Node 22 run.
+- `unit-tests`: a matrix on Node 20 and 22 that runs `npm run test:coverage`. The coverage report is uploaded from the Node 22 run.
 - `build`
 - `e2e`: builds with the placeholder env and runs the Playwright smoke suite with `E2E_SERVER=start`. The report is uploaded on failure.
-- `auth-emulator`: installs `firebase-tools` and Java (for P4's Firestore emulator), then runs `npm run test:integration` and `npm run test:e2e:auth`.
+- `auth-emulator` ("Firebase emulators"): installs `firebase-tools` and Java (Firestore emulator), then runs `npm run test:rules`, `npm run test:integration` and `npm run test:e2e:auth`.
 
 If GitHub Actions is unavailable (for example, a billing block), run the local gates before merging and paste the output as PR evidence:
 

@@ -1,4 +1,4 @@
-# Creatix relaunch: infrastructure (P0)
+# Creatix relaunch: infrastructure (P0, P3, P4)
 
 This file lists the cloud resources behind the relaunch. It holds **no secrets**: values live in Vercel env vars and in the local, gitignored `.env.local`.
 
@@ -18,8 +18,9 @@ This file lists the cloud resources behind the relaunch. It holds **no secrets**
 
 ### Firestore
 - `(default)` database, **Native mode**, location **`nam5`**, `freeTier: true`. It was created on Spark with `gcloud firestore databases create` and needed no billing.
-- Rules: `firestore.rules` is a **deny-all** placeholder, deployed with `firebase deploy --only firestore:rules,firestore:indexes`. An anonymous REST read returns `403`. The server uses `firebase-admin`, which bypasses the rules. P4 replaces the placeholder.
-- Indexes: `firestore.indexes.json` is empty for now.
+- Rules: `firestore.rules` **denies every client read and write** (`allow read, write: if false` on `/{document=**}`), deployed with `firebase deploy --only firestore:rules,firestore:indexes --project youtube-analytics-profile`. All data access is server side through `firebase-admin`, which bypasses the rules. `npm run test:rules` proves the denial for anonymous and signed-in clients (see "Data (P4)").
+- Indexes: `firestore.indexes.json` has one composite index, `history` (`bookmarked` ASC, `lastSearchedAt` ASC), used to trim old history entries. Deployed 2026-10-18.
+- TTL policies are **not available on Spark**: `gcloud firestore fields ttls update expiresAt --collection-group=usage --enable-ttl` and the `"ttl": true` field override both fail with `403 Project youtube-analytics-profile has billing disabled`. Expiry is enforced on read instead, and P5's cron deletes documents whose `expiresAt` has passed.
 
 ### Authentication
 - Subtype `FIREBASE_AUTH`, not Identity Platform. The upgrade to Identity Platform via `identityPlatform:initializeAuth` fails with `BILLING_NOT_ENABLED`. Auth was initialized with the console's "Get started" button, since no admin API does it on Spark.
@@ -68,25 +69,29 @@ This file lists the cloud resources behind the relaunch. It holds **no secrets**
 
 ### Session flow
 1. The browser signs in with the Firebase web SDK (`src/lib/firebase/client.ts`): email/password, or Google with a popup (full-page redirect when the popup is blocked). The SDK uses `inMemoryPersistence`, so no Firebase token is stored in the browser.
-2. `AuthContext` gets a CSRF token (`GET /api/auth/csrf`, httpOnly `creatix_csrf` cookie scoped to `/api/auth`) and POSTs the fresh ID token to `/api/auth/session` with the `x-csrf-token` header.
+2. `AuthContext` gets a CSRF token (`GET /api/auth/csrf`, httpOnly `creatix_csrf` cookie, path `/` since P4) and POSTs the fresh ID token to `/api/auth/session` with the `x-csrf-token` header.
 3. The route checks same origin (`Origin` must be the request host or `APP_URL`) and the double-submit token, runs `verifyIdToken(idToken, true)`, requires `auth_time` within 5 minutes and calls `createSessionCookie` (7 days). It sets `__session` (httpOnly, `Secure`, `SameSite=Lax`, path `/`) plus `creatix_signed_in=1`, a readable hint so the client only asks `GET /api/auth/session` when a session may exist.
 4. The client SDK is signed out right away (Firebase "manage session cookies" guidance). From then on the cookie is the only session; `useAuth().user` comes from `GET /api/auth/session`.
-5. Server side, `getCurrentUser(request?)` (`src/server/auth/session.ts`) runs `verifySessionCookie(cookie, true)`, which checks signature, expiry, revocation and disabled users. Results are cached in memory for 60 s per cookie; requests without a cookie never load firebase-admin.
+5. Server side, `getCurrentUser(request?)` (`src/server/auth/session.ts`) runs `verifySessionCookie(cookie, true)`, which checks signature, expiry, revocation and disabled users. Reads (GET/HEAD) are cached in memory for 60 s per cookie; mutating requests (any other method) always skip the cache. Logout and account deletion call `revokeCachedSessions(uid)`, which evicts every cached entry of the uid and rejects entries cached before that moment. The cache is per server instance: another warm instance may keep serving a revoked cookie for reads for up to 60 s, but never for a mutation. Requests without a cookie never load firebase-admin.
 6. `proxy.ts` (Node runtime) guards `/profile`: no cookie, or a cookie that fails verification, redirects to `/{locale}/auth/login?redirectTo=<safe path>`. Public and static pages never touch Firebase. The profile layout verifies again and loads the fresh user record.
 7. `POST /api/auth/logout` clears the cookies and calls `revokeRefreshTokens(uid)`, which invalidates every session cookie of the user. Signing out therefore signs out everywhere (the profile's "Sign out everywhere" uses the same route).
 
-Other routes, all CSRF-protected: `POST /api/auth/password-reset`, `POST /api/auth/verify-email`, `POST /api/auth/profile` (display name) and `POST /api/auth/delete` (needs a re-authenticated ID token from the last 5 minutes for the same uid; clears history, deletes the user, clears the cookies).
+Other routes, all CSRF-protected: `POST /api/auth/password-reset`, `POST /api/auth/verify-email`, `POST /api/auth/profile` (display name) and `POST /api/auth/delete` (needs a re-authenticated ID token from the last 5 minutes for the same uid; deletes the user data first and fails closed with `500 delete_failed` if that fails, then deletes the Firebase user, then clears the cookies).
+
+CSRF guard (`checkCsrf`, every state-changing route: `/api/auth/*`, `/api/history` POST/PATCH/DELETE, `/api/feedback` POST): same origin (403 `cross_origin`), `Content-Type: application/json` (415 `unsupported_media_type`) and the double-submit token (403 `invalid_csrf`). The client sends them through `csrfFetch` (`src/lib/auth/api.ts`).
+
+Client IP (`getClientIp`, `src/server/request.ts`): `x-vercel-forwarded-for`, then `x-real-ip`, both written by the Vercel edge. The leftmost `X-Forwarded-For` is client controlled and is never used. Off Vercel there is no IP: usage limits skip the request and password reset fails closed with a generic 429.
 
 ### Emails (Resend instead of Firebase templates)
 - `generatePasswordResetLink` / `generateEmailVerificationLink` with `actionCodeSettings.url = {APP_URL}/{locale}/auth/action`. The returned Firebase link is rewritten to `{APP_URL}/{locale}/auth/action?mode=...&oobCode=...`, so the code is consumed by our page (`applyActionCode`, `verifyPasswordResetCode`, `confirmPasswordReset`), never by the Firebase-hosted page. `APP_URL` hosts must be authorized domains (they are).
 - Templates: `src/emails/auth.ts`, copy in `src/messages/{es,en}.json` under `emails`. Sender `RESEND_FROM_EMAIL`.
-- Password reset answers `200 {ok:true}` whether or not the account exists, and is rate limited per IP (5/day) and per email hash (3/day) through the `usage` seam (`passwordReset` bucket). Verification emails: 5/day per uid.
-- Every send goes through `src/server/email/send.ts`, which stops at 90 emails/day (`EMAIL_DAILY_SEND_LIMIT`, below the Resend free 100/day). Until P4 the counter is per server instance; P4's Firestore `usage` makes it global.
+- Password reset answers `200 {ok:true}` whether or not the account exists, and is rate limited per IP (5/day), per email hash (3/day) and globally (40/day) through the `usage` seam (`passwordReset` bucket). No trusted IP or no counters: generic `429`. Verification emails: 5/day per uid.
+- Every send goes through `src/server/email/send.ts`: a global guard of 90 emails/day (`EMAIL_DAILY_SEND_LIMIT`, below the Resend free 100/day), and low-value emails (`kind: 'notification'`, feedback notifications) also stop at 20/day (`EMAIL_NOTIFICATION_DAILY_LIMIT`), so auth emails always keep at least 70. The counters live in Firestore, so they are global across instances. A tripped guard logs a warning; an unavailable counter means nothing is sent.
 - Without `RESEND_API_KEY` nothing is sent: development and emulator runs log the message (with the link) to the server console; production refuses.
 
 ### firebase-admin credentials (`src/server/firebase/admin.ts`)
-`getAdminApp()` / `getAdminAuth()` initialize one app (P4 reuses it for Firestore). First match wins:
-1. `FIREBASE_AUTH_EMULATOR_HOST` set: emulator, project id only.
+`getAdminApp()` / `getAdminAuth()` / `getAdminFirestore()` share one app. First match wins:
+1. `FIREBASE_AUTH_EMULATOR_HOST` or `FIRESTORE_EMULATOR_HOST` set: emulator, project id only.
 2. On Vercel (`VERCEL` or `VERCEL_OIDC_TOKEN`) with the four `GCP_*` vars: WIF. A google-auth-library `ExternalAccountClient` with audience `//iam.googleapis.com/projects/$GCP_PROJECT_NUMBER/locations/global/workloadIdentityPools/$GCP_WORKLOAD_IDENTITY_POOL_ID/providers/$GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID`, subject token type `urn:ietf:params:oauth:token-type:jwt`, a subject token supplier that calls `getVercelOidcToken()`, and impersonation of `$GCP_SERVICE_ACCOUNT_EMAIL`. It is wrapped as a firebase-admin `Credential` (`getAccessToken` returns the impersonated token and its `expires_in`).
 3. `FIREBASE_CLIENT_EMAIL` + `FIREBASE_PRIVATE_KEY`: service account key (fallback, unused).
 
@@ -94,19 +99,44 @@ The project id comes from `FIREBASE_PROJECT_ID` (or `NEXT_PUBLIC_FIREBASE_PROJEC
 
 ### Local development with the emulator
 ```bash
-firebase emulators:start --only auth --project demo-creatix   # Auth emulator on :9099, UI on :4000
+firebase emulators:start --only auth,firestore --project demo-creatix   # Auth :9099, Firestore :8080, UI :4000
 # .env.local
 FIREBASE_PROJECT_ID=demo-creatix
 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-creatix
 NEXT_PUBLIC_FIREBASE_API_KEY=demo-api-key
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=demo-creatix.firebaseapp.com
 NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
 ```
-The Auth emulator runs on Node; Java is only needed for the Firestore emulator (P4; on macOS `brew install openjdk`, which `scripts/emulators-exec.mjs` finds even though the formula is keg-only). Email links appear in the `next dev` console and in the emulator UI. `npm run test:integration` and `npm run test:e2e:auth` start the emulator themselves.
+The Auth emulator runs on Node; the Firestore emulator needs Java 11+ (on macOS `brew install openjdk`, which `scripts/emulators-exec.mjs` finds even though the formula is keg-only). Email links appear in the `next dev` console and in the emulator UI. `npm run test:integration` and `npm run test:e2e:auth` start the emulator themselves.
 
 ### Preview deployments
 Server-to-server calls to `/api/auth/session` on a preview work with WIF (the preview OIDC token is accepted). Browser sign-in on a preview also needs the preview host in the Firebase authorized domains (no wildcards). Only the `relaunch` alias is authorized today.
+
+## Data (P4)
+
+All Firestore access is server side (`firebase-admin`, `src/server/data/firestore/*`); clients are denied by the rules. Routes only import the seams from `src/server/data`.
+
+### Store selection (`src/server/data/index.ts`)
+First match wins: `DATA_BACKEND=memory|firestore`; Firestore when `FIRESTORE_EMULATOR_HOST` is set or real admin credentials exist (WIF on Vercel, or a service account key); memory otherwise. The Auth emulator alone keeps the memory stores. The backend is picked on the first call and the Firestore module is imported lazily, so `next build` needs no credentials. Memory stores are per process (local development without credentials and unit tests only).
+
+### Data model (deterministic ids, minimal reads)
+
+| Path | Fields | Notes |
+|---|---|---|
+| `channelHandleCache/{handleLower}` | `channelId`, `updatedAt`, `expiresAt` | Handle -> id only. Expires after 30 days (YouTube policy): an expired entry is a miss on read. Handles that cannot be doc ids are not cached. |
+| `usage/{bucket}_{kind}_{hash}_{period}` | `count`, `expiresAt` | Transaction + `FieldValue.increment`; `release()` gives a unit back (never below 0). `hash` = HMAC-SHA256(`USAGE_HASH_SECRET`, `kind:id`), 32 hex chars, so no raw IP, uid or email hash is stored (global keys stay readable, e.g. `email_global_resend_20261018`). `period` = `yyyymmdd` (UTC), `yyyymmddHH` for `feedbackHour`. `expiresAt` = write time + 2 days. |
+| `users/{uid}/history/{channelId}` | `channelId`, `title`, `thumbnail`, `searchUrl`, `bookmarked`, `lastSearchedAt` | No channel statistics (YouTube 30-day rule). Lists return at most 50, newest first; upsert is a transaction plus a `count()` and trims non-bookmarked entries beyond 100 (composite index). `clear` uses `recursiveDelete`. |
+| `feedback/{autoId}` | `category`, `message`, `goals`, `channelUrl?`, `context?`, `email?`, `uid?`, `locale`, `source`, `status`, `createdAt` | Write only; read in the console. Rate limited with the `feedback` (10/day) and `feedbackHour` (3/hour) usage buckets, keyed by uid or hashed IP. |
+| `reports/{uid}` | (P5) | Deleted with the account already. |
+
+Account deletion (`accountData.deleteUserData`): `recursiveDelete(users/{uid})`, `recursiveDelete(reports/{uid})` and the user's feedback. Any failure stops the route before `auth.deleteUser`.
+
+Expiry without TTL (Spark): handle cache and usage counters are checked on read (`expiresAt`/`updatedAt`); counters are keyed by day, so old ones are never read again. P5's cron removes documents with `expiresAt < now`.
+
+### `USAGE_HASH_SECRET`
+Random 32-byte hex, added on 2026-10-18 to Vercel **Preview** (Sensitive) and **Development** (different values). Required on Vercel: without it the Firestore counters throw (limits fail open, email and password reset fail closed). Local development and the emulators use a fixed dev salt. **Production must get its own value in P8.**
 
 ## Vercel
 
@@ -130,6 +160,7 @@ Env vars added for **Development and Preview only** (Production is untouched unt
 - `APP_URL`: `http://localhost:3000` in Development, the relaunch preview alias in Preview
 - `CRON_SECRET`: random, a different value per environment
 - `GCP_PROJECT_NUMBER`, `GCP_SERVICE_ACCOUNT_EMAIL`, `GCP_WORKLOAD_IDENTITY_POOL_ID`, `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID` (WIF, values above)
+- `USAGE_HASH_SECRET` (P4): random, a different value per environment
 
 In **Preview**, every new var except the `NEXT_PUBLIC_*` ones is type **Sensitive** (`APP_URL`, `FIREBASE_PROJECT_ID`, `RESEND_FROM_EMAIL`, `CRON_SECRET` and the four `GCP_*`). This looks like a team policy that applies to non-public Preview vars. Sensitive values cannot be read back or pulled, so check them by name with `vercel env ls preview`, not by value. The non-secret values are listed in this file. To change one, remove it and add it again. The `NEXT_PUBLIC_*` vars and all Development vars are plain encrypted and can be pulled.
 
@@ -146,7 +177,7 @@ These existing vars are kept: `YOUTUBE_API_KEY`, `RESEND_API_KEY`, `ADMIN_EMAIL`
 ## Repo files
 - `firebase.json`: Firestore rules and indexes, plus emulators for Auth (9099), Firestore (8080) and UI (4000).
 - `.firebaserc`: default project `youtube-analytics-profile`.
-- `firestore.rules` (deny-all) and `firestore.indexes.json`.
+- `firestore.rules` (deny-all for clients) and `firestore.indexes.json` (history trim index).
 - `.env.example`: variable names only. It is now un-ignored with `!.env.example`.
 - `.gitignore`: adds `supabase/.temp`, Firebase debug logs and service account key names: `*-service-account*.json`, `service-account*.json`, `*-firebase-adminsdk-*.json`, `youtube-analytics-profile-*.json` and `/secrets/`.
 
