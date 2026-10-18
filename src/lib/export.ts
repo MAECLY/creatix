@@ -1,8 +1,8 @@
-import Papa from 'papaparse';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { AnalyticsData } from './youtube';
 import { formatDuration } from './youtube';
+import { toCsv } from './csv';
 
 // Extend jsPDF type to include lastAutoTable
 declare module 'jspdf' {
@@ -107,7 +107,7 @@ export function exportToCSV(
       break;
   }
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   // Add BOM for Excel UTF-8 compatibility
   const csvWithBom = '\ufeff' + csv;
   downloadFile(csvWithBom, filename, 'text/csv;charset=utf-8');

@@ -4,7 +4,7 @@
  * Supports ES and EN locales
  */
 
-import Papa from 'papaparse';
+import { toCsv } from './csv';
 import type { AnalyticsData } from './youtube';
 import type { ExtendedTitleAnalysis, TitleTemplate, PowerWordPattern } from '@/types/titleGenerator';
 import type { SingleDescriptionResult, ChannelDescriptionAnalysis } from '@/types/descriptionAnalyzer';
@@ -632,7 +632,7 @@ export function exportChannelVideosCSV(data: AnalyticsData, locale: Locale = 'es
     };
   });
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(data.channel.title)}_videos_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -671,7 +671,7 @@ export function exportChannelMonthlyCSV(data: AnalyticsData, locale: Locale = 'e
       };
     });
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(data.channel.title)}_monthly_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -708,7 +708,7 @@ export function exportChannelYearlyCSV(data: AnalyticsData, locale: Locale = 'es
       };
     });
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(data.channel.title)}_yearly_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -747,7 +747,7 @@ export function exportTitleAnalysisCSV(analysis: ExtendedTitleAnalysis, locale: 
     };
   });
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(analysis.channelTitle)}_titles_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -762,7 +762,7 @@ export function exportPowerWordsCSV(analysis: ExtendedTitleAnalysis, locale: Loc
     [t.category]: pw.category,
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(analysis.channelTitle)}_power_words_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -777,7 +777,7 @@ export function exportTitleTemplatesCSV(templates: TitleTemplate[], channelName:
     [t.confidence]: template.confidence,
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(channelName)}_templates_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -812,7 +812,7 @@ export function exportDescriptionSingleCSV(result: SingleDescriptionResult, loca
     [t.difficulty]: result.readability.difficulty,
   }];
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `description_${result.videoId}_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -830,7 +830,7 @@ export function exportDescriptionChannelCSV(result: ChannelDescriptionAnalysis, 
     [t.wordCount]: desc.wordCount,
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(result.channelTitle)}_descriptions_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -844,7 +844,7 @@ export function exportDescriptionKeywordsCSV(result: ChannelDescriptionAnalysis,
     [t.percentVideos]: kw.percentage.toFixed(1),
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(result.channelTitle)}_keywords_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -858,7 +858,7 @@ export function exportDescriptionCTAsCSV(result: ChannelDescriptionAnalysis, loc
     [t.avgViewsLabel]: cta.avgViews,
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(result.channelTitle)}_ctas_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -920,7 +920,7 @@ export function exportChannelCompareCSV(channels: (BasicChannelData | EnhancedCh
     return row;
   });
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `channel_compare_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -945,7 +945,7 @@ export function exportChannelCompareDetailCSV(channels: (BasicChannelData | Enha
     };
   });
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `channel_compare_detail_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -965,7 +965,7 @@ export function exportTagsSingleCSV(result: SingleVideoTagsResult, locale: Local
     [t.views]: result.viewCount,
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `tags_${result.videoId}_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -979,7 +979,7 @@ export function exportTagsChannelCSV(result: ExtendedTagAnalysis, locale: Locale
     [t.avgViewsLabel]: tag.avgViews,
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(result.channelTitle)}_tags_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -993,7 +993,7 @@ export function exportTagEffectivenessCSV(result: ExtendedTagAnalysis, locale: L
     [t.viewsPerUse]: tag.viewsPerUse,
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(result.channelTitle)}_tags_effectiveness_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -1032,7 +1032,7 @@ export function exportCommentsCSV(result: EnhancedAnalysisResult, locale: Locale
     [t.videoTitle]: c.comment.videoTitle || '',
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `comments_${result.mode}_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -1045,7 +1045,7 @@ export function exportCommentsKeywordsCSV(result: EnhancedAnalysisResult, locale
     [t.sentiment]: kw.sentiment,
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `comments_keywords_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -1060,7 +1060,7 @@ export function exportTopFansCSV(result: EnhancedAnalysisResult, locale: Locale 
     [t.channelId]: fan.authorChannelId || '',
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `top_fans_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -1091,7 +1091,7 @@ export function exportROIEstimateCSV(result: ROIEstimatorResult, locale: Locale 
     [t.estROI]: result.estimatedROIPercentage,
   }];
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `roi_estimate_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -1116,7 +1116,7 @@ export function exportVideoSelectorCSV(result: VideoSelectorResult, locale: Loca
     [t.warnings]: v.warnings.join('; '),
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(result.channelTitle)}_video_selector_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -1135,7 +1135,7 @@ export function exportAdsDetectorCSV(result: AdsDetectorResult, locale: Locale =
     [t.date]: new Date(v.video.publishedAt).toISOString().split('T')[0],
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(result.channelTitle)}_ads_detector_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -1156,7 +1156,7 @@ export function exportBudgetPlannerCSV(result: BudgetPlannerResult, locale: Loca
     [t.reason]: result.campaignTypeReason,
   }];
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `budget_planner_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -1192,7 +1192,7 @@ export function exportRevenueCalculatorCSV(
     [t.yearlyRevenueMax]: result.yearlyRevenue.high.toFixed(2),
   }];
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `revenue_calculator_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -1219,7 +1219,7 @@ export function exportRevenueAnalysisCSV(result: ChannelRevenueAnalysis, locale:
     [t.sponsorDedicatedMax]: result.sponsorshipRates.dedicated.high.toFixed(2),
   }];
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(result.channelTitle)}_revenue_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -1241,7 +1241,7 @@ export function exportRevenueProjectionsCSV(result: ChannelRevenueAnalysis, loca
     [t.growthApplied]: p.growthApplied.toFixed(2),
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `${sanitizeFilename(result.channelTitle)}_projections_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -1284,7 +1284,7 @@ export function exportTrendingThumbnailsCSV(
     [t.thumbnailUrl]: v.thumbnailUrl,
   }));
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `trending_${region}_${category}_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
@@ -1311,7 +1311,7 @@ export function exportThumbnailAnalysisCSV(analysis: ThumbnailAnalysis, locale: 
     [t.contrastRatio]: analysis.contrastRatio?.toFixed(2) || t.na,
   }];
 
-  const csv = Papa.unparse(csvData);
+  const csv = toCsv(csvData);
   const filename = `thumbnail_analysis_${new Date().toISOString().split('T')[0]}.csv`;
   downloadCsvFile(csv, filename);
 }
