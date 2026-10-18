@@ -50,13 +50,16 @@ describe('getAppUrl', () => {
 });
 
 describe('getClientIp', () => {
-  it('prefers the first x-forwarded-for hop', () => {
-    expect(getClientIp(new Headers({ 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }))).toBe('1.1.1.1');
+  it('prefers x-vercel-forwarded-for, then x-real-ip (both set by the Vercel edge)', () => {
+    expect(getClientIp(new Headers({ 'x-vercel-forwarded-for': '1.1.1.1', 'x-real-ip': '2.2.2.2' }))).toBe('1.1.1.1');
+    expect(getClientIp(new Headers({ 'x-vercel-forwarded-for': '1.1.1.1, 9.9.9.9' }))).toBe('1.1.1.1');
+    expect(getClientIp(new Headers({ 'x-real-ip': ' 3.3.3.3 ' }))).toBe('3.3.3.3');
   });
 
-  it('falls back to x-real-ip, cf-connecting-ip, then null', () => {
-    expect(getClientIp(new Headers({ 'x-real-ip': '3.3.3.3' }))).toBe('3.3.3.3');
-    expect(getClientIp(new Headers({ 'cf-connecting-ip': '4.4.4.4' }))).toBe('4.4.4.4');
+  it('never trusts the client-controlled X-Forwarded-For or cf-connecting-ip', () => {
+    expect(getClientIp(new Headers({ 'x-forwarded-for': '6.6.6.6, 1.1.1.1' }))).toBeNull();
+    expect(getClientIp(new Headers({ 'x-forwarded-for': '6.6.6.6', 'x-real-ip': '1.1.1.1' }))).toBe('1.1.1.1');
+    expect(getClientIp(new Headers({ 'cf-connecting-ip': '4.4.4.4' }))).toBeNull();
     expect(getClientIp(new Headers())).toBeNull();
   });
 });

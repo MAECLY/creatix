@@ -1,5 +1,9 @@
 import { after } from 'next/server';
-import { PASSWORD_RESET_DAILY_LIMIT_PER_EMAIL, PASSWORD_RESET_DAILY_LIMIT_PER_IP } from '@/config/limits';
+import {
+  PASSWORD_RESET_DAILY_LIMIT_PER_EMAIL,
+  PASSWORD_RESET_DAILY_LIMIT_PER_IP,
+  PASSWORD_RESET_GLOBAL_DAILY_LIMIT,
+} from '@/config/limits';
 import { renderPasswordResetEmail, toEmailLocale } from '@/emails/auth';
 import { actionCodeSettings, toActionUrl } from '@/server/auth/actionLinks';
 import { checkCsrf } from '@/server/auth/csrf';
@@ -21,8 +25,10 @@ import { getClientIp } from '@/server/request';
  *
  * Sends a branded reset email through Resend. The answer is the same
  * (`200 {ok:true}`) whether or not an account exists, so the endpoint cannot
- * be used to discover addresses. Rate limited per IP and per address
- * (`passwordReset` bucket), counted before the account lookup.
+ * be used to discover addresses. Rate limited per IP, per address and by a
+ * global daily cap (`passwordReset` bucket), counted before the account
+ * lookup. Without a trusted client IP (see `getClientIp`) the request is
+ * refused with the same generic 429, so the per-IP limit cannot be skipped.
  *
  * The account lookup and the Resend call run in `after()`, once the response
  * has been sent, so response timing does not reveal whether the address is
@@ -30,6 +36,7 @@ import { getClientIp } from '@/server/request';
  */
 
 const USER_MISSING = new Set(['auth/user-not-found', 'auth/email-not-found']);
+const GLOBAL_RESETS = { kind: 'global', id: 'password-reset' } as const;
 
 export async function POST(request: Request) {
   const csrfError = checkCsrf(request);
@@ -43,16 +50,27 @@ export async function POST(request: Request) {
   if (!isAdminConfigured()) return authUnavailable();
 
   const ip = getClientIp(request.headers);
-  if (ip) {
+  if (!ip) return json({ error: 'rate_limited' }, 429);
+
+  try {
     const byIp = await usage.checkAndIncrement({ kind: 'ip', id: ip }, PASSWORD_RESET_DAILY_LIMIT_PER_IP, 'passwordReset');
     if (!byIp.allowed) return json({ error: 'rate_limited' }, 429);
+    const byEmail = await usage.checkAndIncrement(
+      { kind: 'email', id: hashEmail(email) },
+      PASSWORD_RESET_DAILY_LIMIT_PER_EMAIL,
+      'passwordReset',
+    );
+    if (!byEmail.allowed) return json({ error: 'rate_limited' }, 429);
+    const global = await usage.checkAndIncrement(GLOBAL_RESETS, PASSWORD_RESET_GLOBAL_DAILY_LIMIT, 'passwordReset');
+    if (!global.allowed) {
+      console.warn(`[auth] global password reset cap reached (${PASSWORD_RESET_GLOBAL_DAILY_LIMIT}/day)`);
+      return json({ error: 'rate_limited' }, 429);
+    }
+  } catch (error) {
+    // Fail closed: without counters we cannot rate limit an email sender.
+    console.error('[auth] password reset counters unavailable:', error instanceof Error ? error.message : error);
+    return json({ error: 'rate_limited' }, 429);
   }
-  const byEmail = await usage.checkAndIncrement(
-    { kind: 'email', id: hashEmail(email) },
-    PASSWORD_RESET_DAILY_LIMIT_PER_EMAIL,
-    'passwordReset',
-  );
-  if (!byEmail.allowed) return json({ error: 'rate_limited' }, 429);
 
   after(() => sendPasswordReset(email, locale));
 
