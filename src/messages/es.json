@@ -3009,6 +3009,7 @@
   "faqPage": {
     "title": "Preguntas Frecuentes",
     "subtitle": "Respuestas a las preguntas más comunes sobre Creatix YT: herramientas, límites, privacidad y código abierto.",
+    "metaDescription": "Respuestas sobre las herramientas gratuitas y de código abierto de Creatix YT: límites de uso, privacidad y más.",
     "noFaqs": "No hay preguntas frecuentes disponibles en este momento.",
     "allCategories": "Todas",
     "categories": {

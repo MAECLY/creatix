@@ -3009,6 +3009,7 @@
   "faqPage": {
     "title": "Frequently Asked Questions",
     "subtitle": "Answers to the most common questions about Creatix YT: tools, limits, privacy and open source.",
+    "metaDescription": "Answers about Creatix YT's free, open-source tools: usage limits, privacy and more.",
     "noFaqs": "No FAQs available at this time.",
     "allCategories": "All",
     "categories": {
