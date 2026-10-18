@@ -886,7 +886,9 @@ function getEmptyChannelAnalysis(
  * Detect if description has timestamps
  */
 export function hasTimestamps(description: string): boolean {
-  return TIMESTAMP_PATTERN.test(description);
+  // TIMESTAMP_PATTERN is global: RegExp#test would keep lastIndex between
+  // calls and return false on the next call with the same input.
+  return description.match(TIMESTAMP_PATTERN) !== null;
 }
 
 /**
