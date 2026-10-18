@@ -16,8 +16,9 @@ describe('resolveChannelIdByHandle', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher).toHaveBeenCalledWith('search', expect.objectContaining({ q: '@MrBeast', type: 'channel' }));
 
-    const { handleCache } = await import('@/server/data/handleCache');
-    expect(await handleCache.get('MRBEAST')).toMatchObject({ channelId: 'UC123', channelTitle: 'Chan' });
+    const { handleCache } = await import('@/server/data');
+    // Only the handle -> id mapping is cached (no title or thumbnail).
+    expect(await handleCache.get('MRBEAST')).toEqual({ handle: 'mrbeast', channelId: 'UC123', updatedAt: expect.any(String) });
   });
 
   it('throws the given message when nothing is found', async () => {
@@ -28,7 +29,7 @@ describe('resolveChannelIdByHandle', () => {
   });
 
   it('still resolves when the cache fails', async () => {
-    const { handleCache } = await import('@/server/data/handleCache');
+    const { handleCache } = await import('@/server/data');
     vi.spyOn(handleCache, 'get').mockRejectedValue(new Error('down'));
     vi.spyOn(handleCache, 'set').mockRejectedValue(new Error('down'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -37,5 +38,18 @@ describe('resolveChannelIdByHandle', () => {
     await expect(
       resolveChannelIdByHandle('x', async () => ({ items: [{ snippet: { channelId: 'UC9' } }] })),
     ).resolves.toBe('UC9');
+  });
+
+  it('never caches handles that cannot be document ids', async () => {
+    const { handleCache } = await import('@/server/data');
+    const get = vi.spyOn(handleCache, 'get');
+    const set = vi.spyOn(handleCache, 'set');
+    const { resolveChannelIdByHandle } = await import('@/server/youtube/resolveHandle');
+
+    await expect(
+      resolveChannelIdByHandle('a/b', async () => ({ items: [{ snippet: { channelId: 'UC7' } }] })),
+    ).resolves.toBe('UC7');
+    expect(get).not.toHaveBeenCalled();
+    expect(set).not.toHaveBeenCalled();
   });
 });

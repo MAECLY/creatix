@@ -1,10 +1,17 @@
+import { createHmac } from 'node:crypto';
+
 /**
  * Daily usage counters (rate limiting).
  *
  * Anonymous visitors are counted by IP, signed-in users by uid. Each subject
- * has one counter per bucket per UTC day, so the SSE analyzer and the
- * quota-heavy JSON endpoints are limited independently. P4 backs this with a
- * Firestore transaction on the `usage` collection.
+ * has one counter per bucket per UTC day (per UTC hour for the hourly
+ * buckets), so the SSE analyzer and the quota-heavy JSON endpoints are
+ * limited independently.
+ *
+ * Backed by Firestore (`usage/{bucket}_{kind}_{hash}_{period}`, see
+ * `./firestore/usage.ts`) when it is configured, in memory otherwise. Subject
+ * ids are HMAC-SHA256 hashed with `USAGE_HASH_SECRET` before they reach a
+ * document id, so raw IPs, uids or email hashes are never stored.
  */
 
 export type UsageSubject =
@@ -24,12 +31,21 @@ export type UsageSubject =
 export type UsageBucket =
   | 'analysis'
   | 'api'
-  /** Password reset emails (per IP and per email hash). */
+  /** Password reset emails (per IP, per email hash and one global cap). */
   | 'passwordReset'
   /** Verification emails (per uid). */
   | 'verifyEmail'
   /** Every email sent through Resend (global guard for the free plan). */
-  | 'email';
+  | 'email'
+  /** Low-value emails (feedback notifications): a sub-cap inside `email`. */
+  | 'emailNotification'
+  /** Feedback submissions per subject per UTC day. */
+  | 'feedback'
+  /** Feedback submissions per subject per UTC hour. */
+  | 'feedbackHour';
+
+/** Buckets counted per UTC hour instead of per UTC day. */
+const HOURLY_BUCKETS: ReadonlySet<UsageBucket> = new Set<UsageBucket>(['feedbackHour']);
 
 export interface UsageResult {
   allowed: boolean;
@@ -41,8 +57,8 @@ export interface UsageResult {
 
 export interface UsageStore {
   /**
-   * Atomically checks the subject's counter for today and, when it is below
-   * `limit`, increments it. A rejected call does not increment.
+   * Atomically checks the subject's counter for the current period and, when
+   * it is below `limit`, increments it. A rejected call does not increment.
    */
   checkAndIncrement(subject: UsageSubject, limit: number, bucket?: UsageBucket): Promise<UsageResult>;
   /**
@@ -53,18 +69,64 @@ export interface UsageStore {
   release(subject: UsageSubject, bucket?: UsageBucket): Promise<void>;
 }
 
-/** UTC day bucket, e.g. `2026-10-18`. */
+/** UTC day, e.g. `2026-10-18`. */
 export function usageDay(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** Counter period: `yyyymmdd`, or `yyyymmddHH` for hourly buckets (UTC). */
+export function usagePeriod(date: Date, bucket: UsageBucket = 'analysis'): string {
+  const iso = date.toISOString();
+  const day = iso.slice(0, 10).replace(/-/g, '');
+  return HOURLY_BUCKETS.has(bucket) ? `${day}${iso.slice(11, 13)}` : day;
+}
+
+/** Key of an in-memory counter (process-local, never persisted). */
 export function usageKey(subject: UsageSubject, date: Date, bucket: UsageBucket = 'analysis'): string {
-  return `${usageDay(date)}:${bucket}:${subject.kind}:${subject.id}`;
+  return `${usagePeriod(date, bucket)}:${bucket}:${subject.kind}:${subject.id}`;
+}
+
+type Env = Record<string, string | undefined>;
+
+const DEV_HASH_SECRET = 'creatix-dev-usage-salt';
+
+/** Thrown when Firestore counters run on Vercel without `USAGE_HASH_SECRET`. */
+export class UsageHashSecretMissingError extends Error {
+  constructor() {
+    super('USAGE_HASH_SECRET is not set');
+    this.name = 'UsageHashSecretMissingError';
+  }
 }
 
 /**
- * TODO(P4): replace with the Firestore implementation. Process-local, so on
- * Vercel each lambda instance keeps its own counters; local development only.
+ * Server salt for subject hashes. Required on Vercel; local development and
+ * the emulators fall back to a fixed, non-secret dev value.
+ */
+export function getUsageHashSecret(env: Env = process.env): string {
+  const secret = env.USAGE_HASH_SECRET;
+  if (secret) return secret;
+  if (!env.VERCEL || env.FIRESTORE_EMULATOR_HOST) return DEV_HASH_SECRET;
+  throw new UsageHashSecretMissingError();
+}
+
+/** HMAC-SHA256 of the subject (first 32 hex chars). Global keys stay readable. */
+export function usageSubjectHash(subject: UsageSubject, secret: string): string {
+  if (subject.kind === 'global') return subject.id.replace(/[^A-Za-z0-9-]/g, '-').slice(0, 64);
+  return createHmac('sha256', secret).update(`${subject.kind}:${subject.id}`).digest('hex').slice(0, 32);
+}
+
+/** Firestore document id: `{bucket}_{kind}_{hash}_{period}`. */
+export function usageDocId(subject: UsageSubject, date: Date, bucket: UsageBucket, secret: string): string {
+  return `${bucket}_${subject.kind}_${usageSubjectHash(subject, secret)}_${usagePeriod(date, bucket)}`;
+}
+
+/** Counters expire two days after they are written (Firestore TTL on `expiresAt`). */
+export const USAGE_TTL_MS = 2 * 24 * 60 * 60 * 1000;
+
+/**
+ * Process-local implementation for unit tests and local development without
+ * Firestore. Each server instance keeps its own counters, so the factory
+ * never picks it when Firestore is configured.
  */
 export function createMemoryUsageStore(now: () => Date = () => new Date()): UsageStore {
   const counters = new Map<string, number>();
@@ -80,7 +142,7 @@ export function createMemoryUsageStore(now: () => Date = () => new Date()): Usag
       }
 
       // Drop counters from previous days so the map does not grow forever.
-      const prefix = `${usageDay(today)}:`;
+      const prefix = usagePeriod(today, 'analysis');
       for (const existing of counters.keys()) {
         if (!existing.startsWith(prefix)) counters.delete(existing);
       }
@@ -98,5 +160,3 @@ export function createMemoryUsageStore(now: () => Date = () => new Date()): Usag
     },
   };
 }
-
-export const usage: UsageStore = createMemoryUsageStore();

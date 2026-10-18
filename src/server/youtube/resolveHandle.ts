@@ -1,4 +1,4 @@
-import { handleCache, normalizeHandle } from '@/server/data/handleCache';
+import { handleCache, isCacheableHandle, normalizeHandle } from '@/server/data';
 
 interface SearchResponse {
   items?: Array<{
@@ -19,12 +19,15 @@ export async function resolveChannelIdByHandle(
   notFoundMessage = 'Channel not found',
 ): Promise<string> {
   const normalized = normalizeHandle(handle);
+  const cacheable = isCacheableHandle(normalized);
 
-  try {
-    const cached = await handleCache.get(normalized);
-    if (cached) return cached.channelId;
-  } catch (error) {
-    console.error(`[handleCache] read failed for @${normalized}:`, error);
+  if (cacheable) {
+    try {
+      const cached = await handleCache.get(normalized);
+      if (cached) return cached.channelId;
+    } catch (error) {
+      console.error(`[handleCache] read failed for @${normalized}:`, error);
+    }
   }
 
   const data = (await fetchFromYouTube('search', {
@@ -37,15 +40,12 @@ export async function resolveChannelIdByHandle(
   const first = data.items?.[0];
   if (!first) throw new Error(notFoundMessage);
 
-  try {
-    await handleCache.set({
-      handle: normalized,
-      channelId: first.snippet.channelId,
-      channelTitle: first.snippet.title ?? null,
-      thumbnailUrl: first.snippet.thumbnails?.default?.url ?? null,
-    });
-  } catch (error) {
-    console.error(`[handleCache] write failed for @${normalized}:`, error);
+  if (cacheable) {
+    try {
+      await handleCache.set({ handle: normalized, channelId: first.snippet.channelId });
+    } catch (error) {
+      console.error(`[handleCache] write failed for @${normalized}:`, error);
+    }
   }
 
   return first.snippet.channelId;

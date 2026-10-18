@@ -1,23 +1,21 @@
-import { HISTORY_MAX_ENTRIES, YOUTUBE_DATA_RETENTION_MS } from '@/config/limits';
+import { HISTORY_LIST_LIMIT, HISTORY_MAX_ENTRIES } from '@/config/limits';
 import type { ChannelData, SearchHistoryEntry } from '@/types/history';
 
 export type { ChannelData, SearchHistoryEntry };
 
 /**
  * Per-user search history and bookmarks. One entry per channel: searching the
- * same channel again refreshes it instead of duplicating it. P4 backs this
- * with `users/{uid}/history` in Firestore.
+ * same channel again refreshes it instead of duplicating it. Backed by
+ * Firestore `users/{uid}/history/{channelId}` (`./firestore/history.ts`) when
+ * it is configured, in memory otherwise.
  *
- * Retention: `subscriber_count` and `video_count` are YouTube API statistics
- * about third-party channels and may not be kept longer than
- * `YOUTUBE_DATA_RETENTION_DAYS`. Every implementation must return them as
- * `null` once `searched_at` is older than that (see `applyHistoryRetention`)
- * and overwrite the stored values with `null` when it does (Spark has no
- * scheduled functions, so stripping happens on read). Searching the channel
- * again refreshes them. Bookmarks keep the entry, never stale statistics.
+ * Retention: only the channel identity (id, title, thumbnail) and the user's
+ * own data (search URL, bookmark, last search) are stored. Third-party channel
+ * statistics are never persisted (YouTube API policy), so `subscriber_count`
+ * and `video_count` are always `null` on the wire.
  */
 export interface HistoryStore {
-  /** Newest first, with statistics past the retention window removed. */
+  /** Newest first, at most `HISTORY_LIST_LIMIT` entries. */
   list(uid: string, options?: { limit?: number }): Promise<SearchHistoryEntry[]>;
   upsert(uid: string, channel: ChannelData): Promise<SearchHistoryEntry>;
   /** Returns the updated entry, or `null` when it does not belong to `uid`. */
@@ -26,25 +24,17 @@ export interface HistoryStore {
   clear(uid: string): Promise<void>;
 }
 
-/**
- * Drops channel statistics older than the retention window. Returns the same
- * object when nothing changes.
- */
-export function applyHistoryRetention(
-  entry: SearchHistoryEntry,
-  now: Date,
-  retentionMs: number = YOUTUBE_DATA_RETENTION_MS,
-): SearchHistoryEntry {
-  const searched = Date.parse(entry.searched_at);
-  const expired = Number.isNaN(searched) || now.getTime() - searched >= retentionMs;
-  if (!expired || (entry.subscriber_count == null && entry.video_count == null)) return entry;
-  return { ...entry, subscriber_count: null, video_count: null };
+/** Clamps a requested page size to `1..HISTORY_LIST_LIMIT`. */
+export function historyListLimit(limit?: number): number {
+  return limit && Number.isInteger(limit) && limit > 0 ? Math.min(limit, HISTORY_LIST_LIMIT) : HISTORY_LIST_LIMIT;
 }
 
-/**
- * TODO(P4): replace with the Firestore implementation. Process-local and lost
- * on every cold start; local development only.
- */
+/** Channel ids become document ids: YouTube ids are `[A-Za-z0-9_-]`. */
+export function isValidHistoryId(id: string): boolean {
+  return /^[A-Za-z0-9_-]{1,64}$/.test(id);
+}
+
+/** Process-local implementation for unit tests and local development without Firestore. */
 export function createMemoryHistoryStore(
   now: () => Date = () => new Date(),
   maxEntries: number = HISTORY_MAX_ENTRIES,
@@ -64,18 +54,9 @@ export function createMemoryHistoryStore(
   const sorted = (entries: Map<string, SearchHistoryEntry>) =>
     [...entries.values()].sort((a, b) => b.searched_at.localeCompare(a.searched_at));
 
-  /** Strips expired statistics in place, so stale values are not kept. */
-  const retain = (entries: Map<string, SearchHistoryEntry>, entry: SearchHistoryEntry) => {
-    const kept = applyHistoryRetention(entry, now());
-    if (kept !== entry) entries.set(kept.id, kept);
-    return kept;
-  };
-
   return {
     async list(uid, options) {
-      const entries = bucket(uid);
-      const all = sorted(entries).map((entry) => retain(entries, entry));
-      return options?.limit ? all.slice(0, options.limit) : all;
+      return sorted(bucket(uid)).slice(0, historyListLimit(options?.limit));
     },
 
     async upsert(uid, channel) {
@@ -86,8 +67,8 @@ export function createMemoryHistoryStore(
         channel_id: channel.channel_id,
         channel_title: channel.channel_title,
         channel_thumbnail_url: channel.channel_thumbnail_url ?? null,
-        subscriber_count: channel.subscriber_count ?? null,
-        video_count: channel.video_count ?? null,
+        subscriber_count: null,
+        video_count: null,
         search_url: channel.search_url,
         searched_at: now().toISOString(),
         is_bookmarked: previous?.is_bookmarked ?? false,
@@ -105,7 +86,7 @@ export function createMemoryHistoryStore(
       const entries = bucket(uid);
       const entry = entries.get(id);
       if (!entry) return null;
-      const updated = applyHistoryRetention({ ...entry, is_bookmarked: !entry.is_bookmarked }, now());
+      const updated = { ...entry, is_bookmarked: !entry.is_bookmarked };
       entries.set(id, updated);
       return updated;
     },
@@ -119,5 +100,3 @@ export function createMemoryHistoryStore(
     },
   };
 }
-
-export const history: HistoryStore = createMemoryHistoryStore();
