@@ -18,7 +18,8 @@
     "test:rules": "node scripts/test-rules.mjs",
     "tunnel": "cloudflared tunnel --url http://localhost:3000",
     "i18n:check": "i18n-check --source es --locales src/messages -f next-intl && i18n-check --source en --locales src/messages -f next-intl",
-    "test:integration": "node scripts/emulators-exec.mjs auth \"vitest run --config vitest.integration.config.mts\""
+    "test:integration": "node scripts/emulators-exec.mjs auth \"vitest run --config vitest.integration.config.mts\"",
+    "test:e2e:auth": "node scripts/emulators-exec.mjs auth \"playwright test --config playwright.auth.config.ts\""
   },
   "dependencies": {
     "@swc/helpers": "^0.5.17",
