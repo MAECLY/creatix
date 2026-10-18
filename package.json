@@ -26,13 +26,13 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",
-    "test:rules": "node scripts/test-rules.mjs",
+    "test:rules": "node scripts/emulators-exec.mjs firestore \"vitest run --config vitest.rules.config.mts\"",
     "notices": "node scripts/notices.mjs",
     "notices:check": "node scripts/notices.mjs --check",
     "tunnel": "cloudflared tunnel --url http://localhost:3000",
     "i18n:check": "i18n-check --source es --locales src/messages -f next-intl && i18n-check --source en --locales src/messages -f next-intl",
-    "test:integration": "node scripts/emulators-exec.mjs auth \"vitest run --config vitest.integration.config.mts\"",
-    "test:e2e:auth": "node scripts/emulators-exec.mjs auth \"playwright test --config playwright.auth.config.ts\""
+    "test:integration": "node scripts/emulators-exec.mjs auth,firestore \"vitest run --config vitest.integration.config.mts\"",
+    "test:e2e:auth": "node scripts/emulators-exec.mjs auth,firestore \"playwright test --config playwright.auth.config.ts\""
   },
   "dependencies": {
     "@swc/helpers": "^0.5.17",
@@ -85,6 +85,7 @@
     }
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@lingual/i18n-check": "^0.8.16",
     "@playwright/test": "^1.64.1",
     "@tailwindcss/postcss": "^4",
