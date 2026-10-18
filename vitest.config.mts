@@ -18,7 +18,7 @@ export default defineConfig({
     // `// @vitest-environment jsdom` at the top of the file.
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}', 'tests/unit/**/*.test.{ts,tsx}'],
-    exclude: ['node_modules/**', '.next/**', 'tests/e2e/**', 'supabase/**', 'legacy/**'],
+    exclude: ['node_modules/**', '.next/**', 'tests/e2e/**', 'legacy/**'],
     setupFiles: ['./tests/setup/vitest.setup.ts'],
     restoreMocks: true,
     unstubGlobals: true,
@@ -27,12 +27,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text-summary', 'html', 'lcov', 'json-summary'],
       reportsDirectory: './coverage',
-      include: ['src/lib/**/*.{ts,tsx}'],
+      include: ['src/lib/**/*.{ts,tsx}', 'src/server/**/*.ts', 'src/config/**/*.ts', 'src/data/**/*.ts'],
       exclude: [
-        // Scheduled for removal in the relaunch (P2): not worth covering.
-        'src/lib/supabase/**',
-        'src/lib/kofi.ts',
-        'src/lib/indexnow.ts',
         // Browser-only rendering pipelines (jsPDF / ExcelJS / canvas).
         'src/lib/export-pdf/**',
         'src/lib/export-xlsx/tools/**',

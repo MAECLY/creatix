@@ -64,18 +64,53 @@ test.describe('smoke: no backend required', () => {
       expect(consoleErrors).toEqual([]);
     });
 
-    test(`thumbnail previewer page renders in /${locale}`, async ({ page, consoleErrors }) => {
-      // The anonymous redirect happens server-side, so the navigation response
-      // can be the 307 itself: assert on the final URL and content instead.
-      await page.goto(`/${locale}/tools/thumbnail-previewer`);
-
-      // Anonymous users currently land on the tool's about page; after the
-      // relaunch (P2) the tool itself is public. Both show the tool title.
-      await expect(page).toHaveURL(new RegExp(`/${locale}/tools/thumbnail-previewer(/about)?$`));
+    test(`thumbnail previewer is public in /${locale}`, async ({ page, consoleErrors }) => {
+      // Every tool is free since P2: no redirect to the about page or pricing.
+      const response = await page.goto(`/${locale}/tools/thumbnail-previewer`);
+      expect(response?.status()).toBe(200);
+      await expect(page).toHaveURL(new RegExp(`/${locale}/tools/thumbnail-previewer$`));
       await expect(page.getByRole('heading', { level: 1 })).toContainText(
         messages[locale].tools.thumbnailPreviewer.title,
       );
       expect(consoleErrors).toEqual([]);
+    });
+
+    test(`paid-only tools are public in /${locale}`, async ({ page, consoleErrors }) => {
+      for (const slug of ['revenue-calculator', 'comments-analyzer', 'tags-extractor']) {
+        await page.goto(`/${locale}/tools/${slug}`);
+        await expect(page, slug).toHaveURL(new RegExp(`/${locale}/tools/${slug}$`));
+      }
+      await page.goto(`/${locale}/compare`);
+      await expect(page).toHaveURL(new RegExp(`/${locale}/compare$`));
+      expect(consoleErrors).toEqual([]);
+    });
+
+    test(`open-source page replaces pricing in /${locale}`, async ({ page, consoleErrors }) => {
+      await page.goto(`/${locale}/support`);
+      await expect(page).toHaveURL(new RegExp(`/${locale}/open-source$`));
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages[locale].openSource.title);
+      expect(consoleErrors).toEqual([]);
+    });
+
+    test(`FAQ renders static entries in /${locale}`, async ({ page, consoleErrors }) => {
+      await page.goto(`/${locale}/faq`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages[locale].faqPage.title);
+      await expect(page.getByRole('button', { name: locale === 'es' ? '¿Qué es Creatix YT?' : 'What is Creatix YT?' })).toBeVisible();
+      expect(consoleErrors).toEqual([]);
+    });
+
+    test(`auth screens show the coming-soon state in /${locale}`, async ({ page, consoleErrors }) => {
+      for (const path of ['auth/login', 'auth/register', 'auth/reset-password']) {
+        await page.goto(`/${locale}/${path}`);
+        await expect(page.getByTestId('auth-coming-soon'), path).toContainText(messages[locale].auth.comingSoon.title);
+        await expect(page.locator('input[type="email"], input[type="password"]').first(), path).toBeDisabled();
+      }
+      expect(consoleErrors).toEqual([]);
+    });
+
+    test(`profile redirects anonymous visitors to login in /${locale}`, async ({ page }) => {
+      await page.goto(`/${locale}/profile/settings`);
+      await expect(page).toHaveURL(new RegExp(`/${locale}/auth/login\\?redirectTo=%2Fprofile%2Fsettings$`));
     });
   }
 
