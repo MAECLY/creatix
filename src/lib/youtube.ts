@@ -1021,19 +1021,17 @@ export function predictGrowth(
 
   // Generate predictions
   const predictions: { period: string; subscribers: number; views: number }[] = [];
-  let projectedSubs = channel.subscriberCount;
-  let projectedViews = channel.viewCount;
 
   const periods = ['3 months', '6 months', '1 year', '2 years'];
   const months = [3, 6, 12, 24];
 
+  // Each horizon compounds from today's numbers (not from the previous
+  // horizon), so "6 months" really means 6 months of growth.
   months.forEach((m, i) => {
-    projectedSubs = Math.round(projectedSubs * Math.pow(1 + monthlySubGrowthRate, m));
-    projectedViews = Math.round(projectedViews * Math.pow(1 + monthlyViewGrowthRate, m));
     predictions.push({
       period: periods[i],
-      subscribers: projectedSubs,
-      views: projectedViews,
+      subscribers: Math.round(channel.subscriberCount * Math.pow(1 + monthlySubGrowthRate, m)),
+      views: Math.round(channel.viewCount * Math.pow(1 + monthlyViewGrowthRate, m)),
     });
   });
 

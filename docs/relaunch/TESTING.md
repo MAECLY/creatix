@@ -1,0 +1,98 @@
+# Testing Creatix
+
+This page explains how to run the test suites. Phase P1 of the relaunch added them (see [TRACKER.md](./TRACKER.md)).
+
+| Layer | Tool | Where | Command |
+|---|---|---|---|
+| Unit / integration | Vitest 4 (+ jsdom, Testing Library) | `tests/unit/**` | `npm test` |
+| Coverage | `@vitest/coverage-v8` | `coverage/` | `npm run test:coverage` |
+| E2E smoke | Playwright (Chromium, desktop + Pixel 7) | `tests/e2e/**` | `npm run test:e2e` |
+| Firestore rules | Firebase emulator (added in P4) | `tests/rules/**` (P4) | `npm run test:rules` |
+
+Supported Node versions: 20.19+ and 22 (CI runs both). Use `npm`, because the repo commits `package-lock.json`.
+
+## Quick start
+
+```bash
+npm ci
+npm test                 # all unit tests, once
+npm run test:watch       # watch mode
+npm run test:coverage    # text summary + HTML report in coverage/index.html
+
+npm run test:e2e:install # first time only: downloads Chromium
+npm run test:e2e         # starts `next dev` on :3100 and runs the smoke suite
+```
+
+## Unit tests (Vitest)
+
+- Config: `vitest.config.mts`. Tests run in the Node environment by default. A file that needs the DOM opts in with `// @vitest-environment jsdom` on its first line. Examples: `cookies.test.ts`, `export-csv.test.ts`, `components/*.test.tsx`.
+- `TZ` is pinned to `UTC`, so date bucketing (monthly/yearly stats, best upload day/hour) gives the same result on every machine.
+- `@/` resolves to `src/`, as in the app.
+- `tests/setup/vitest.setup.ts` loads the `jest-dom` matchers. It also points `localStorage` and `sessionStorage` at jsdom's storage. Node 25 and later ship their own (disabled) storage globals, which would otherwise shadow jsdom's.
+- Shared builders live in `tests/unit/fixtures.ts`: `makeVideo`, `makeChannel` and `daysAgo`.
+- Mocks are restored automatically between tests: `restoreMocks`, `unstubGlobals` and `unstubEnvs`.
+- For code that depends on the clock, use `vi.useFakeTimers()` and `vi.setSystemTime()`, then call `vi.useRealTimers()` in `afterEach`.
+
+### What is covered
+
+These baseline regression tests target the pure logic in `src/lib` that survives the relaunch:
+
+| Area | File |
+|---|---|
+| Channel URL parsing, ISO durations, analytics generators (shorts breakdown, schedule, engagement, monetization, titles, tags, viral, health score, growth prediction, categories) | `youtube.test.ts` |
+| Channel URL validation for the form | `validation.test.ts` |
+| Video ID parsing, thumbnail URLs, image validation, safe zones, score colors | `thumbnail.test.ts` |
+| CPM data, seasonality, revenue calculator, channel revenue analysis | `revenue.test.ts` |
+| Ads: ROI estimator, budget planner, video promotion score, paid promotion detector | `ads-analyzer.test.ts` |
+| Title generator: patterns, power words, templates, `scoreTitle` | `titleGenerator.test.ts` |
+| Description analyzer: helpers, keywords, readability, SEO score, channel analysis | `descriptionAnalyzer.test.ts` |
+| Comments: sentiment, enhanced analysis, spam, language detection, topics/questions | `comments.test.ts` |
+| CSV downloads (BOM, quoting, locale headers, formula-injection guard via `toCsv`) and XLSX helpers (formula-injection guard, formatting) | `csv.test.ts`, `export-csv.test.ts`, `export-xlsx-utils.test.ts` |
+| SEO metadata and JSON-LD | `seo.test.ts` |
+| Color helpers, category benchmarks | `colors-benchmarks.test.ts` |
+| Cookie consent storage | `cookies.test.ts` |
+| `LanguageSwitcher` and `StatsCard` components | `components/layout.test.tsx` |
+
+The suite does not test code that P2 deletes: Supabase, Ko-fi/premium, IndexNow and Adsterra. It also does not test the jsPDF/ExcelJS rendering pipelines, which only work in a real browser. All of these are excluded from coverage too.
+
+## E2E smoke tests (Playwright)
+
+- Config: `playwright.config.ts`. Specs: `tests/e2e/smoke.spec.ts`. The `consoleErrors` fixture is in `tests/e2e/fixtures.ts`.
+- **No backend is needed.** The web server starts with a placeholder Supabase URL (`http://127.0.0.1:54399`, where nothing listens). It has no YouTube API key and no Firebase.
+- All third-party requests (analytics, ads, CDNs, YouTube images) are aborted, so the suite is hermetic.
+- Each test fails on any console error or uncaught page error, except the known backend-related ones listed in `KNOWN_BACKEND_ERRORS`: failed loads and the unreachable placeholder backend.
+- Coverage: locale negotiation (`/` goes to `/es` or `/en` depending on `Accept-Language`, with `es` as the fallback), the home page in both locales, the tools index listing every tool, the thumbnail previewer page, the language switcher (desktop) and no horizontal overflow (desktop and mobile).
+- Expected strings come from `src/messages/{es,en}.json`, so copy changes do not break the tests.
+
+Server modes:
+
+```bash
+npm run test:e2e                             # next dev on :3100 (reuses a running server locally)
+npm run build && E2E_SERVER=start npm run test:e2e   # production build via next start (what CI does)
+E2E_BASE_URL=https://<preview>.vercel.app npm run test:e2e   # run against a deployed preview
+E2E_PORT=3200 npm run test:e2e               # another port
+E2E_DEBUG=1 npm run test:e2e                 # show the Next.js server logs
+npx playwright show-report                   # open the last HTML report
+```
+
+> With `next dev`, the unreachable placeholder Supabase sometimes makes the first request return a 500. The cause is the `FeedbackButtonWrapper` auth call. Locally, Playwright retries once. `next start` is not affected, and the issue goes away when P2 removes Supabase.
+
+## Firestore rules tests
+
+`npm run test:rules` is a placeholder for now (`scripts/test-rules.mjs`). It fails closed: it exits 0 only when there is no `firestore.rules` or when the file is the P0 deny-all placeholder (every `allow` is `if false`). Any rule that can grant access makes it exit 1, so CI and the local gates go red until the emulator runner is wired. In P4 it becomes `firebase emulators:exec --only firestore "vitest run --config vitest.rules.config.mts"`, run with `@firebase/rules-unit-testing` against `firestore.rules`. Those tests need no Blaze plan and no Cloud Functions.
+
+## CI
+
+`.github/workflows/ci.yml` runs on pushes and PRs to `main` and `relaunch`:
+
+- `lint`, `i18n-check`, `typecheck`
+- `unit-tests`: a matrix on Node 20 and 22 that runs `npm run test:coverage` and `npm run test:rules`. The coverage report is uploaded from the Node 22 run.
+- `build`
+- `e2e`: builds with the placeholder env and runs the Playwright smoke suite with `E2E_SERVER=start`. The report is uploaded on failure.
+
+If GitHub Actions is unavailable (for example, a billing block), run the local gates before merging and paste the output as PR evidence:
+
+```bash
+npm run lint && npm run typecheck && npm test && npm run test:rules && npm run i18n:check && npm run build
+npm run test:e2e
+```
