@@ -3019,7 +3019,7 @@
   },
   "openSource": {
     "title": "Gratis y de código abierto",
-    "subtitle": "Creatix YT es gratis para todo el mundo: sin planes de pago, sin anuncios y con el código abierto.",
+    "subtitle": "Creatix YT es gratis para todo el mundo: sin planes de pago, sin anuncios y con el código fuente público bajo la licencia AGPL-3.0.",
     "free": {
       "title": "100% gratis",
       "description": "Todas las herramientas y exportaciones (PDF, Excel, CSV y TXT) están disponibles para todos. Solo hay límites diarios para proteger la cuota de la API de YouTube."
@@ -3034,6 +3034,28 @@
     },
     "ctaTools": "Ver herramientas",
     "ctaFeedback": "Enviar feedback",
-    "ctaFaq": "Preguntas frecuentes"
+    "ctaFaq": "Preguntas frecuentes",
+    "sourceTitle": "Código fuente",
+    "sourceDesc": "Todo el código de Creatix es público. Léelo, reporta problemas o envía mejoras en GitHub.",
+    "ctaSource": "Ver el código fuente",
+    "ctaLicense": "Leer la licencia",
+    "licenseDetailsTitle": "Qué significa la licencia AGPL-3.0",
+    "licenseDetails1": "Puedes usar, estudiar, copiar y modificar Creatix para cualquier fin, también comercial.",
+    "licenseDetails2": "Si lo distribuyes, o dejas que otras personas usen una versión modificada a través de la red, debes ofrecerles su código fuente completo con la misma licencia.",
+    "licenseDetails3": "Se ofrece sin ninguna garantía. Los términos exactos están en el texto de la licencia.",
+    "trademarkTitle": "Nombre y logo",
+    "trademarkDesc": "La licencia cubre el código, no la marca. Los nombres «Creatix» y «Creatix YT» y el logo pertenecen a MAECLY: si publicas un fork, ponle tu propio nombre y logo.",
+    "ctaTrademarks": "Política de marca",
+    "selfHostTitle": "Despliega tu propia instancia",
+    "selfHostIntro": "Creatix funciona con planes gratuitos. Para alojar tu propia copia necesitas:",
+    "selfHostStep1": "Node.js 20 o superior y una copia del repositorio (npm ci).",
+    "selfHostStep2": "Una clave de la YouTube Data API v3 (YOUTUBE_API_KEY) de Google Cloud.",
+    "selfHostStep3": "Un proyecto de Firebase en el plan gratuito Spark para las cuentas y el historial sincronizado. Para desarrollar en local bastan los emuladores de Firebase.",
+    "selfHostStep4": "Opcionalmente, una cuenta de Resend para enviar correos.",
+    "selfHostStep5": "Despliega en Vercel o en cualquier servidor Node.js, y apunta el enlace al código fuente a tu fork.",
+    "ctaSelfHost": "Guía de autoalojamiento",
+    "contributeTitle": "Contribuye",
+    "contributeDesc": "Se agradecen reportes de errores, traducciones y pull requests. Las contribuciones se aceptan bajo el Acuerdo de Licencia de Contribuidor de Creatix.",
+    "ctaContribute": "Cómo contribuir"
   }
 }

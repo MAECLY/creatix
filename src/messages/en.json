@@ -3019,7 +3019,7 @@
   },
   "openSource": {
     "title": "Free & open source",
-    "subtitle": "Creatix YT is free for everyone: no paid plans, no ads and open source code.",
+    "subtitle": "Creatix YT is free for everyone: no paid plans, no ads, and its source code is public under the AGPL-3.0 licence.",
     "free": {
       "title": "100% free",
       "description": "Every tool and export (PDF, Excel, CSV and TXT) is available to everyone. Daily limits only exist to protect the YouTube API quota."
@@ -3034,6 +3034,28 @@
     },
     "ctaTools": "Browse tools",
     "ctaFeedback": "Send feedback",
-    "ctaFaq": "FAQ"
+    "ctaFaq": "FAQ",
+    "sourceTitle": "Source code",
+    "sourceDesc": "Every line of Creatix is public. Read it, report issues or send improvements on GitHub.",
+    "ctaSource": "View the source code",
+    "ctaLicense": "Read the licence",
+    "licenseDetailsTitle": "What the AGPL-3.0 licence means",
+    "licenseDetails1": "You can use, study, copy and modify Creatix for any purpose, including commercial use.",
+    "licenseDetails2": "If you distribute it, or let other people use a modified version over a network, you must offer them its full source code under the same licence.",
+    "licenseDetails3": "It comes with no warranty. See the licence text for the exact terms.",
+    "trademarkTitle": "Name and logo",
+    "trademarkDesc": "The licence covers the code, not the brand. The names “Creatix” and “Creatix YT” and the logo belong to MAECLY: if you publish a fork, give it your own name and logo.",
+    "ctaTrademarks": "Trademark policy",
+    "selfHostTitle": "Run your own instance",
+    "selfHostIntro": "Creatix runs on free tiers. To host your own copy you need:",
+    "selfHostStep1": "Node.js 20 or newer and a copy of the repository (npm ci).",
+    "selfHostStep2": "A YouTube Data API v3 key (YOUTUBE_API_KEY) from Google Cloud.",
+    "selfHostStep3": "A Firebase project on the free Spark plan for accounts and synced history. For local development, the Firebase emulators are enough.",
+    "selfHostStep4": "Optionally, a Resend account to send emails.",
+    "selfHostStep5": "Deploy to Vercel or any Node.js host, and point the source-code link at your fork.",
+    "ctaSelfHost": "Self-hosting guide",
+    "contributeTitle": "Contribute",
+    "contributeDesc": "Bug reports, translations and pull requests are welcome. Contributions are accepted under the Creatix Contributor License Agreement.",
+    "ctaContribute": "How to contribute"
   }
 }
