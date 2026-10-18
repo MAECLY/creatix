@@ -30,7 +30,7 @@ const MAX_CONTEXT_LENGTH = 1000;
  */
 export async function POST(request: NextRequest) {
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser(request);
     const subject = user ? `uid:${user.uid}` : `ip:${getClientIp(request.headers) ?? 'unknown'}`;
 
     // Parse request body
@@ -188,9 +188,9 @@ export async function POST(request: NextRequest) {
 /**
  * GET - The signed-in user's own feedback history.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser(request);
     if (!user) {
       return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
     }

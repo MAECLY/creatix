@@ -99,12 +99,21 @@ test.describe('smoke: no backend required', () => {
       expect(consoleErrors).toEqual([]);
     });
 
-    test(`auth screens show the coming-soon state in /${locale}`, async ({ page, consoleErrors }) => {
-      for (const path of ['auth/login', 'auth/register', 'auth/reset-password']) {
+    test(`auth screens render working forms in /${locale}`, async ({ page, consoleErrors }) => {
+      for (const path of ['auth/login', 'auth/register', 'auth/forgot-password']) {
         await page.goto(`/${locale}/${path}`);
-        await expect(page.getByTestId('auth-coming-soon'), path).toContainText(messages[locale].auth.comingSoon.title);
-        await expect(page.locator('input[type="email"], input[type="password"]').first(), path).toBeDisabled();
+        await expect(page.locator('input[type="email"]'), path).toBeEnabled();
       }
+      await page.goto(`/${locale}/auth/login`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages[locale].auth.loginTitle);
+      await expect(page.getByRole('button', { name: messages[locale].auth.continueWithGoogle })).toBeEnabled();
+      expect(consoleErrors).toEqual([]);
+    });
+
+    test(`auth action handler rejects a link without a code in /${locale}`, async ({ page, consoleErrors }) => {
+      await page.goto(`/${locale}/auth/action?mode=resetPassword`);
+      await expect(page.getByTestId('auth-action')).toHaveAttribute('data-step', 'invalid');
+      await expect(page.getByTestId('auth-action').getByRole('alert')).toHaveText(messages[locale].auth.action.invalidLink);
       expect(consoleErrors).toEqual([]);
     });
 

@@ -10,7 +10,7 @@ import { getClientIp } from '@/server/request';
 export async function resolveUsageSubject(
   headers: Headers,
 ): Promise<{ subject: UsageSubject | null; isAuthenticated: boolean }> {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser(headers);
   if (user) return { subject: { kind: 'uid', id: user.uid }, isAuthenticated: true };
   const ip = getClientIp(headers);
   return { subject: ip ? { kind: 'ip', id: ip } : null, isAuthenticated: false };

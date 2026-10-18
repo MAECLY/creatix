@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/server/auth/session';
+import { getCurrentUserFresh } from '@/server/auth/session';
 import Header from '@/components/shared/layout/Header';
 import ProfileLayoutClient from './ProfileLayoutClient';
 
@@ -12,7 +12,7 @@ export default async function ProfileLayout({
 }) {
   const { locale } = await params;
   // proxy.ts already redirects anonymous visitors; this is defense in depth.
-  const user = await getCurrentUser();
+  const user = await getCurrentUserFresh();
 
   if (!user) {
     redirect(`/${locale}/auth/login?redirectTo=/profile`);

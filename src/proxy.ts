@@ -1,15 +1,29 @@
 import createIntlMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 import { routing } from '@/i18n/routing';
-import { getCurrentUser } from '@/server/auth/session';
+import { SESSION_COOKIE, SESSION_HINT_COOKIE } from '@/lib/auth/constants';
+import { safeRedirectPath } from '@/lib/safe-redirect';
 
 const intlMiddleware = createIntlMiddleware(routing);
 
 /** Routes (without locale prefix) that require a signed-in user. */
 const PROTECTED_ROUTES = ['/profile'];
 
+function isProtectedPath(pathWithoutLocale: string): boolean {
+  return PROTECTED_ROUTES.some((route) => pathWithoutLocale === route || pathWithoutLocale.startsWith(`${route}/`));
+}
+
+/**
+ * next-intl locale routing, plus the auth gate for protected pages.
+ *
+ * Proxy runs on the Node.js runtime (Next 16 default). Firebase is only
+ * touched for protected paths that carry a session cookie: the session
+ * module (and firebase-admin) is imported lazily there, so public and
+ * static pages never load or call it. The profile layout verifies again
+ * (defense in depth) and loads the fresh user record.
+ */
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
   // Skip API routes
   if (pathname.startsWith('/api')) {
@@ -20,15 +34,28 @@ export async function proxy(request: NextRequest) {
   const locale = localeMatch ? localeMatch[1] : routing.defaultLocale;
   const pathWithoutLocale = localeMatch ? pathname.replace(/^\/(es|en)/, '') || '/' : pathname;
 
-  if (PROTECTED_ROUTES.some((route) => pathWithoutLocale.startsWith(route))) {
-    // TODO(P3): getCurrentUser() verifies the Firebase session cookie.
-    const user = await getCurrentUser();
-    if (!user) {
+  if (isProtectedPath(pathWithoutLocale)) {
+    const cookie = request.cookies.get(SESSION_COOKIE)?.value;
+    let status: 'valid' | 'rejected' | 'error' = 'rejected';
+    if (cookie) {
+      const { verifySessionDetailed } = await import('@/server/auth/session');
+      status = (await verifySessionDetailed(cookie)).status;
+    }
+
+    if (status !== 'valid') {
       const url = request.nextUrl.clone();
       url.pathname = `/${locale}/auth/login`;
       url.search = '';
-      url.searchParams.set('redirectTo', pathWithoutLocale);
-      return NextResponse.redirect(url);
+      url.searchParams.set('redirectTo', safeRedirectPath(`${pathWithoutLocale}${search}`, '/profile'));
+      const response = NextResponse.redirect(url);
+      if (cookie && status === 'rejected') {
+        // Expired or revoked: drop it so the next visit skips verification.
+        // A transient error (Firebase/WIF outage) keeps the cookie: it may
+        // still be valid once the check can run again.
+        response.cookies.delete(SESSION_COOKIE);
+        response.cookies.delete(SESSION_HINT_COOKIE);
+      }
+      return response;
     }
   }
 

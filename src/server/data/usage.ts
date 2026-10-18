@@ -7,14 +7,29 @@
  * Firestore transaction on the `usage` collection.
  */
 
-export type UsageSubject = { kind: 'ip'; id: string } | { kind: 'uid'; id: string };
+export type UsageSubject =
+  | { kind: 'ip'; id: string }
+  | { kind: 'uid'; id: string }
+  /** SHA-256 of a normalized email address (never the address itself). */
+  | { kind: 'email'; id: string }
+  /** One counter for the whole deployment, e.g. the Resend daily quota. */
+  | { kind: 'global'; id: string };
 
 /**
  * `analysis`: full channel analyses through the SSE `/api/youtube` route.
  * `api`: JSON endpoints that can call `search.list` (100 units) or fan out
  * into many calls (related channels, comments analysis, compare, channel).
+ * The auth buckets protect the Resend quota and stop email flooding.
  */
-export type UsageBucket = 'analysis' | 'api';
+export type UsageBucket =
+  | 'analysis'
+  | 'api'
+  /** Password reset emails (per IP and per email hash). */
+  | 'passwordReset'
+  /** Verification emails (per uid). */
+  | 'verifyEmail'
+  /** Every email sent through Resend (global guard for the free plan). */
+  | 'email';
 
 export interface UsageResult {
   allowed: boolean;

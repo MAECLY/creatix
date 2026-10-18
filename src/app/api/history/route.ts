@@ -37,7 +37,7 @@ function parseChannel(body: unknown): ChannelData | null {
 }
 
 export async function GET(request: NextRequest) {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser(request);
   if (!user) return unauthorized();
 
   const limitParam = Number(request.nextUrl.searchParams.get('limit'));
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser(request);
   if (!user) return unauthorized();
 
   const channel = parseChannel(await request.json().catch(() => null));
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser(request);
   if (!user) return unauthorized();
 
   const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
@@ -67,7 +67,7 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser(request);
   if (!user) return unauthorized();
 
   const id = request.nextUrl.searchParams.get('id');

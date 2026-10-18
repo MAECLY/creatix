@@ -54,9 +54,11 @@ interface ProfileLayoutClientProps {
   children: ReactNode;
 }
 
-export default function ProfileLayoutClient({ user, children }: ProfileLayoutClientProps) {
+export default function ProfileLayoutClient({ user: serverUser, children }: ProfileLayoutClientProps) {
   const router = useRouter();
-  const { signOut } = useAuth();
+  const { user: liveUser, signOut } = useAuth();
+  // The server render is authoritative; the client copy reflects later edits (name, verification).
+  const user = liveUser && liveUser.uid === serverUser.uid ? { ...serverUser, ...liveUser } : serverUser;
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const { history, toggleBookmark, deleteFromHistory, clearHistory } = useSearchHistory();
 
