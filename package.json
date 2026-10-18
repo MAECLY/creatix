@@ -17,7 +17,8 @@
     "test:e2e:install": "playwright install --with-deps chromium",
     "test:rules": "node scripts/test-rules.mjs",
     "tunnel": "cloudflared tunnel --url http://localhost:3000",
-    "i18n:check": "i18n-check --source es --locales src/messages -f next-intl && i18n-check --source en --locales src/messages -f next-intl"
+    "i18n:check": "i18n-check --source es --locales src/messages -f next-intl && i18n-check --source en --locales src/messages -f next-intl",
+    "test:integration": "node scripts/emulators-exec.mjs auth \"vitest run --config vitest.integration.config.mts\""
   },
   "dependencies": {
     "@swc/helpers": "^0.5.17",
