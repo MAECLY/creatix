@@ -42,11 +42,11 @@
     "viewAll": "Explorar todas las herramientas"
   },
   "socialProof": {
-    "title": "Usado por Creadores de YouTube en Todo el Mundo",
-    "analyses": "Analisis",
-    "countries": "Paises",
-    "tools": "Herramientas gratis",
-    "creators": "Creadores"
+    "title": "Gratis para todos, hecho en abierto",
+    "free": "100% gratis",
+    "openSource": "Código abierto (AGPL-3.0)",
+    "noAds": "Sin anuncios",
+    "noAccount": "Sin necesidad de cuenta"
   },
   "tabs": {
     "overview": "Resumen",
@@ -507,9 +507,9 @@
     "slogan": "Descubre el poder de los datos",
     "description": "La suite definitiva de herramientas para analizar cualquier canal de YouTube. Obtén estadísticas detalladas, visualiza tendencias y toma decisiones basadas en datos.",
     "stats": {
-      "analyses": "Análisis",
       "tools": "Herramientas gratis",
-      "countries": "Países"
+      "languages": "Idiomas",
+      "license": "Licencia de código abierto"
     },
     "founder": {
       "badge": "Fundador",
@@ -527,7 +527,7 @@
       "subtitle": "Los principios que nos guían",
       "privacy": {
         "title": "Privacidad",
-        "description": "Tu data es tuya. Sin rastreo, sin venta."
+        "description": "Tus datos son tuyos. Sin anuncios, y nunca vendemos tus datos."
       },
       "innovation": {
         "title": "Innovación",
@@ -595,7 +595,7 @@
     "typewriter2": "Optimiza miniaturas y títulos",
     "typewriter3": "Extrae tags y mejora el SEO",
     "typewriter4": "Estima el potencial de ingresos",
-    "stats": "Empieza gratis"
+    "stats": "100% gratis · código abierto · sin anuncios"
   },
   "features": {
     "title": "Todo lo que necesitas",

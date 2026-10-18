@@ -104,19 +104,19 @@ export default async function AboutPage({ params }: Props) {
             {t('description')}
           </p>
 
-          {/* Stats Bar */}
+          {/* Facts about the project (no invented usage numbers) */}
           <div className="flex flex-wrap justify-center gap-6 md:gap-12">
             <div className="text-center">
-              <div className="text-3xl font-bold text-cyan-400">500+</div>
-              <div className="text-sm text-zinc-500">{t('stats.analyses')}</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-purple-400">10+</div>
+              <div className="text-3xl font-bold text-cyan-400">10</div>
               <div className="text-sm text-zinc-500">{t('stats.tools')}</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-400">50+</div>
-              <div className="text-sm text-zinc-500">{t('stats.countries')}</div>
+              <div className="text-3xl font-bold text-purple-400">2</div>
+              <div className="text-sm text-zinc-500">{t('stats.languages')}</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-green-400">AGPL-3.0</div>
+              <div className="text-sm text-zinc-500">{t('stats.license')}</div>
             </div>
           </div>
         </section>

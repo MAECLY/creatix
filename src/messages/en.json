@@ -42,11 +42,11 @@
     "viewAll": "Explore all tools"
   },
   "socialProof": {
-    "title": "Trusted by YouTube Creators Worldwide",
-    "analyses": "Analyses",
-    "countries": "Countries",
-    "tools": "Free tools",
-    "creators": "Creators"
+    "title": "Free for everyone, built in the open",
+    "free": "100% free",
+    "openSource": "Open source (AGPL-3.0)",
+    "noAds": "No ads",
+    "noAccount": "No account needed"
   },
   "tabs": {
     "overview": "Overview",
@@ -507,9 +507,9 @@
     "slogan": "Discover the power of data",
     "description": "The ultimate suite of tools to analyze any YouTube channel. Get detailed statistics, visualize trends, and make data-driven decisions.",
     "stats": {
-      "analyses": "Analyses",
       "tools": "Free tools",
-      "countries": "Countries"
+      "languages": "Languages",
+      "license": "Open-source licence"
     },
     "founder": {
       "badge": "Founder",
@@ -527,7 +527,7 @@
       "subtitle": "The principles that guide us",
       "privacy": {
         "title": "Privacy",
-        "description": "Your data stays yours. No tracking, no selling."
+        "description": "Your data stays yours. No ads, and we never sell your data."
       },
       "innovation": {
         "title": "Innovation",
@@ -595,7 +595,7 @@
     "typewriter2": "Optimize thumbnails & titles",
     "typewriter3": "Extract tags & boost SEO",
     "typewriter4": "Estimate revenue potential",
-    "stats": "Free to start"
+    "stats": "100% free · open source · no ads"
   },
   "features": {
     "title": "Everything you need",
