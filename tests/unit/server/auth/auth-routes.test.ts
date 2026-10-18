@@ -239,17 +239,53 @@ describe('POST /api/auth/password-reset', () => {
     expect(auth.generatePasswordResetLink).not.toHaveBeenCalled();
   });
 
-  it(`stops at the global daily cap (${PASSWORD_RESET_GLOBAL_DAILY_LIMIT}) across IPs and addresses`, async () => {
+  it(`stops sending at the global daily cap (${PASSWORD_RESET_GLOBAL_DAILY_LIMIT} sends) across IPs and addresses`, async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    auth.generatePasswordResetLink.mockRejectedValue(Object.assign(new Error('nope'), { code: 'auth/user-not-found' }));
+    auth.generatePasswordResetLink.mockResolvedValue(link);
     const { POST } = await import('@/app/api/auth/password-reset/route');
     for (let i = 0; i < PASSWORD_RESET_GLOBAL_DAILY_LIMIT; i++) {
       const res = await POST(post('/api/auth/password-reset', { email: `g${i}@example.com` }, { 'x-vercel-forwarded-for': `10.0.${i}.1` }));
       expect(res.status).toBe(200);
     }
-    const limited = await POST(post('/api/auth/password-reset', { email: 'fresh@example.com' }, { 'x-vercel-forwarded-for': '10.9.9.9' }));
-    expect(limited.status).toBe(429);
+    await flushAfter();
+    expect(sent.sendEmail).toHaveBeenCalledTimes(PASSWORD_RESET_GLOBAL_DAILY_LIMIT);
+
+    // Same generic answer (no oracle), but nothing more is sent today.
+    const capped = await POST(post('/api/auth/password-reset', { email: 'fresh@example.com' }, { 'x-vercel-forwarded-for': '10.9.9.9' }));
+    expect(capped.status).toBe(200);
+    await flushAfter();
+    expect(sent.sendEmail).toHaveBeenCalledTimes(PASSWORD_RESET_GLOBAL_DAILY_LIMIT);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('global password reset cap'));
+  });
+
+  it('requests for unknown addresses never use the global cap', async () => {
+    auth.generatePasswordResetLink.mockRejectedValue(Object.assign(new Error('nope'), { code: 'auth/user-not-found' }));
+    const { POST } = await import('@/app/api/auth/password-reset/route');
+    for (let i = 0; i < PASSWORD_RESET_GLOBAL_DAILY_LIMIT + 5; i++) {
+      const res = await POST(post('/api/auth/password-reset', { email: `ghost${i}@example.com` }, { 'x-vercel-forwarded-for': `10.1.${i}.1` }));
+      expect(res.status).toBe(200);
+    }
+    await flushAfter();
+
+    // A real account still gets its email.
+    auth.generatePasswordResetLink.mockResolvedValue(link);
+    const res = await POST(post('/api/auth/password-reset', { email: 'real@example.com' }, { 'x-vercel-forwarded-for': '10.8.8.8' }));
+    expect(res.status).toBe(200);
+    await flushAfter();
+    expect(sent.sendEmail).toHaveBeenCalledTimes(1);
+    expect(sent.sendEmail.mock.calls[0][0].to).toBe('real@example.com');
+  });
+
+  it('gives the global unit back when the email is not sent', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    auth.generatePasswordResetLink.mockResolvedValue(link);
+    sent.sendEmail.mockResolvedValue({ ok: false, reason: 'quota' });
+    const data = await import('@/server/data');
+    const release = vi.spyOn(data.usage, 'release');
+    const { POST } = await import('@/app/api/auth/password-reset/route');
+    await POST(post('/api/auth/password-reset', { email: 'a@example.com' }, { 'x-vercel-forwarded-for': '10.7.7.7' }));
+    await flushAfter();
+    expect(release).toHaveBeenCalledWith({ kind: 'global', id: 'password-reset' }, 'passwordReset');
   });
 
   it('fails closed when the counters are unavailable', async () => {

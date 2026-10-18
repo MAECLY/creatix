@@ -25,14 +25,17 @@ import { getClientIp } from '@/server/request';
  *
  * Sends a branded reset email through Resend. The answer is the same
  * (`200 {ok:true}`) whether or not an account exists, so the endpoint cannot
- * be used to discover addresses. Rate limited per IP, per address and by a
- * global daily cap (`passwordReset` bucket), counted before the account
- * lookup. Without a trusted client IP (see `getClientIp`) the request is
- * refused with the same generic 429, so the per-IP limit cannot be skipped.
+ * be used to discover addresses. Rate limited per IP and per address
+ * (`passwordReset` bucket), counted before the account lookup. Without a
+ * trusted client IP (see `getClientIp`) the request is refused with the same
+ * generic 429, so the per-IP limit cannot be skipped.
  *
  * The account lookup and the Resend call run in `after()`, once the response
  * has been sent, so response timing does not reveal whether the address is
- * registered either.
+ * registered either. The global daily cap counts real sends only: it is
+ * checked there, after the account lookup returned a link, and given back when
+ * the email is not sent. Requests for unknown addresses never use it, so they
+ * cannot block password recovery for everyone.
  */
 
 const USER_MISSING = new Set(['auth/user-not-found', 'auth/email-not-found']);
@@ -61,11 +64,6 @@ export async function POST(request: Request) {
       'passwordReset',
     );
     if (!byEmail.allowed) return json({ error: 'rate_limited' }, 429);
-    const global = await usage.checkAndIncrement(GLOBAL_RESETS, PASSWORD_RESET_GLOBAL_DAILY_LIMIT, 'passwordReset');
-    if (!global.allowed) {
-      console.warn(`[auth] global password reset cap reached (${PASSWORD_RESET_GLOBAL_DAILY_LIMIT}/day)`);
-      return json({ error: 'rate_limited' }, 429);
-    }
   } catch (error) {
     // Fail closed: without counters we cannot rate limit an email sender.
     console.error('[auth] password reset counters unavailable:', error instanceof Error ? error.message : error);
@@ -89,11 +87,27 @@ async function sendPasswordReset(email: string, locale: ReturnType<typeof toEmai
   }
   if (!link) return;
 
+  // Global cap on real sends, counted only once the account is known to exist.
+  try {
+    const global = await usage.checkAndIncrement(GLOBAL_RESETS, PASSWORD_RESET_GLOBAL_DAILY_LIMIT, 'passwordReset');
+    if (!global.allowed) {
+      console.warn(`[auth] global password reset cap reached (${PASSWORD_RESET_GLOBAL_DAILY_LIMIT}/day)`);
+      return;
+    }
+  } catch (error) {
+    // Fail closed: without the global counter the email is not sent.
+    console.error('[auth] password reset global counter unavailable:', error instanceof Error ? error.message : error);
+    return;
+  }
+
+  let sent = false;
   try {
     const rendered = renderPasswordResetEmail({ locale, link: toActionUrl(link, locale) });
     const result = await sendEmail({ to: email, ...rendered });
+    sent = result.ok;
     if (!result.ok) console.error('[auth] password reset email not sent:', result.reason);
   } catch (error) {
     console.error('[auth] password reset email failed:', error);
   }
+  if (!sent) await usage.release(GLOBAL_RESETS, 'passwordReset').catch(() => {});
 }

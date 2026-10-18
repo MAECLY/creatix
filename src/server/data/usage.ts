@@ -31,7 +31,7 @@ export type UsageSubject =
 export type UsageBucket =
   | 'analysis'
   | 'api'
-  /** Password reset emails (per IP, per email hash and one global cap). */
+  /** Password reset emails (per IP and per email hash; one global cap on real sends). */
   | 'passwordReset'
   /** Verification emails (per uid). */
   | 'verifyEmail'
