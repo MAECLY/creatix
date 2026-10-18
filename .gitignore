@@ -45,7 +45,12 @@ supabase/.temp
 firebase-debug.log*
 firestore-debug.log*
 ui-debug.log*
+# GCP / Firebase service account keys (default download names)
 *-service-account*.json
+service-account*.json
+*-firebase-adminsdk-*.json
+youtube-analytics-profile-*.json
+/secrets/
 
 # typescript
 *.tsbuildinfo
