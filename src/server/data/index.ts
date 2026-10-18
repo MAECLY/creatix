@@ -9,6 +9,13 @@
  *      the auth-only emulator runs). Memory stores are per process: limits and
  *      history are not shared between server instances.
  *
+ * On Vercel, memory is never picked implicitly: if Firestore is not usable
+ * (WIF or `FIREBASE_PROJECT_ID` missing or wrong) every data call fails
+ * closed with `DataBackendMisconfiguredError` and the error is logged once,
+ * instead of silently running per-instance limits (Resend guard, password
+ * reset cap, per-IP limits) and losing history. `DATA_BACKEND=memory` opts
+ * in explicitly.
+ *
  * The backend is chosen on the first call and the Firestore module is loaded
  * lazily, so importing this file (and `next build`) needs no credentials.
  */
@@ -42,6 +49,22 @@ export function resolveDataBackend(env: Env = process.env): DataBackend {
   return isFirestoreConfigured(env) ? 'firestore' : 'memory';
 }
 
+/** Thrown on Vercel when only the per-instance memory stores would be available. */
+export class DataBackendMisconfiguredError extends Error {
+  constructor() {
+    super('Firestore is not configured on Vercel; refusing per-instance memory stores');
+    this.name = 'DataBackendMisconfiguredError';
+  }
+}
+
+/**
+ * True when `backend` is the memory fallback on Vercel without an explicit
+ * `DATA_BACKEND=memory`, i.e. a missing or broken Firestore configuration.
+ */
+export function isImplicitMemoryOnVercel(backend: DataBackend, env: Env = process.env): boolean {
+  return backend === 'memory' && Boolean(env.VERCEL) && env.DATA_BACKEND !== 'memory';
+}
+
 export function createMemoryStores(): DataStores {
   const history = createMemoryHistoryStore();
   const feedback = createMemoryFeedbackStore();
@@ -56,10 +79,23 @@ export function createMemoryStores(): DataStores {
 
 let stores: Promise<DataStores> | null = null;
 let backend: DataBackend | null = null;
+let misconfigurationLogged = false;
 
 function getStores(): Promise<DataStores> {
   if (!stores) {
-    backend = resolveDataBackend();
+    const resolved = resolveDataBackend();
+    if (isImplicitMemoryOnVercel(resolved)) {
+      if (!misconfigurationLogged) {
+        misconfigurationLogged = true;
+        console.error(
+          '[data] Firestore is not configured on Vercel (check FIREBASE_PROJECT_ID and the GCP_* WIF variables); ' +
+            'data calls fail closed instead of using per-instance memory stores',
+        );
+      }
+      // Not cached: the env is checked again on the next call.
+      return Promise.reject(new DataBackendMisconfiguredError());
+    }
+    backend = resolved;
     stores =
       backend === 'firestore'
         ? import('./firestore').then((m) => m.createFirestoreStores())

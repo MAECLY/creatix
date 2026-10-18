@@ -45,6 +45,40 @@ describe('resolveDataBackend', () => {
   });
 });
 
+describe('memory fallback on Vercel', () => {
+  it('flags an implicit memory backend on Vercel only', async () => {
+    const { isImplicitMemoryOnVercel } = await import('@/server/data');
+    expect(isImplicitMemoryOnVercel('memory', { VERCEL: '1' })).toBe(true);
+    expect(isImplicitMemoryOnVercel('memory', { VERCEL: '1', DATA_BACKEND: 'memory' })).toBe(false);
+    expect(isImplicitMemoryOnVercel('firestore', { VERCEL: '1' })).toBe(false);
+    expect(isImplicitMemoryOnVercel('memory', {})).toBe(false);
+  });
+
+  it('fails closed and logs once when Firestore is not configured on Vercel', async () => {
+    vi.stubEnv('VERCEL', '1');
+    vi.stubEnv('DATA_BACKEND', '');
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const data = await import('@/server/data');
+      await expect(data.usage.checkAndIncrement({ kind: 'global', id: 'resend' }, 90, 'email')).rejects.toBeInstanceOf(
+        data.DataBackendMisconfiguredError,
+      );
+      await expect(data.history.list('u1')).rejects.toBeInstanceOf(data.DataBackendMisconfiguredError);
+      expect(data.getDataBackend()).toBeNull();
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(error.mock.calls[0][0]).toContain('Firestore is not configured on Vercel');
+
+      // An explicit opt-in keeps the memory stores available.
+      vi.stubEnv('DATA_BACKEND', 'memory');
+      expect((await data.usage.checkAndIncrement({ kind: 'global', id: 'resend' }, 90, 'email')).allowed).toBe(true);
+      expect(data.getDataBackend()).toBe('memory');
+    } finally {
+      vi.unstubAllEnvs();
+      error.mockRestore();
+    }
+  });
+});
+
 describe('data seam delegates', () => {
   it('use the memory stores in unit tests and pick the backend lazily', async () => {
     const data = await import('@/server/data');
