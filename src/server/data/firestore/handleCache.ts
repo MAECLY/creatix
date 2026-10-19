@@ -13,8 +13,8 @@ export const HANDLE_CACHE_COLLECTION = 'channelHandleCache';
  * `channelHandleCache/{handleLower}`: `{ channelId, updatedAt, expiresAt }`.
  *
  * One read per lookup, one write per miss. Expired entries are misses on read
- * (no delete, which would cost a write); the Firestore TTL policy on
- * `expiresAt` removes them.
+ * (no delete, which would cost a write); the daily cleanup cron
+ * (`/api/cron/cleanup`) deletes them, since Spark has no TTL policies.
  */
 export function createFirestoreHandleCache(
   db: Firestore,
