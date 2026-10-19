@@ -184,13 +184,11 @@ interface UploadScheduleCardProps {
   data: UploadScheduleAnalysis;
 }
 
-const _DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
 export function UploadScheduleCard({ data }: UploadScheduleCardProps) {
   const t = useTranslations('insights');
 
   const dayData = Object.entries(data.avgViewsByDay).map(([day, avgViews]) => ({
-    day: day.slice(0, 3),
+    day: t(`daysShort.${day}`),
     views: Math.round(avgViews),
     uploads: data.uploadsByDay[day] || 0,
   }));
@@ -229,7 +227,9 @@ export function UploadScheduleCard({ data }: UploadScheduleCardProps) {
       <div className="grid grid-cols-3 gap-4 mb-6">
         <div className="bg-zinc-900/50 rounded-xl p-3">
           <p className="text-xs text-zinc-400">{t('bestDay')}</p>
-          <p className="text-lg font-bold text-green-400">{data.bestDayOfWeek}</p>
+          <p className="text-lg font-bold text-green-400">
+            {data.bestDayOfWeek === 'N/A' ? '—' : t(`days.${data.bestDayOfWeek}`)}
+          </p>
         </div>
         <div className="bg-zinc-900/50 rounded-xl p-3">
           <p className="text-xs text-zinc-400">{t('bestHour')}</p>
@@ -237,7 +237,7 @@ export function UploadScheduleCard({ data }: UploadScheduleCardProps) {
         </div>
         <div className="bg-zinc-900/50 rounded-xl p-3">
           <p className="text-xs text-zinc-400">{t('consistency')}</p>
-          <p className={`text-lg font-bold capitalize ${consistencyColor}`}>{data.consistency}</p>
+          <p className={`text-lg font-bold ${consistencyColor}`}>{t(`consistency_${data.consistency}`)}</p>
         </div>
       </div>
 

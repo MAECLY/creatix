@@ -77,7 +77,13 @@
     "totalViewsByMonth": "Vistas Totales por Mes",
     "avgViewsByMonth": "Promedio de Vistas por Mes",
     "viewsTrend": "Tendencia de Vistas",
-    "yearDistribution": "Distribución por Año"
+    "yearDistribution": "Distribución por Año",
+    "videosByYear": "Videos por año",
+    "avgViewsTrend": "Tendencia de vistas promedio",
+    "seriesVideos": "Videos",
+    "seriesViews": "Vistas",
+    "seriesAverage": "Promedio",
+    "videosCount": "{count} videos"
   },
   "topVideos": {
     "byViews": "Top 10 Videos por Vistas",
@@ -901,7 +907,7 @@
     "benchmark_below_average": "Por Debajo del Promedio",
     "benchmark_average": "Promedio",
     "benchmark_above_average": "Por Encima del Promedio",
-    "benchmark_top_performer": "Top Performer",
+    "benchmark_top_performer": "Rendimiento destacado",
     "viewsPerVideo": "Vistas por Video",
     "engagementRate": "Tasa de Engagement",
     "uploadsPerMonth": "Subidas por Mes",
@@ -1006,7 +1012,19 @@
     "period_3m": "3 meses",
     "period_6m": "6 meses",
     "period_1y": "1 año",
-    "period_2y": "2 años"
+    "period_2y": "2 años",
+    "consistency_low": "Baja",
+    "consistency_medium": "Media",
+    "consistency_high": "Alta",
+    "daysShort": {
+      "Sunday": "Dom",
+      "Monday": "Lun",
+      "Tuesday": "Mar",
+      "Wednesday": "Mié",
+      "Thursday": "Jue",
+      "Friday": "Vie",
+      "Saturday": "Sáb"
+    }
   },
   "registration": {
     "modalTitle": "¡Crea tu cuenta gratis!",
@@ -1657,7 +1675,10 @@
         "title": "Proyecciones de Ingresos",
         "growthRate": "tasa de crecimiento",
         "views": "vistas",
-        "note": "Proyecciones basadas en tasa de crecimiento actual y ajustes estacionales"
+        "note": "Proyecciones basadas en tasa de crecimiento actual y ajustes estacionales",
+        "period_threeMonth": "3 meses",
+        "period_sixMonth": "6 meses",
+        "period_twelveMonth": "12 meses"
       },
       "sponsorship": {
         "title": "Tarifas de Patrocinio",
