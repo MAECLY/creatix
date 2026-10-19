@@ -138,7 +138,7 @@ test.describe('smoke: no backend required', () => {
   });
 
   test('pages fit the viewport without horizontal scroll', async ({ page }) => {
-    for (const path of ['/es', '/en/tools']) {
+    for (const path of ['/es', '/en/tools', '/es/tools/comments-analyzer', '/en/tools/comments-analyzer']) {
       await page.goto(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
