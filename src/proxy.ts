@@ -71,8 +71,11 @@ export const config = {
      * - favicon.ico (favicon file)
      * - sitemap.xml (sitemap)
      * - robots.txt (robots)
+     * - root metadata routes (manifest.webmanifest, icon, apple-icon,
+     *   opengraph-image, twitter-image): without this exclusion next-intl
+     *   redirects them to /es/... and they answer 404
      * - public folder assets
      */
-    '/((?!_next/static|_next/image|favicon.ico|sitemap\\.xml|robots\\.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|sitemap\\.xml|robots\\.txt|manifest\\.webmanifest$|(?:icon|apple-icon|opengraph-image|twitter-image)(?:$|/)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 };
