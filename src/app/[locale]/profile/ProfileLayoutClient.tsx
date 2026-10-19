@@ -73,7 +73,7 @@ export default function ProfileLayoutClient({ user: serverUser, children }: Prof
 
   const handleSelectChannel = (url: string) => {
     setShowHistoryModal(false);
-    router.push(`/?url=${encodeURIComponent(url)}`);
+    router.push(`/tools/channel-analyzer?url=${encodeURIComponent(url)}`);
   };
 
   return (
