@@ -88,7 +88,9 @@ describe('/api/history on Firestore', () => {
     const doc = await db.doc(`users/${uid}/history/UCa`).get();
     expect(doc.get('title')).toBe('Channel UCa');
     expect(doc.data()).not.toHaveProperty('subscriber_count');
-    expect(JSON.stringify(doc.data())).not.toContain('5000');
+    // No field holds the statistics (the timestamp nanos may contain any digits).
+    expect(Object.values(doc.data()!)).not.toContain(5000);
+    expect(Object.values(doc.data()!)).not.toContain(12);
 
     const patched = await routes.history.PATCH(req('/api/history', { method: 'PATCH', body: { id: 'UCa' }, cookie }));
     expect((await patched.json()).entry.is_bookmarked).toBe(true);
