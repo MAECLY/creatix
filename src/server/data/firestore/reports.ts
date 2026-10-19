@@ -178,6 +178,7 @@ export function createFirestoreReportsStore(db: Firestore, now: () => Date = () 
           lastSentAt: Timestamp.fromDate(update.lastSentAt),
           nextSendAt: Timestamp.fromDate(update.nextSendAt),
           snapshot: snapshotData(update.snapshot),
+          ...(update.title ? { title: update.title } : {}),
         })
         .catch((error: { code?: number }) => {
           // 5 = NOT_FOUND: unsubscribed while the email was being sent.
@@ -185,10 +186,10 @@ export function createFirestoreReportsStore(db: Firestore, now: () => Date = () 
         });
     },
 
-    async reschedule(uid, channelId, nextSendAt) {
+    async reschedule(uid, channelId, nextSendAt, title) {
       await channels(uid)
         .doc(channelId)
-        .update({ nextSendAt: Timestamp.fromDate(nextSendAt) })
+        .update({ nextSendAt: Timestamp.fromDate(nextSendAt), ...(title ? { title } : {}) })
         .catch((error: { code?: number }) => {
           if (error?.code !== 5) throw error;
         });

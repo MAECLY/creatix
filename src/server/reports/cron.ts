@@ -178,15 +178,17 @@ export async function runReportCron(
       summary.removed += 1;
       continue;
     }
+    // Skipped subscriptions still refresh the stored title (YouTube 30-day rule):
+    // the current one, or the bare channel id when the channel is gone.
+    const channel = channels.get(sub.channelId);
     if (!owner.email || !owner.emailVerified) {
-      await reports.reschedule(sub.uid, sub.channelId, regular);
+      await reports.reschedule(sub.uid, sub.channelId, regular, channel?.title || sub.channelId);
       summary.skipped += 1;
       continue;
     }
 
-    const channel = channels.get(sub.channelId);
     if (!channel) {
-      await reports.reschedule(sub.uid, sub.channelId, regular);
+      await reports.reschedule(sub.uid, sub.channelId, regular, sub.channelId);
       summary.skipped += 1;
       continue;
     }
@@ -234,6 +236,8 @@ export async function runReportCron(
         lastSentAt: now,
         nextSendAt: regular,
         snapshot: toSnapshot(stats, now),
+        // Refresh the API-sourced title with every report (30-day YouTube data rule).
+        title: channel.title,
       });
       summary.sent += 1;
       continue;

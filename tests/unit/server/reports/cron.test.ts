@@ -34,7 +34,7 @@ async function setup() {
   const lookupOwner = vi.fn<ReportCronDeps['lookupOwner']>(async (uid) => ({ email: `${uid}@example.com`, emailVerified: true }));
   const deps = { now: NOW, send, fetchChannels, fetchTopRecentVideos, lookupOwner, appUrl: 'https://creatix.example' };
   const subscribe = (uid: string, channelId: string, frequency: 'weekly' | 'monthly' = 'weekly', nextSendAt = DUE) =>
-    data.reports.add(uid, { channelId, title: `Channel ${channelId}`, frequency, locale: 'en', nextSendAt });
+    data.reports.add(uid, { channelId, title: `Old title ${channelId}`, frequency, locale: 'en', nextSendAt });
   return { data, cron, deps, send, fetchChannels, lookupOwner, subscribe };
 }
 
@@ -66,6 +66,8 @@ describe('runReportCron', () => {
     expect(weekly.lastSentAt).toBe(NOW.toISOString());
     expect(weekly.nextSendAt).toBe('2026-10-26T00:00:00.000Z');
     expect(weekly.snapshot).toEqual({ subscriberCount: 1000, viewCount: 50_000, videoCount: 10, capturedAt: NOW.toISOString() });
+    // The stored title is refreshed from channels.list with every report.
+    expect(weekly.title).toBe(channel('UCa').title);
     const [monthly] = await data.reports.list('u2');
     expect(monthly.nextSendAt).toBe('2026-11-19T00:00:00.000Z');
 
@@ -140,7 +142,11 @@ describe('runReportCron', () => {
     expect(summary).toMatchObject({ sent: 0, skipped: 2, removed: 1 });
     expect(send).not.toHaveBeenCalled();
     expect(await data.reports.list('gone')).toEqual([]);
-    expect((await data.reports.list('unverified'))[0].nextSendAt).toBe('2026-10-26T00:00:00.000Z');
+    const [unverified] = await data.reports.list('unverified');
+    expect(unverified.nextSendAt).toBe('2026-10-26T00:00:00.000Z');
+    // Skipped ones still refresh the API-sourced title (or drop it when the channel is gone).
+    expect(unverified.title).toBe(channel('UCa').title);
+    expect((await data.reports.list('u3'))[0].title).toBe('UCdeleted');
   });
 
   it('defers everything when YouTube is unavailable', async () => {

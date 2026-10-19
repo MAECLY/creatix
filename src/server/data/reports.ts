@@ -72,14 +72,20 @@ export interface ReportsStore {
    * or it changed or was removed meanwhile.
    */
   claim(uid: string, channelId: string, expectedNextSendAt: string, leaseUntil: Date, tokenHash: string): Promise<boolean>;
-  /** After a sent report: overwrites the single snapshot and schedules the next one. */
+  /**
+   * After a sent report: overwrites the single snapshot, refreshes the channel
+   * title (API data, kept fresh within 30 days) and schedules the next one.
+   */
   markSent(
     uid: string,
     channelId: string,
-    update: { lastSentAt: Date; nextSendAt: Date; snapshot: ChannelSnapshot | null },
+    update: { lastSentAt: Date; nextSendAt: Date; snapshot: ChannelSnapshot | null; title?: string },
   ): Promise<void>;
-  /** Moves `nextSendAt` (deferred or skipped); no-op when it was removed. */
-  reschedule(uid: string, channelId: string, nextSendAt: Date): Promise<void>;
+  /**
+   * Moves `nextSendAt` (deferred or skipped); no-op when it was removed.
+   * `title`, when given, replaces the stored channel title (30-day rule).
+   */
+  reschedule(uid: string, channelId: string, nextSendAt: Date, title?: string): Promise<void>;
   /** The subscription whose recent unsubscribe tokens include this hash. */
   findByTokenHash(hash: string): Promise<ReportSubscription | null>;
   /** Deletes the subscription carrying this token hash; `false` when none does. */
@@ -178,14 +184,17 @@ export function createMemoryReportsStore(now: () => Date = () => new Date()): Re
     async markSent(uid, channelId, update) {
       const record = byUser.get(uid)?.get(channelId);
       if (!record) return;
+      if (update.title) record.title = update.title;
       record.lastSentAt = update.lastSentAt.toISOString();
       record.nextSendAt = update.nextSendAt.toISOString();
       record.snapshot = update.snapshot ? { ...update.snapshot } : null;
     },
 
-    async reschedule(uid, channelId, nextSendAt) {
+    async reschedule(uid, channelId, nextSendAt, title) {
       const record = byUser.get(uid)?.get(channelId);
-      if (record) record.nextSendAt = nextSendAt.toISOString();
+      if (!record) return;
+      record.nextSendAt = nextSendAt.toISOString();
+      if (title) record.title = title;
     },
 
     async findByTokenHash(hash) {
