@@ -103,7 +103,7 @@ test.describe('history and limits on Firestore', () => {
     expect((await readDoc(`users/${uid}/history/${FIXTURE_ID}`))?.fields?.bookmarked).toEqual({ booleanValue: true });
 
     // Back to the form: the recent searches list shows the channel.
-    await page.getByRole('button', { name: 'Clear' }).click();
+    await page.getByRole('button', { name: es.common.clear }).click();
     await expect(page.getByRole('button', { name: new RegExp(FIXTURE_TITLE) }).first()).toBeVisible();
 
     // Delete it from the full history modal.
