@@ -941,6 +941,12 @@ export function CategoryPerformanceCard({ data }: CategoryPerformanceCardProps) 
 }
 
 // Benchmarking Component
+function formatBenchmarkValue(key: string, value: number): string {
+  if (key === 'engagementRate' || key === 'viewsToSubRatio') return `${value.toFixed(1)}%`;
+  if (key === 'videoDuration') return `${value.toFixed(1)} min`;
+  return formatNumber(value);
+}
+
 interface BenchmarkingCardProps {
   data: BenchmarkComparison;
 }
@@ -1008,9 +1014,7 @@ export function BenchmarkingCard({ data }: BenchmarkingCardProps) {
                 <div className="flex justify-between text-xs mb-1">
                   <span className="text-zinc-500">{t('yourChannel')}</span>
                   <span className="text-white font-medium">
-                    {metric.key === 'engagementRate' || metric.key === 'viewsToSubRatio'
-                      ? `${metric.channel.toFixed(1)}%`
-                      : formatNumber(metric.channel)}
+                    {formatBenchmarkValue(metric.key, metric.channel)}
                   </span>
                 </div>
                 <div className="h-2 bg-zinc-700 rounded-full overflow-hidden">
@@ -1027,9 +1031,7 @@ export function BenchmarkingCard({ data }: BenchmarkingCardProps) {
               <div className="text-right w-20">
                 <p className="text-xs text-zinc-500">{t('benchmark')}</p>
                 <p className="text-xs text-zinc-400">
-                  {metric.key === 'engagementRate' || metric.key === 'viewsToSubRatio'
-                    ? `${metric.benchmark.toFixed(1)}%`
-                    : formatNumber(metric.benchmark)}
+                  {formatBenchmarkValue(metric.key, metric.benchmark)}
                 </p>
               </div>
             </div>

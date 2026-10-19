@@ -118,7 +118,8 @@ export function formatNumber(num: number): string {
   } else if (num >= 1000) {
     return `${(num / 1000).toFixed(1)}K`;
   }
-  return num.toString();
+  // Averages (uploads per month, minutes...) must not print raw floats.
+  return Number.isInteger(num) ? num.toString() : num.toFixed(1);
 }
 
 // Generate analytics from video list
@@ -814,7 +815,8 @@ export function detectViralVideos(videos: YouTubeVideo[]): ViralVideoAnalysis {
     viralVideos,
     viralThreshold: Math.round(viralThreshold),
     avgViews: Math.round(avgViews),
-    viralRate: Math.round((viralVideos.length / videos.length) * 100),
+    // One decimal: 10 viral videos out of 6,118 is 0.2%, not 0%.
+    viralRate: Math.round((viralVideos.length / videos.length) * 1000) / 10,
   };
 }
 

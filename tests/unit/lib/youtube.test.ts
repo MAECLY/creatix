@@ -78,7 +78,10 @@ describe('formatNumber', () => {
     [999_999, '1000.0K'],
     [1_000_000, '1.00M'],
     [2_345_678, '2.35M'],
-  ])('formatNumber(%i) = %s', (n, text) => {
+    // Averages below 1,000 are rounded, never printed as raw floats.
+    [29.84390243902439, '29.8'],
+    [21.63492971559333, '21.6'],
+  ])('formatNumber(%d) = %s', (n, text) => {
     expect(formatNumber(n)).toBe(text);
   });
 });
@@ -355,6 +358,13 @@ describe('detectViralVideos', () => {
       'questionFormat',
       'postedOnWeekend',
     ]);
+  });
+
+  it('keeps one decimal in the viral rate (a rare viral video is not 0%)', () => {
+    const normal = Array.from({ length: 499 }, () => makeVideo({ viewCount: 100 }));
+    const result = detectViralVideos([...normal, makeVideo({ viewCount: 1_000_000 })]);
+    expect(result.viralVideos).toHaveLength(1);
+    expect(result.viralRate).toBe(0.2);
   });
 
   it('returns nothing for an empty or uniform channel', () => {
