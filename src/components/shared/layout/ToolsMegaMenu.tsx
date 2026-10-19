@@ -274,7 +274,7 @@ export default function ToolsMegaMenu() {
         {isOpen && (
           <motion.nav
             role="menu"
-            aria-label="Tools navigation"
+            aria-label={tNav('toolsNavigation')}
             variants={menuVariants}
             initial="hidden"
             animate="visible"

@@ -31,16 +31,16 @@ export default function Footer() {
             <p className="mt-3 text-sm text-cyan-400 font-medium">
               {t('tagline')}
             </p>
-            <p className="mt-2 text-sm text-zinc-500 max-w-xs">
+            <p className="mt-2 text-sm text-zinc-400 max-w-xs">
               {t('description')}
             </p>
           </div>
 
           {/* Tools Column */}
-          <nav className="lg:col-span-2" aria-label="Tools navigation">
-            <h3 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
+          <nav className="lg:col-span-2" aria-label={t('navTools')}>
+            <h2 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
               {t('sections.tools')}
-            </h3>
+            </h2>
             <ul className="space-y-2.5">
               {footerTools.map((tool) => (
                 <li key={tool.key}>
@@ -67,10 +67,10 @@ export default function Footer() {
           </nav>
 
           {/* Resources Column */}
-          <nav className="lg:col-span-2" aria-label="Resources navigation">
-            <h3 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
+          <nav className="lg:col-span-2" aria-label={t('navResources')}>
+            <h2 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
               {t('sections.resources')}
-            </h3>
+            </h2>
             <ul className="space-y-2.5">
               <li>
                 <Link
@@ -84,10 +84,10 @@ export default function Footer() {
           </nav>
 
           {/* Company Column */}
-          <nav className="lg:col-span-2" aria-label="Company navigation">
-            <h3 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
+          <nav className="lg:col-span-2" aria-label={t('navCompany')}>
+            <h2 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
               {t('sections.company')}
-            </h3>
+            </h2>
             <ul className="space-y-2.5">
               <li>
                 <Link
@@ -117,10 +117,10 @@ export default function Footer() {
           </nav>
 
           {/* Legal Column */}
-          <nav className="lg:col-span-2" aria-label="Legal navigation">
-            <h3 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
+          <nav className="lg:col-span-2" aria-label={t('navLegal')}>
+            <h2 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
               {t('sections.legal')}
-            </h3>
+            </h2>
             <ul className="space-y-2.5">
               <li>
                 <Link
@@ -162,7 +162,7 @@ export default function Footer() {
         <div className="mt-12 pt-8 border-t border-zinc-800">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             {/* Copyright */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1 text-sm text-zinc-500">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1 text-sm text-zinc-400">
               <span>{t('copyright', { year: currentYear })}</span>
               <span aria-hidden="true">•</span>
               {/* AGPL-3.0 §13: offer network users the Corresponding Source. */}
@@ -192,7 +192,7 @@ export default function Footer() {
                   href="https://x.com/MigelAngel_ec"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 rounded-lg transition-colors"
+                  className="p-2 text-zinc-400 hover:text-zinc-300 hover:bg-zinc-800 rounded-lg transition-colors"
                   aria-label={t('social.twitter')}
                 >
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">

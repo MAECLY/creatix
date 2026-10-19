@@ -51,7 +51,7 @@ describe('Footer', () => {
       </NextIntlClientProvider>,
     );
 
-    const legal = within(screen.getByRole('navigation', { name: 'Legal navigation' }));
+    const legal = within(screen.getByRole('navigation', { name: messages.footer.navLegal }));
     for (const path of ['/privacy', '/terms', '/cookies']) {
       expect(legal.getAllByRole('link').some((a) => a.getAttribute('href') === path), path).toBe(true);
     }
