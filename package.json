@@ -37,6 +37,7 @@
   "dependencies": {
     "@google-cloud/firestore": "^9.3.1",
     "@swc/helpers": "^0.5.17",
+    "@tsparticles/engine": "^3.9.1",
     "@tsparticles/react": "^3.0.0",
     "@tsparticles/slim": "^3.9.1",
     "@vercel/analytics": "^1.6.1",
