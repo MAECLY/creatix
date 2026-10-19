@@ -4,8 +4,8 @@ import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Link } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import {
-  formatNumber,
   formatDuration,
   detectViralVideos,
   calculateChannelHealthScore,
@@ -60,6 +60,7 @@ export default function ChannelAnalyzerContent() {
   const tYearly = useTranslations('yearly');
   const tCommon = useTranslations('common');
   const tErrors = useTranslations('errors');
+  const { formatNumber } = useLocaleFormat();
   const tTools = useTranslations('tools.channelAnalyzer');
   const tAbout = useTranslations('toolsAbout');
   const tInsights = useTranslations('insights');

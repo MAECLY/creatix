@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { YouTubeVideo, formatNumber, formatDuration } from '@/lib/youtube';
+import { useTranslations } from 'next-intl';
+import { YouTubeVideo, formatDuration } from '@/lib/youtube';
 import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 
 interface VideoTableProps {
   videos: YouTubeVideo[];
@@ -21,6 +22,8 @@ function SortIcon({ active, order }: { active: boolean; order: SortOrder }) {
 }
 
 export default function VideoTable({ videos }: VideoTableProps) {
+  const t = useTranslations('table');
+  const { formatNumber, dateLocale } = useLocaleFormat();
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('publishedAt');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
@@ -82,11 +85,11 @@ export default function VideoTable({ videos }: VideoTableProps) {
       <div className="p-3 sm:p-4 border-b border-zinc-700/50">
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between">
           <h3 className="text-base sm:text-lg font-semibold text-zinc-200">
-            Todos los Videos ({filteredAndSortedVideos.length})
+            {t('allVideos', { count: filteredAndSortedVideos.length })}
           </h3>
           <input
             type="text"
-            placeholder="Buscar por titulo..."
+            placeholder={t('searchByTitle')}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -98,11 +101,11 @@ export default function VideoTable({ videos }: VideoTableProps) {
 
         {/* Mobile Sort Options */}
         <div className="flex md:hidden flex-wrap gap-2 mt-3">
-          <span className="text-xs text-zinc-400">Ordenar:</span>
+          <span className="text-xs text-zinc-400">{t('sortBy')}</span>
           {[
-            { key: 'publishedAt' as SortKey, label: 'Fecha' },
-            { key: 'viewCount' as SortKey, label: 'Vistas' },
-            { key: 'durationSeconds' as SortKey, label: 'Duración' },
+            { key: 'publishedAt' as SortKey, label: t('date') },
+            { key: 'viewCount' as SortKey, label: t('views') },
+            { key: 'durationSeconds' as SortKey, label: t('duration') },
           ].map((item) => (
             <button
               key={item.key}
@@ -130,28 +133,28 @@ export default function VideoTable({ videos }: VideoTableProps) {
                 className="px-4 py-3 text-left text-sm font-medium text-zinc-400 cursor-pointer hover:text-zinc-200"
                 onClick={() => handleSort('title')}
               >
-                Titulo
+                {t('title')}
                 <SortIcon active={sortKey === 'title'} order={sortOrder} />
               </th>
               <th
                 className="px-4 py-3 text-right text-sm font-medium text-zinc-400 cursor-pointer hover:text-zinc-200"
                 onClick={() => handleSort('viewCount')}
               >
-                Vistas
+                {t('views')}
                 <SortIcon active={sortKey === 'viewCount'} order={sortOrder} />
               </th>
               <th
                 className="px-4 py-3 text-right text-sm font-medium text-zinc-400 cursor-pointer hover:text-zinc-200"
                 onClick={() => handleSort('durationSeconds')}
               >
-                Duracion
+                {t('duration')}
                 <SortIcon active={sortKey === 'durationSeconds'} order={sortOrder} />
               </th>
               <th
                 className="px-4 py-3 text-right text-sm font-medium text-zinc-400 cursor-pointer hover:text-zinc-200"
                 onClick={() => handleSort('publishedAt')}
               >
-                Fecha
+                {t('date')}
                 <SortIcon active={sortKey === 'publishedAt'} order={sortOrder} />
               </th>
             </tr>
@@ -182,7 +185,7 @@ export default function VideoTable({ videos }: VideoTableProps) {
                   {formatDuration(video.durationSeconds)}
                 </td>
                 <td className="px-4 py-3 text-right text-sm text-zinc-400">
-                  {format(new Date(video.publishedAt), 'dd MMM yyyy', { locale: es })}
+                  {format(new Date(video.publishedAt), 'dd MMM yyyy', { locale: dateLocale })}
                 </td>
               </tr>
             ))}
@@ -209,13 +212,13 @@ export default function VideoTable({ videos }: VideoTableProps) {
                 </a>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs">
                   <span className="text-cyan-400 font-medium">
-                    {formatNumber(video.viewCount)} vistas
+                    {t('viewsCount', { views: formatNumber(video.viewCount) })}
                   </span>
                   <span className="text-zinc-400">
                     {formatDuration(video.durationSeconds)}
                   </span>
                   <span className="text-zinc-500">
-                    {format(new Date(video.publishedAt), 'dd MMM yyyy', { locale: es })}
+                    {format(new Date(video.publishedAt), 'dd MMM yyyy', { locale: dateLocale })}
                   </span>
                 </div>
               </div>
@@ -228,9 +231,11 @@ export default function VideoTable({ videos }: VideoTableProps) {
       {totalPages > 1 && (
         <div className="p-3 sm:p-4 border-t border-zinc-700/50 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs sm:text-sm text-zinc-400 text-center sm:text-left">
-            Mostrando {(currentPage - 1) * itemsPerPage + 1} -{' '}
-            {Math.min(currentPage * itemsPerPage, filteredAndSortedVideos.length)} de{' '}
-            {filteredAndSortedVideos.length}
+            {t('pageRange', {
+              start: (currentPage - 1) * itemsPerPage + 1,
+              end: Math.min(currentPage * itemsPerPage, filteredAndSortedVideos.length),
+              total: filteredAndSortedVideos.length,
+            })}
           </p>
           <div className="flex gap-2">
             <button
@@ -238,7 +243,7 @@ export default function VideoTable({ videos }: VideoTableProps) {
               disabled={currentPage === 1}
               className="px-3 py-1.5 bg-zinc-700 rounded text-xs sm:text-sm text-zinc-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-zinc-600 transition-colors"
             >
-              Anterior
+              {t('prev')}
             </button>
             <span className="px-3 py-1.5 text-xs sm:text-sm text-zinc-400">
               {currentPage} / {totalPages}
@@ -248,7 +253,7 @@ export default function VideoTable({ videos }: VideoTableProps) {
               disabled={currentPage === totalPages}
               className="px-3 py-1.5 bg-zinc-700 rounded text-xs sm:text-sm text-zinc-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-zinc-600 transition-colors"
             >
-              Siguiente
+              {t('next')}
             </button>
           </div>
         </div>

@@ -27,8 +27,8 @@ import {
   type ChannelHealthScore,
   type GrowthPrediction,
   type CategoryPerformance,
-  formatNumber,
 } from '@/lib/youtube';
+import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import { type BenchmarkComparison } from '@/lib/benchmarks';
 import { type CommentAnalysisResult } from '@/lib/comments';
 import Image from 'next/image';
@@ -47,6 +47,7 @@ const FORMAT_COLORS = {
 
 export function ShortsBreakdownCard({ data }: ShortsBreakdownCardProps) {
   const t = useTranslations('insights');
+  const { formatNumber } = useLocaleFormat();
 
   const pieData = [
     { name: t('shorts'), value: data.shorts.count, color: FORMAT_COLORS.shorts },
@@ -116,7 +117,7 @@ export function ShortsBreakdownCard({ data }: ShortsBreakdownCardProps) {
                 }}
                 labelStyle={{ color: '#e5e7eb' }}
                 itemStyle={{ color: '#e5e7eb' }}
-                formatter={(value) => [`${value as number} videos`, '']}
+                formatter={(value) => [`${value as number} ${t('videos')}`, '']}
               />
             </PieChart>
           </ResponsiveContainer>
@@ -294,6 +295,7 @@ interface EngagementScoreCardProps {
 
 export function EngagementScoreCard({ data }: EngagementScoreCardProps) {
   const t = useTranslations('insights');
+  const { formatNumber } = useLocaleFormat();
 
   const ratingColors = {
     excellent: { bg: 'bg-green-500/20', text: 'text-green-400', border: 'border-green-500/20' },
@@ -381,6 +383,7 @@ interface MonetizationInsightsCardProps {
 
 export function MonetizationInsightsCard({ data }: MonetizationInsightsCardProps) {
   const t = useTranslations('insights');
+  const { formatNumber } = useLocaleFormat();
 
   const revenueData = [
     { name: t('shorts'), value: data.revenueByFormat.shorts, color: '#f43f5e' },
@@ -509,6 +512,7 @@ interface ViralVideosCardProps {
 
 export function ViralVideosCard({ data }: ViralVideosCardProps) {
   const t = useTranslations('insights');
+  const { formatNumber } = useLocaleFormat();
 
   if (data.viralVideos.length === 0) {
     return (
@@ -723,6 +727,7 @@ interface GrowthPredictionCardProps {
 
 export function GrowthPredictionCard({ data }: GrowthPredictionCardProps) {
   const t = useTranslations('insights');
+  const { formatNumber } = useLocaleFormat();
 
   const trendColors = {
     declining: { bg: 'bg-red-500/20', text: 'text-red-400', icon: '📉' },
@@ -828,6 +833,7 @@ interface CategoryPerformanceCardProps {
 
 export function CategoryPerformanceCard({ data }: CategoryPerformanceCardProps) {
   const t = useTranslations('insights');
+  const { formatNumber } = useLocaleFormat();
 
   if (data.categories.length === 0) {
     return (
@@ -941,7 +947,7 @@ export function CategoryPerformanceCard({ data }: CategoryPerformanceCardProps) 
 }
 
 // Benchmarking Component
-function formatBenchmarkValue(key: string, value: number): string {
+function formatBenchmarkValue(key: string, value: number, formatNumber: (n: number) => string): string {
   if (key === 'engagementRate' || key === 'viewsToSubRatio') return `${value.toFixed(1)}%`;
   if (key === 'videoDuration') return `${value.toFixed(1)} min`;
   return formatNumber(value);
@@ -953,6 +959,7 @@ interface BenchmarkingCardProps {
 
 export function BenchmarkingCard({ data }: BenchmarkingCardProps) {
   const t = useTranslations('insights');
+  const { formatNumber } = useLocaleFormat();
 
   const ratingColors = {
     below_average: { bg: 'bg-red-500/20', text: 'text-red-400', border: 'border-red-500/30' },
@@ -1014,7 +1021,7 @@ export function BenchmarkingCard({ data }: BenchmarkingCardProps) {
                 <div className="flex justify-between text-xs mb-1">
                   <span className="text-zinc-500">{t('yourChannel')}</span>
                   <span className="text-white font-medium">
-                    {formatBenchmarkValue(metric.key, metric.channel)}
+                    {formatBenchmarkValue(metric.key, metric.channel, formatNumber)}
                   </span>
                 </div>
                 <div className="h-2 bg-zinc-700 rounded-full overflow-hidden">
@@ -1031,7 +1038,7 @@ export function BenchmarkingCard({ data }: BenchmarkingCardProps) {
               <div className="text-right w-20">
                 <p className="text-xs text-zinc-500">{t('benchmark')}</p>
                 <p className="text-xs text-zinc-400">
-                  {formatBenchmarkValue(metric.key, metric.benchmark)}
+                  {formatBenchmarkValue(metric.key, metric.benchmark, formatNumber)}
                 </p>
               </div>
             </div>
@@ -1089,6 +1096,7 @@ interface RelatedChannelsCardProps {
 
 export function RelatedChannelsCard({ channels, loading }: RelatedChannelsCardProps) {
   const t = useTranslations('insights');
+  const { formatNumber } = useLocaleFormat();
 
   if (loading) {
     return (
@@ -1187,6 +1195,7 @@ const SENTIMENT_COLORS = {
 
 export function CommentAnalysisCard({ data, loading }: CommentAnalysisCardProps) {
   const t = useTranslations('insights');
+  const { formatNumber } = useLocaleFormat();
 
   if (loading) {
     return (

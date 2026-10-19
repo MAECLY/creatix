@@ -9,7 +9,8 @@
     "back": "Volver",
     "clear": "Limpiar",
     "invalidUrl": "URL inválida",
-    "errorLoadingThumbnail": "Error al cargar el thumbnail"
+    "errorLoadingThumbnail": "Error al cargar el thumbnail",
+    "close": "Cerrar"
   },
   "nav": {
     "login": "Iniciar Sesión",
@@ -74,7 +75,8 @@
     "average": "promedio",
     "subscribers": "suscriptores",
     "videos": "videos",
-    "views": "vistas totales"
+    "views": "vistas totales",
+    "channelSummary": "{subscribers} suscriptores • {videos} videos • {views} vistas totales"
   },
   "charts": {
     "videosByMonth": "Videos por Mes",
@@ -93,7 +95,9 @@
   },
   "topVideos": {
     "byViews": "Top 10 Videos por Vistas",
-    "byDuration": "Top 10 Videos más Largos"
+    "byDuration": "Top 10 Videos más Largos",
+    "viewsLabel": "vistas",
+    "durationLabel": "duración"
   },
   "table": {
     "title": "Título",
@@ -111,7 +115,14 @@
     "count": "Videos",
     "totalViews": "Vistas Totales",
     "avgViews": "Vistas Promedio",
-    "totalDuration": "Duración Total"
+    "totalDuration": "Duración Total",
+    "monthlyTitle": "Estadísticas Mensuales",
+    "avgDuration": "Duración Promedio",
+    "allVideos": "Todos los Videos ({count})",
+    "searchByTitle": "Buscar por título...",
+    "sortBy": "Ordenar:",
+    "viewsCount": "{views} vistas",
+    "pageRange": "Mostrando {start} - {end} de {total}"
   },
   "auth": {
     "email": "Email",
@@ -234,7 +245,10 @@
     "addBookmark": "Guardar",
     "deleteFromHistory": "Eliminar del historial",
     "ago": "hace",
-    "justNow": "hace un momento"
+    "justNow": "hace un momento",
+    "subscribers": "{count} suscriptores",
+    "subsShort": "{count} subs",
+    "youtubeChannel": "Canal de YouTube"
   },
   "bookmark": {
     "save": "Guardar",

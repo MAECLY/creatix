@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { formatNumber, formatDuration } from '@/lib/youtube';
+import { formatDuration } from '@/lib/youtube';
+import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import { useYouTubeAnalysis } from '@/hooks/useYouTubeAnalysis';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
 import { useUrlValidation } from '@/hooks/useUrlValidation';
@@ -39,6 +40,7 @@ export default function Home() {
   const tYearly = useTranslations('yearly');
   const tCommon = useTranslations('common');
   const tErrors = useTranslations('errors');
+  const { formatNumber } = useLocaleFormat();
 
   const [url, setUrl] = useState('');
   const [activeTab, setActiveTab] = useState<TabType>('overview');
@@ -144,7 +146,7 @@ export default function Home() {
                   type="button"
                   onClick={handleClear}
                   className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-zinc-500 hover:text-zinc-300 transition-colors"
-                  aria-label="Clear"
+                  aria-label={tCommon('clear')}
                 >
                   <X size={20} />
                 </button>

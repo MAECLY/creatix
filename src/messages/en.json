@@ -9,7 +9,8 @@
     "back": "Back",
     "clear": "Clear",
     "invalidUrl": "Invalid URL",
-    "errorLoadingThumbnail": "Error loading thumbnail"
+    "errorLoadingThumbnail": "Error loading thumbnail",
+    "close": "Close"
   },
   "nav": {
     "login": "Sign In",
@@ -74,7 +75,8 @@
     "average": "average",
     "subscribers": "subscribers",
     "videos": "videos",
-    "views": "total views"
+    "views": "total views",
+    "channelSummary": "{subscribers} subscribers • {videos} videos • {views} total views"
   },
   "charts": {
     "videosByMonth": "Videos by Month",
@@ -93,7 +95,9 @@
   },
   "topVideos": {
     "byViews": "Top 10 Videos by Views",
-    "byDuration": "Top 10 Longest Videos"
+    "byDuration": "Top 10 Longest Videos",
+    "viewsLabel": "views",
+    "durationLabel": "duration"
   },
   "table": {
     "title": "Title",
@@ -111,7 +115,14 @@
     "count": "Videos",
     "totalViews": "Total Views",
     "avgViews": "Avg Views",
-    "totalDuration": "Total Duration"
+    "totalDuration": "Total Duration",
+    "monthlyTitle": "Monthly Statistics",
+    "avgDuration": "Avg Duration",
+    "allVideos": "All Videos ({count})",
+    "searchByTitle": "Search by title...",
+    "sortBy": "Sort:",
+    "viewsCount": "{views} views",
+    "pageRange": "Showing {start} - {end} of {total}"
   },
   "auth": {
     "email": "Email",
@@ -234,7 +245,10 @@
     "addBookmark": "Save",
     "deleteFromHistory": "Delete from history",
     "ago": "ago",
-    "justNow": "just now"
+    "justNow": "just now",
+    "subscribers": "{count} subscribers",
+    "subsShort": "{count} subs",
+    "youtubeChannel": "YouTube channel"
   },
   "bookmark": {
     "save": "Save",
