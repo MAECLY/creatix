@@ -67,7 +67,7 @@ export default function DevicePreviewCard({
           >
             <Image
               src={thumbnailUrl}
-              alt={`Thumbnail preview on ${device.name}`}
+              alt={t('previewAlt', { device: device.name })}
               fill
               className="object-cover rounded-sm"
               unoptimized

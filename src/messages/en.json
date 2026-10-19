@@ -1112,7 +1112,8 @@
         "tv": "TV",
         "all": "All",
         "thumbnailSize": "Thumbnail: {width} × {height}",
-        "noDevices": "No devices found for this category."
+        "noDevices": "No devices found for this category.",
+        "previewAlt": "Thumbnail preview on {device}"
       },
       "resolutions": {
         "default": "Low (120×90)",

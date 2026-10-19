@@ -1112,7 +1112,8 @@
         "tv": "TV",
         "all": "Todos",
         "thumbnailSize": "Miniatura: {width} × {height}",
-        "noDevices": "No hay dispositivos en esta categoría."
+        "noDevices": "No hay dispositivos en esta categoría.",
+        "previewAlt": "Vista previa de la miniatura en {device}"
       },
       "resolutions": {
         "default": "Baja (120×90)",
