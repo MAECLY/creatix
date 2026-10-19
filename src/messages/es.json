@@ -3351,5 +3351,111 @@
     "settings": "Ajustes",
     "feedback": "Comentarios",
     "reports": "Reportes"
+  },
+  "aboutDemo": {
+    "badge": "Demo",
+    "channel": {
+      "videos": "Videos",
+      "totalViews": "Vistas totales",
+      "avgViews": "Vistas promedio",
+      "month": "Mes",
+      "views": "Vistas"
+    },
+    "ads": {
+      "noAds": "No se detectaron anuncios",
+      "likelyPaid": "Probablemente pagado",
+      "possible": "Posible",
+      "organic": "Orgánico",
+      "indicators": {
+        "disclosure": "divulgación",
+        "brand": "marca",
+        "affiliate": "afiliado",
+        "review": "reseña"
+      },
+      "video1": "Reseña de producto: los mejores auriculares 2024",
+      "video2": "Mi rutina de mañana",
+      "video3": "Reseña HONESTA - Nuevo iPhone"
+    },
+    "search": {
+      "defaultTitle": "10 consejos para hacer crecer tu canal de YouTube rápido",
+      "editTitle": "Edita el título...",
+      "channel": "YT Creator",
+      "time": "2 días"
+    },
+    "trending": {
+      "gaming": "Videojuegos",
+      "music": "Música",
+      "tech": "Tecnología",
+      "vlogs": "Vlogs"
+    },
+    "patterns": {
+      "title1": "10 CONSEJOS para DUPLICAR tus vistas",
+      "title2": "Por qué dejé mi trabajo para ser YouTuber",
+      "title3": "¡Cómo editar videos RÁPIDO! (Tutorial 2024)",
+      "labels": {
+        "number": "número",
+        "caps": "mayúsculas",
+        "story": "historia",
+        "howTo": "cómo hacer",
+        "year": "año"
+      }
+    },
+    "tags": {
+      "copied": "¡Copiado!",
+      "items": {
+        "t1": "consejos youtube",
+        "t2": "crecer canal",
+        "t3": "algoritmo",
+        "t4": "miniaturas",
+        "t5": "SEO",
+        "t6": "viral",
+        "t7": "suscriptores",
+        "t8": "monetización"
+      }
+    },
+    "calculator": {
+      "monthlyViews": "Vistas mensuales",
+      "viewsCount": "{views} vistas",
+      "audience": "Audiencia principal",
+      "estimated": "Ingresos mensuales estimados"
+    },
+    "comments": {
+      "sentimentDistribution": "Distribución de sentimiento",
+      "positive": "Positivo",
+      "neutral": "Neutral",
+      "negative": "Negativo",
+      "topEmotion": "Emoción principal",
+      "love": "Amor",
+      "languages": "Idiomas",
+      "languagesValue": "{count} detectados",
+      "spam": "Spam",
+      "spamValue": "{percent}% filtrado",
+      "topComments": "Comentarios destacados",
+      "comment1": "¡Este video cambió mi perspectiva por completo!",
+      "comment2": "¿Puedes hacer un video de seguimiento sobre este tema?"
+    },
+    "description": {
+      "length": "Longitud",
+      "keywords": "Palabras clave",
+      "links": "Enlaces",
+      "hashtags": "Hashtags",
+      "timestamps": "Marcas de tiempo",
+      "ctas": "CTAs",
+      "wordsTip": "{count} palabras",
+      "densityTip": "{percent}% de densidad",
+      "linksTip": "{count} enlaces encontrados",
+      "hashtagsTip": "{count} hashtags",
+      "chaptersTip": "{count} capítulos",
+      "ctaTip": "Suscríbete, Me gusta",
+      "seoScore": "Puntuación SEO:",
+      "good": "Buena"
+    },
+    "compare": {
+      "channelA": "Canal A",
+      "channelB": "Canal B",
+      "subs": "Subs",
+      "views": "Vistas",
+      "videos": "Videos"
+    }
   }
 }

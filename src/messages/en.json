@@ -3351,5 +3351,111 @@
     "settings": "Settings",
     "feedback": "Feedback",
     "reports": "Reports"
+  },
+  "aboutDemo": {
+    "badge": "Demo",
+    "channel": {
+      "videos": "Videos",
+      "totalViews": "Total Views",
+      "avgViews": "Avg Views",
+      "month": "Month",
+      "views": "Views"
+    },
+    "ads": {
+      "noAds": "No ads detected",
+      "likelyPaid": "Likely Paid",
+      "possible": "Possible",
+      "organic": "Organic",
+      "indicators": {
+        "disclosure": "disclosure",
+        "brand": "brand",
+        "affiliate": "affiliate",
+        "review": "review"
+      },
+      "video1": "Product Review: Best Headphones 2024",
+      "video2": "My Morning Routine",
+      "video3": "HONEST Review - New iPhone"
+    },
+    "search": {
+      "defaultTitle": "10 Tips to Grow Your YouTube Channel Fast",
+      "editTitle": "Edit title...",
+      "channel": "YT Creator",
+      "time": "2 days"
+    },
+    "trending": {
+      "gaming": "Gaming",
+      "music": "Music",
+      "tech": "Tech",
+      "vlogs": "Vlogs"
+    },
+    "patterns": {
+      "title1": "10 TIPS to DOUBLE Your Views",
+      "title2": "Why I Quit My Job to Be a YouTuber",
+      "title3": "How to Edit Videos FAST! (2024 Tutorial)",
+      "labels": {
+        "number": "number",
+        "caps": "caps",
+        "story": "story",
+        "howTo": "how-to",
+        "year": "year"
+      }
+    },
+    "tags": {
+      "copied": "Copied!",
+      "items": {
+        "t1": "youtube tips",
+        "t2": "grow channel",
+        "t3": "algorithm",
+        "t4": "thumbnails",
+        "t5": "SEO",
+        "t6": "viral",
+        "t7": "subscribers",
+        "t8": "monetization"
+      }
+    },
+    "calculator": {
+      "monthlyViews": "Monthly Views",
+      "viewsCount": "{views} views",
+      "audience": "Primary Audience",
+      "estimated": "Estimated Monthly Revenue"
+    },
+    "comments": {
+      "sentimentDistribution": "Sentiment Distribution",
+      "positive": "Positive",
+      "neutral": "Neutral",
+      "negative": "Negative",
+      "topEmotion": "Top Emotion",
+      "love": "Love",
+      "languages": "Languages",
+      "languagesValue": "{count} detected",
+      "spam": "Spam",
+      "spamValue": "{percent}% filtered",
+      "topComments": "Top Comments",
+      "comment1": "This video changed my perspective completely!",
+      "comment2": "Can you make a follow-up video on this topic?"
+    },
+    "description": {
+      "length": "Length",
+      "keywords": "Keywords",
+      "links": "Links",
+      "hashtags": "Hashtags",
+      "timestamps": "Timestamps",
+      "ctas": "CTAs",
+      "wordsTip": "{count} words",
+      "densityTip": "{percent}% density",
+      "linksTip": "{count} links found",
+      "hashtagsTip": "{count} hashtags",
+      "chaptersTip": "{count} chapters",
+      "ctaTip": "Subscribe, Like",
+      "seoScore": "SEO Score:",
+      "good": "Good"
+    },
+    "compare": {
+      "channelA": "Channel A",
+      "channelB": "Channel B",
+      "subs": "Subs",
+      "views": "Views",
+      "videos": "Videos"
+    }
   }
 }
