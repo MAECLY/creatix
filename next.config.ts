@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from 'next-intl/plugin';
+import { SECURITY_HEADERS } from './src/config/security-headers';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -12,6 +13,9 @@ const nextConfig: NextConfig = {
       '@aws-sdk/client-s3': false,
     };
     return config;
+  },
+  async headers() {
+    return [{ source: '/:path*', headers: [...SECURITY_HEADERS] }];
   },
   async redirects() {
     // Removed in the free relaunch: pricing became the open-source page and
