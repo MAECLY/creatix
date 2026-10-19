@@ -158,6 +158,10 @@ Both routes require `Authorization: Bearer ${CRON_SECRET}` (Vercel Cron sends it
 
 Snapshot rule (YouTube API Services policy, third-party statistics at most 30 days): one snapshot per subscription, overwritten each send. Deltas are shown only when it is at most 30 days old; monthly reports usually get current values only, with a note. The cleanup cron clears older snapshots, so none outlives the window.
 
+Title rule (same policy: API data other than channel ids must be refreshed within 30 days): the stored channel `title` is rewritten from the `channels.list` response every time the cron handles a due subscription, whether it sends the report or skips it (unverified owner). When the channel no longer exists, the title is replaced by the bare channel id. Subscriptions are due at least monthly, so the title is refreshed on the same cadence as the report.
+
+Frequency changes (`PATCH /api/reports`) never bring a report forward of its regular cadence: the same frequency, or a subscription with no report yet, keeps `nextSendAt`; otherwise it becomes the regular date for the new frequency after `lastSentAt` (at the earliest the next UTC day), and a report that is already due stays due. The locale changes only when it is sent.
+
 Unsubscribe: every email carries a new random token (32 bytes, base64url) in the link and in `List-Unsubscribe` + `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058). `GET /api/reports/unsubscribe?token=` shows a confirmation page (changes nothing, so link scanners cannot unsubscribe), `POST` deletes the subscription. No login; collection group `array-contains` lookup on `unsubscribeTokenHashes` (index in `firestore.indexes.json`). Links from the latest 6 emails work.
 
 ### Email budget (`src/config/limits.ts`, enforced in `src/server/email/send.ts`)
