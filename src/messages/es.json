@@ -3278,5 +3278,12 @@
     "description": "Ha ocurrido un error inesperado. Inténtalo de nuevo en unos segundos.",
     "retry": "Reintentar",
     "home": "Volver al inicio"
+  },
+  "pageTitles": {
+    "login": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "settings": "Ajustes",
+    "feedback": "Comentarios",
+    "reports": "Reportes"
   }
 }

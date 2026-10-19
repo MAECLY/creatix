@@ -3278,5 +3278,12 @@
     "description": "An unexpected error occurred. Try again in a few seconds.",
     "retry": "Try again",
     "home": "Back to home"
+  },
+  "pageTitles": {
+    "login": "Log in",
+    "register": "Sign up",
+    "settings": "Settings",
+    "feedback": "Feedback",
+    "reports": "Reports"
   }
 }
