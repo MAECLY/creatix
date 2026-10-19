@@ -1,4 +1,5 @@
 import { after, NextRequest, NextResponse } from 'next/server';
+import { isSafeYouTubeLink } from '@/lib/validation';
 import { FEEDBACK_DAILY_LIMIT, FEEDBACK_HOURLY_LIMIT } from '@/config/limits';
 import { sendFeedbackNotification } from '@/lib/email';
 import { checkCsrf } from '@/server/auth/csrf';
@@ -25,6 +26,7 @@ const MIN_GOALS_LENGTH = 20;
 const MAX_FEATURES_LENGTH = 2000;
 const MAX_GOALS_LENGTH = 1000;
 const MAX_CONTEXT_LENGTH = 1000;
+const MAX_CHANNEL_URL_LENGTH = 300;
 
 /** Minutes until the next UTC hour and hours until the next UTC day (at least 1). */
 function retryAfter(now: Date) {
@@ -140,9 +142,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate optional fields
-    const trimmedChannelUrl = channel_url?.trim() || null;
-    const trimmedContext = additional_context?.trim() || null;
+    // Optional fields: strings or absent; any other type is a bad body.
+    if (
+      (channel_url != null && typeof channel_url !== 'string') ||
+      (additional_context != null && typeof additional_context !== 'string')
+    ) {
+      return NextResponse.json({ error: 'invalid_body' }, { status: 400 });
+    }
+    const trimmedChannelUrl = (typeof channel_url === 'string' && channel_url.trim()) || null;
+    const trimmedContext = (typeof additional_context === 'string' && additional_context.trim()) || null;
 
     if (trimmedContext && trimmedContext.length > MAX_CONTEXT_LENGTH) {
       return NextResponse.json(
@@ -152,24 +160,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate channel_url format if provided
-    if (trimmedChannelUrl) {
-      try {
-        const url = new URL(trimmedChannelUrl);
-        if (
-          !url.hostname.includes('youtube.com') &&
-          !url.hostname.includes('youtu.be')
-        ) {
-          return NextResponse.json(
-            { error: 'invalid_channel_url' },
-            { status: 400 }
-          );
-        }
-      } catch {
-        return NextResponse.json(
-          { error: 'invalid_channel_url' },
-          { status: 400 }
-        );
-      }
+    if (trimmedChannelUrl && (trimmedChannelUrl.length > MAX_CHANNEL_URL_LENGTH || !isSafeYouTubeLink(trimmedChannelUrl))) {
+      return NextResponse.json(
+        { error: 'invalid_channel_url' },
+        { status: 400 }
+      );
     }
 
     const limited = await takeFeedbackSlot(subject);

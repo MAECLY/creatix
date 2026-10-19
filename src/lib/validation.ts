@@ -70,3 +70,21 @@ export function validateYouTubeChannelUrl(url: string): {
 
   return { isValid: true };
 }
+
+/**
+ * A YouTube URL the admin email may render as a link: https (or http) only,
+ * host exactly youtube.com / youtu.be or a subdomain of youtube.com. A
+ * substring check would accept `youtube.com.evil.example` and
+ * `javascript://youtube.com/...`.
+ */
+export function isSafeYouTubeLink(value: string): boolean {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return false;
+    if (url.username || url.password) return false;
+    const host = url.hostname.toLowerCase();
+    return host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be';
+  } catch {
+    return false;
+  }
+}

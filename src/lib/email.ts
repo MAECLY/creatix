@@ -1,3 +1,4 @@
+import { isSafeYouTubeLink } from '@/lib/validation';
 import { parseRecipient, sendEmail } from '@/server/email/send';
 
 // Feature category labels for emails
@@ -100,9 +101,9 @@ export async function sendFeedbackNotification(feedback: {
                       <h3 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #f472b6; text-transform: uppercase; letter-spacing: 0.5px;">
                         Channel
                       </h3>
-                      <a href="${escapeHtml(feedback.channelUrl)}" style="color: #22d3ee; font-size: 14px; word-break: break-all;">
+                      ${isSafeYouTubeLink(feedback.channelUrl) ? `<a href="${escapeHtml(feedback.channelUrl)}" style="color: #22d3ee; font-size: 14px; word-break: break-all;">
                         ${escapeHtml(feedback.channelUrl)}
-                      </a>
+                      </a>` : `<span style="color: #a1a1aa; font-size: 14px; word-break: break-all;">${escapeHtml(feedback.channelUrl)}</span>`}
                     </div>
                     ` : ''}
 
