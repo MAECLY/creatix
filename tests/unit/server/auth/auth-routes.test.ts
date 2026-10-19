@@ -341,6 +341,42 @@ describe('POST /api/auth/password-reset', () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('lookup ceiling'));
   });
 
+  it('one IPv6 /64 cannot rotate addresses to get fresh per-IP allowances', async () => {
+    auth.generatePasswordResetLink.mockRejectedValue(Object.assign(new Error('nope'), { code: 'auth/user-not-found' }));
+    const { POST } = await import('@/app/api/auth/password-reset/route');
+    const statuses: number[] = [];
+    for (let i = 1; i <= 20; i++) {
+      const res = await POST(
+        post('/api/auth/password-reset', { email: `ghost${i}@example.com` }, { 'x-vercel-forwarded-for': `2001:db8:1:1::${i.toString(16)}` }),
+      );
+      statuses.push(res.status);
+    }
+    await flushAfter();
+    expect(statuses.filter((s) => s === 200)).toHaveLength(PASSWORD_RESET_DAILY_LIMIT_PER_IP);
+    expect(statuses.filter((s) => s === 429)).toHaveLength(20 - PASSWORD_RESET_DAILY_LIMIT_PER_IP);
+    expect(auth.generatePasswordResetLink).toHaveBeenCalledTimes(PASSWORD_RESET_DAILY_LIMIT_PER_IP);
+  });
+
+  it('200 lookups for unknown addresses from many networks do not block a real account', async () => {
+    auth.generatePasswordResetLink.mockImplementation(async (email: string) => {
+      if (email === 'victim@example.com') return link;
+      throw Object.assign(new Error('nope'), { code: 'auth/user-not-found' });
+    });
+    sent.sendEmail.mockResolvedValue({ ok: true, id: 'e1' });
+    const { POST } = await import('@/app/api/auth/password-reset/route');
+    for (let i = 0; i < 200; i++) {
+      const res = await POST(
+        post('/api/auth/password-reset', { email: `ghost${i}@example.com` }, { 'x-vercel-forwarded-for': `2001:db8:${i.toString(16)}:1::1` }),
+      );
+      expect(res.status).toBe(200);
+    }
+    await flushAfter();
+    await POST(post('/api/auth/password-reset', { email: 'victim@example.com' }, { 'x-vercel-forwarded-for': '203.0.113.7' }));
+    await flushAfter();
+    expect(sent.sendEmail).toHaveBeenCalledTimes(1);
+    expect(sent.sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: 'victim@example.com' }));
+  });
+
   it('skips the lookup when the lookup counter is unavailable', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const data = await import('@/server/data');
