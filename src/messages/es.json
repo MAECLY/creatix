@@ -1002,7 +1002,11 @@
       "categoryPerformsBetter": "Los videos de \"{category}\" tienen un 50%+ mejor rendimiento que el promedio",
       "considerReducingCategory": "Considera reducir el contenido de \"{category}\""
     },
-    "advancedInsights": "Insights avanzados"
+    "advancedInsights": "Insights avanzados",
+    "period_3m": "3 meses",
+    "period_6m": "6 meses",
+    "period_1y": "1 año",
+    "period_2y": "2 años"
   },
   "registration": {
     "modalTitle": "¡Crea tu cuenta gratis!",

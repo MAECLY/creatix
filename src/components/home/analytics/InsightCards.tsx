@@ -736,7 +736,7 @@ export function GrowthPredictionCard({ data }: GrowthPredictionCardProps) {
   const chartData = [
     { period: t('now'), subscribers: data.currentSubscribers, views: data.currentViews },
     ...data.predictions.map(p => ({
-      period: p.period,
+      period: t(`period_${p.period}`),
       subscribers: p.subscribers,
       views: p.views,
     })),

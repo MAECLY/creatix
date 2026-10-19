@@ -15,6 +15,8 @@ import {
   generateUploadScheduleAnalysis,
   parseDuration,
   predictGrowth,
+  MAX_MONTHLY_GROWTH_RATE,
+  MIN_MONTHLY_GROWTH_RATE,
 } from '@/lib/youtube';
 import { daysAgo, makeChannel, makeVideo } from '../fixtures';
 
@@ -433,7 +435,7 @@ describe('predictGrowth', () => {
     expect(result.monthlyViewGrowthRate).toBe(10);
     expect(result.monthlySubGrowthRate).toBe(8);
     expect(result.growthTrend).toBe('growing');
-    expect(result.predictions.map((p) => p.period)).toEqual(['3 months', '6 months', '1 year', '2 years']);
+    expect(result.predictions.map((p) => p.period)).toEqual(['3m', '6m', '1y', '2y']);
     // 5000 * 1.08^3
     expect(result.predictions[0].subscribers).toBe(6299);
     // Each horizon compounds from today's numbers, not from the previous horizon.
@@ -444,6 +446,31 @@ describe('predictGrowth', () => {
     const subMilestone = result.milestones.find((m) => m.type === 'subscribers');
     expect(subMilestone?.target).toBe(10_000);
     expect(subMilestone?.daysAway).toBeGreaterThan(0);
+  });
+
+  it('clamps the monthly rate so one viral upload cannot project absurd numbers', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-10-18T00:00:00Z'));
+    // QA case: 2.68M subscribers, one viral upload in the last 30 days (+677%/month before).
+    const channel = makeChannel({ subscriberCount: 2_680_000, viewCount: 300_000_000 });
+    const result = predictGrowth(channel, [
+      makeVideo({ publishedAt: daysAgo(5), viewCount: 7_773_000 }),
+      makeVideo({ publishedAt: daysAgo(40), viewCount: 1_000_000 }),
+    ]);
+    expect(result.monthlyViewGrowthRate).toBe(MAX_MONTHLY_GROWTH_RATE * 100);
+    expect(result.monthlySubGrowthRate).toBe(8);
+    expect(result.predictions[3].subscribers).toBe(Math.round(2_680_000 * Math.pow(1.08, 24)));
+    expect(result.predictions[3].subscribers).toBeLessThan(2_680_000 * 10);
+    const tenMillion = result.milestones.find((m) => m.type === 'subscribers');
+    expect(tenMillion?.target).toBe(10_000_000);
+    expect(tenMillion?.daysAway).toBeGreaterThan(365);
+
+    const crash = predictGrowth(channel, [
+      makeVideo({ publishedAt: daysAgo(5), viewCount: 1 }),
+      makeVideo({ publishedAt: daysAgo(40), viewCount: 1_000_000 }),
+    ]);
+    expect(crash.monthlyViewGrowthRate).toBe(MIN_MONTHLY_GROWTH_RATE * 100);
+    expect(crash.growthTrend).toBe('declining');
   });
 
   it('is stable with no milestones when there is no recent activity', () => {

@@ -974,7 +974,8 @@ export interface GrowthPrediction {
   monthlySubGrowthRate: number;
   monthlyViewGrowthRate: number;
   predictions: {
-    period: string;
+    /** Horizon key, translated by the UI (`insights.period_3m`...). */
+    period: GrowthPeriod;
     subscribers: number;
     views: number;
   }[];
@@ -986,6 +987,17 @@ export interface GrowthPrediction {
   }[];
   growthTrend: 'declining' | 'stable' | 'growing' | 'accelerating';
 }
+
+export type GrowthPeriod = '3m' | '6m' | '1y' | '2y';
+
+/**
+ * Bounds on the estimated monthly view growth. The estimate compares the
+ * views of uploads from the last 30 days with the 30 days before, so one viral
+ * upload can give +600%/month; compounded for 24 months that projected
+ * 2e21 subscribers. +-10%/month keeps the 2-year projection under ~10x.
+ */
+export const MAX_MONTHLY_GROWTH_RATE = 0.1;
+export const MIN_MONTHLY_GROWTH_RATE = -0.1;
 
 export function predictGrowth(
   channel: ChannelInfo,
@@ -1018,13 +1030,15 @@ export function predictGrowth(
     monthlyViewGrowthRate = 0.1; // Assume 10% if no previous data
   }
 
+  monthlyViewGrowthRate = Math.min(MAX_MONTHLY_GROWTH_RATE, Math.max(MIN_MONTHLY_GROWTH_RATE, monthlyViewGrowthRate));
+
   // Subscriber growth estimation (rough based on view growth)
   const monthlySubGrowthRate = monthlyViewGrowthRate * 0.8; // Usually slightly lower
 
   // Generate predictions
-  const predictions: { period: string; subscribers: number; views: number }[] = [];
+  const predictions: GrowthPrediction['predictions'] = [];
 
-  const periods = ['3 months', '6 months', '1 year', '2 years'];
+  const periods: GrowthPeriod[] = ['3m', '6m', '1y', '2y'];
   const months = [3, 6, 12, 24];
 
   // Each horizon compounds from today's numbers (not from the previous
