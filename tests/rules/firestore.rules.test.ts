@@ -39,11 +39,11 @@ const DOCS = [
   `users/${OWNER}/history/UCabc`,
   'feedback/fb1',
   `reports/${OWNER}`,
-  `reports/${OWNER}/runs/r1`,
+  `reports/${OWNER}/channels/UCabc`,
   'somethingElse/x',
 ];
 
-const COLLECTIONS = ['channelHandleCache', 'usage', 'users', `users/${OWNER}/history`, 'feedback', 'reports', 'somethingElse'];
+const COLLECTIONS = ['channelHandleCache', 'usage', 'users', `users/${OWNER}/history`, 'feedback', 'reports', `reports/${OWNER}/channels`, 'somethingElse'];
 
 beforeAll(async () => {
   const host = process.env.FIRESTORE_EMULATOR_HOST;
@@ -96,7 +96,7 @@ describe.each(contexts)('%s', (_label, makeContext) => {
     await assertFails(addDoc(collection(db(), path), { injected: true }));
   });
 
-  it('cannot run collection group queries', async () => {
-    await assertFails(getDocs(collectionGroup(db(), 'history')));
+  it.each(['history', 'channels'])('cannot run collection group queries on %s', async (group) => {
+    await assertFails(getDocs(collectionGroup(db(), group)));
   });
 });

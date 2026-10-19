@@ -57,14 +57,17 @@ No route, page or hook talks to a storage or auth SDK directly. They go through 
 - `src/server/auth/csrf.ts` → `checkCsrf(request)`: same origin (403), `Content-Type: application/json` (415) and double-submit token (`GET /api/auth/csrf`, cookie path `/`, header `x-csrf-token`, 403). Every state-changing route calls it (`/api/auth/*`, `/api/history` POST/PATCH/DELETE, `/api/feedback` POST); the client uses `csrfFetch` / `authPost` from `src/lib/auth/api.ts`.
 - `src/server/request.ts` → `getClientIp(headers)`: `x-vercel-forwarded-for`, then `x-real-ip` (set by Vercel). Never the leftmost `X-Forwarded-For`. `null` off Vercel.
 - `src/contexts/AuthContext.tsx` → `AuthProvider` / `useAuth()` (client): `{ user, loading, signOut, signInWithPassword, signInWithGoogle, signUpWithPassword, sendPasswordReset, confirmPasswordReset, verifyPasswordResetCode, applyActionCode, resendVerification, refreshUser, updateDisplayName, deleteAccount }`. Firebase web SDK (`src/lib/firebase/client.ts`, in-memory persistence) signs in, the ID token is exchanged at `POST /api/auth/session` for the cookie, then the client SDK signs out. `AUTH_ENABLED` is `true`.
-- Auth emails go through Resend, not Firebase templates: `src/emails/auth.ts` (copy under `emails` in the messages files), `src/server/email/send.ts` (`sendEmail(message, kind)`: global guard of 90/day, `notification` emails capped at 20/day so auth keeps the rest), links point to `/{locale}/auth/action`.
+- Emails go through Resend, not Firebase templates: `src/emails/auth.ts` and `src/emails/report.ts` (copy under `emails` in the messages files), `src/server/email/send.ts` (`sendEmail(message, kind)`: global guard of 90/day and 2,800/month, `notification` emails capped at 10/day and `report` emails at 30/day, so auth always keeps at least 50; units are released only on a definite non-delivery), auth links point to `/{locale}/auth/action`.
 - `src/server/data/` (interfaces + memory implementations; Firestore implementations in `src/server/data/firestore/`). `index.ts` exports lazy delegates and picks the backend on first use: `DATA_BACKEND=memory|firestore`, else Firestore when `FIRESTORE_EMULATOR_HOST` is set or real admin credentials exist (WIF / service account), else memory (local dev without credentials, unit tests). All Firestore access is server side; `firestore.rules` deny every client.
   - `handleCache` – `channelHandleCache/{handleLower}` `{channelId, updatedAt, expiresAt}`, 30-day expiry checked on read
-  - `usage` – `checkAndIncrement(subject, limit, bucket)` / `release` in `usage/{bucket}_{kind}_{hmac}_{yyyymmdd}` (transaction + increment; subject HMAC-SHA256 with `USAGE_HASH_SECRET`, never a raw IP). Buckets: `analysis`, `api`, `passwordReset`, `verifyEmail`, `email`, `emailNotification`, `feedback`, `feedbackHour` (hourly)
+  - `usage` – `checkAndIncrement(subject, limit, bucket)` / `release` / `peek` in `usage/{bucket}_{kind}_{hmac}_{yyyymmdd}` (transaction + increment; subject HMAC-SHA256 with `USAGE_HASH_SECRET`, never a raw IP). Buckets: `analysis`, `api`, `passwordReset`, `verifyEmail`, `email`, `emailNotification`, `emailReport`, `emailMonth` (monthly), `feedback`, `feedbackHour` (hourly). The YouTube limits (`src/server/usageLimit.ts`) fail closed with 503 `service_unavailable` when the store fails, except in local development on the memory store
   - `history` – `users/{uid}/history/{channelId}` `{channelId, title, thumbnail, searchUrl, bookmarked, lastSearchedAt}`; no channel statistics; lists capped at 50
   - `feedback` – `feedback/{autoId}`, write only (rate limit lives in the route via usage buckets)
-  - `accountData` – `deleteUserData(uid)`: `users/{uid}` (recursive), `reports/{uid}`, the user's feedback; throws so account deletion fails closed
-- Firestore TTL policies need billing (not on Spark): expiry is enforced on read; P5's cron cleans expired docs.
+  - `reports` – `reports/{uid}/channels/{channelId}` `{channelId, title, frequency, locale, nextSendAt, lastSentAt, createdAt, snapshot, unsubscribeTokenHashes}`: at most 3 per user, ONE previous stats snapshot never used or kept past 30 days, only hashes of unsubscribe tokens; the cron queries the `channels` collection group
+  - `maintenance` – `deleteExpired('usage' | 'channelHandleCache', now, batchSize, maxBatches)`
+  - `accountData` – `deleteUserData(uid)`: `users/{uid}` (recursive), `reports/{uid}` (recursive), the user's feedback; throws so account deletion fails closed
+- Firestore TTL policies need billing (not on Spark): expiry is enforced on read and the daily cleanup cron deletes expired docs.
+- Scheduled reports (P5): `src/server/reports/` (scheduling, snapshot rule, tokens, budget, `cron.ts`, `cleanup.ts`), `/api/reports` (profile UI at `/profile/reports`, CSRF, verified email), `/api/reports/unsubscribe` (no login: GET confirms, POST deletes; RFC 8058 one-click), and the Vercel Cron routes `/api/cron/reports` and `/api/cron/cleanup` (`vercel.json`, `Authorization: Bearer ${CRON_SECRET}` checked by `src/server/cron.ts`). Details in `docs/relaunch/INFRA.md` ("Reports and crons (P5)").
 - `src/types/auth.ts` → `AppUser { uid, email, displayName, photoURL, emailVerified, providerIds? }`.
 
 Auth flow, cookies, WIF and emulator usage: `docs/relaunch/INFRA.md` ("Auth (P3)").
@@ -72,7 +75,7 @@ Auth flow, cookies, WIF and emulator usage: `docs/relaunch/INFRA.md` ("Auth (P3)
 ### Limits and config
 
 - `src/config/limits.ts` – every usage limit in one place (anonymous 5 analyses/day by IP, signed-in 25/day by uid, feedback limits, compare limits).
-- Auth email limits live there too: password reset 5/day per IP, 3/day per address and 40/day globally, verification 5/day per uid, `EMAIL_DAILY_SEND_LIMIT` (90/day) under the Resend free quota and `EMAIL_NOTIFICATION_DAILY_LIMIT` (20/day) for low-value emails. History: `HISTORY_MAX_ENTRIES` (100) and `HISTORY_LIST_LIMIT` (50).
+- Email limits live there too: password reset 5/day per IP, 3/day per address, 40 sends/day and 200 account lookups/day globally, verification 5/day per uid, `EMAIL_DAILY_SEND_LIMIT` (90/day) and `EMAIL_MONTHLY_SEND_LIMIT` (2,800) under the Resend free quota, `EMAIL_NOTIFICATION_DAILY_LIMIT` (10/day), `EMAIL_REPORT_DAILY_LIMIT` (30/day) and the derived `EMAIL_AUTH_RESERVED_DAILY` (50). Reports: `REPORTS_MAX_SUBSCRIPTIONS` (3); cleanup: `CLEANUP_BATCH_SIZE` (500) x `CLEANUP_MAX_BATCHES` (10). History: `HISTORY_MAX_ENTRIES` (100) and `HISTORY_LIST_LIMIT` (50).
 - `src/lib/app-url.ts` – `getAppUrl()` reads `APP_URL` (server) and falls back to `https://creatix-yt.maecly.com`. Use it for canonical URLs, sitemap, robots and emails; never hardcode domains.
 - `src/config/site.ts` – `SOURCE_REPO_URL` (linked from the footer and `/open-source`, required by AGPL-3.0 §13), licence/trademark/contributing URLs, owner and `CONTACT_EMAIL`, and `LEGAL_LAST_UPDATED` (bump it when the privacy, terms or cookie pages change).
 
@@ -98,8 +101,8 @@ Auth flow, cookies, WIF and emulator usage: `docs/relaunch/INFRA.md` ("Auth (P3)
 ### Key Directories
 
 - `src/app/[locale]/` – localized pages (home, tools, compare, faq, open-source, auth, profile, legal)
-- `src/app/api/` – API routes (`youtube/*`, `history`, `feedback`, `auth/*`)
-- `src/server/` – server-only seams and helpers (`auth`, `firebase`, `email`, `data`, `youtube`, `request`)
+- `src/app/api/` – API routes (`youtube/*`, `history`, `feedback`, `auth/*`, `reports`, `reports/unsubscribe`, `cron/*`)
+- `src/server/` – server-only seams and helpers (`auth`, `firebase`, `email`, `data`, `reports`, `youtube`, `request`, `cron`)
 - `src/emails/` – email templates (es/en)
 - `src/components/` – React components by feature
 - `src/hooks/` – custom hooks (`useYouTubeAnalysis`, `useSearchHistory`, ...)
@@ -117,7 +120,7 @@ Auth flow, cookies, WIF and emulator usage: `docs/relaunch/INFRA.md` ("Auth (P3)
 
 ### Environment Variables
 
-See `.env.example`. Required for local work: `YOUTUBE_API_KEY`. Optional: `APP_URL`, Firebase web/admin config, emulator hosts (`FIREBASE_AUTH_EMULATOR_HOST`, `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST`), `DATA_BACKEND`, `USAGE_HASH_SECRET` (required on Vercel), `YOUTUBE_API_BASE_URL` (tests only), `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ADMIN_EMAIL`, `CRON_SECRET`. `.env*` files are gitignored; never commit or print secret values.
+See `.env.example`. Required for local work: `YOUTUBE_API_KEY`. Optional: `APP_URL`, Firebase web/admin config, emulator hosts (`FIREBASE_AUTH_EMULATOR_HOST`, `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST`), `DATA_BACKEND`, `USAGE_HASH_SECRET` (required on Vercel), `YOUTUBE_API_BASE_URL` (tests only), `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (exactly `Name <address>`, validated), `ADMIN_EMAIL`, `CRON_SECRET` (cron routes refuse to run without it). `.env*` files are gitignored; never commit or print secret values.
 
 ### Path Aliases
 
@@ -126,7 +129,7 @@ See `.env.example`. Required for local work: `YOUTUBE_API_KEY`. Optional: `APP_U
 ### Privacy
 
 - Only essential storage: no analytics, tag manager or ad cookies (Vercel Web Analytics and Speed Insights are cookieless). The cookie banner is an informational notice (`src/lib/cookies.ts`). Any new optional cookie must be opt-in before it is set and listed in the cookie policy.
-- Statistics of third-party channels must not be kept for more than 30 days (YouTube API policy). History stores no statistics at all; the handle cache keeps only handle → id for at most 30 days.
+- Statistics of third-party channels must not be kept for more than 30 days (YouTube API policy). History stores no statistics at all; the handle cache keeps only handle → id for at most 30 days; report subscriptions keep one statistics snapshot per channel, never used or kept past 30 days (the cleanup cron clears older ones).
 - Rate-limit counters never store raw IPs (HMAC with `USAGE_HASH_SECRET`); feedback stores no IP.
 - Revenue and monetization figures are estimates and must be labelled as "not YouTube data".
 

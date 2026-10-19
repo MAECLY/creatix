@@ -256,7 +256,8 @@
     "passwordMinLength": "Password must be at least 6 characters",
     "nav": {
       "settings": "Settings",
-      "feedback": "Feedback"
+      "feedback": "Feedback",
+      "reports": "Reports"
     },
     "password": {
       "change": "Change password",
@@ -333,6 +334,37 @@
       "deleting": "Deleting...",
       "confirmPrompt": "Are you sure? This cannot be undone.",
       "error": "Could not delete the account."
+    },
+    "reports": {
+      "title": "Email reports",
+      "description": "Get a weekly or monthly email with the subscribers, views and top recent videos of up to {max} channels.",
+      "channelLabel": "Channel URL or @handle",
+      "channelPlaceholder": "https://www.youtube.com/@channel or @channel",
+      "frequencyLabel": "Frequency",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "add": "Add report",
+      "adding": "Adding...",
+      "listTitle": "Your reports",
+      "empty": "You have no email reports yet.",
+      "nextSend": "Next email: {date}",
+      "lastSent": "Last sent: {date}",
+      "neverSent": "Not sent yet",
+      "remove": "Remove",
+      "removeConfirm": "Stop the reports for {channel}?",
+      "verifyRequired": "Verify your email address in Settings to receive reports.",
+      "limitReached": "You can have up to {max} email reports.",
+      "alreadySubscribed": "You already get reports for this channel.",
+      "invalidChannel": "Enter a YouTube channel URL or @handle.",
+      "channelNotFound": "We could not find that channel.",
+      "rateLimited": "Too many requests today. Try again tomorrow.",
+      "unavailable": "Reports are temporarily unavailable. Try again later.",
+      "error": "Something went wrong. Try again.",
+      "added": "Report added. The first email arrives tomorrow.",
+      "removed": "Report removed.",
+      "updated": "Frequency updated.",
+      "loading": "Loading...",
+      "privacyNote": "To follow the YouTube API policy we keep at most one previous snapshot per channel, never older than 30 days, only to show the changes. Emails use the language you have selected now."
     }
   },
   "yearly": {
@@ -353,7 +385,8 @@
     "videoUrlNotChannel": "This is a video URL. Please enter a channel URL (e.g., youtube.com/@channelname)",
     "channelUrlNotVideo": "This is a channel URL. Please enter a video URL (e.g., youtube.com/watch?v=...)",
     "duplicateChannel": "This channel is already added to the comparison",
-    "dailyLimitReached": "You've reached today's analysis limit. Try again tomorrow."
+    "dailyLimitReached": "You've reached today's analysis limit. Try again tomorrow.",
+    "serviceUnavailable": "The service is temporarily unavailable. Please try again in a few minutes."
   },
   "footer": {
     "tagline": "10 free tools for YouTube creators",
@@ -404,7 +437,7 @@
     "dataHistory": "History and favourites (signed-in users only): the channels you analysed or saved, stored in Cloud Firestore (Google) so they sync across your devices.",
     "dataUsage": "Usage limits: a keyed hash (HMAC) of your IP address (anonymous visitors) or of your user ID (signed-in users) identifies a daily counter that protects the shared YouTube API quota. The IP address is never stored in clear.",
     "dataFeedback": "Feedback: the message you send and, if you are signed in, your user ID and email address. It is stored so we can follow up, and forwarded to us by email through Resend. We do not store your IP address with feedback.",
-    "dataReports": "Scheduled reports (optional): if you subscribe, your email address, the channel the report is about and how often you want it. Reports are sent through Resend.",
+    "dataReports": "Scheduled reports (optional, verified email required): if you subscribe, your email address, the channel the report is about, how often you want it and the language. To show changes we keep one snapshot of the channel public statistics (subscribers, views, videos), overwritten on every report and never kept for more than 30 days. Reports are sent through Resend.",
     "dataAnalytics": "Analytics: Vercel Web Analytics and Speed Insights measure page views and performance in aggregate, without cookies. Creatix uses no other analytics or tag manager.",
     "dataLogs": "Technical logs: our host, Vercel, processes your IP address, browser and the pages you request in order to serve the site and protect it from abuse.",
     "youtubeTitle": "YouTube API Services",
@@ -3141,6 +3174,43 @@
       "fallback": "If the button does not work, copy this link into your browser:",
       "expiry": "The link expires in 1 hour and can only be used once.",
       "ignore": "If you did not ask for this, ignore this email: your password will not change."
+    },
+    "report": {
+      "subjectWeekly": "Your weekly report for {channel}",
+      "subjectMonthly": "Your monthly report for {channel}",
+      "preheader": "Subscribers, views and the top recent videos of {channel}.",
+      "headingWeekly": "Weekly report",
+      "headingMonthly": "Monthly report",
+      "introDeltas": "This is how {channel} changed since your last report on {date}.",
+      "introCurrent": "These are the current numbers of {channel}.",
+      "firstReport": "Changes since the previous report will show up from the next email.",
+      "retentionNote": "YouTube's API policy does not let us keep channel statistics for more than 30 days, so this report shows current values only.",
+      "subscribers": "Subscribers",
+      "views": "Views",
+      "videos": "Videos",
+      "hidden": "Hidden",
+      "noChange": "No change",
+      "topVideosTitle": "Top recent videos",
+      "topVideosEmpty": "No recent uploads.",
+      "videoViews": "{views} views",
+      "button": "Analyze in Creatix",
+      "fallback": "If the button does not work, copy this link into your browser:",
+      "whyWeekly": "You get this email because you subscribed to weekly reports for this channel on Creatix YT.",
+      "whyMonthly": "You get this email because you subscribed to monthly reports for this channel on Creatix YT.",
+      "unsubscribe": "Unsubscribe from this report",
+      "manage": "Manage your reports",
+      "dataSource": "Statistics from the YouTube Data API. Creatix YT is not affiliated with YouTube."
+    },
+    "unsubscribe": {
+      "title": "Unsubscribe from a report",
+      "confirmBody": "Stop receiving email reports for {channel}?",
+      "confirmButton": "Unsubscribe",
+      "doneTitle": "You are unsubscribed",
+      "doneBody": "You will not get more reports for {channel}. You can subscribe again from your profile.",
+      "invalidTitle": "This link is not valid",
+      "invalidBody": "The unsubscribe link is invalid or was already used. You can manage your reports from your profile.",
+      "home": "Go to Creatix YT",
+      "manage": "Manage reports"
     }
   }
 }

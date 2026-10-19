@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { apiErrorMessageKey } from '@/lib/api-errors';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { EnhancedAnalysisResult } from '@/lib/comments-enhanced';
 
@@ -48,6 +49,7 @@ export default function CommentsAnalyzerContent({
   initialMode,
 }: CommentsAnalyzerContentProps) {
   const t = useTranslations('tools.commentsAnalyzer');
+  const tErrors = useTranslations('errors');
   const tExport = useTranslations('insights.export');
   const tAbout = useTranslations('toolsAbout');
   const tConn = useTranslations('toolConnections');
@@ -119,8 +121,9 @@ export default function CommentsAnalyzerContent({
       });
 
       if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || data.error || t('errors.fetchFailed'));
+        const data = await response.json().catch(() => ({}));
+        const key = apiErrorMessageKey(response.status, data);
+        throw new Error(key ? tErrors(key) : data.message || data.error || t('errors.fetchFailed'));
       }
 
       const data = await response.json();
@@ -130,7 +133,7 @@ export default function CommentsAnalyzerContent({
     } finally {
       setLoading(false);
     }
-  }, [url, mode, extractId, t]);
+  }, [url, mode, extractId, t, tErrors]);
 
   // Auto-load if initial params provided
   useEffect(() => {

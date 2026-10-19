@@ -1,6 +1,13 @@
 import { getDailyAnalysisLimit, getDailyApiLimit } from '@/config/limits';
 import { getCurrentUser } from '@/server/auth/session';
-import { usage, type UsageBucket, type UsageSubject } from '@/server/data';
+import {
+  DataBackendMisconfiguredError,
+  resolveDataBackend,
+  usage,
+  type UsageBucket,
+  type UsageSubject,
+} from '@/server/data';
+import type { Env } from '@/server/firebase/env';
 import { getClientIp } from '@/server/request';
 
 /**
@@ -29,10 +36,31 @@ export interface DailyLimitCheck {
 
 const noop = async () => {};
 
+/** 503 answered when the usage store cannot count the request. */
+export function serviceUnavailable(): Response {
+  return Response.json(
+    { error: 'service_unavailable', message: 'Service temporarily unavailable. Try again in a few minutes.' },
+    { status: 503, headers: { 'Cache-Control': 'no-store', 'Retry-After': '60' } },
+  );
+}
+
+/**
+ * Whether a usage store failure may let the request through. Only local
+ * development on the per-process memory store fails open; on Vercel, in a
+ * production build, or with Firestore (emulator included) the limit fails
+ * closed, so a broken or unreachable store cannot unlock the shared YouTube
+ * quota. A `DataBackendMisconfiguredError` always fails closed.
+ */
+export function usageFailsOpen(error: unknown, env: Env = process.env): boolean {
+  if (error instanceof DataBackendMisconfiguredError) return false;
+  if (env.VERCEL || env.NODE_ENV === 'production') return false;
+  return resolveDataBackend(env) === 'memory';
+}
+
 /**
  * Counts one request against the subject's daily `bucket` allowance. The
- * limit protects the shared YouTube API quota, so failures in the usage store
- * never block a request.
+ * limit protects the shared YouTube API quota: when the usage store fails the
+ * request is refused with 503 `service_unavailable` (see `usageFailsOpen`).
  */
 export async function enforceDailyLimit(request: Request, bucket: UsageBucket): Promise<DailyLimitCheck> {
   const { subject, isAuthenticated } = await resolveUsageSubject(request.headers);
@@ -54,8 +82,12 @@ export async function enforceDailyLimit(request: Request, bucket: UsageBucket): 
       };
     }
   } catch (error) {
-    console.error('[usage] checkAndIncrement failed:', error);
-    return { response: null, release: noop };
+    if (usageFailsOpen(error)) {
+      console.warn('[usage] checkAndIncrement failed (local memory store, not limited):', error);
+      return { response: null, release: noop };
+    }
+    console.error('[usage] checkAndIncrement failed; refusing the request:', error instanceof Error ? error.message : error);
+    return { response: serviceUnavailable(), release: noop };
   }
 
   return {

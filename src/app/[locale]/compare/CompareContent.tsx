@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
+import { apiErrorMessageKey } from '@/lib/api-errors';
 import { Link } from '@/i18n/routing';
 import { motion, AnimatePresence } from 'framer-motion';
 import Header from '@/components/shared/layout/Header';
@@ -40,6 +41,7 @@ const maxChannels = COMPARE_MAX_CHANNELS;
 
 export default function CompareContent() {
   const t = useTranslations('insights');
+  const tErrors = useTranslations('errors');
   const tExport = useTranslations('insights.export');
   const tAbout = useTranslations('toolsAbout');
   const tConn = useTranslations('toolConnections');
@@ -137,8 +139,9 @@ export default function CompareContent() {
     });
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Error fetching channel data');
+      const error = await response.json().catch(() => ({}));
+      const key = apiErrorMessageKey(response.status, error);
+      throw new Error(key ? tErrors(key) : error.message || 'Error fetching channel data');
     }
 
     return response.json();

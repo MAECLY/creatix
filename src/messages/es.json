@@ -256,7 +256,8 @@
     "passwordMinLength": "La contraseña debe tener al menos 6 caracteres",
     "nav": {
       "settings": "Configuración",
-      "feedback": "Feedback"
+      "feedback": "Feedback",
+      "reports": "Informes"
     },
     "password": {
       "change": "Cambiar contraseña",
@@ -333,6 +334,37 @@
       "deleting": "Eliminando...",
       "confirmPrompt": "¿Seguro? Esta acción no se puede deshacer.",
       "error": "No se pudo eliminar la cuenta."
+    },
+    "reports": {
+      "title": "Informes por correo",
+      "description": "Recibe cada semana o cada mes un correo con los suscriptores, las visualizaciones y los vídeos recientes más vistos de hasta {max} canales.",
+      "channelLabel": "URL del canal o @handle",
+      "channelPlaceholder": "https://www.youtube.com/@canal o @canal",
+      "frequencyLabel": "Frecuencia",
+      "weekly": "Semanal",
+      "monthly": "Mensual",
+      "add": "Añadir informe",
+      "adding": "Añadiendo...",
+      "listTitle": "Tus informes",
+      "empty": "Todavía no tienes informes por correo.",
+      "nextSend": "Próximo correo: {date}",
+      "lastSent": "Último envío: {date}",
+      "neverSent": "Aún no enviado",
+      "remove": "Quitar",
+      "removeConfirm": "¿Dejar de recibir los informes de {channel}?",
+      "verifyRequired": "Verifica tu correo en Ajustes para recibir informes.",
+      "limitReached": "Puedes tener hasta {max} informes por correo.",
+      "alreadySubscribed": "Ya recibes informes de este canal.",
+      "invalidChannel": "Escribe la URL de un canal de YouTube o su @handle.",
+      "channelNotFound": "No hemos encontrado ese canal.",
+      "rateLimited": "Demasiadas solicitudes hoy. Vuelve a intentarlo mañana.",
+      "unavailable": "Los informes no están disponibles ahora mismo. Inténtalo más tarde.",
+      "error": "Algo salió mal. Vuelve a intentarlo.",
+      "added": "Informe añadido. El primer correo llegará mañana.",
+      "removed": "Informe quitado.",
+      "updated": "Frecuencia actualizada.",
+      "loading": "Cargando...",
+      "privacyNote": "Para cumplir la política de la API de YouTube guardamos como mucho una instantánea anterior por canal, nunca de más de 30 días, solo para mostrar los cambios. Los correos llegan en el idioma que tienes seleccionado ahora."
     }
   },
   "yearly": {
@@ -353,7 +385,8 @@
     "videoUrlNotChannel": "Esta es una URL de video. Por favor ingresa una URL de canal (ej: youtube.com/@nombredelcanal)",
     "channelUrlNotVideo": "Esta es una URL de canal. Por favor ingresa una URL de video (ej: youtube.com/watch?v=...)",
     "duplicateChannel": "Este canal ya está agregado a la comparación",
-    "dailyLimitReached": "Has alcanzado el límite diario de análisis. Vuelve a intentarlo mañana."
+    "dailyLimitReached": "Has alcanzado el límite diario de análisis. Vuelve a intentarlo mañana.",
+    "serviceUnavailable": "El servicio no está disponible en este momento. Vuelve a intentarlo en unos minutos."
   },
   "footer": {
     "tagline": "10 herramientas gratis para creadores de YouTube",
@@ -404,7 +437,7 @@
     "dataHistory": "Historial y favoritos (solo con sesión iniciada): los canales que analizaste o guardaste, almacenados en Cloud Firestore (Google) para sincronizarlos entre tus dispositivos.",
     "dataUsage": "Límites de uso: un hash con clave (HMAC) de tu dirección IP (visitantes anónimos) o de tu ID de usuario (con sesión iniciada) identifica un contador diario que protege la cuota compartida de la API de YouTube. La IP nunca se guarda en claro.",
     "dataFeedback": "Feedback: el mensaje que envías y, si tienes la sesión iniciada, tu ID de usuario y tu correo electrónico. Se guarda para poder responderte y nos llega por correo a través de Resend. No guardamos tu IP con el feedback.",
-    "dataReports": "Informes programados (opcional): si te suscribes, tu correo electrónico, el canal del informe y la frecuencia que elijas. Los informes se envían a través de Resend.",
+    "dataReports": "Informes programados (opcional, requiere correo verificado): si te suscribes, tu correo electrónico, el canal del informe, la frecuencia y el idioma que elijas. Para mostrar los cambios guardamos una instantánea de las estadísticas públicas del canal (suscriptores, visualizaciones, vídeos), que se sobrescribe en cada informe y nunca se guarda más de 30 días. Los informes se envían a través de Resend.",
     "dataAnalytics": "Analítica: Vercel Web Analytics y Speed Insights miden visitas y rendimiento de forma agregada, sin cookies. Creatix no usa ninguna otra herramienta de analítica ni gestor de etiquetas.",
     "dataLogs": "Registros técnicos: nuestro proveedor de alojamiento, Vercel, trata tu dirección IP, tu navegador y las páginas que pides para servir el sitio y protegerlo de abusos.",
     "youtubeTitle": "Servicios de la API de YouTube",
@@ -3141,6 +3174,43 @@
       "fallback": "Si el botón no funciona, copia este enlace en tu navegador:",
       "expiry": "El enlace caduca en 1 hora y solo se puede usar una vez.",
       "ignore": "Si no lo pediste tú, ignora este email: tu contraseña no cambiará."
+    },
+    "report": {
+      "subjectWeekly": "Tu informe semanal de {channel}",
+      "subjectMonthly": "Tu informe mensual de {channel}",
+      "preheader": "Suscriptores, visualizaciones y los vídeos recientes más vistos de {channel}.",
+      "headingWeekly": "Informe semanal",
+      "headingMonthly": "Informe mensual",
+      "introDeltas": "Así ha cambiado {channel} desde tu último informe del {date}.",
+      "introCurrent": "Estas son las cifras actuales de {channel}.",
+      "firstReport": "Los cambios respecto al informe anterior aparecerán a partir del próximo correo.",
+      "retentionNote": "La política de la API de YouTube no nos permite guardar estadísticas de canales más de 30 días, así que este informe muestra solo los valores actuales.",
+      "subscribers": "Suscriptores",
+      "views": "Visualizaciones",
+      "videos": "Vídeos",
+      "hidden": "Oculto",
+      "noChange": "Sin cambios",
+      "topVideosTitle": "Vídeos recientes más vistos",
+      "topVideosEmpty": "No hay subidas recientes.",
+      "videoViews": "{views} visualizaciones",
+      "button": "Analizar en Creatix",
+      "fallback": "Si el botón no funciona, copia este enlace en tu navegador:",
+      "whyWeekly": "Recibes este correo porque te suscribiste a informes semanales de este canal en Creatix YT.",
+      "whyMonthly": "Recibes este correo porque te suscribiste a informes mensuales de este canal en Creatix YT.",
+      "unsubscribe": "Darme de baja de este informe",
+      "manage": "Gestionar tus informes",
+      "dataSource": "Estadísticas de la API de datos de YouTube. Creatix YT no está afiliado a YouTube."
+    },
+    "unsubscribe": {
+      "title": "Darse de baja de un informe",
+      "confirmBody": "¿Dejar de recibir informes por correo de {channel}?",
+      "confirmButton": "Darme de baja",
+      "doneTitle": "Te has dado de baja",
+      "doneBody": "No recibirás más informes de {channel}. Puedes volver a suscribirte desde tu perfil.",
+      "invalidTitle": "Este enlace no es válido",
+      "invalidBody": "El enlace de baja no es válido o ya se usó. Puedes gestionar tus informes desde tu perfil.",
+      "home": "Ir a Creatix YT",
+      "manage": "Gestionar informes"
     }
   }
 }

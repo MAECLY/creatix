@@ -45,7 +45,7 @@ export default function Home() {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [lastAnalyzedUrl, setLastAnalyzedUrl] = useState('');
 
-  const { loading, progress, steps, error, data, analyze, reset, limitReached, dailyLimitReached, resetLimit } = useYouTubeAnalysis();
+  const { loading, progress, steps, error, data, analyze, reset, limitReached, dailyLimitReached, serviceUnavailable, resetLimit } = useYouTubeAnalysis();
   const { validationState, errorKey, validateRealTime, validateFull, reset: resetValidation } = useUrlValidation();
   const {
     history,
@@ -187,6 +187,12 @@ export default function Home() {
         {dailyLimitReached && !loading && (
           <div role="alert" data-testid="daily-limit-message" className="max-w-2xl mx-auto mb-8 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300">
             <p>{tErrors('dailyLimitReached')}</p>
+          </div>
+        )}
+
+        {serviceUnavailable && !loading && (
+          <div role="alert" data-testid="service-unavailable-message" className="max-w-2xl mx-auto mb-8 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300">
+            <p>{tErrors('serviceUnavailable')}</p>
           </div>
         )}
 

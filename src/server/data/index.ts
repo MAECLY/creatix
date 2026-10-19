@@ -24,6 +24,8 @@ import { createMemoryAccountDataStore, type AccountDataStore } from './account';
 import { createMemoryFeedbackStore, type FeedbackStore } from './feedback';
 import { createMemoryHandleCache, type HandleCacheStore } from './handleCache';
 import { createMemoryHistoryStore, type HistoryStore } from './history';
+import { createMemoryMaintenanceStore, type MaintenanceStore } from './maintenance';
+import { createMemoryReportsStore, type ReportsStore } from './reports';
 import { createMemoryUsageStore, type UsageStore } from './usage';
 
 export { isCacheableHandle, normalizeHandle } from './handleCache';
@@ -32,6 +34,8 @@ export type { UsageBucket, UsageResult, UsageStore, UsageSubject } from './usage
 export type { HistoryStore } from './history';
 export type { FeedbackInput, FeedbackRecord, FeedbackStore } from './feedback';
 export type { AccountDataStore } from './account';
+export type { ReportLocale, ReportSubscription, ReportsStore } from './reports';
+export type { ExpiringCollection, MaintenanceStore } from './maintenance';
 
 export type DataBackend = 'firestore' | 'memory';
 
@@ -40,6 +44,8 @@ export interface DataStores {
   usage: UsageStore;
   history: HistoryStore;
   feedback: FeedbackStore;
+  reports: ReportsStore;
+  maintenance: MaintenanceStore;
   account: AccountDataStore;
 }
 
@@ -68,12 +74,15 @@ export function isImplicitMemoryOnVercel(backend: DataBackend, env: Env = proces
 export function createMemoryStores(): DataStores {
   const history = createMemoryHistoryStore();
   const feedback = createMemoryFeedbackStore();
+  const reports = createMemoryReportsStore();
   return {
     handleCache: createMemoryHandleCache(),
     usage: createMemoryUsageStore(),
     history,
     feedback,
-    account: createMemoryAccountDataStore(history, feedback),
+    reports,
+    maintenance: createMemoryMaintenanceStore(),
+    account: createMemoryAccountDataStore(history, feedback, reports),
   };
 }
 
@@ -132,7 +141,22 @@ function delegate<K extends keyof DataStores>(key: K, methods: Array<keyof DataS
 }
 
 export const handleCache = delegate('handleCache', ['get', 'set']);
-export const usage = delegate('usage', ['checkAndIncrement', 'release']);
+export const usage = delegate('usage', ['checkAndIncrement', 'release', 'peek']);
 export const history = delegate('history', ['list', 'upsert', 'toggleBookmark', 'delete', 'clear']);
 export const feedback = delegate('feedback', ['create', 'deleteByUser']);
+export const reports = delegate('reports', [
+  'list',
+  'add',
+  'update',
+  'remove',
+  'listDue',
+  'claim',
+  'markSent',
+  'reschedule',
+  'findByTokenHash',
+  'removeByTokenHash',
+  'clearStaleSnapshots',
+  'clear',
+]);
+export const maintenance = delegate('maintenance', ['deleteExpired']);
 export const accountData = delegate('account', ['deleteUserData']);

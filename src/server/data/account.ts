@@ -1,5 +1,6 @@
 import type { FeedbackStore } from './feedback';
 import type { HistoryStore } from './history';
+import type { ReportsStore } from './reports';
 
 /**
  * Everything stored about one user, removed when the account is deleted.
@@ -10,11 +11,16 @@ export interface AccountDataStore {
   deleteUserData(uid: string): Promise<void>;
 }
 
-/** Memory backend: the history and feedback stores are all there is. */
-export function createMemoryAccountDataStore(history: HistoryStore, feedback: FeedbackStore): AccountDataStore {
+/** Memory backend: history, report subscriptions and feedback are all there is. */
+export function createMemoryAccountDataStore(
+  history: HistoryStore,
+  feedback: FeedbackStore,
+  reports?: ReportsStore,
+): AccountDataStore {
   return {
     async deleteUserData(uid) {
       await history.clear(uid);
+      await reports?.clear(uid);
       await feedback.deleteByUser(uid);
     },
   };

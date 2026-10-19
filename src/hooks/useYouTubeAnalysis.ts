@@ -20,6 +20,8 @@ export interface AnalysisState {
   limitReached: boolean;
   /** A signed-in user used up today's analyses (429 `daily_limit_reached`). */
   dailyLimitReached: boolean;
+  /** The usage limit could not be checked (503 `service_unavailable`): try again later. */
+  serviceUnavailable: boolean;
 }
 
 // Labels are translation keys that get mapped in AnalysisProgress component
@@ -41,6 +43,7 @@ export function useYouTubeAnalysis() {
     data: null,
     limitReached: false,
     dailyLimitReached: false,
+    serviceUnavailable: false,
   });
 
   const analyze = useCallback(async (url: string) => {
@@ -54,6 +57,7 @@ export function useYouTubeAnalysis() {
       data: null,
       limitReached: false,
       dailyLimitReached: false,
+      serviceUnavailable: false,
     });
 
     try {
@@ -80,6 +84,19 @@ export function useYouTubeAnalysis() {
             ...prev,
             loading: false,
             dailyLimitReached: true,
+            error: null,
+          }));
+          return;
+        }
+      }
+
+      if (response.status === 503) {
+        const errorData = await response.clone().json().catch(() => ({}));
+        if (errorData.error === 'service_unavailable') {
+          setState(prev => ({
+            ...prev,
+            loading: false,
+            serviceUnavailable: true,
             error: null,
           }));
           return;
@@ -164,6 +181,7 @@ export function useYouTubeAnalysis() {
       data: null,
       limitReached: false,
       dailyLimitReached: false,
+      serviceUnavailable: false,
     });
   }, []);
 

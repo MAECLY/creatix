@@ -68,8 +68,19 @@ export const PASSWORD_RESET_GLOBAL_DAILY_LIMIT = 40;
 /** Verification emails a signed-in user can request per UTC day. */
 export const VERIFY_EMAIL_DAILY_LIMIT_PER_UID = 5;
 
+/**
+ * Account lookups (`generatePasswordResetLink`) allowed per UTC day across the
+ * whole deployment, checked before the lookup. Independent of (and larger
+ * than) the send cap above: it bounds Firebase Auth calls made for addresses
+ * that may not exist, which never reach the send cap.
+ */
+export const PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT = 200;
+
 /** Resend free plan: 100 emails per day. */
 export const RESEND_DAILY_QUOTA = 100;
+
+/** Resend free plan: 3,000 emails per month. */
+export const RESEND_MONTHLY_QUOTA = 3000;
 
 /**
  * Emails we allow ourselves per UTC day, below the Resend quota so a burst
@@ -77,12 +88,43 @@ export const RESEND_DAILY_QUOTA = 100;
  */
 export const EMAIL_DAILY_SEND_LIMIT = 90;
 
+/** Emails we allow ourselves per UTC month (every kind), below the Resend monthly quota. */
+export const EMAIL_MONTHLY_SEND_LIMIT = 2800;
+
 /**
- * Low-value emails (feedback notifications to the admin) allowed per UTC day.
- * They count against `EMAIL_DAILY_SEND_LIMIT` too, so auth emails always keep
- * at least `EMAIL_DAILY_SEND_LIMIT - EMAIL_NOTIFICATION_DAILY_LIMIT` (70) a day.
+ * Email budget buckets inside `EMAIL_DAILY_SEND_LIMIT` (90/day):
+ *
+ * - feedback notifications to the admin: at most `EMAIL_NOTIFICATION_DAILY_LIMIT` (10)
+ * - scheduled reports: at most `EMAIL_REPORT_DAILY_LIMIT` (30)
+ * - auth emails (verification, password reset): everything else, never less
+ *   than `EMAIL_AUTH_RESERVED_DAILY` (50), because the other buckets are capped.
  */
-export const EMAIL_NOTIFICATION_DAILY_LIMIT = 20;
+export const EMAIL_NOTIFICATION_DAILY_LIMIT = 10;
+
+/** Scheduled report emails per UTC day; due reports over it are deferred to the next day. */
+export const EMAIL_REPORT_DAILY_LIMIT = 30;
+
+/** Daily sends always left for auth emails: what the capped buckets cannot take. */
+export const EMAIL_AUTH_RESERVED_DAILY =
+  EMAIL_DAILY_SEND_LIMIT - EMAIL_NOTIFICATION_DAILY_LIMIT - EMAIL_REPORT_DAILY_LIMIT;
+
+/** Channel report subscriptions per user. */
+export const REPORTS_MAX_SUBSCRIPTIONS = 3;
+
+/** Recent uploads looked at for the "top recent videos" block of a report. */
+export const REPORT_RECENT_UPLOADS = 10;
+
+/** Videos listed in a report (most viewed among the recent uploads). */
+export const REPORT_TOP_VIDEOS = 3;
+
+/** Due subscriptions read by one cron run (sent up to the budget, the rest deferred). */
+export const REPORT_CRON_MAX_DUE = 200;
+
+/** Documents deleted per Firestore batch by the cleanup cron (Firestore maximum: 500). */
+export const CLEANUP_BATCH_SIZE = 500;
+
+/** Batches per collection per cleanup run, so one run stays bounded (10 x 500 docs). */
+export const CLEANUP_MAX_BATCHES = 10;
 
 export function getDailyAnalysisLimit(isAuthenticated: boolean): number {
   return isAuthenticated ? AUTHENTICATED_DAILY_ANALYSIS_LIMIT : ANONYMOUS_DAILY_ANALYSIS_LIMIT;

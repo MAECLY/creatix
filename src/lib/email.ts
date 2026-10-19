@@ -1,6 +1,4 @@
-import { sendEmail } from '@/server/email/send';
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+import { parseRecipient, sendEmail } from '@/server/email/send';
 
 // Feature category labels for emails
 const CATEGORY_LABELS: Record<string, { en: string; es: string }> = {
@@ -24,8 +22,14 @@ export async function sendFeedbackNotification(feedback: {
   channelUrl?: string;
   locale?: string;
 }): Promise<{ success: boolean; error?: string }> {
+  // Read at call time (wrapping quotes tolerated); an invalid value would make Resend answer `validation_error`.
+  const ADMIN_EMAIL = parseRecipient(process.env.ADMIN_EMAIL);
   if (!ADMIN_EMAIL) {
-    console.warn('ADMIN_EMAIL not configured, skipping feedback notification');
+    console.warn(
+      process.env.ADMIN_EMAIL
+        ? 'ADMIN_EMAIL is not a valid address, skipping feedback notification'
+        : 'ADMIN_EMAIL not configured, skipping feedback notification',
+    );
     return { success: true };
   }
 
@@ -116,7 +120,7 @@ export async function sendFeedbackNotification(feedback: {
                       <tr>
                         <td style="padding: 8px 0;">
                           <span style="font-size: 13px; color: #71717a;">Locale:</span>
-                          <span style="font-size: 13px; color: #fafafa; margin-left: 8px;">${feedback.locale || 'es'}</span>
+                          <span style="font-size: 13px; color: #fafafa; margin-left: 8px;">${feedback.locale === 'en' ? 'en' : 'es'}</span>
                         </td>
                       </tr>
                       <tr>
@@ -156,7 +160,7 @@ export async function sendFeedbackNotification(feedback: {
     feedback.channelUrl ? `\nChannel: ${feedback.channelUrl}` : '',
     '',
     `From: ${feedback.email}`,
-    `Locale: ${feedback.locale || 'es'}`,
+    `Locale: ${feedback.locale === 'en' ? 'en' : 'es'}`,
     `Submitted: ${timestamp}`,
   ].join('\n');
 

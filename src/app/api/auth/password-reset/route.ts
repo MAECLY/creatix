@@ -3,6 +3,7 @@ import {
   PASSWORD_RESET_DAILY_LIMIT_PER_EMAIL,
   PASSWORD_RESET_DAILY_LIMIT_PER_IP,
   PASSWORD_RESET_GLOBAL_DAILY_LIMIT,
+  PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT,
 } from '@/config/limits';
 import { renderPasswordResetEmail, toEmailLocale } from '@/emails/auth';
 import { actionCodeSettings, toActionUrl } from '@/server/auth/actionLinks';
@@ -34,12 +35,16 @@ import { getClientIp } from '@/server/request';
  * has been sent, so response timing does not reveal whether the address is
  * registered either. The global daily cap counts real sends only: it is
  * checked there, after the account lookup returned a link, and given back when
- * the email is not sent. Requests for unknown addresses never use it, so they
- * cannot block password recovery for everyone.
+ * the email is definitely not sent. Requests for unknown addresses never use
+ * it, so they cannot block password recovery for everyone. A larger global
+ * ceiling (`PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT`, 200/day) is checked
+ * before every account lookup, so rotating addresses and IPs cannot drive an
+ * unbounded number of Firebase Auth lookups either.
  */
 
 const USER_MISSING = new Set(['auth/user-not-found', 'auth/email-not-found']);
 const GLOBAL_RESETS = { kind: 'global', id: 'password-reset' } as const;
+const GLOBAL_LOOKUPS = { kind: 'global', id: 'password-reset-lookup' } as const;
 
 export async function POST(request: Request) {
   const csrfError = checkCsrf(request);
@@ -76,6 +81,24 @@ export async function POST(request: Request) {
 }
 
 async function sendPasswordReset(email: string, locale: ReturnType<typeof toEmailLocale>): Promise<void> {
+  // Global ceiling on account lookups, before touching Firebase Auth: bounds
+  // the lookups made for addresses that may not exist (they never reach the
+  // send cap below). Fails closed like every other reset counter.
+  try {
+    const lookups = await usage.checkAndIncrement(
+      GLOBAL_LOOKUPS,
+      PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT,
+      'passwordReset',
+    );
+    if (!lookups.allowed) {
+      console.warn(`[auth] global password reset lookup ceiling reached (${PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT}/day)`);
+      return;
+    }
+  } catch (error) {
+    console.error('[auth] password reset lookup counter unavailable:', error instanceof Error ? error.message : error);
+    return;
+  }
+
   let link: string | null = null;
   try {
     link = await getAdminAuth().generatePasswordResetLink(email, actionCodeSettings(locale));
@@ -100,14 +123,19 @@ async function sendPasswordReset(email: string, locale: ReturnType<typeof toEmai
     return;
   }
 
-  let sent = false;
+  // The send unit is given back only on a definite non-delivery (a guard
+  // refused it, or Resend answered with an error). A thrown call or a timeout
+  // may still have delivered the email, so it keeps counting.
+  let definitelyNotSent = false;
   try {
     const rendered = renderPasswordResetEmail({ locale, link: toActionUrl(link, locale) });
     const result = await sendEmail({ to: email, ...rendered });
-    sent = result.ok;
-    if (!result.ok) console.error('[auth] password reset email not sent:', result.reason);
+    if (!result.ok) {
+      definitelyNotSent = result.definite;
+      console.error('[auth] password reset email not sent:', result.reason);
+    }
   } catch (error) {
     console.error('[auth] password reset email failed:', error);
   }
-  if (!sent) await usage.release(GLOBAL_RESETS, 'passwordReset').catch(() => {});
+  if (definitelyNotSent) await usage.release(GLOBAL_RESETS, 'passwordReset').catch(() => {});
 }

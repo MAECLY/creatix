@@ -40,6 +40,10 @@ export type UsageBucket =
   | 'email'
   /** Low-value emails (feedback notifications): a sub-cap inside `email`. */
   | 'emailNotification'
+  /** Scheduled report emails: a sub-cap inside `email`. */
+  | 'emailReport'
+  /** Every email sent through Resend, per UTC month (monthly guard for the free plan). */
+  | 'emailMonth'
   /** Feedback submissions per subject per UTC day. */
   | 'feedback'
   /** Feedback submissions per subject per UTC hour. */
@@ -47,6 +51,9 @@ export type UsageBucket =
 
 /** Buckets counted per UTC hour instead of per UTC day. */
 const HOURLY_BUCKETS: ReadonlySet<UsageBucket> = new Set<UsageBucket>(['feedbackHour']);
+
+/** Buckets counted per UTC month instead of per UTC day. */
+const MONTHLY_BUCKETS: ReadonlySet<UsageBucket> = new Set<UsageBucket>(['emailMonth']);
 
 export interface UsageResult {
   allowed: boolean;
@@ -68,6 +75,8 @@ export interface UsageStore {
    * so failures do not use up the visitor's daily allowance.
    */
   release(subject: UsageSubject, bucket?: UsageBucket): Promise<void>;
+  /** Current count of the subject's counter for this period, without changing it. */
+  peek(subject: UsageSubject, bucket?: UsageBucket): Promise<number>;
 }
 
 /** UTC day, e.g. `2026-10-18`. */
@@ -75,10 +84,11 @@ export function usageDay(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** Counter period: `yyyymmdd`, or `yyyymmddHH` for hourly buckets (UTC). */
+/** Counter period: `yyyymmdd`, `yyyymmddHH` for hourly buckets, `yyyymm` for monthly ones (UTC). */
 export function usagePeriod(date: Date, bucket: UsageBucket = 'analysis'): string {
   const iso = date.toISOString();
   const day = iso.slice(0, 10).replace(/-/g, '');
+  if (MONTHLY_BUCKETS.has(bucket)) return day.slice(0, 6);
   return HOURLY_BUCKETS.has(bucket) ? `${day}${iso.slice(11, 13)}` : day;
 }
 
@@ -127,8 +137,17 @@ export function usageDocId(subject: UsageSubject, date: Date, bucket: UsageBucke
   return `${bucket}_${subject.kind}_${usageSubjectHash(subject, secret)}_${usagePeriod(date, bucket)}`;
 }
 
-/** Counters expire two days after they are written (Firestore TTL on `expiresAt`). */
+/**
+ * Counters expire two days after they are written (`expiresAt`, deleted by
+ * the cleanup cron since Spark has no TTL policies). Monthly counters live
+ * for 62 days, so they always outlast their month.
+ */
 export const USAGE_TTL_MS = 2 * 24 * 60 * 60 * 1000;
+export const USAGE_MONTHLY_TTL_MS = 62 * 24 * 60 * 60 * 1000;
+
+export function usageTtlMs(bucket: UsageBucket): number {
+  return MONTHLY_BUCKETS.has(bucket) ? USAGE_MONTHLY_TTL_MS : USAGE_TTL_MS;
+}
 
 /**
  * Process-local implementation for unit tests and local development without
@@ -148,10 +167,11 @@ export function createMemoryUsageStore(now: () => Date = () => new Date()): Usag
         return { allowed: false, count: current, limit, remaining: 0 };
       }
 
-      // Drop counters from previous days so the map does not grow forever.
+      // Drop counters from previous days (months for monthly buckets) so the map does not grow forever.
       const prefix = usagePeriod(today, 'analysis');
+      const monthPrefix = `${usagePeriod(today, 'emailMonth')}:`;
       for (const existing of counters.keys()) {
-        if (!existing.startsWith(prefix)) counters.delete(existing);
+        if (!existing.startsWith(prefix) && !existing.startsWith(monthPrefix)) counters.delete(existing);
       }
 
       const count = current + 1;
@@ -164,6 +184,10 @@ export function createMemoryUsageStore(now: () => Date = () => new Date()): Usag
       const current = counters.get(key) ?? 0;
       if (current <= 1) counters.delete(key);
       else counters.set(key, current - 1);
+    },
+
+    async peek(subject, bucket = 'analysis') {
+      return counters.get(usageKey(subject, now(), bucket)) ?? 0;
     },
   };
 }
