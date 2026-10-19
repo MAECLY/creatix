@@ -21,7 +21,13 @@
     "menu": "Menu",
     "home": "Home",
     "settings": "Settings",
-    "openSource": "Open source"
+    "openSource": "Open source",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "userMenu": "User menu",
+    "userNavigation": "User navigation",
+    "toolsNavigation": "Tools navigation",
+    "breadcrumb": "Breadcrumb"
   },
   "home": {
     "title": "Analyze any channel",
@@ -418,7 +424,11 @@
     },
     "openSource": "Open source",
     "sourceCode": "Open source · AGPL-3.0",
-    "sourceCodeLabel": "Source code of Creatix on GitHub, licensed under AGPL-3.0"
+    "sourceCodeLabel": "Source code of Creatix on GitHub, licensed under AGPL-3.0",
+    "navTools": "Tools navigation",
+    "navResources": "Resources navigation",
+    "navCompany": "Company navigation",
+    "navLegal": "Legal navigation"
   },
   "cookieBanner": {
     "title": "Only essential storage",
