@@ -256,7 +256,8 @@
     "passwordMinLength": "Password must be at least 6 characters",
     "nav": {
       "settings": "Settings",
-      "feedback": "Feedback"
+      "feedback": "Feedback",
+      "reports": "Reports"
     },
     "password": {
       "change": "Change password",
@@ -333,6 +334,37 @@
       "deleting": "Deleting...",
       "confirmPrompt": "Are you sure? This cannot be undone.",
       "error": "Could not delete the account."
+    },
+    "reports": {
+      "title": "Email reports",
+      "description": "Get a weekly or monthly email with the subscribers, views and top recent videos of up to {max} channels.",
+      "channelLabel": "Channel URL or @handle",
+      "channelPlaceholder": "https://www.youtube.com/@channel or @channel",
+      "frequencyLabel": "Frequency",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "add": "Add report",
+      "adding": "Adding...",
+      "listTitle": "Your reports",
+      "empty": "You have no email reports yet.",
+      "nextSend": "Next email: {date}",
+      "lastSent": "Last sent: {date}",
+      "neverSent": "Not sent yet",
+      "remove": "Remove",
+      "removeConfirm": "Stop the reports for {channel}?",
+      "verifyRequired": "Verify your email address in Settings to receive reports.",
+      "limitReached": "You can have up to {max} email reports.",
+      "alreadySubscribed": "You already get reports for this channel.",
+      "invalidChannel": "Enter a YouTube channel URL or @handle.",
+      "channelNotFound": "We could not find that channel.",
+      "rateLimited": "Too many requests today. Try again tomorrow.",
+      "unavailable": "Reports are temporarily unavailable. Try again later.",
+      "error": "Something went wrong. Try again.",
+      "added": "Report added. The first email arrives tomorrow.",
+      "removed": "Report removed.",
+      "updated": "Frequency updated.",
+      "loading": "Loading...",
+      "privacyNote": "To follow the YouTube API policy we keep at most one previous snapshot per channel, never older than 30 days, only to show the changes. Emails use the language you have selected now."
     }
   },
   "yearly": {

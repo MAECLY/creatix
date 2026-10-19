@@ -256,7 +256,8 @@
     "passwordMinLength": "La contraseña debe tener al menos 6 caracteres",
     "nav": {
       "settings": "Configuración",
-      "feedback": "Feedback"
+      "feedback": "Feedback",
+      "reports": "Informes"
     },
     "password": {
       "change": "Cambiar contraseña",
@@ -333,6 +334,37 @@
       "deleting": "Eliminando...",
       "confirmPrompt": "¿Seguro? Esta acción no se puede deshacer.",
       "error": "No se pudo eliminar la cuenta."
+    },
+    "reports": {
+      "title": "Informes por correo",
+      "description": "Recibe cada semana o cada mes un correo con los suscriptores, las visualizaciones y los vídeos recientes más vistos de hasta {max} canales.",
+      "channelLabel": "URL del canal o @handle",
+      "channelPlaceholder": "https://www.youtube.com/@canal o @canal",
+      "frequencyLabel": "Frecuencia",
+      "weekly": "Semanal",
+      "monthly": "Mensual",
+      "add": "Añadir informe",
+      "adding": "Añadiendo...",
+      "listTitle": "Tus informes",
+      "empty": "Todavía no tienes informes por correo.",
+      "nextSend": "Próximo correo: {date}",
+      "lastSent": "Último envío: {date}",
+      "neverSent": "Aún no enviado",
+      "remove": "Quitar",
+      "removeConfirm": "¿Dejar de recibir los informes de {channel}?",
+      "verifyRequired": "Verifica tu correo en Ajustes para recibir informes.",
+      "limitReached": "Puedes tener hasta {max} informes por correo.",
+      "alreadySubscribed": "Ya recibes informes de este canal.",
+      "invalidChannel": "Escribe la URL de un canal de YouTube o su @handle.",
+      "channelNotFound": "No hemos encontrado ese canal.",
+      "rateLimited": "Demasiadas solicitudes hoy. Vuelve a intentarlo mañana.",
+      "unavailable": "Los informes no están disponibles ahora mismo. Inténtalo más tarde.",
+      "error": "Algo salió mal. Vuelve a intentarlo.",
+      "added": "Informe añadido. El primer correo llegará mañana.",
+      "removed": "Informe quitado.",
+      "updated": "Frecuencia actualizada.",
+      "loading": "Cargando...",
+      "privacyNote": "Para cumplir la política de la API de YouTube guardamos como mucho una instantánea anterior por canal, nunca de más de 30 días, solo para mostrar los cambios. Los correos llegan en el idioma que tienes seleccionado ahora."
     }
   },
   "yearly": {
