@@ -15,7 +15,7 @@ const base: ReportEmailInput = {
     { id: 'vid2', title: 'Second <b>video</b>', viewCount: 2000 },
     { id: 'vid1', title: 'First video', viewCount: 1000 },
   ],
-  analyzeUrl: 'https://creatix.example/en?url=https%3A%2F%2Fwww.youtube.com%2Fchannel%2FUCcreatixFixture000000001',
+  analyzeUrl: 'https://creatix.example/en/tools/channel-analyzer?url=https%3A%2F%2Fwww.youtube.com%2Fchannel%2FUCcreatixFixture000000001',
   unsubscribeUrl: 'https://creatix.example/api/reports/unsubscribe?token=abc&lang=en',
   manageUrl: 'https://creatix.example/en/profile/reports',
 };

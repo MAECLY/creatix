@@ -193,8 +193,10 @@ describe('runReportCron', () => {
 describe('reportUrls', () => {
   it('builds the analyze, unsubscribe and manage links', async () => {
     const { reportUrls } = await import('@/server/reports/cron');
-    expect(reportUrls('https://x.example/', { channelId: 'UCa', locale: 'es' }, 'tok')).toEqual({
-      analyzeUrl: 'https://x.example/es?url=https%3A%2F%2Fwww.youtube.com%2Fchannel%2FUCa',
+    const urls = reportUrls('https://x.example/', { channelId: 'UCa', locale: 'es' }, 'tok');
+    expect(urls.analyzeUrl).toContain('/es/tools/channel-analyzer?url=');
+    expect(urls).toEqual({
+      analyzeUrl: 'https://x.example/es/tools/channel-analyzer?url=https%3A%2F%2Fwww.youtube.com%2Fchannel%2FUCa',
       unsubscribeUrl: 'https://x.example/api/reports/unsubscribe?token=tok&lang=es',
       manageUrl: 'https://x.example/es/profile/reports',
     });

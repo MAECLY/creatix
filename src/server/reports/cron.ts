@@ -94,7 +94,8 @@ export function reportUrls(appUrl: string, sub: Pick<ReportSubscription, 'channe
   const base = appUrl.replace(/\/+$/, '');
   const channelUrl = `https://www.youtube.com/channel/${sub.channelId}`;
   return {
-    analyzeUrl: `${base}/${sub.locale}?url=${encodeURIComponent(channelUrl)}`,
+    // The channel analyzer reads `?url=` and analyzes on load (the home page does not).
+    analyzeUrl: `${base}/${sub.locale}/tools/channel-analyzer?url=${encodeURIComponent(channelUrl)}`,
     unsubscribeUrl: `${base}/api/reports/unsubscribe?token=${encodeURIComponent(token)}&lang=${sub.locale}`,
     manageUrl: `${base}/${sub.locale}/profile/reports`,
   };
