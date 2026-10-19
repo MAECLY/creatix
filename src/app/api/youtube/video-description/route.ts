@@ -7,9 +7,12 @@ import {
   generateRecommendations,
 } from '@/lib/descriptionAnalyzer';
 import type { SingleDescriptionResult, DescriptionApiResponse } from '@/types/descriptionAnalyzer';
+import { youtubeApiBase } from '@/server/youtube/apiBase';
+import { withDailyLimit } from '@/server/usageLimit';
+import { invalidBody, readJsonObject, youtubeErrorResponse } from '@/server/youtube/routeErrors';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
-const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
+const YOUTUBE_API_BASE = youtubeApiBase();
 
 async function fetchFromYouTube(
   endpoint: string,
@@ -29,10 +32,17 @@ async function fetchFromYouTube(
   return response.json();
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
-    // Parse request body
-    const body = await request.json();
+    if (!YOUTUBE_API_KEY) {
+      return NextResponse.json<DescriptionApiResponse>(
+        { success: false, error: 'YouTube API key not configured' },
+        { status: 500 }
+      );
+    }
+
+    const body = await readJsonObject(request);
+    if (!body) return invalidBody({ success: false });
     const { url } = body;
 
     if (!url || typeof url !== 'string') {
@@ -112,13 +122,9 @@ export async function POST(request: NextRequest) {
       data: result,
     });
   } catch (error) {
-    console.error('Video description API error:', error);
-    return NextResponse.json<DescriptionApiResponse>(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
-      },
-      { status: 500 }
-    );
+    return youtubeErrorResponse(error, 'Video description API error', { success: false });
   }
 }
+
+// One videos.list call per request: counted against the shared daily API allowance.
+export const POST = withDailyLimit('api', handlePost);

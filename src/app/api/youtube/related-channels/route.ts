@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
-import { TIER_CONFIG, type PremiumTier } from '@/lib/kofi';
+import { withDailyLimit } from '@/server/usageLimit';
+import { youtubeApiBase } from '@/server/youtube/apiBase';
+import { youtubeErrorResponse } from '@/server/youtube/routeErrors';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
-const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
+const YOUTUBE_API_BASE = youtubeApiBase();
 
 async function fetchFromYouTube(endpoint: string, params: Record<string, string>) {
   const url = new URL(`${YOUTUBE_API_BASE}/${endpoint}`);
@@ -20,44 +21,12 @@ async function fetchFromYouTube(endpoint: string, params: Record<string, string>
   return response.json();
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
         { error: 'YouTube API key not configured' },
         { status: 500 }
-      );
-    }
-
-    // Check if user has premium access
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
-
-    // Check premium tier
-    const { data: premiumData } = await supabase
-      .from('user_premium')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
-
-    const isPremium = premiumData?.is_premium &&
-      premiumData?.premium_until &&
-      new Date(premiumData.premium_until) > new Date();
-
-    const tier: PremiumTier = isPremium ? premiumData.tier : 'free';
-    const hasAccess = TIER_CONFIG[tier].features.relatedChannels;
-
-    if (!hasAccess) {
-      return NextResponse.json(
-        { error: 'Pro+ subscription required' },
-        { status: 403 }
       );
     }
 
@@ -146,10 +115,9 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ channels });
   } catch (error) {
-    console.error('Related channels API error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
+    return youtubeErrorResponse(error, 'Related channels API error');
   }
 }
+
+// Quota-heavy (search.list): counted against the shared daily API allowance.
+export const GET = withDailyLimit('api', handleGet);

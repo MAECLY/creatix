@@ -73,6 +73,7 @@ function ChevronRightIcon({ className }: { className?: string }) {
 
 export default function Breadcrumbs() {
   const t = useTranslations('breadcrumbs');
+  const tNav = useTranslations('nav');
   const locale = useLocale();
   const items = useBreadcrumbs();
 
@@ -101,7 +102,7 @@ export default function Breadcrumbs() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      aria-label="Breadcrumb"
+      aria-label={tNav('breadcrumb')}
       className="w-full bg-zinc-900/50"
     >
       <div className="max-w-7xl mx-auto px-4">
@@ -113,6 +114,7 @@ export default function Breadcrumbs() {
           <motion.li variants={itemVariants} className="flex items-center shrink-0">
             <Link
               href="/"
+              aria-label={t('home')}
               className="flex items-center gap-1.5 text-zinc-400 hover:text-cyan-400 transition-colors duration-200"
             >
               <HomeIcon className="w-4 h-4" />

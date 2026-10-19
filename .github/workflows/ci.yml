@@ -2,9 +2,12 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, relaunch]
   pull_request:
-    branches: [main]
+    branches: [main, relaunch]
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -21,7 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -40,7 +43,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -48,6 +51,9 @@ jobs:
 
       - name: Check translations
         run: npm run i18n:check
+
+      - name: Check third-party notices are up to date
+        run: npm run notices:check
 
   typecheck:
     name: Type Check
@@ -59,7 +65,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -68,10 +74,13 @@ jobs:
       - name: Run TypeScript compiler
         run: npm run typecheck
 
-  build:
-    name: Build
+  unit-tests:
+    name: Unit Tests (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
-    needs: [lint, i18n-check, typecheck]
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -79,7 +88,35 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: ${{ matrix.node }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests with coverage
+        run: npm run test:coverage
+
+      - name: Upload coverage report
+        if: matrix.node == '22'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage
+          retention-days: 7
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    needs: [lint, i18n-check, typecheck, unit-tests]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -88,9 +125,7 @@ jobs:
       - name: Build application
         run: npm run build
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_BASE_URL: https://youtube-analytics-profiles.vercel.app
+          APP_URL: https://creatix-yt.maecly.com
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -98,3 +133,94 @@ jobs:
           name: build-output
           path: .next
           retention-days: 1
+
+  e2e:
+    name: E2E Smoke (Playwright)
+    runs-on: ubuntu-latest
+    needs: [lint, typecheck, unit-tests]
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npm run test:e2e:install
+
+      - name: Build application
+        run: npm run build
+
+      - name: Run smoke tests against next start
+        run: npm run test:e2e
+        env:
+          E2E_SERVER: start
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  auth-emulator:
+    name: Firebase emulators (rules + integration + E2E)
+    runs-on: ubuntu-latest
+    needs: [lint, typecheck, unit-tests]
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      # The Auth emulator runs on Node; the Firestore emulator needs Java.
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools@15
+
+      - name: Install Playwright Chromium
+        run: npm run test:e2e:install
+
+      - name: Firestore rules tests (clients denied everywhere)
+        run: npm run test:rules
+
+      - name: Integration tests (auth + data routes and Firestore stores vs emulators)
+        run: npm run test:integration
+
+      - name: Auth + data E2E (Playwright vs emulators, YouTube fixture server)
+        run: npm run test:e2e:auth
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-auth
+          path: |
+            playwright-report-auth
+            test-results
+          retention-days: 7

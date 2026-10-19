@@ -18,7 +18,7 @@ export interface YouTubeVideo {
   viewCount: number;
   likeCount: number;
   commentCount: number;
-  // New fields for premium features
+  // Fields used by the advanced insights
   tags?: string[];
   categoryId?: string;
 }
@@ -63,7 +63,21 @@ export interface YearlyStats {
 }
 
 // Extract channel ID from various YouTube URL formats
+/** A bare `@handle` or `UC…` channel id typed without a URL (same forms the reports form accepts). */
+const BARE_CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
+const BARE_HANDLE = /^@([A-Za-z0-9._-]{3,100})$/;
+
+export function isBareChannelRef(input: string): boolean {
+  const value = input.trim();
+  return BARE_CHANNEL_ID.test(value) || BARE_HANDLE.test(value);
+}
+
 export function extractChannelId(url: string): { type: 'id' | 'handle' | 'username'; value: string } | null {
+  const bare = url.trim();
+  if (BARE_CHANNEL_ID.test(bare)) return { type: 'id', value: bare };
+  const handle = BARE_HANDLE.exec(bare);
+  if (handle) return { type: 'handle', value: handle[1] };
+
   const patterns = [
     // Channel ID: youtube.com/channel/UCxxxxxxxx
     { regex: /youtube\.com\/channel\/([^/?&]+)/, type: 'id' as const },
@@ -118,7 +132,8 @@ export function formatNumber(num: number): string {
   } else if (num >= 1000) {
     return `${(num / 1000).toFixed(1)}K`;
   }
-  return num.toString();
+  // Averages (uploads per month, minutes...) must not print raw floats.
+  return Number.isInteger(num) ? num.toString() : num.toFixed(1);
 }
 
 // Generate analytics from video list
@@ -177,7 +192,7 @@ export function generateAnalytics(channel: ChannelInfo, videos: YouTubeVideo[]):
 }
 
 // ============================================
-// PREMIUM FEATURES - Phase 1: Supporter ($3+)
+// ADVANCED INSIGHTS - format, schedule and engagement
 // ============================================
 
 // Shorts vs Long-form Breakdown
@@ -436,7 +451,7 @@ export function generateEngagementMetrics(videos: YouTubeVideo[]): EngagementMet
 }
 
 // ============================================
-// PREMIUM FEATURES - Phase 3: VIP ($25+)
+// ADVANCED INSIGHTS - health, growth and monetization estimates
 // ============================================
 
 // Monetization Intelligence
@@ -555,7 +570,7 @@ export function generateMonetizationInsights(
 }
 
 // ============================================
-// PREMIUM FEATURES - Phase 2: Additional Pro Features
+// ADVANCED INSIGHTS - virality and categories
 // ============================================
 
 // Title Analysis
@@ -814,7 +829,8 @@ export function detectViralVideos(videos: YouTubeVideo[]): ViralVideoAnalysis {
     viralVideos,
     viralThreshold: Math.round(viralThreshold),
     avgViews: Math.round(avgViews),
-    viralRate: Math.round((viralVideos.length / videos.length) * 100),
+    // One decimal: 10 viral videos out of 6,118 is 0.2%, not 0%.
+    viralRate: Math.round((viralVideos.length / videos.length) * 1000) / 10,
   };
 }
 
@@ -972,7 +988,8 @@ export interface GrowthPrediction {
   monthlySubGrowthRate: number;
   monthlyViewGrowthRate: number;
   predictions: {
-    period: string;
+    /** Horizon key, translated by the UI (`insights.period_3m`...). */
+    period: GrowthPeriod;
     subscribers: number;
     views: number;
   }[];
@@ -984,6 +1001,17 @@ export interface GrowthPrediction {
   }[];
   growthTrend: 'declining' | 'stable' | 'growing' | 'accelerating';
 }
+
+export type GrowthPeriod = '3m' | '6m' | '1y' | '2y';
+
+/**
+ * Bounds on the estimated monthly view growth. The estimate compares the
+ * views of uploads from the last 30 days with the 30 days before, so one viral
+ * upload can give +600%/month; compounded for 24 months that projected
+ * 2e21 subscribers. +-10%/month keeps the 2-year projection under ~10x.
+ */
+export const MAX_MONTHLY_GROWTH_RATE = 0.1;
+export const MIN_MONTHLY_GROWTH_RATE = -0.1;
 
 export function predictGrowth(
   channel: ChannelInfo,
@@ -1016,24 +1044,24 @@ export function predictGrowth(
     monthlyViewGrowthRate = 0.1; // Assume 10% if no previous data
   }
 
+  monthlyViewGrowthRate = Math.min(MAX_MONTHLY_GROWTH_RATE, Math.max(MIN_MONTHLY_GROWTH_RATE, monthlyViewGrowthRate));
+
   // Subscriber growth estimation (rough based on view growth)
   const monthlySubGrowthRate = monthlyViewGrowthRate * 0.8; // Usually slightly lower
 
   // Generate predictions
-  const predictions: { period: string; subscribers: number; views: number }[] = [];
-  let projectedSubs = channel.subscriberCount;
-  let projectedViews = channel.viewCount;
+  const predictions: GrowthPrediction['predictions'] = [];
 
-  const periods = ['3 months', '6 months', '1 year', '2 years'];
+  const periods: GrowthPeriod[] = ['3m', '6m', '1y', '2y'];
   const months = [3, 6, 12, 24];
 
+  // Each horizon compounds from today's numbers (not from the previous
+  // horizon), so "6 months" really means 6 months of growth.
   months.forEach((m, i) => {
-    projectedSubs = Math.round(projectedSubs * Math.pow(1 + monthlySubGrowthRate, m));
-    projectedViews = Math.round(projectedViews * Math.pow(1 + monthlyViewGrowthRate, m));
     predictions.push({
       period: periods[i],
-      subscribers: projectedSubs,
-      views: projectedViews,
+      subscribers: Math.round(channel.subscriberCount * Math.pow(1 + monthlySubGrowthRate, m)),
+      views: Math.round(channel.viewCount * Math.pow(1 + monthlyViewGrowthRate, m)),
     });
   });
 

@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Creatix never talks to Firestore from the browser. Every read and write
+// goes through the Next.js API routes with firebase-admin (server side),
+// which bypasses these rules. Clients, signed in or not, get nothing:
+//
+//   channelHandleCache/{handle}       handle -> channel id cache (TTL)
+//   usage/{counterId}                 rate-limit counters (hashed ids, TTL)
+//   users/{uid}/history/{channelId}   search history and bookmarks
+//   feedback/{id}                     feedback submissions
+//   reports/{uid}                     report subscriptions (P5)
+//
+// tests/rules/firestore.rules.test.ts proves it against the emulator
+// (`npm run test:rules`).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

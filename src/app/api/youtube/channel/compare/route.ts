@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { withDailyLimit } from '@/server/usageLimit';
 import { extractChannelId } from '@/lib/youtube';
 import {
   type EnhancedChannelData,
@@ -13,17 +13,13 @@ import {
   calculateHealthScore,
   getSponsorPotential,
 } from '@/types/compare';
-import { PremiumTier } from '@/lib/kofi';
+import { COMPARE_MAX_VIDEOS } from '@/config/limits';
+import { resolveChannelIdByHandle } from '@/server/youtube/resolveHandle';
+import { youtubeApiBase } from '@/server/youtube/apiBase';
+import { invalidBody, readJsonObject, youtubeErrorResponse } from '@/server/youtube/routeErrors';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
-const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
-
-function getSupabaseAdmin() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
-}
+const YOUTUBE_API_BASE = youtubeApiBase();
 
 async function fetchFromYouTube(endpoint: string, params: Record<string, string>) {
   const url = new URL(`${YOUTUBE_API_BASE}/${endpoint}`);
@@ -38,57 +34,6 @@ async function fetchFromYouTube(endpoint: string, params: Record<string, string>
     throw new Error(error.error?.message || 'YouTube API error');
   }
   return response.json();
-}
-
-async function getChannelByHandle(handle: string): Promise<string> {
-  const normalizedHandle = handle.toLowerCase().replace('@', '');
-  const supabaseAdmin = getSupabaseAdmin();
-
-  try {
-    const { data: cached } = await supabaseAdmin
-      .from('channel_handle_cache')
-      .select('channel_id')
-      .eq('handle', normalizedHandle)
-      .single();
-
-    if (cached?.channel_id) {
-      return cached.channel_id;
-    }
-  } catch {
-    // Cache miss
-  }
-
-  const searchData = await fetchFromYouTube('search', {
-    part: 'snippet',
-    q: handle,
-    type: 'channel',
-    maxResults: '1',
-  });
-
-  if (!searchData.items || searchData.items.length === 0) {
-    throw new Error('Channel not found');
-  }
-
-  const channelId = searchData.items[0].snippet.channelId;
-  const channelTitle = searchData.items[0].snippet.title;
-  const thumbnailUrl = searchData.items[0].snippet.thumbnails?.default?.url;
-
-  try {
-    await supabaseAdmin.from('channel_handle_cache').upsert(
-      {
-        handle: normalizedHandle,
-        channel_id: channelId,
-        channel_title: channelTitle,
-        thumbnail_url: thumbnailUrl,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'handle' }
-    );
-  } catch {
-    // Don't fail if caching fails
-  }
-
-  return channelId;
 }
 
 // Parse ISO 8601 duration to seconds
@@ -314,7 +259,7 @@ function estimateRevenue(
   };
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
@@ -323,9 +268,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { url, tier = 'supporter' } = await request.json() as { url: string; tier: PremiumTier };
+    const body = await readJsonObject(request);
+    if (!body) return invalidBody();
+    const { url } = body;
 
-    if (!url) {
+    if (!url || typeof url !== 'string') {
       return NextResponse.json({ error: 'URL is required' }, { status: 400 });
     }
 
@@ -338,7 +285,7 @@ export async function POST(request: NextRequest) {
     if (channelIdentifier.type === 'id') {
       channelId = channelIdentifier.value;
     } else {
-      channelId = await getChannelByHandle(channelIdentifier.value);
+      channelId = await resolveChannelIdByHandle(channelIdentifier.value, fetchFromYouTube);
     }
 
     // Fetch channel info with more details
@@ -354,9 +301,7 @@ export async function POST(request: NextRequest) {
     const channel = channelData.items[0];
     const { months: channelAgeMonths } = getChannelAge(channel.snippet.publishedAt);
 
-    // Determine how many videos to fetch based on tier
-    const maxVideos = tier === 'vip' ? 100 : tier === 'pro' ? 50 : 30;
-    const videos = await fetchChannelVideos(channelId, maxVideos);
+    const videos = await fetchChannelVideos(channelId, COMPARE_MAX_VIDEOS);
 
     // Calculate basic stats
     const shorts = videos.filter(v => v.isShort);
@@ -396,7 +341,7 @@ export async function POST(request: NextRequest) {
       country: channel.snippet.country || 'Unknown',
       bannerUrl: channel.brandingSettings?.image?.bannerExternalUrl,
 
-      // Computed metrics (Supporter+)
+      // Computed metrics
       channelAgeMonths,
       uploadFrequency: Math.round(uploadFrequency * 10) / 10,
       avgViewsPerVideo,
@@ -431,7 +376,7 @@ export async function POST(request: NextRequest) {
         (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
       ).slice(0, 30),
 
-      // VIP features - calculate after all other data is ready
+      // Monetization and health metrics - calculated after all other data is ready
       estimatedMonthlyRevenue: { min: 0, max: 0 },
       estimatedRPM: 0,
       sponsorPotential: 'low',
@@ -441,7 +386,7 @@ export async function POST(request: NextRequest) {
       consistencyScore: 0,
     };
 
-    // Calculate VIP metrics
+    // Calculate monetization and health metrics
     const monthlyRevenue = estimateRevenue(
       enhancedData.viewCount,
       channelAgeMonths
@@ -478,10 +423,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(enhancedData);
   } catch (error) {
-    console.error('Compare API error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
+    return youtubeErrorResponse(error, 'Compare API error');
   }
 }
+
+// Handle lookups may cost a search.list call: counted against the daily API allowance.
+export const POST = withDailyLimit('api', handlePost);

@@ -1,31 +1,16 @@
 'use client';
 
 import { ReactNode, createContext, useContext, useState } from 'react';
-import { User } from '@supabase/supabase-js';
-import { useTranslations } from 'next-intl';
-import { usePremium } from '@/contexts/PremiumContext';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/contexts/AuthContext';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
 import SearchHistoryModal from '@/components/home/history/SearchHistoryModal';
-import { useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
 import ProfileNav from '@/components/profile/ProfileNav';
 import ProfileSidebar from '@/components/profile/ProfileSidebar';
-import { type PremiumTier } from '@/lib/kofi';
-
-interface Profile {
-  id: string;
-  email: string | null;
-  full_name: string | null;
-  avatar_url: string | null;
-  created_at: string;
-  updated_at: string;
-  secondary_email?: string | null;
-  secondary_email_verified?: boolean;
-}
+import type { AppUser } from '@/types/auth';
 
 interface ProfileContextType {
-  user: User;
-  profile: Profile | null;
+  user: AppUser;
   displayName: string;
   displayAvatar: string | null;
 }
@@ -40,25 +25,10 @@ export function useProfileContext() {
   return context;
 }
 
-// Tier badge component (moved outside to avoid re-creation during render)
-function TierBadge({ tier, freeTierLabel }: { tier: PremiumTier; freeTierLabel: string }) {
-  return (
-    <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-      tier === 'vip' ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' :
-      tier === 'pro' ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white' :
-      tier === 'supporter' ? 'bg-gradient-to-r from-cyan-500 to-cyan-600 text-white' :
-      'bg-zinc-700 text-zinc-300'
-    }`}>
-      {tier === 'free' ? freeTierLabel : tier.charAt(0).toUpperCase() + tier.slice(1)}
-    </span>
-  );
-}
-
-// Avatar component (moved outside to avoid re-creation during render)
 function Avatar({
   size = 'lg',
   displayAvatar,
-  displayName
+  displayName,
 }: {
   size?: 'sm' | 'lg';
   displayAvatar: string | null;
@@ -80,79 +50,44 @@ function Avatar({
 }
 
 interface ProfileLayoutClientProps {
-  user: User;
-  profile: Profile | null;
+  user: AppUser;
   children: ReactNode;
 }
 
-export default function ProfileLayoutClient({ user, profile, children }: ProfileLayoutClientProps) {
-  const t = useTranslations('profile');
+export default function ProfileLayoutClient({ user: serverUser, children }: ProfileLayoutClientProps) {
   const router = useRouter();
+  const { user: liveUser, signOut } = useAuth();
+  // The server render is authoritative; the client copy reflects later edits (name, verification).
+  const user = liveUser && liveUser.uid === serverUser.uid ? { ...serverUser, ...liveUser } : serverUser;
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const { history, toggleBookmark, deleteFromHistory, clearHistory } = useSearchHistory();
 
-  const {
-    tier,
-    loading: premiumLoading,
-  } = usePremium();
-
-  const {
-    history,
-    toggleBookmark,
-    deleteFromHistory,
-    clearHistory,
-  } = useSearchHistory();
-
-  const displayName = profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Usuario';
-  const displayAvatar = profile?.avatar_url || user.user_metadata?.avatar_url || null;
-  const createdAt = profile?.created_at || user.created_at;
+  const displayName = user.displayName || user.email?.split('@')[0] || 'Creator';
+  const displayAvatar = user.photoURL;
 
   const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await signOut();
     router.push('/');
     router.refresh();
   };
 
   const handleSelectChannel = (url: string) => {
     setShowHistoryModal(false);
-    router.push(`/?url=${encodeURIComponent(url)}`);
-  };
-
-  // Create wrapper components that pass the current values
-  const TierBadgeWrapper = () => (
-    <TierBadge tier={tier} freeTierLabel={t('freeTier')} />
-  );
-
-  const AvatarWrapper = ({ size = 'lg' }: { size?: 'sm' | 'lg' }) => (
-    <Avatar size={size} displayAvatar={displayAvatar} displayName={displayName} />
-  );
-
-  const contextValue: ProfileContextType = {
-    user,
-    profile,
-    displayName,
-    displayAvatar,
+    router.push(`/tools/channel-analyzer?url=${encodeURIComponent(url)}`);
   };
 
   return (
-    <ProfileContext.Provider value={contextValue}>
+    <ProfileContext.Provider value={{ user, displayName, displayAvatar }}>
       <div className="flex flex-col lg:flex-row gap-8">
-        {/* SIDEBAR - Desktop only */}
         <ProfileSidebar
           user={user}
           displayName={displayName}
-          displayAvatar={displayAvatar}
-          createdAt={createdAt}
-          tier={tier}
-          premiumLoading={premiumLoading}
           historyCount={history.length}
           onShowHistory={() => setShowHistoryModal(true)}
           onLogout={handleLogout}
-          TierBadge={TierBadgeWrapper}
-          Avatar={AvatarWrapper}
+          avatar={<Avatar size="lg" displayAvatar={displayAvatar} displayName={displayName} />}
         />
 
-        {/* MAIN CONTENT */}
         <div className="flex-1 space-y-6">
           {/* Mobile Profile Card */}
           <div className="lg:hidden bg-zinc-800/50 rounded-2xl border border-zinc-700/50 p-6">
@@ -162,15 +97,9 @@ export default function ProfileLayoutClient({ user, profile, children }: Profile
                 <h2 className="text-lg font-bold text-zinc-100 truncate">{displayName}</h2>
                 <p className="text-zinc-400 text-sm truncate">{user.email}</p>
               </div>
-              {premiumLoading ? (
-                <div className="h-6 w-16 bg-zinc-700 animate-pulse rounded-full" />
-              ) : (
-                <TierBadge tier={tier} freeTierLabel={t('freeTier')} />
-              )}
             </div>
           </div>
 
-          {/* Mobile Navigation Tabs */}
           <div className="lg:hidden">
             <ProfileNav />
           </div>
@@ -179,7 +108,6 @@ export default function ProfileLayoutClient({ user, profile, children }: Profile
         </div>
       </div>
 
-      {/* Search History Modal */}
       <SearchHistoryModal
         isOpen={showHistoryModal}
         onClose={() => setShowHistoryModal(false)}

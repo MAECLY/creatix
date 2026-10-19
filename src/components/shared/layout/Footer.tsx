@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
+import { SOURCE_REPO_URL } from '@/config/site';
 import Logo from './Logo';
 import LanguageSwitcher from './LanguageSwitcher';
 
@@ -30,16 +31,16 @@ export default function Footer() {
             <p className="mt-3 text-sm text-cyan-400 font-medium">
               {t('tagline')}
             </p>
-            <p className="mt-2 text-sm text-zinc-500 max-w-xs">
+            <p className="mt-2 text-sm text-zinc-400 max-w-xs">
               {t('description')}
             </p>
           </div>
 
           {/* Tools Column */}
-          <nav className="lg:col-span-2" aria-label="Tools navigation">
-            <h3 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
+          <nav className="lg:col-span-2" aria-label={t('navTools')}>
+            <h2 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
               {t('sections.tools')}
-            </h3>
+            </h2>
             <ul className="space-y-2.5">
               {footerTools.map((tool) => (
                 <li key={tool.key}>
@@ -66,10 +67,10 @@ export default function Footer() {
           </nav>
 
           {/* Resources Column */}
-          <nav className="lg:col-span-2" aria-label="Resources navigation">
-            <h3 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
+          <nav className="lg:col-span-2" aria-label={t('navResources')}>
+            <h2 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
               {t('sections.resources')}
-            </h3>
+            </h2>
             <ul className="space-y-2.5">
               <li>
                 <Link
@@ -83,10 +84,10 @@ export default function Footer() {
           </nav>
 
           {/* Company Column */}
-          <nav className="lg:col-span-2" aria-label="Company navigation">
-            <h3 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
+          <nav className="lg:col-span-2" aria-label={t('navCompany')}>
+            <h2 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
               {t('sections.company')}
-            </h3>
+            </h2>
             <ul className="space-y-2.5">
               <li>
                 <Link
@@ -98,21 +99,10 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/support"
-                  className="text-sm text-zinc-400 hover:text-cyan-400 transition-colors inline-flex items-center gap-1.5"
-                >
-                  <svg className="w-3.5 h-3.5 text-pink-400" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                  </svg>
-                  {t('support')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/partners"
+                  href="/open-source"
                   className="text-sm text-zinc-400 hover:text-cyan-400 transition-colors"
                 >
-                  {t('partners')}
+                  {t('openSource')}
                 </Link>
               </li>
               <li>
@@ -127,10 +117,10 @@ export default function Footer() {
           </nav>
 
           {/* Legal Column */}
-          <nav className="lg:col-span-2" aria-label="Legal navigation">
-            <h3 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
+          <nav className="lg:col-span-2" aria-label={t('navLegal')}>
+            <h2 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider mb-4">
               {t('sections.legal')}
-            </h3>
+            </h2>
             <ul className="space-y-2.5">
               <li>
                 <Link
@@ -172,13 +162,24 @@ export default function Footer() {
         <div className="mt-12 pt-8 border-t border-zinc-800">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             {/* Copyright */}
-            <div className="flex items-center gap-2 text-sm text-zinc-500">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1 text-sm text-zinc-400">
               <span>{t('copyright', { year: currentYear })}</span>
-              <span>•</span>
-              <Link href="/privacy" className="hover:text-cyan-400 transition-colors">
-                {t('privacy')}
-              </Link>
-              <span className="hidden md:inline">•</span>
+              <span aria-hidden="true">•</span>
+              {/* AGPL-3.0 §13: offer network users the Corresponding Source. */}
+              <a
+                href={SOURCE_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={t('sourceCodeLabel')}
+                data-testid="footer-source-link"
+                className="inline-flex items-center gap-1.5 hover:text-cyan-400 transition-colors"
+              >
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                </svg>
+                {t('sourceCode')}
+              </a>
+              <span className="hidden md:inline" aria-hidden="true">•</span>
               <span className="hidden md:inline">{t('madeWith')}</span>
             </div>
 
@@ -191,7 +192,7 @@ export default function Footer() {
                   href="https://x.com/MigelAngel_ec"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 rounded-lg transition-colors"
+                  className="p-2 text-zinc-400 hover:text-zinc-300 hover:bg-zinc-800 rounded-lg transition-colors"
                   aria-label={t('social.twitter')}
                 >
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -199,18 +200,6 @@ export default function Footer() {
                   </svg>
                 </a>
 
-                {/* Ko-fi */}
-                <a
-                  href="https://ko-fi.com/migelangelec"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 text-zinc-500 hover:text-pink-400 hover:bg-zinc-800 rounded-lg transition-colors"
-                  aria-label={t('social.kofi')}
-                >
-                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M23.881 8.948c-.773-4.085-4.859-4.593-4.859-4.593H.723c-.604 0-.679.798-.679.798s-.082 7.324-.022 11.822c.164 2.424 2.586 2.672 2.586 2.672s8.267-.023 11.966-.049c2.438-.426 2.683-2.566 2.658-3.734 4.352.24 7.422-2.831 6.649-6.916zm-11.062 3.511c-1.246 1.453-4.011 3.976-4.011 3.976s-.121.119-.31.023c-.076-.057-.108-.09-.108-.09-.443-.441-3.368-3.049-4.034-3.954-.709-.965-1.041-2.7-.091-3.71.951-1.01 3.005-1.086 4.363.407 0 0 1.565-1.782 3.468-.963 1.904.82 1.832 3.011.723 4.311zm6.173.478c-.928.116-1.682.028-1.682.028V7.284h1.77s1.971.551 1.971 2.638c0 1.913-.985 2.667-2.059 3.015z" />
-                  </svg>
-                </a>
               </div>
 
               {/* Divider */}

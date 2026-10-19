@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
+import type { AboutAccent } from './types';
 
 interface Feature {
   icon: string;
@@ -31,33 +31,33 @@ interface Feature {
 interface AboutFeaturesProps {
   title: string;
   features: Feature[];
-  requiredTier: BadgeType;
+  accent: AboutAccent;
 }
 
-const tierColors: Record<BadgeType, { gradient: string; hoverBorder: string }> = {
-  FREE: {
+const accentColors: Record<AboutAccent, { gradient: string; hoverBorder: string }> = {
+  emerald: {
     gradient: 'from-emerald-500/20 to-green-500/20',
     hoverBorder: 'rgba(16, 185, 129, 0.3)',
   },
-  SUPPORTER: {
+  cyan: {
     gradient: 'from-cyan-500/20 to-blue-500/20',
     hoverBorder: 'rgba(34, 211, 238, 0.3)',
   },
-  PRO: {
+  purple: {
     gradient: 'from-purple-500/20 to-pink-500/20',
     hoverBorder: 'rgba(168, 85, 247, 0.3)',
   },
-  VIP: {
+  amber: {
     gradient: 'from-amber-500/20 to-orange-500/20',
     hoverBorder: 'rgba(245, 158, 11, 0.3)',
   },
 };
 
-const tierIconColors: Record<BadgeType, string> = {
-  FREE: 'text-emerald-400',
-  SUPPORTER: 'text-cyan-400',
-  PRO: 'text-purple-400',
-  VIP: 'text-amber-400',
+const accentIconColors: Record<AboutAccent, string> = {
+  emerald: 'text-emerald-400',
+  cyan: 'text-cyan-400',
+  purple: 'text-purple-400',
+  amber: 'text-amber-400',
 };
 
 // Icon mapping by name
@@ -98,9 +98,9 @@ const itemVariants = {
   },
 };
 
-export default function AboutFeatures({ title, features, requiredTier }: AboutFeaturesProps) {
-  const colors = tierColors[requiredTier];
-  const iconColor = tierIconColors[requiredTier];
+export default function AboutFeatures({ title, features, accent }: AboutFeaturesProps) {
+  const colors = accentColors[accent];
+  const iconColor = accentIconColors[accent];
 
   return (
     <section className="py-12">

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import type { AdsDetectorResult } from '@/types/ads-analyzer';
 import AdsIndicatorCard from './AdsIndicatorCard';
-import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import ToolLinkButton from '@/components/shared/ToolLinkButton';
 
 interface AdsDetectorTabProps {
   result: AdsDetectorResult | null;
@@ -191,10 +191,7 @@ export default function AdsDetectorTab({
               </svg>
               {tc('viewPatterns')}
             </button>
-            <TierLockedButton
-              requiredTier="vip"
-              featureName={tc('estimateRevenue')}
-              featureDescription={tc('estimateRevenueDesc')}
+            <ToolLinkButton
               href={`/tools/revenue-calculator?channel=${encodeURIComponent(result.channelTitle)}`}
               variant="secondary"
               className="text-sm"
@@ -203,7 +200,7 @@ export default function AdsDetectorTab({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               {tc('estimateRevenue')}
-            </TierLockedButton>
+            </ToolLinkButton>
           </div>
 
           {/* Overall Assessment */}

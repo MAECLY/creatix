@@ -4,32 +4,32 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Play, Check, Copy, TrendingUp, Users, Eye, Video } from 'lucide-react';
 
-type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
+import type { AboutAccent } from './types';
 
 interface AboutDemoProps {
   toolKey: string;
-  requiredTier: BadgeType;
+  accent: AboutAccent;
   demoTitle: string;
   demoDescription: string;
 }
 
-const tierColors: Record<BadgeType, { text: string; bg: string; border: string }> = {
-  FREE: {
+const accentColors: Record<AboutAccent, { text: string; bg: string; border: string }> = {
+  emerald: {
     text: 'text-emerald-400',
     bg: 'bg-emerald-500/20',
     border: 'border-emerald-500/30',
   },
-  SUPPORTER: {
+  cyan: {
     text: 'text-cyan-400',
     bg: 'bg-cyan-500/20',
     border: 'border-cyan-500/30',
   },
-  PRO: {
+  purple: {
     text: 'text-purple-400',
     bg: 'bg-purple-500/20',
     border: 'border-purple-500/30',
   },
-  VIP: {
+  amber: {
     text: 'text-amber-400',
     bg: 'bg-amber-500/20',
     border: 'border-amber-500/30',
@@ -37,7 +37,7 @@ const tierColors: Record<BadgeType, { text: string; bg: string; border: string }
 };
 
 // Demo: Channel Analyzer - Stats Preview
-function DemoChannelAnalyzer({ colors }: { colors: typeof tierColors.FREE }) {
+function DemoChannelAnalyzer({ colors }: { colors: typeof accentColors.emerald }) {
   const stats = [
     { label: 'Videos', value: '1,247', trend: '+12%' },
     { label: 'Total Views', value: '45.2M', trend: '+8%' },
@@ -95,7 +95,7 @@ function DemoChannelAnalyzer({ colors }: { colors: typeof tierColors.FREE }) {
 }
 
 // Demo: Ads Analyzer - Ad Score Cards
-function DemoAdsAnalyzer({ colors }: { colors: typeof tierColors.SUPPORTER }) {
+function DemoAdsAnalyzer({ colors }: { colors: typeof accentColors.cyan }) {
   const videos = [
     { title: 'Product Review: Best Headphones 2024', score: 92, indicators: ['disclosure', 'brand', 'affiliate'] },
     { title: 'My Morning Routine', score: 15, indicators: [] },
@@ -177,7 +177,7 @@ function DemoSearchMockup() {
 }
 
 // Demo: Trending Thumbnails - Grid
-function DemoTrendingGrid({ colors }: { colors: typeof tierColors.SUPPORTER }) {
+function DemoTrendingGrid({ colors }: { colors: typeof accentColors.cyan }) {
   const thumbnails = [
     { category: 'Gaming', views: '1.2M' },
     { category: 'Music', views: '5.4M' },
@@ -278,7 +278,7 @@ function DemoPatternAnalysis() {
 }
 
 // Demo: Tags Extractor - Clickable tags
-function DemoTagsCloud({ colors }: { colors: typeof tierColors.SUPPORTER }) {
+function DemoTagsCloud({ colors }: { colors: typeof accentColors.cyan }) {
   const [copiedTag, setCopiedTag] = useState<string | null>(null);
   const tags = [
     'youtube tips',
@@ -326,7 +326,7 @@ function DemoTagsCloud({ colors }: { colors: typeof tierColors.SUPPORTER }) {
 }
 
 // Demo: Revenue Calculator - Mini calculator
-function DemoMiniCalculator({ colors }: { colors: typeof tierColors.SUPPORTER }) {
+function DemoMiniCalculator({ colors }: { colors: typeof accentColors.cyan }) {
   const [views, setViews] = useState(100000);
   const [country, setCountry] = useState('US');
 
@@ -375,7 +375,7 @@ function DemoMiniCalculator({ colors }: { colors: typeof tierColors.SUPPORTER })
 }
 
 // Demo: Comments Analyzer - Sentiment and insights
-function DemoCommentsAnalyzer({ colors }: { colors: typeof tierColors.PRO }) {
+function DemoCommentsAnalyzer({ colors }: { colors: typeof accentColors.purple }) {
   const sentimentData = [
     { label: 'Positive', value: 68, color: 'bg-green-500' },
     { label: 'Neutral', value: 22, color: 'bg-yellow-500' },
@@ -473,7 +473,7 @@ function DemoCommentsAnalyzer({ colors }: { colors: typeof tierColors.PRO }) {
 }
 
 // Demo: Description Analyzer - SEO Score
-function DemoDescriptionAnalyzer({ colors }: { colors: typeof tierColors.FREE }) {
+function DemoDescriptionAnalyzer({ colors }: { colors: typeof accentColors.emerald }) {
   const scoreComponents = [
     { label: 'Length', score: 18, max: 20, tip: '450 words' },
     { label: 'Keywords', score: 16, max: 20, tip: '2.3% density' },
@@ -645,8 +645,8 @@ function DemoCompareCards() {
 }
 
 // Main component
-export default function AboutDemo({ toolKey, requiredTier, demoTitle, demoDescription }: AboutDemoProps) {
-  const colors = tierColors[requiredTier];
+export default function AboutDemo({ toolKey, accent, demoTitle, demoDescription }: AboutDemoProps) {
+  const colors = accentColors[accent];
 
   const renderDemo = () => {
     switch (toolKey) {

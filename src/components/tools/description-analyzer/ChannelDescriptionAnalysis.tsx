@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import type { ChannelDescriptionAnalysis as ChannelDescriptionAnalysisType } from '@/types/descriptionAnalyzer';
 import { SEOScoreGauge } from './SEOScoreGauge';
@@ -42,7 +42,7 @@ type TabType = 'overview' | 'best' | 'worst' | 'patterns' | 'keywords';
 export function ChannelDescriptionAnalysis({ result }: ChannelDescriptionAnalysisProps) {
   const t = useTranslations('tools.descriptionAnalyzer');
   const tConnections = useTranslations('toolConnections');
-  const tExport = useTranslations('premium.export');
+  const tExport = useTranslations('insights.export');
   const locale = useLocale() as 'es' | 'en';
   const [activeTab, setActiveTab] = useState<TabType>('overview');
 
@@ -77,7 +77,7 @@ export function ChannelDescriptionAnalysis({ result }: ChannelDescriptionAnalysi
       label: tExport('fullReport'),
       format: 'pdf',
       action: async () => {
-        await exportDescriptionChannelPdf(result, { tier: 'pro', locale });
+        await exportDescriptionChannelPdf(result, { locale });
       },
     },
     {

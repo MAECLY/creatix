@@ -5,7 +5,6 @@ import type {
   DescriptionAnalyzerMode,
   SingleDescriptionResult,
   ChannelDescriptionAnalysis,
-  DescriptionExportFormat,
   VideoForDescriptionAnalysis,
 } from '@/types/descriptionAnalyzer';
 import { generateChannelAnalysis } from '@/lib/descriptionAnalyzer';
@@ -26,8 +25,7 @@ interface UseDescriptionAnalyzerReturn {
   fetchChannelAnalysis: (url: string) => Promise<void>;
   reset: () => void;
 
-  // Export
-  exportAnalysis: (format: DescriptionExportFormat) => void;
+  // Clipboard
   copyDescription: (description: string) => Promise<boolean>;
 }
 
@@ -55,7 +53,7 @@ export function useDescriptionAnalyzer(): UseDescriptionAnalyzerReturn {
       const data = await response.json();
 
       if (!data.success) {
-        throw new Error(data.error || 'Failed to analyze description');
+        throw new Error(data.message || data.error || 'Failed to analyze description');
       }
 
       setSingleResult(data.data);
@@ -171,107 +169,6 @@ export function useDescriptionAnalyzer(): UseDescriptionAnalyzerReturn {
     setUrl('');
   }, []);
 
-  // Export analysis to CSV, TXT, or PDF
-  const exportAnalysis = useCallback(
-    (format: DescriptionExportFormat) => {
-      let content = '';
-      let filename = '';
-      let mimeType = 'text/plain;charset=utf-8;';
-
-      if (mode === 'single' && singleResult) {
-        const { videoId, title, seoScore, keywords, readability } = singleResult;
-        filename = `description-analysis-${videoId}`;
-
-        if (format === 'csv') {
-          content = 'Metric,Value\n';
-          content += `"Video Title","${title.replace(/"/g, '""')}"\n`;
-          content += `"SEO Score",${seoScore.overall}\n`;
-          content += `"Length Score",${seoScore.breakdown.length.score}/${seoScore.breakdown.length.maxScore}\n`;
-          content += `"Keywords Score",${seoScore.breakdown.keywords.score}/${seoScore.breakdown.keywords.maxScore}\n`;
-          content += `"Links Score",${seoScore.breakdown.links.score}/${seoScore.breakdown.links.maxScore}\n`;
-          content += `"Hashtags Score",${seoScore.breakdown.hashtags.score}/${seoScore.breakdown.hashtags.maxScore}\n`;
-          content += `"Timestamps Score",${seoScore.breakdown.timestamps.score}/${seoScore.breakdown.timestamps.maxScore}\n`;
-          content += `"CTA Score",${seoScore.breakdown.cta.score}/${seoScore.breakdown.cta.maxScore}\n`;
-          content += `"Readability",${readability.fleschKincaid}\n`;
-          content += `"Grade Level","${readability.gradeLevel}"\n`;
-          content += '\nKeywords\n';
-          keywords.forEach(k => {
-            content += `"${k.word}",${k.count}\n`;
-          });
-          filename += '.csv';
-          mimeType = 'text/csv;charset=utf-8;';
-        } else {
-          content = `Description SEO Analysis\n`;
-          content += `========================\n\n`;
-          content += `Video: ${title}\n`;
-          content += `SEO Score: ${seoScore.overall}/100\n\n`;
-          content += `Score Breakdown:\n`;
-          content += `- Length: ${seoScore.breakdown.length.score}/${seoScore.breakdown.length.maxScore}\n`;
-          content += `- Keywords: ${seoScore.breakdown.keywords.score}/${seoScore.breakdown.keywords.maxScore}\n`;
-          content += `- Links: ${seoScore.breakdown.links.score}/${seoScore.breakdown.links.maxScore}\n`;
-          content += `- Hashtags: ${seoScore.breakdown.hashtags.score}/${seoScore.breakdown.hashtags.maxScore}\n`;
-          content += `- Timestamps: ${seoScore.breakdown.timestamps.score}/${seoScore.breakdown.timestamps.maxScore}\n`;
-          content += `- CTA: ${seoScore.breakdown.cta.score}/${seoScore.breakdown.cta.maxScore}\n\n`;
-          content += `Readability: ${readability.fleschKincaid} (${readability.gradeLevel})\n\n`;
-          content += `Top Keywords:\n`;
-          keywords.forEach(k => {
-            content += `- ${k.word} (${k.count})\n`;
-          });
-          filename += '.txt';
-        }
-      } else if (mode === 'channel' && channelResult) {
-        filename = `channel-description-analysis`;
-
-        if (format === 'csv') {
-          content = 'Metric,Value\n';
-          content += `"Channel","${channelResult.channelTitle.replace(/"/g, '""')}"\n`;
-          content += `"Videos Analyzed",${channelResult.totalVideosAnalyzed}\n`;
-          content += `"Average SEO Score",${channelResult.avgSEOScore}\n`;
-          content += `"Average Word Count",${channelResult.avgWordCount}\n`;
-          content += `"With Timestamps",${channelResult.descriptionsWithTimestamps.percentage}%\n`;
-          content += `"With Hashtags",${channelResult.descriptionsWithHashtags.percentage}%\n`;
-          content += `"With CTAs",${channelResult.descriptionsWithCTA.percentage}%\n`;
-          content += `"With Links",${channelResult.descriptionsWithLinks.percentage}%\n`;
-          content += '\nCommon Keywords\n';
-          channelResult.commonKeywords.forEach(k => {
-            content += `"${k.keyword}",${k.count},${k.percentage}%\n`;
-          });
-          filename += '.csv';
-          mimeType = 'text/csv;charset=utf-8;';
-        } else {
-          content = `Channel Description Analysis\n`;
-          content += `============================\n\n`;
-          content += `Channel: ${channelResult.channelTitle}\n`;
-          content += `Videos Analyzed: ${channelResult.totalVideosAnalyzed}\n`;
-          content += `Average SEO Score: ${channelResult.avgSEOScore}/100\n\n`;
-          content += `Pattern Usage:\n`;
-          content += `- With Timestamps: ${channelResult.descriptionsWithTimestamps.percentage}%\n`;
-          content += `- With Hashtags: ${channelResult.descriptionsWithHashtags.percentage}%\n`;
-          content += `- With CTAs: ${channelResult.descriptionsWithCTA.percentage}%\n`;
-          content += `- With Links: ${channelResult.descriptionsWithLinks.percentage}%\n\n`;
-          content += `Common Keywords:\n`;
-          channelResult.commonKeywords.slice(0, 10).forEach(k => {
-            content += `- ${k.keyword} (${k.percentage}%)\n`;
-          });
-          filename += '.txt';
-        }
-      }
-
-      if (content) {
-        const blob = new Blob([content], { type: mimeType });
-        const blobUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = blobUrl;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(blobUrl);
-      }
-    },
-    [mode, singleResult, channelResult]
-  );
-
   // Copy description to clipboard
   const copyDescription = useCallback(async (description: string): Promise<boolean> => {
     try {
@@ -298,8 +195,7 @@ export function useDescriptionAnalyzer(): UseDescriptionAnalyzerReturn {
     fetchChannelAnalysis,
     reset,
 
-    // Export
-    exportAnalysis,
+    // Clipboard
     copyDescription,
   };
 }

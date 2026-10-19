@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
-import { TIER_CONFIG, type PremiumTier } from '@/lib/kofi';
 import { analyzeComments, type YouTubeComment } from '@/lib/comments';
+import { youtubeApiBase } from '@/server/youtube/apiBase';
+import { withDailyLimit } from '@/server/usageLimit';
+import { invalidBody, readJsonObject, youtubeErrorResponse } from '@/server/youtube/routeErrors';
+
+/** Videos whose comments one request may fetch (one commentThreads call each). */
+const MAX_VIDEOS = 5;
+const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
-const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
+const YOUTUBE_API_BASE = youtubeApiBase();
 
 async function fetchFromYouTube(endpoint: string, params: Record<string, string>) {
   const url = new URL(`${YOUTUBE_API_BASE}/${endpoint}`);
@@ -21,7 +26,7 @@ async function fetchFromYouTube(endpoint: string, params: Record<string, string>
   return response.json();
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
@@ -30,49 +35,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if user has premium access
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const body = await readJsonObject(request);
+    if (!body) return invalidBody();
+    const { videoIds } = body;
 
-    if (!user) {
+    if (!Array.isArray(videoIds) || videoIds.length === 0) {
       return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
-
-    // Check premium tier
-    const { data: premiumData } = await supabase
-      .from('user_premium')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
-
-    const isPremium = premiumData?.is_premium &&
-      premiumData?.premium_until &&
-      new Date(premiumData.premium_until) > new Date();
-
-    const tier: PremiumTier = isPremium ? premiumData.tier : 'free';
-    const hasAccess = TIER_CONFIG[tier].features.commentAnalysis;
-
-    if (!hasAccess) {
-      return NextResponse.json(
-        { error: 'VIP subscription required' },
-        { status: 403 }
-      );
-    }
-
-    const { videoIds } = await request.json();
-
-    if (!videoIds || !Array.isArray(videoIds) || videoIds.length === 0) {
-      return NextResponse.json(
-        { error: 'videoIds array is required' },
+        { error: 'videoIds array is required', code: 'invalid_body' },
         { status: 400 }
       );
     }
 
-    // Limit to 5 videos max to avoid too many API calls
-    const limitedVideoIds = videoIds.slice(0, 5);
+    // At most MAX_VIDEOS well-formed ids, so one request costs at most 5 calls.
+    const limitedVideoIds = videoIds
+      .filter((id): id is string => typeof id === 'string' && VIDEO_ID_RE.test(id))
+      .slice(0, MAX_VIDEOS);
+    if (limitedVideoIds.length === 0) {
+      return NextResponse.json(
+        { error: 'videoIds array is required', code: 'invalid_body' },
+        { status: 400 }
+      );
+    }
     const allComments: YouTubeComment[] = [];
 
     // Fetch comments for each video
@@ -144,10 +127,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(analysis);
   } catch (error) {
-    console.error('Comments API error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
+    return youtubeErrorResponse(error, 'Comments API error');
   }
 }
+
+// Up to 5 commentThreads calls per request: counted against the shared daily API allowance.
+export const POST = withDailyLimit('api', handlePost);

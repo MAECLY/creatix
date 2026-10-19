@@ -1,41 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { motion } from 'framer-motion';
 import { HelpCircle, ArrowRight } from 'lucide-react';
 import { FAQAccordion } from '@/components/faq';
-import type { FAQLocalized } from '@/types/faq';
+import { getFaqs } from '@/data/faqs';
 
 export default function HomeFAQ() {
   const t = useTranslations('homeFaq');
   const locale = useLocale();
-  const [faqs, setFaqs] = useState<FAQLocalized[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchFaqs = async () => {
-      try {
-        const response = await fetch(`/api/faqs?locale=${locale}&homepage=true`);
-        if (response.ok) {
-          const data = await response.json();
-          setFaqs(data);
-        }
-      } catch (error) {
-        console.error('Error fetching FAQs:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchFaqs();
-  }, [locale]);
-
-  // Don't render if no FAQs
-  if (!loading && faqs.length === 0) {
-    return null;
-  }
+  const faqs = getFaqs(locale, { homepageOnly: true });
 
   return (
     <motion.section
@@ -60,13 +35,7 @@ export default function HomeFAQ() {
 
       {/* FAQ Accordion */}
       <div className="max-w-2xl mx-auto">
-        {loading ? (
-          <div className="flex justify-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-2 border-cyan-500 border-t-transparent" />
-          </div>
-        ) : (
-          <FAQAccordion faqs={faqs} defaultOpenIndex={0} />
-        )}
+        <FAQAccordion faqs={faqs} defaultOpenIndex={0} />
       </div>
 
       {/* View All Link */}

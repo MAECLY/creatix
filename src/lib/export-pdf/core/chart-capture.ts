@@ -3,7 +3,10 @@
  * Capture Recharts SVG charts as base64 PNG images for PDF embedding
  */
 
-import html2canvas from 'html2canvas';
+// html2canvas-pro: a maintained html2canvas fork that parses the oklab/oklch
+// colors Tailwind 4 emits (html2canvas 1.x threw on them, so the PDF and
+// XLSX exports silently lost their charts).
+import html2canvas from 'html2canvas-pro';
 
 export interface ChartCaptureOptions {
   /** Output width in pixels */

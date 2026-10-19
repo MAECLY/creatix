@@ -1,194 +1,104 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
-import { createClient } from '@/lib/supabase/client';
-import { User } from '@supabase/supabase-js';
+import { useState, useCallback } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { csrfFetch } from '@/lib/auth/api';
+import type { ChannelData, SearchHistoryEntry } from '@/types/history';
 
-export interface SearchHistoryEntry {
-  id: string;
-  user_id: string;
-  channel_id: string;
-  channel_title: string;
-  channel_thumbnail_url: string | null;
-  subscriber_count: number | null;
-  video_count: number | null;
-  search_url: string;
-  searched_at: string;
-  is_bookmarked: boolean;
-}
+export type { ChannelData, SearchHistoryEntry };
 
-export interface ChannelData {
-  channel_id: string;
-  channel_title: string;
-  channel_thumbnail_url?: string;
-  subscriber_count?: number;
-  video_count?: number;
-  search_url: string;
-}
-
+/**
+ * Search history and bookmarks for the signed-in user, backed by
+ * `/api/history` (history data seam). Every action is a no-op for anonymous
+ * visitors.
+ */
 export function useSearchHistory() {
+  const { user } = useAuth();
   const [history, setHistory] = useState<SearchHistoryEntry[]>([]);
   const [loading, setLoading] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-  const supabase = createClient();
-
-  // Get current user on mount
-  useEffect(() => {
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      setUser(user);
-    };
-    getUser();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
-
-    return () => subscription.unsubscribe();
-  }, [supabase.auth]);
 
   const fetchHistory = useCallback(async (limit?: number) => {
     if (!user) return [];
 
     setLoading(true);
     try {
-      let query = supabase
-        .from('search_history')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('searched_at', { ascending: false });
-
-      if (limit) {
-        query = query.limit(limit);
-      }
-
-      const { data, error } = await query;
-
-      if (error) throw error;
-
-      setHistory(data || []);
-      return data || [];
+      const query = limit ? `?limit=${limit}` : '';
+      const response = await fetch(`/api/history${query}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const { history: entries } = (await response.json()) as { history: SearchHistoryEntry[] };
+      setHistory(entries);
+      return entries;
     } catch (error) {
       console.error('Error fetching search history:', error);
       return [];
     } finally {
       setLoading(false);
     }
-  }, [user, supabase]);
+  }, [user]);
 
   const addToHistory = useCallback(async (channelData: ChannelData) => {
     if (!user) return null;
 
     try {
-      const { data, error } = await supabase
-        .from('search_history')
-        .upsert({
-          user_id: user.id,
-          channel_id: channelData.channel_id,
-          channel_title: channelData.channel_title,
-          channel_thumbnail_url: channelData.channel_thumbnail_url || null,
-          subscriber_count: channelData.subscriber_count || null,
-          video_count: channelData.video_count || null,
-          search_url: channelData.search_url,
-          searched_at: new Date().toISOString(),
-        }, {
-          onConflict: 'user_id,channel_id',
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      // Refresh history
+      const response = await csrfFetch('/api/history', { method: 'POST', body: channelData });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const { entry } = (await response.json()) as { entry: SearchHistoryEntry };
       await fetchHistory();
-      return data;
+      return entry;
     } catch (error) {
       console.error('Error adding to search history:', error);
       return null;
     }
-  }, [user, supabase, fetchHistory]);
+  }, [user, fetchHistory]);
 
   const toggleBookmark = useCallback(async (id: string) => {
     if (!user) return false;
 
     try {
-      // Find current bookmark status
-      const entry = history.find(h => h.id === id);
-      if (!entry) return false;
-
-      const { error } = await supabase
-        .from('search_history')
-        .update({ is_bookmarked: !entry.is_bookmarked })
-        .eq('id', id)
-        .eq('user_id', user.id);
-
-      if (error) throw error;
-
-      // Update local state
-      setHistory(prev => prev.map(h =>
-        h.id === id ? { ...h, is_bookmarked: !h.is_bookmarked } : h
-      ));
+      const response = await csrfFetch('/api/history', { method: 'PATCH', body: { id } });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const { entry } = (await response.json()) as { entry: SearchHistoryEntry };
+      setHistory(prev => prev.map(h => (h.id === id ? entry : h)));
       return true;
     } catch (error) {
       console.error('Error toggling bookmark:', error);
       return false;
     }
-  }, [user, supabase, history]);
+  }, [user]);
 
   const toggleBookmarkByChannelId = useCallback(async (channelId: string) => {
-    if (!user) return false;
-
-    try {
-      // Find entry by channel_id
-      const entry = history.find(h => h.channel_id === channelId);
-      if (!entry) return false;
-
-      return await toggleBookmark(entry.id);
-    } catch (error) {
-      console.error('Error toggling bookmark by channel ID:', error);
-      return false;
-    }
+    const entry = history.find(h => h.channel_id === channelId);
+    if (!user || !entry) return false;
+    return toggleBookmark(entry.id);
   }, [user, history, toggleBookmark]);
 
   const deleteFromHistory = useCallback(async (id: string) => {
     if (!user) return false;
 
     try {
-      const { error } = await supabase
-        .from('search_history')
-        .delete()
-        .eq('id', id)
-        .eq('user_id', user.id);
-
-      if (error) throw error;
-
-      // Update local state
+      const response = await csrfFetch(`/api/history?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       setHistory(prev => prev.filter(h => h.id !== id));
       return true;
     } catch (error) {
       console.error('Error deleting from search history:', error);
       return false;
     }
-  }, [user, supabase]);
+  }, [user]);
 
   const clearHistory = useCallback(async () => {
     if (!user) return false;
 
     try {
-      const { error } = await supabase
-        .from('search_history')
-        .delete()
-        .eq('user_id', user.id);
-
-      if (error) throw error;
-
+      const response = await csrfFetch('/api/history', { method: 'DELETE' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       setHistory([]);
       return true;
     } catch (error) {
       console.error('Error clearing search history:', error);
       return false;
     }
-  }, [user, supabase]);
+  }, [user]);
 
   const isBookmarked = useCallback((channelId: string) => {
     return history.find(h => h.channel_id === channelId)?.is_bookmarked ?? false;

@@ -10,6 +10,7 @@ import type {
   TagsExportFormat,
 } from '@/types/tags';
 import type { TranslatableMessage } from '@/lib/youtube';
+import { buildChannelTagsCsv, buildSingleVideoTagsCsv } from '@/lib/tags-csv';
 
 interface UseTagsExtractorReturn {
   // State
@@ -59,7 +60,7 @@ export function useTagsExtractor(): UseTagsExtractorReturn {
       const data = await response.json();
 
       if (!data.success) {
-        throw new Error(data.error || 'Failed to fetch video tags');
+        throw new Error(data.message || data.error || 'Failed to fetch video tags');
       }
 
       setSingleVideoResult(data.data);
@@ -170,7 +171,7 @@ export function useTagsExtractor(): UseTagsExtractorReturn {
         filename = `tags-${singleVideoResult.videoId}`;
 
         if (format === 'csv') {
-          content = 'Tag\n' + tags.map((t) => `"${t.replace(/"/g, '""')}"`).join('\n');
+          content = buildSingleVideoTagsCsv(tags);
           filename += '.csv';
         } else {
           content = tags.join('\n');
@@ -181,16 +182,7 @@ export function useTagsExtractor(): UseTagsExtractorReturn {
         filename = `channel-tags-analysis`;
 
         if (format === 'csv') {
-          content =
-            'Tag,Usage Count,Average Views,Views Per Use\n' +
-            topTags
-              .map((t) => {
-                const effectiveness = tagEffectiveness.find(
-                  (e) => e.tag === t.tag
-                );
-                return `"${t.tag.replace(/"/g, '""')}",${t.count},${t.avgViews},${effectiveness?.viewsPerUse || 'N/A'}`;
-              })
-              .join('\n');
+          content = buildChannelTagsCsv(topTags, tagEffectiveness);
           filename += '.csv';
         } else {
           content = topTags.map((t) => t.tag).join('\n');

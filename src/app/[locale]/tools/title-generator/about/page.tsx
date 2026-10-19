@@ -55,7 +55,7 @@ export default async function TitleGeneratorAboutPage({ params }: Props) {
       )}
       <ToolAboutPage
         toolKey="titleGenerator"
-        requiredTier="SUPPORTER"
+        accent="cyan"
         icon={TitleIcon}
       />
     </>

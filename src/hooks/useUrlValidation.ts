@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { isYouTubeUrl, validateYouTubeChannelUrl } from '@/lib/validation';
+import { isBareChannelRef } from '@/lib/youtube';
 
 export type ValidationState = 'neutral' | 'valid' | 'invalid';
 
@@ -15,7 +16,7 @@ export function useUrlValidation() {
       return;
     }
 
-    if (isYouTubeUrl(url)) {
+    if (isYouTubeUrl(url) || isBareChannelRef(url)) {
       setValidationState('valid');
       setErrorKey(null);
     } else {

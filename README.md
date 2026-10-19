@@ -1,326 +1,205 @@
-# Creatix YT
+<h1 align="center">Creatix YT</h1>
 
-Suite de herramientas inteligentes para creadores de YouTube.
+<p align="center">
+  <b>Free, open-source tools for YouTube creators.</b><br>
+  Analyze any public channel, compare channels, and polish your titles, tags, descriptions and thumbnails.
+</p>
 
-*Smart creator tools suite for YouTube analytics and optimization.*
+<p align="center">
+  <b>100% free</b> · <b>No ads</b> · <b>No account needed</b> · <b>Open source</b>
+</p>
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss)
-![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ecf8e?logo=supabase)
+<p align="center">
+  <a href="https://creatix-yt.maecly.com/en"><img alt="Open Creatix" src="https://img.shields.io/badge/Open-creatix--yt.maecly.com-06b6d4?style=for-the-badge&labelColor=18181b"></a>
+</p>
 
----
+<p align="center">
+  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-7c3aed?style=flat-square&labelColor=18181b"></a>
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-06b6d4?style=flat-square&labelColor=18181b">
+  <img alt="Firebase Spark" src="https://img.shields.io/badge/Firebase-Spark-06b6d4?style=flat-square&labelColor=18181b">
+  <a href="README.es.md"><img alt="English and Spanish" src="https://img.shields.io/badge/English%20%C2%B7%20Espa%C3%B1ol-UI-06b6d4?style=flat-square&labelColor=18181b"></a>
+  <img alt="No ads" src="https://img.shields.io/badge/ads-none-06b6d4?style=flat-square&labelColor=18181b">
+</p>
 
-## Herramientas
+<p align="center">
+  <a href="https://creatix-yt.maecly.com/en"><b>Website</b></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#self-hosting">Self-hosting</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="README.es.md">Español</a>
+</p>
 
-| Herramienta | Tier | Descripción |
-|-------------|------|-------------|
-| **Channel Analyzer** | Free | Estadísticas completas de cualquier canal público |
-| **Description Analyzer** | Free / Supporter | SEO scoring y análisis de descripciones |
-| **Thumbnail Previewer** | Supporter | Vista previa en diferentes dispositivos y contextos |
-| **Title Generator** | Supporter | Análisis de patrones de títulos exitosos |
-| **Trending Thumbnails** | Supporter | Explorar miniaturas de videos trending |
-| **Channel Compare** | Supporter | Comparar hasta 5 canales lado a lado |
-| **Comments Analyzer** | Pro | Análisis de sentimiento, temas y spam detection |
-| **Tags Extractor** | Pro | Extraer y analizar tags de videos |
-| **Ads Analyzer** | Pro | Detección de promociones pagadas y ROI |
-| **Revenue Calculator** | VIP | Estimación de ingresos, CPM y sponsorships |
-
----
-
-## Sistema Premium (Ko-fi)
-
-| Tier | Precio | Análisis/día | Comparar | Exportar | Ads |
-|------|--------|--------------|----------|----------|-----|
-| Free | $0 | 5 | - | - | Sí |
-| Supporter | $3+ | 25 | 2 canales | - | Sí |
-| Pro | $10+ | Ilimitado | 5 canales | CSV | No |
-| VIP | $25+ | Ilimitado | 5 canales | CSV + PDF | No |
-
-### Features por Tier
-
-| Feature | Free | Supporter | Pro | VIP |
-|---------|:----:|:---------:|:---:|:---:|
-| Channel Analyzer | ✓ | ✓ | ✓ | ✓ |
-| Description Analyzer (video) | ✓ | ✓ | ✓ | ✓ |
-| Description Analyzer (canal) | - | ✓ | ✓ | ✓ |
-| Thumbnail Previewer | - | ✓ | ✓ | ✓ |
-| Title Generator | - | ✓ | ✓ | ✓ |
-| Trending Thumbnails | - | ✓ | ✓ | ✓ |
-| Channel Compare | - | ✓ | ✓ | ✓ |
-| Comments Analyzer | - | - | ✓ | ✓ |
-| Tags Extractor | - | - | ✓ | ✓ |
-| Ads Analyzer | - | - | ✓ | ✓ |
-| Revenue Calculator | - | - | - | ✓ |
-| Engagement Score | - | ✓ | ✓ | ✓ |
-| Historical Tracking | - | - | 3 meses | 12 meses |
-| Export CSV | - | - | ✓ | ✓ |
-| Export PDF | - | - | - | ✓ |
+> [!NOTE]
+> **Relaunch in progress.** Creatix is being relaunched as a free, open-source
+> project on Vercel, Firebase (Spark plan) and Resend. Every tool already works
+> without an account; sign-in, synced history and scheduled email reports are
+> being rolled out phase by phase. Progress lives in
+> [`docs/relaunch/TRACKER.md`](docs/relaunch/TRACKER.md).
 
 ---
 
-## Tech Stack
+## Features
 
-| Categoría | Tecnología |
-|-----------|------------|
-| Framework | Next.js 16 (App Router + Turbopack) |
-| Lenguaje | TypeScript (strict) |
-| Estilos | Tailwind CSS 4 |
-| Auth & DB | Supabase (PostgreSQL) |
-| Gráficos | Recharts |
-| i18n | next-intl (ES, EN) |
-| Animaciones | Framer Motion |
-| Email | Resend |
-| Exportación | jsPDF, PapaParse |
-| Iconos | Lucide React |
+Ten tools, every export, for everyone. The only limits are daily ones that
+protect the shared YouTube API quota (see [`src/config/limits.ts`](src/config/limits.ts)).
 
----
+| Tool | What it does |
+|---|---|
+| **Channel Analyzer** | Statistics and performance of any public channel, streamed as it loads: monthly and yearly trends, top videos, charts. |
+| **Channel Compare** | Up to 5 channels side by side: metrics, charts, title analysis and Shorts breakdown. |
+| **Tags Extractor** | Extract and analyze the tags of any video to improve SEO. |
+| **Title Generator** | Analyze a channel's title patterns and optimize your next title. |
+| **Description Analyzer** | Analyze and optimize video descriptions for SEO. |
+| **Comments Analyzer** | Sentiment, topics, languages and spam in a video's comments. |
+| **Thumbnail Previewer** | See how your thumbnail looks on phones, tablets, desktops and TVs. |
+| **Trending Thumbnails** | Explore the thumbnails of trending videos for inspiration. |
+| **Revenue Calculator** | Earnings estimates with CPM ranges, projections and sponsorship analysis. *Estimates, not YouTube data.* |
+| **Ads Analyzer** | Plan YouTube ad campaigns with ROI estimates, video selection and budget planning. |
 
-## Requisitos
+- **Exports for everyone:** PDF, Excel (XLSX), CSV and TXT, generated in your browser.
+- **English and Spanish**, with localized URLs (`/en`, `/es`).
+- **Installable** as a Progressive Web App.
+- **Optional account** (Google or email and password, through Firebase Auth) to sync your history and favourite channels. *Rolling out.*
+- **Scheduled email reports** about your own channel. *Rolling out.*
 
-- Node.js 18+
-- YouTube Data API v3 Key
-- Cuenta en Supabase
+## Screenshots
 
----
+> Screenshots will be added before the repository goes public.
 
-## Instalación
+<!--
+<p align="center">
+  <img src=".github/readme/en/analyzer.webp" width="100%" alt="Channel Analyzer">
+</p>
+-->
+
+## Self-hosting
+
+Creatix is designed to run on free tiers. You need:
+
+- **Node.js 22 or newer** and npm.
+- A **YouTube Data API v3 key** (`YOUTUBE_API_KEY`), from a Google Cloud project
+  with the YouTube Data API v3 enabled. The free quota is 10,000 units a day.
+- A **Firebase project on the Spark (free) plan** for accounts, history and usage
+  counters. No Blaze plan and no Cloud Functions are needed. For local
+  development the Firebase emulators are enough.
+- *(Optional)* A **Resend** account and a verified domain to send emails.
+
+### Quick start
 
 ```bash
-# Clonar repositorio
-git clone https://github.com/MigelAngelEC/youtube-analytics-profiles.git
-cd youtube-analytics-profiles
-
-# Instalar dependencias
-npm install
-
-# Configurar variables de entorno
-cp .env.example .env.local
-
-# Ejecutar migraciones en Supabase SQL Editor
-# (ver archivos en supabase/migrations/)
-
-# Iniciar desarrollo
-npm run dev
+git clone https://github.com/MAECLY/creatix.git
+cd creatix
+npm ci
+cp .env.example .env.local    # set YOUTUBE_API_KEY at least
+npm run dev                   # http://localhost:3000
 ```
 
----
+The app starts without any backend credentials: the tools work with just
+`YOUTUBE_API_KEY`, and features that need Firebase or Resend stay disabled until
+they are configured.
 
-## Variables de Entorno
-
-| Variable | Requerida | Descripción |
-|----------|-----------|-------------|
-| `YOUTUBE_API_KEY` | Sí | YouTube Data API v3 key |
-| `NEXT_PUBLIC_SUPABASE_URL` | Sí | URL del proyecto Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sí | Clave anónima de Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | Sí | Clave de servicio (admin) |
-| `KOFI_VERIFICATION_TOKEN` | No | Token de verificación Ko-fi |
-| `RESEND_API_KEY` | No | API key de Resend |
-| `RESEND_FROM_EMAIL` | No | Email remitente |
-
----
-
-## Estructura del Proyecto
-
-```
-src/
-├── app/
-│   ├── [locale]/                    # Páginas localizadas
-│   │   ├── page.tsx                 # Home
-│   │   ├── about/                   # Acerca de
-│   │   ├── auth/                    # Login, register
-│   │   ├── compare/                 # Comparar canales
-│   │   ├── faq/                     # Preguntas frecuentes
-│   │   ├── feedback/                # Feedback
-│   │   ├── historical/              # Tracking histórico
-│   │   ├── partners/                # Partners
-│   │   ├── privacy/                 # Privacidad
-│   │   ├── profile/                 # Perfil usuario
-│   │   ├── support/                 # Pricing
-│   │   ├── terms/                   # Términos
-│   │   ├── cookies/                 # Cookies
-│   │   └── tools/                   # Suite de herramientas
-│   │       ├── ads-analyzer/
-│   │       ├── channel-analyzer/
-│   │       ├── comments-analyzer/
-│   │       ├── description-analyzer/
-│   │       ├── revenue-calculator/
-│   │       ├── tags-extractor/
-│   │       ├── thumbnail-previewer/
-│   │       ├── title-generator/
-│   │       └── trending-thumbnails/
-│   └── api/                         # API Routes
-│       ├── youtube/
-│       │   ├── route.ts             # Análisis principal (SSE)
-│       │   ├── channel/             # Metadata de canal
-│       │   ├── comments/            # Comentarios
-│       │   ├── comments-analysis/   # Análisis avanzado
-│       │   ├── related-channels/    # Canales relacionados
-│       │   ├── trending/            # Videos trending
-│       │   ├── video-description/   # Descripciones
-│       │   └── video-tags/          # Tags
-│       ├── faqs/
-│       ├── feedback/
-│       ├── historical/
-│       ├── password-change/
-│       ├── verify-secondary-email/
-│       └── webhooks/kofi/
-├── components/
-│   ├── shared/                      # Layout, modals, cookies
-│   ├── home/                        # Charts, tables, stats
-│   ├── channel-analyzer/            # Tool connections
-│   ├── tools/                       # Componentes por herramienta
-│   ├── support/                     # Pricing cards
-│   ├── faq/                         # Accordion FAQ
-│   ├── auth/                        # Google button
-│   └── ads/                         # Adsterra
-├── hooks/
-│   ├── useYouTubeAnalysis.ts
-│   ├── useSearchHistory.ts
-│   ├── usePremium.ts
-│   └── useDescriptionAnalyzer.ts
-├── lib/
-│   ├── youtube.ts
-│   ├── kofi.ts
-│   ├── descriptionAnalyzer.ts
-│   ├── cookies.ts
-│   ├── export.ts
-│   ├── email.ts
-│   └── supabase/
-├── messages/
-│   ├── en.json                      # ~2,700+ keys
-│   └── es.json
-├── types/
-└── i18n/
-```
-
----
-
-## API Endpoints
-
-### YouTube
-
-| Endpoint | Método | Descripción |
-|----------|--------|-------------|
-| `/api/youtube` | POST | Análisis de canal con SSE streaming |
-| `/api/youtube/channel` | GET | Metadata y stats de canal |
-| `/api/youtube/channel/compare` | POST | Comparar múltiples canales |
-| `/api/youtube/comments` | GET | Obtener comentarios |
-| `/api/youtube/comments-analysis` | POST | Análisis avanzado (sentimiento, temas) |
-| `/api/youtube/related-channels` | GET | Canales relacionados |
-| `/api/youtube/trending` | GET | Videos/thumbnails trending |
-| `/api/youtube/video-description` | GET | Descripción de video |
-| `/api/youtube/video-tags` | GET | Tags de video |
-
-### Otros
-
-| Endpoint | Método | Descripción |
-|----------|--------|-------------|
-| `/api/faqs` | GET | Contenido FAQ |
-| `/api/feedback` | POST | Enviar feedback |
-| `/api/historical` | GET/POST | Datos históricos |
-| `/api/historical/compare` | POST | Comparar históricos |
-| `/api/webhooks/kofi` | POST | Webhook donaciones |
-| `/api/verify-secondary-email` | POST | Verificar email secundario |
-| `/api/password-change` | POST | Cambiar contraseña |
-
----
-
-## Base de Datos
-
-Las migraciones SQL están en `supabase/migrations/`:
-
-| Tabla | Descripción |
-|-------|-------------|
-| `profiles` | Perfiles de usuario |
-| `donations` | Transacciones Ko-fi |
-| `user_premium` | Estado premium y tier |
-| `analysis_usage` | Rate limiting |
-| `search_history` | Historial de búsquedas |
-| `channel_handle_cache` | Cache @handle → ID |
-| `privacy_cleanup_log` | Auditoría GDPR |
-
----
-
-## Comandos
+### Local Firebase with the emulators
 
 ```bash
-npm run dev       # Desarrollo (Turbopack)
-npm run build     # Build de producción
-npm run start     # Servidor de producción
-npm run lint      # ESLint
-npm run typecheck # Verificar tipos
-npm run tunnel    # Cloudflare tunnel
+npm install -g firebase-tools
+firebase emulators:start      # Auth on :9099, Firestore on :8080, UI on :4000
 ```
 
+Then add to `.env.local`:
+
+```bash
+FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099   # browser SDK; without it the client targets the real project
+FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
+```
+
+### Deploying
+
+The official instance runs on Vercel. Other Node.js hosts work for the tools,
+but rate limiting and password reset rely on the client IP that the Vercel edge
+sets (`x-vercel-forwarded-for` / `x-real-ip`, see `src/server/request.ts`):
+without a trusted IP header per-IP limits are skipped and password reset
+answers 429. Make your proxy set `x-real-ip` (and strip any client value).
+
+1. Create a Firebase project (Spark plan), a web app, and enable Authentication
+   (email/password and Google) and Cloud Firestore. Deploy the rules with
+   `firebase deploy --only firestore`.
+2. Set the variables from [`.env.example`](.env.example) in your host:
+   `YOUTUBE_API_KEY`, `APP_URL`, the `NEXT_PUBLIC_FIREBASE_*` web config, the
+   Firebase Admin credentials (Workload Identity Federation or a service-account
+   key), `USAGE_HASH_SECRET` (required with real credentials: the rate-limited
+   tools answer 503 without it), and optionally `RESEND_API_KEY`,
+   `RESEND_FROM_EMAIL` and `CRON_SECRET`.
+3. **Rebrand and point to your source.** The name "Creatix", the logo and the
+   official domain are not covered by the licence (see
+   [TRADEMARKS.md](TRADEMARKS.md)), and AGPL-3.0 section 13 requires a public
+   instance to link to the source code it runs. Set `SOURCE_REPO_URL` in
+   [`src/config/site.ts`](src/config/site.ts) to your fork, and replace the
+   search-console verification tags in `src/app/[locale]/layout.tsx`.
+
+## Architecture
+
+| Layer | Technology |
+|---|---|
+| Web app and API | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, on **Vercel** |
+| Accounts | **Firebase Authentication** (Spark plan), session cookie verified on the server |
+| Data | **Cloud Firestore** (Spark plan): history, favourites, usage counters, feedback |
+| Email | **Resend** (free plan) |
+| YouTube data | YouTube Data API v3, called only from the server |
+| i18n | next-intl (`es`, `en`) |
+| Exports | jsPDF, ExcelJS, Papa Parse, in the browser |
+
+Routes and hooks never call Firebase directly: auth and data go through small
+seams in `src/server/auth`, `src/server/data` and `useAuth()`, described in
+[CLAUDE.md](CLAUDE.md).
+
+## YouTube API Services
+
+Creatix uses YouTube API Services. By using it you agree to the
+[YouTube Terms of Service](https://www.youtube.com/t/terms), and the
+[Google Privacy Policy](https://policies.google.com/privacy) applies.
+
+- **30-day rule.** Statistics about channels that Creatix stores (history,
+  caches) are refreshed or deleted within 30 days, as the YouTube API Services
+  Developer Policies require. The retention window lives in
+  `YOUTUBE_DATA_RETENTION_DAYS` (`src/config/limits.ts`).
+- **Estimates are labelled.** Revenue, CPM and similar figures are calculated by
+  Creatix and always shown as estimates, never as YouTube data.
+- **Public data only.** Creatix reads public data and does not request access
+  to anyone's YouTube account.
+- Creatix is not affiliated with, endorsed by or sponsored by YouTube or Google.
+
+## Development
+
+```bash
+npm run dev          # development server
+npm run lint         # ESLint
+npm run typecheck    # TypeScript
+npm test             # Vitest unit tests
+npm run test:e2e     # Playwright smoke tests (no backend needed)
+npm run i18n:check   # Spanish/English parity
+npm run build        # production build
+npm run notices      # regenerate THIRD-PARTY-NOTICES.md
+```
+
+## Contributing
+
+Bug reports, translations and pull requests are welcome. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) and agree to the
+[Contributor License Agreement](CLA.md); you keep the copyright in what you
+write. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Report security issues privately, as described in [SECURITY.md](SECURITY.md).
+
 ---
 
-## Autenticación
+Creatix is free software under the [GNU Affero General Public License v3.0](LICENSE).
+If you run a modified version for other people, you must offer them its source
+code. Contributions are accepted under the [CLA](CLA.md). The names "Creatix"
+and "Creatix YT" and the logo belong to MAECLY and are not covered by that
+licence; see [TRADEMARKS.md](TRADEMARKS.md). Third-party licences:
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). For a commercial licence or
+anything else, write to creatix@maecly.com.
 
-- Email/Password con verificación
-- Google OAuth 2.0
-- Perfiles editables
-- Email secundario para vincular donaciones
-
----
-
-## Internacionalización
-
-- Español (default) e Inglés
-- Rutas localizadas: `/es/`, `/en/`
-- ~2,700+ claves de traducción
-
----
-
-## Privacidad (GDPR, CCPA, PIPEDA)
-
-- Banner de cookies con opciones granulares
-- Anonimización de IPs después de 30 días
-- Link "Do Not Sell" para CCPA
-- Políticas: privacidad, términos, cookies
-
----
-
-## Deploy (Vercel)
-
-1. Push a GitHub
-2. Importar en [Vercel](https://vercel.com)
-3. Configurar variables de entorno
-4. En Supabase: agregar URL de producción a Redirect URLs
-
----
-
-## Límites
-
-### YouTube API
-- 10,000 unidades/día (gratis)
-- Canal de 500 videos ≈ 130 unidades
-- Handle cache reduce uso ~90%
-
-### Supabase (Plan Gratis)
-- 50,000 usuarios activos/mes
-- 500 MB base de datos
-
----
-
-## Contribuir
-
-1. Fork el repositorio
-2. Crea una rama: `git checkout -b feature/nueva-feature`
-3. Commit: `git commit -m 'feat: descripción'`
-4. Push: `git push origin feature/nueva-feature`
-5. Abre un Pull Request
-
----
-
-## Licencia
-
-MIT
-
----
-
-## Autor
-
-**Miguel Angel Esparza Calero** - [@MigelAngel_ec](https://x.com/MigelAngel_ec)
-
-[Ko-fi](https://ko-fi.com/migelangelec) | [GitHub](https://github.com/MigelAngelEC)
+<p align="center">
+  <sub>Made by <a href="https://www.maecly.com/about">Miguel Angel Esparza Calero</a> · MAECLY · <a href="https://creatix-yt.maecly.com/en">creatix-yt.maecly.com</a></sub>
+</p>

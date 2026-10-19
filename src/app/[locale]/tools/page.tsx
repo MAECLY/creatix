@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
 import { generatePageMetadata } from '@/lib/seo';
 
 type Props = {
@@ -13,28 +13,19 @@ export async function generateMetadata({ params }: Props) {
   return generatePageMetadata({
     title: `${t('title')} - Creatix YT`,
     description: locale === 'es'
-      ? 'Herramientas premium para creadores de YouTube. Previsualizador de miniaturas y más.'
-      : 'Premium tools for YouTube creators. Thumbnail previewer and more.',
+      ? 'Herramientas gratuitas y de código abierto para creadores de YouTube.'
+      : 'Free, open-source tools for YouTube creators.',
     locale,
     path: '/tools',
   });
 }
-
-type BadgeType = 'FREE' | 'SUPPORTER' | 'PRO' | 'VIP';
-
-const badgeStyles: Record<BadgeType, string> = {
-  FREE: 'from-emerald-600/20 to-green-600/20 border-emerald-500/30 text-emerald-400',
-  SUPPORTER: 'from-cyan-600/20 to-blue-600/20 border-cyan-500/30 text-cyan-400',
-  PRO: 'from-purple-600/20 to-pink-600/20 border-purple-500/30 text-purple-400',
-  VIP: 'from-amber-600/20 to-orange-600/20 border-amber-500/30 text-amber-400',
-};
 
 export default async function ToolsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('tools');
 
-  const tools: { id: string; translationKey: string; href: string; icon: React.ReactNode; badge: BadgeType }[] = [
+  const tools: { id: string; translationKey: string; href: string; icon: React.ReactNode }[] = [
     {
       id: 'channel-analyzer',
       translationKey: 'channelAnalyzer',
@@ -54,7 +45,6 @@ export default async function ToolsPage({ params }: Props) {
           />
         </svg>
       ),
-      badge: 'FREE',
     },
     {
       id: 'description-analyzer',
@@ -75,7 +65,6 @@ export default async function ToolsPage({ params }: Props) {
           />
         </svg>
       ),
-      badge: 'FREE',
     },
     {
       id: 'comments-analyzer',
@@ -96,7 +85,6 @@ export default async function ToolsPage({ params }: Props) {
           />
         </svg>
       ),
-      badge: 'PRO',
     },
     {
       id: 'thumbnail-previewer',
@@ -117,7 +105,6 @@ export default async function ToolsPage({ params }: Props) {
           />
         </svg>
       ),
-      badge: 'SUPPORTER',
     },
     {
       id: 'trending-thumbnails',
@@ -138,7 +125,6 @@ export default async function ToolsPage({ params }: Props) {
           />
         </svg>
       ),
-      badge: 'SUPPORTER',
     },
     {
       id: 'title-generator',
@@ -159,7 +145,6 @@ export default async function ToolsPage({ params }: Props) {
           />
         </svg>
       ),
-      badge: 'SUPPORTER',
     },
     {
       id: 'tags-extractor',
@@ -180,7 +165,6 @@ export default async function ToolsPage({ params }: Props) {
           />
         </svg>
       ),
-      badge: 'PRO',
     },
     {
       id: 'ads-analyzer',
@@ -207,7 +191,6 @@ export default async function ToolsPage({ params }: Props) {
           />
         </svg>
       ),
-      badge: 'PRO',
     },
     {
       id: 'revenue-calculator',
@@ -228,7 +211,6 @@ export default async function ToolsPage({ params }: Props) {
           />
         </svg>
       ),
-      badge: 'VIP',
     },
     {
       id: 'channel-compare',
@@ -249,7 +231,6 @@ export default async function ToolsPage({ params }: Props) {
           />
         </svg>
       ),
-      badge: 'SUPPORTER',
     },
   ];
 
@@ -275,9 +256,6 @@ export default async function ToolsPage({ params }: Props) {
               <div className="p-3 bg-zinc-800 rounded-lg text-cyan-500 group-hover:bg-cyan-500/20 transition-colors">
                 {tool.icon}
               </div>
-              <span className={`px-2 py-1 bg-gradient-to-r border rounded text-xs font-medium ${badgeStyles[tool.badge]}`}>
-                {tool.badge}
-              </span>
             </div>
             <h2 className="text-xl font-semibold text-white mb-2 group-hover:text-cyan-400 transition-colors">
               {t(`${tool.translationKey}.title`)}

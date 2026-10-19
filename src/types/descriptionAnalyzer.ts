@@ -57,7 +57,7 @@ export interface ReadabilityScore {
   difficulty: 'easy' | 'medium' | 'hard';
 }
 
-// Channel analysis (SUPPORTER tier)
+// Channel analysis
 export interface ChannelDescriptionAnalysis {
   channelTitle: string;
   channelThumbnail: string;

@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
-import { TIER_CONFIG, type PremiumTier } from '@/lib/kofi';
+import { withDailyLimit } from '@/server/usageLimit';
 import { analyzeCommentsEnhanced, type YouTubeComment } from '@/lib/comments-enhanced';
+import { youtubeApiBase } from '@/server/youtube/apiBase';
+import { invalidBody, readJsonObject, youtubeErrorResponse } from '@/server/youtube/routeErrors';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
-const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
+const YOUTUBE_API_BASE = youtubeApiBase();
 
 interface VideoInfo {
   videoId: string;
@@ -171,7 +172,7 @@ async function fetchVideoComments(
   return comments;
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
@@ -180,45 +181,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if user has premium access
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
-
-    // Check premium tier
-    const { data: premiumData } = await supabase
-      .from('user_premium')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
-
-    const isPremium = premiumData?.is_premium &&
-      premiumData?.premium_until &&
-      new Date(premiumData.premium_until) > new Date();
-
-    const tier: PremiumTier = isPremium ? premiumData.tier : 'free';
-    const hasBasicAccess = TIER_CONFIG[tier].features.commentsAnalyzerBasic;
-    const hasAdvancedAccess = TIER_CONFIG[tier].features.commentsAnalyzerAdvanced;
-
-    if (!hasBasicAccess) {
-      return NextResponse.json(
-        { error: 'Pro subscription required' },
-        { status: 403 }
-      );
-    }
-
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidBody();
     const { mode, videoId, channelId, videoIds } = body;
 
     let allComments: YouTubeComment[] = [];
 
-    if (mode === 'video' && videoId) {
+    if (mode === 'video' && typeof videoId === 'string' && videoId) {
       // Single video mode - fetch all comments (up to 1000)
       // First get video title
       const videoData = await fetchFromYouTube('videos', {
@@ -229,7 +198,7 @@ export async function POST(request: NextRequest) {
       const videoTitle = videoData.items?.[0]?.snippet?.title || videoId;
       allComments = await fetchVideoComments(videoId, videoTitle, 1000);
 
-    } else if (mode === 'channel' && channelId) {
+    } else if (mode === 'channel' && typeof channelId === 'string' && channelId) {
       // Channel mode - get top 5 by views + 5 most recent
       const videos = await fetchChannelVideos(channelId);
 
@@ -239,9 +208,9 @@ export async function POST(request: NextRequest) {
         allComments.push(...comments);
       }
 
-    } else if (mode === 'videos' && videoIds && Array.isArray(videoIds)) {
+    } else if (mode === 'videos' && Array.isArray(videoIds) && videoIds.some((id) => typeof id === 'string' && id)) {
       // Multiple videos mode (for interconnection from Channel Analyzer)
-      const limitedVideoIds = videoIds.slice(0, 10);
+      const limitedVideoIds = videoIds.filter((id): id is string => typeof id === 'string' && !!id).slice(0, 10);
 
       // Get video titles
       const videoData = await fetchFromYouTube('videos', {
@@ -294,15 +263,14 @@ export async function POST(request: NextRequest) {
     // Analyze comments with enhanced analysis
     const analysis = analyzeCommentsEnhanced(allComments, {
       mode: mode === 'video' ? 'video' : 'channel',
-      includeAdvanced: hasAdvancedAccess,
+      includeAdvanced: true,
     });
 
     return NextResponse.json(analysis);
   } catch (error) {
-    console.error('Comments Analysis API error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
+    return youtubeErrorResponse(error, 'Comments Analysis API error');
   }
 }
+
+// Fans out into up to 11 YouTube calls: counted against the daily API allowance.
+export const POST = withDailyLimit('api', handlePost);

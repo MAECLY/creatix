@@ -55,7 +55,7 @@ export default async function TagsExtractorAboutPage({ params }: Props) {
       )}
       <ToolAboutPage
         toolKey="tagsExtractor"
-        requiredTier="PRO"
+        accent="purple"
         icon={TagsIcon}
       />
     </>

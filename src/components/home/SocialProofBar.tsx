@@ -2,14 +2,16 @@
 
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
-import { BarChart3, Globe, Wrench, Users } from 'lucide-react';
+import { Code2, Gift, Ban, UserX } from 'lucide-react';
 
-const stats = [
-  { key: 'analyses', icon: BarChart3, value: '500+', color: 'text-cyan-400' },
-  { key: 'countries', icon: Globe, value: '50+', color: 'text-purple-400' },
-  { key: 'tools', icon: Wrench, value: '10', color: 'text-amber-400' },
-  { key: 'creators', icon: Users, value: '100+', color: 'text-green-400' },
-];
+// Honest facts about the project, not usage numbers: Creatix publishes no
+// invented analysis, country or creator counts.
+const facts = [
+  { key: 'free', icon: Gift, color: 'text-cyan-400' },
+  { key: 'openSource', icon: Code2, color: 'text-purple-400' },
+  { key: 'noAds', icon: Ban, color: 'text-amber-400' },
+  { key: 'noAccount', icon: UserX, color: 'text-green-400' },
+] as const;
 
 export default function SocialProofBar() {
   const t = useTranslations('socialProof');
@@ -21,6 +23,7 @@ export default function SocialProofBar() {
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
       className="py-8 border-y border-zinc-800/50"
+      data-testid="project-facts"
     >
       <div className="text-center mb-6">
         <p className="text-sm text-zinc-400 uppercase tracking-wider font-medium">
@@ -28,29 +31,26 @@ export default function SocialProofBar() {
         </p>
       </div>
 
-      <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12">
-        {stats.map((stat, index) => {
-          const Icon = stat.icon;
+      <ul className="flex flex-wrap justify-center items-center gap-6 md:gap-12">
+        {facts.map((fact, index) => {
+          const Icon = fact.icon;
           return (
-            <motion.div
-              key={stat.key}
+            <motion.li
+              key={fact.key}
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: index * 0.1 }}
               className="flex items-center gap-3"
             >
-              <div className={`p-2 rounded-lg bg-zinc-800/50 ${stat.color}`}>
+              <div className={`p-2 rounded-lg bg-zinc-800/50 ${fact.color}`} aria-hidden="true">
                 <Icon className="w-5 h-5" />
               </div>
-              <div>
-                <p className="text-xl font-bold text-zinc-100">{stat.value}</p>
-                <p className="text-xs text-zinc-500">{t(stat.key)}</p>
-              </div>
-            </motion.div>
+              <p className="text-sm font-semibold text-zinc-100">{t(fact.key)}</p>
+            </motion.li>
           );
         })}
-      </div>
+      </ul>
     </motion.section>
   );
 }

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { VideoSelectorResult } from '@/types/ads-analyzer';
 import VideoScoreCard from './VideoScoreCard';
-import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import ToolLinkButton from '@/components/shared/ToolLinkButton';
 
 interface VideoSelectorTabProps {
   result: VideoSelectorResult | null;
@@ -194,16 +194,13 @@ export default function VideoSelectorTab({
                 </svg>
                 {tc('viewPatterns')}
               </button>
-              <TierLockedButton
-                requiredTier="vip"
-                featureName={tc('calculateEarnings')}
-                featureDescription={tc('calculateEarningsDesc')}
+              <ToolLinkButton
                 href={`/tools/revenue-calculator?channel=${encodeURIComponent(result.channelTitle)}`}
                 variant="secondary"
                 className="text-sm"
               >
                 {tc('calculateEarnings')}
-              </TierLockedButton>
+              </ToolLinkButton>
             </div>
           </div>
 

@@ -18,10 +18,16 @@
     "logout": "Sign Out",
     "tools": "Tools",
     "viewAllTools": "View all tools",
-    "pricing": "Pricing",
     "menu": "Menu",
     "home": "Home",
-    "settings": "Settings"
+    "settings": "Settings",
+    "openSource": "Open source",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "userMenu": "User menu",
+    "userNavigation": "User navigation",
+    "toolsNavigation": "Tools navigation",
+    "breadcrumb": "Breadcrumb"
   },
   "home": {
     "title": "Analyze any channel",
@@ -35,22 +41,18 @@
     "footerApi": "Requires YouTube Data API v3 key"
   },
   "toolsShowcase": {
-    "badge": "10 Pro Tools",
+    "badge": "10 free tools",
     "title": "Everything You Need to Grow on YouTube",
     "subtitle": "Analyze channels, optimize thumbnails, extract tags, estimate revenue — all in one place",
     "tryNow": "Try now",
     "viewAll": "Explore all tools"
   },
-  "testimonials": {
-    "title": "Loved by Creators Worldwide",
-    "subtitle": "See what YouTube creators are saying about our tools"
-  },
   "socialProof": {
-    "title": "Trusted by YouTube Creators Worldwide",
-    "analyses": "Analyses",
-    "countries": "Countries",
-    "tools": "Pro Tools",
-    "creators": "Creators"
+    "title": "Free for everyone, built in the open",
+    "free": "100% free",
+    "openSource": "Open source (AGPL-3.0)",
+    "noAds": "No ads",
+    "noAccount": "No account needed"
   },
   "tabs": {
     "overview": "Overview",
@@ -81,7 +83,13 @@
     "totalViewsByMonth": "Total Views by Month",
     "avgViewsByMonth": "Average Views by Month",
     "viewsTrend": "Views Trend",
-    "yearDistribution": "Distribution by Year"
+    "yearDistribution": "Distribution by Year",
+    "videosByYear": "Videos by year",
+    "avgViewsTrend": "Average views trend",
+    "seriesVideos": "Videos",
+    "seriesViews": "Views",
+    "seriesAverage": "Average",
+    "videosCount": "{count} videos"
   },
   "topVideos": {
     "byViews": "Top 10 Videos by Views",
@@ -120,21 +128,19 @@
     "continueWithGoogle": "Continue with Google",
     "loginButton": "Sign In",
     "registerButton": "Create Account",
-    "passwordMinLength": "Minimum 6 characters",
+    "passwordMinLength": "Minimum 8 characters",
     "passwordsNoMatch": "Passwords don't match",
     "backToHome": "Back to home",
-    "loginWith": "Sign in with",
-    "passwordTab": "Password",
-    "magicLinkTab": "Magic link",
     "forgotPassword": {
       "link": "Forgot your password?",
       "title": "Reset password",
       "description": "Enter your email and we'll send you a link to reset it",
       "sendLink": "Send link",
       "sending": "Sending...",
-      "success": "Check your email! We've sent you a link to reset your password.",
+      "success": "If an account exists for that email, we have sent you a link to reset your password.",
       "backToLogin": "Back to sign in",
-      "error": "Error sending the link. Verify your email and try again."
+      "error": "Error sending the link. Verify your email and try again.",
+      "rateLimited": "Too many reset links requested. Try again tomorrow."
     },
     "resetPassword": {
       "title": "Reset password",
@@ -147,26 +153,50 @@
       "error": "Error changing password. The link may have expired.",
       "goToLogin": "Go to sign in"
     },
-    "magicLink": {
-      "title": "Sign in with link",
-      "description": "We'll send an access link to your email",
-      "sendLink": "Send magic link",
-      "sending": "Sending...",
-      "success": "Check your email! We've sent you a link to sign in.",
-      "error": "Error sending the link. Verify your email and try again."
+    "loginError": "Could not sign in. Check your details and try again.",
+    "registerError": "Could not create the account. Please try again.",
+    "emailPlaceholder": "you@email.com",
+    "fullNamePlaceholder": "Your name",
+    "verifyEmail": {
+      "title": "Check your email",
+      "description": "We've sent a confirmation link to {email}.",
+      "notice": "Your email is not verified yet. Open the link we sent you to confirm it.",
+      "resend": "Resend verification email",
+      "resending": "Sending...",
+      "resent": "We have sent you a new verification link.",
+      "resendError": "Could not send the email. Try again later.",
+      "rateLimited": "Too many emails requested today. Try again tomorrow.",
+      "continue": "Continue",
+      "signInFirst": "Sign in to resend the verification email."
     },
-    "changeEmail": {
-      "title": "Change email",
-      "description": "A confirmation link will be sent to the new email",
-      "currentEmail": "Current email",
-      "newEmail": "New email",
-      "submit": "Change email",
-      "submitting": "Changing...",
-      "pending": "Pending confirmation",
-      "pendingDescription": "Check your new email to confirm the change",
-      "success": "Check your new email to confirm the change!",
-      "error": "Error changing email. Please try again.",
-      "cancel": "Cancel change"
+    "passwordTooWeak": "Use at least 8 characters and 2 of: an uppercase letter, a number or a symbol.",
+    "acceptTerms": "I accept the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>",
+    "mustAcceptTerms": "You need to accept the terms and the privacy policy.",
+    "alreadySignedIn": "You are already signed in.",
+    "errors": {
+      "invalidCredential": "Wrong email or password.",
+      "emailInUse": "An account with this email already exists. Sign in or reset your password.",
+      "weakPassword": "The password is too weak.",
+      "invalidEmail": "The email address is not valid.",
+      "tooManyRequests": "Too many attempts. Wait a few minutes and try again.",
+      "popupClosed": "The Google window was closed before finishing.",
+      "network": "Network error. Check your connection.",
+      "unavailable": "Sign-in is not available right now.",
+      "recentSignIn": "For your security, sign in again and retry.",
+      "accountMismatch": "That account is not the one that is signed in.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "action": {
+      "title": "Creatix YT",
+      "loading": "Checking the link...",
+      "invalidLink": "This link is invalid or has expired. Request a new one.",
+      "verified": "Email verified! Your account is ready.",
+      "verifyError": "Could not verify the email. The link may have expired or was already used.",
+      "resetFor": "New password for {email}",
+      "recovered": "Your email was restored to {email}. If you did not request the change, reset your password.",
+      "recoverError": "Could not restore the email. The link may have expired.",
+      "goToProfile": "Go to my profile",
+      "requestNewLink": "Request a new link"
     }
   },
   "progress": {
@@ -228,54 +258,6 @@
     "provider": "Provider",
     "lastAccess": "Last access",
     "searchHistory": "Search History",
-    "premiumStatus": "Premium Status",
-    "currentTier": "Current plan",
-    "freeTier": "Free Plan",
-    "expiresOn": "Expires on {date}",
-    "daysRemaining": "{days} days remaining",
-    "totalDonated": "Total donated",
-    "donations": "donations",
-    "analysisToday": "Analyses today",
-    "of": "of",
-    "unlimited": "Unlimited",
-    "featuresIncluded": "Features included",
-    "analysisPerDay": "analyses/day",
-    "compareChannels": "Compare up to {count} channels",
-    "noCompare": "No comparison",
-    "exportCsv": "Export CSV",
-    "exportPdf": "Export PDF",
-    "noAds": "No ads",
-    "withAds": "With ads",
-    "viewPlans": "View premium plans",
-    "upgradePlan": "Upgrade plan",
-    "thankYou": "Thank you for your support!",
-    "quickLinks": "Quick links",
-    "supportLink": "Premium Plans",
-    "supportDesc": "Support the project and get more features",
-    "partnersLink": "Partners",
-    "partnersDesc": "Discover collaboration opportunities",
-    "secondaryEmail": "Secondary Email (Ko-fi)",
-    "secondaryEmailHint": "If you made a donation on Ko-fi with a different email, add it here to link your premium",
-    "secondaryEmailPlaceholder": "your-other-email@example.com",
-    "sendCode": "Send code",
-    "verifyCode": "Verify",
-    "verified": "Verified",
-    "pendingVerification": "Pending",
-    "codeSent": "Code sent to {email}",
-    "enterCode": "Enter the 6-digit code",
-    "codeExpires": "The code expires in 10 minutes",
-    "invalidCode": "Invalid or expired code",
-    "emailVerified": "Email verified successfully",
-    "emailAlreadyUsed": "This email belongs to another account. Sign in with that email to access your premium.",
-    "sendingCode": "Sending...",
-    "verifying": "Verifying...",
-    "removeSecondaryEmail": "Remove",
-    "removeConfirm": "Are you sure you want to remove the secondary email?",
-    "attemptsRemaining": "{count} attempts remaining",
-    "rateLimitWait": "Please wait {minutes} minutes before requesting a new code",
-    "maxAttemptsExceeded": "Maximum attempts exceeded. Please request a new code.",
-    "activeSubscription": "Active Subscription",
-    "subscriberSince": "Subscriber since {date}",
     "createPassword": "Create password",
     "createPasswordHint": "Add a password to log in without Google",
     "newPassword": "New password",
@@ -286,38 +268,8 @@
     "passwordMinLength": "Password must be at least 6 characters",
     "nav": {
       "settings": "Settings",
-      "security": "Security",
-      "accounts": "Linked Accounts",
-      "notifications": "Notifications",
       "feedback": "Feedback",
-      "premium": "Premium"
-    },
-    "accounts": {
-      "title": "Linked Accounts",
-      "description": "Link multiple sign-in methods to your account",
-      "google": "Google",
-      "twitch": "Twitch",
-      "email": "Email & Password",
-      "linked": "Linked",
-      "notLinked": "Not linked",
-      "link": "Link",
-      "unlink": "Unlink",
-      "unlinkConfirm": "Are you sure you want to unlink {provider}? You will only be able to sign in with your other linked methods.",
-      "cannotUnlink": "You cannot unlink your only sign-in method",
-      "cannotUnlinkInfo": "Link another sign-in method before you can unlink this one.",
-      "linkSuccess": "Account linked successfully",
-      "unlinkSuccess": "Account unlinked successfully",
-      "createPassword": "Create password",
-      "changePassword": "Change",
-      "passwordExists": "Password configured"
-    },
-    "avatar": {
-      "title": "Profile picture",
-      "initials": "Initials",
-      "google": "Google",
-      "twitch": "Twitch",
-      "linkedAccountsHint": "Link more accounts for more options.",
-      "linkMore": "Link accounts"
+      "reports": "Reports"
     },
     "password": {
       "change": "Change password",
@@ -360,54 +312,71 @@
       "title": "Settings",
       "description": "Manage your personal information and preferences"
     },
+    "account": {
+      "title": "Account",
+      "description": "Your personal information",
+      "verified": "Verified",
+      "notVerified": "Not verified",
+      "providers": "Sign-in method",
+      "providerPassword": "Email and password",
+      "providerGoogle": "Google",
+      "nameRequired": "Enter a name (80 characters max).",
+      "saveError": "Could not save. Please try again."
+    },
     "security": {
-      "title": "Security",
-      "description": "Manage your password and security options"
+      "title": "Password",
+      "description": "We will email you a link to choose a new password.",
+      "googleOnly": "You sign in with Google. The link also lets you create a password.",
+      "sendReset": "Email me a password change link",
+      "sending": "Sending...",
+      "sent": "Check your inbox: we have sent you the link.",
+      "error": "Could not send the email. Try again later."
     },
-    "premiumFeatures": {
-      "basic": "Basic Features",
-      "tools": "Premium Tools",
-      "analytics": "Advanced Analytics",
-      "thumbnailPreviewer": "Thumbnail Previewer",
-      "trendingThumbnails": "Trending Thumbnails",
-      "titleGenerator": "Title Generator",
-      "tagsExtractor": "Tags Extractor",
-      "commentsAnalyzer": "Comments Analyzer",
-      "revenueCalculator": "Revenue Calculator Pro",
-      "descriptionAnalyzer": "Description SEO Analyzer",
-      "shortsBreakdown": "Shorts vs Long Analysis",
-      "uploadSchedule": "Upload Schedule",
-      "engagementScore": "Engagement Score",
-      "monetization": "Monetization Insights",
-      "extendedHistory": "Extended History",
-      "supporterPlus": "Supporter+",
-      "proPlus": "Pro+",
-      "vipOnly": "VIP"
+    "sessions": {
+      "title": "Sessions",
+      "description": "Sign out of every device and browser where you are signed in.",
+      "signOutEverywhere": "Sign out everywhere"
     },
-    "scheduledReports": {
-      "title": "Scheduled Reports",
-      "description": "Receive automated channel analytics reports via email",
-      "featureName": "Scheduled Reports",
-      "vipRequired": "Scheduled reports are a VIP feature",
-      "duplicateError": "You already have a report scheduled for this channel with this frequency",
+    "danger": {
+      "title": "Delete account",
+      "description": "Permanently deletes your account and your search history. This cannot be undone.",
+      "confirmWithPassword": "Confirm with your password",
+      "confirmWithGoogle": "Confirm with Google and delete",
+      "delete": "Delete my account",
+      "deleting": "Deleting...",
+      "confirmPrompt": "Are you sure? This cannot be undone.",
+      "error": "Could not delete the account."
+    },
+    "reports": {
+      "title": "Email reports",
+      "description": "Get a weekly or monthly email with the subscribers, views and top recent videos of up to {max} channels.",
+      "channelLabel": "Channel URL or @handle",
+      "channelPlaceholder": "https://www.youtube.com/@channel or @channel",
+      "frequencyLabel": "Frequency",
       "weekly": "Weekly",
       "monthly": "Monthly",
-      "nextSend": "Next report",
-      "addNew": "Add scheduled report",
-      "selectChannel": "Select a channel",
-      "selectPlaceholder": "Choose from your history",
-      "frequency": "Frequency",
-      "deleteConfirm": "Are you sure you want to delete this scheduled report?",
-      "noReports": "No scheduled reports yet",
-      "add": "Add",
-      "fromHistory": "From History",
-      "enterUrl": "Enter URL",
-      "noHistory": "No channels in your history. Search for a channel first or enter a URL.",
-      "channelUrl": "Channel URL",
-      "urlPlaceholder": "https://youtube.com/@channel or channel URL",
-      "resolving": "Verifying...",
-      "verify": "Verify",
-      "invalidUrl": "Could not find the channel. Please check the URL."
+      "add": "Add report",
+      "adding": "Adding...",
+      "listTitle": "Your reports",
+      "empty": "You have no email reports yet.",
+      "nextSend": "Next email: {date}",
+      "lastSent": "Last sent: {date}",
+      "neverSent": "Not sent yet",
+      "remove": "Remove",
+      "removeConfirm": "Stop the reports for {channel}?",
+      "verifyRequired": "Verify your email address in Settings to receive reports.",
+      "limitReached": "You can have up to {max} email reports.",
+      "alreadySubscribed": "You already get reports for this channel.",
+      "invalidChannel": "Enter a YouTube channel URL or @handle.",
+      "channelNotFound": "We could not find that channel.",
+      "rateLimited": "Too many requests today. Try again tomorrow.",
+      "unavailable": "Reports are temporarily unavailable. Try again later.",
+      "error": "Something went wrong. Try again.",
+      "added": "Report added. The first email arrives tomorrow.",
+      "removed": "Report removed.",
+      "updated": "Frequency updated.",
+      "loading": "Loading...",
+      "privacyNote": "To follow the YouTube API policy we keep at most one previous snapshot per channel, never older than 30 days, only to show the changes. Emails use the language you have selected now."
     }
   },
   "yearly": {
@@ -427,10 +396,12 @@
     "invalidChannelFormat": "URL format not supported. Try: youtube.com/@channel or youtube.com/channel/UC...",
     "videoUrlNotChannel": "This is a video URL. Please enter a channel URL (e.g., youtube.com/@channelname)",
     "channelUrlNotVideo": "This is a channel URL. Please enter a video URL (e.g., youtube.com/watch?v=...)",
-    "duplicateChannel": "This channel is already added to the comparison"
+    "duplicateChannel": "This channel is already added to the comparison",
+    "dailyLimitReached": "You've reached today's analysis limit. Try again tomorrow.",
+    "serviceUnavailable": "The service is temporarily unavailable. Please try again in a few minutes."
   },
   "footer": {
-    "tagline": "10 Pro Tools for YouTube Creators",
+    "tagline": "10 free tools for YouTube creators",
     "description": "Analyze channels, optimize thumbnails, and grow your YouTube presence with data-driven insights.",
     "sections": {
       "tools": "Tools",
@@ -441,249 +412,204 @@
     "viewAllTools": "View all tools",
     "faq": "Help / FAQ",
     "about": "About",
-    "support": "Support Us",
-    "partners": "Partners",
     "feedback": "Share Ideas",
     "privacy": "Privacy",
     "terms": "Terms",
     "cookies": "Cookies",
     "doNotSell": "Do Not Sell",
-    "copyright": "© {year} Creatix YT.",
+    "copyright": "© {year} Creatix YT · MAECLY",
     "madeWith": "Made with love for creators",
     "social": {
-      "twitter": "Follow us on X",
-      "kofi": "Support on Ko-fi"
-    }
+      "twitter": "Follow us on X"
+    },
+    "openSource": "Open source",
+    "sourceCode": "Open source · AGPL-3.0",
+    "sourceCodeLabel": "Source code of Creatix on GitHub, licensed under AGPL-3.0",
+    "navTools": "Tools navigation",
+    "navResources": "Resources navigation",
+    "navCompany": "Company navigation",
+    "navLegal": "Legal navigation"
   },
   "cookieBanner": {
-    "title": "We use cookies",
-    "description": "We use cookies to improve your experience on our site. You can accept all, only essential ones, or configure your preferences.",
-    "acceptAll": "Accept all",
-    "rejectAll": "Essential only",
-    "settings": "Settings",
-    "essential": "Essential",
-    "essentialDesc": "Required for basic site functionality. Cannot be disabled.",
-    "functional": "Functional",
-    "functionalDesc": "Allow saving your preferences and improving your experience.",
-    "analytics": "Analytics",
-    "analyticsDesc": "Help us understand how you use the site to improve it.",
-    "advertising": "Advertising",
-    "advertisingDesc": "Used by our advertising partners (Adsterra) to show relevant ads. Premium users are not affected.",
-    "save": "Save preferences",
+    "title": "Only essential storage",
+    "description": "Creatix uses no advertising or analytics cookies. It only stores what the site needs to work, such as your sign-in session and your language.",
+    "dismiss": "Got it",
     "moreInfo": "More information"
   },
   "privacy": {
     "title": "Privacy Policy",
     "lastUpdated": "Last updated: {date}",
-    "intro": "Creatix YT is a suite of free and premium tools for analyzing YouTube content and channels. We take our users' privacy very seriously. This policy describes what data we collect, how we use it, and your rights over it. We are committed to complying with applicable privacy regulations including GDPR (EU), CCPA (California), and PIPEDA (Canada).",
-    "dataCollectedTitle": "Data we collect",
-    "dataCollectedIntro": "We collect the following data to provide our services:",
-    "dataAuth": "Authentication data: Email, name, and profile picture (if using Google OAuth).",
-    "dataUsage": "Usage data: Search history of YouTube channels and channels saved as favorites.",
-    "dataSession": "Session data: Cookies necessary to keep your session active.",
-    "dataPremium": "Subscription data: If you make a donation, we store your membership level and expiration date. Payment data is processed by Ko-fi and we never have access to it.",
-    "dataIp": "IP address: We temporarily store your IP address for rate limiting and security purposes.",
-    "toolDataTitle": "Tool-specific data processing",
-    "toolDataIntro": "Our analytics tools process YouTube data in real-time. Most tool data is NOT stored on our servers - it is fetched directly from YouTube's API and displayed to you:",
-    "toolDataChannel": "Channel Analyzer: Fetches public channel statistics. Only search history is stored for registered users.",
-    "toolDataDescription": "Description SEO Analyzer: Analyzes video descriptions for SEO optimization. Data is processed in real-time and not stored.",
-    "toolDataComments": "Comments Analyzer: Analyzes public video comments for sentiment and patterns. Comments are processed in real-time and not stored.",
-    "toolDataTags": "Tags Extractor: Extracts video tags. Data is fetched in real-time and not stored.",
-    "toolDataTitle2": "Title Generator: Analyzes title patterns. Data is processed in real-time and not stored.",
-    "toolDataRevenue": "Revenue Calculator: Estimates earnings based on public view counts. No data is stored.",
-    "toolDataThumbnail": "Thumbnail Previewer: Displays thumbnails for preview. No data is stored.",
-    "toolDataTrending": "Trending Thumbnails: Shows trending video thumbnails. No data is stored.",
-    "toolDataAds": "Ads Analyzer: Analyzes videos for ad suitability. Data is processed in real-time and not stored.",
-    "toolDataCompare": "Channel Compare: Compares public statistics of multiple channels. No data is stored.",
-    "legalBasisTitle": "Legal basis for processing (GDPR)",
-    "legalBasisIntro": "Under GDPR Article 6, we process your data based on the following legal grounds:",
-    "legalBasisConsent": "Consent: For non-essential cookies, advertising, and marketing communications. You can withdraw consent at any time.",
-    "legalBasisContract": "Contract performance: To provide account services, analyze channels, and manage premium subscriptions.",
-    "legalBasisLegitimate": "Legitimate interest: For security, fraud prevention, service improvement, and rate limiting.",
-    "retentionTitle": "Data retention",
-    "retentionIntro": "We retain your data for different periods based on its purpose:",
-    "retentionAccount": "Account data: Until you delete your account.",
-    "retentionHistory": "Search history: 2 years or until manual deletion.",
-    "retentionIp": "IP addresses: 30 days (automatically anonymized after this period).",
-    "retentionVerification": "Verification codes: 10 minutes.",
-    "retentionLogs": "System logs: 90 days.",
-    "retentionDonations": "Donation records: Required for tax purposes, retained as per legal requirements.",
-    "transfersTitle": "International data transfers",
-    "transfersIntro": "Your data may be processed in countries outside your location. We use the following service providers:",
-    "transfersSupabase": "Supabase: Data hosted in secure cloud infrastructure with appropriate safeguards.",
-    "transfersResend": "Resend: Email service based in the USA, operating under Standard Contractual Clauses (SCCs).",
-    "transfersKofi": "Ko-fi: Based in the UK (EU adequacy decision applies).",
-    "transfersAdsterra": "Adsterra: Advertising network with global presence.",
-    "transfersYoutube": "YouTube API: Subject to Google's privacy policies and data processing terms.",
-    "howWeUseTitle": "How we use your data",
-    "howWeUseIntro": "We use your data exclusively to:",
-    "howWeUse1": "Allow you to access your account and maintain your session.",
-    "howWeUse2": "Save your search history so you can review it later.",
-    "howWeUse3": "Improve the user experience on the platform.",
-    "howWeUse4": "Manage your premium subscription if you have made a donation.",
-    "howWeUseNoSell": "We do not sell your personal data. California residents: see 'Your Rights by Region' below for CCPA-specific information.",
-    "thirdPartyTitle": "Third-party services",
-    "thirdPartyIntro": "We use the following third-party services. Click the links to view their privacy policies:",
-    "thirdPartyAds": "Adsterra: Advertising provider that may use cookies to show relevant ads.",
-    "thirdPartyKofi": "Ko-fi: Donation platform that processes payments securely. We do not have access to your payment data.",
-    "thirdPartySupabase": "Supabase: Authentication and database platform where we securely store your information.",
-    "thirdPartyResend": "Resend: Transactional email service for account verification and notifications.",
-    "thirdPartyYoutube": "YouTube API: Used to fetch public channel data for analysis.",
-    "thirdPartyLinks": {
-      "supabase": "Supabase Privacy Policy",
-      "kofi": "Ko-fi Privacy Policy",
-      "adsterra": "Adsterra Privacy Policy",
-      "resend": "Resend Privacy Policy",
-      "youtube": "Google Privacy Policy"
+    "intro": "Creatix YT is a free, open-source suite of tools for YouTube creators. This policy explains what data the official instance at creatix-yt.maecly.com handles, why, for how long, and the rights you have over it.",
+    "summaryTitle": "In short",
+    "summary1": "No ads and no payments. We never sell or rent your data.",
+    "summary2": "Every tool works without an account. An account only syncs your history and favourites.",
+    "summary3": "Statistics about YouTube channels are never kept for more than 30 days.",
+    "summary4": "The counters that enforce the daily usage limits are short-lived.",
+    "controllerTitle": "Who is responsible",
+    "controllerDesc": "The official instance is operated by Miguel Angel Esparza Calero, who publishes Creatix as MAECLY. Write to creatix@maecly.com about anything related to your data. Creatix is open source: copies hosted by other people are run by them, and this policy does not apply to them.",
+    "dataTitle": "Data we handle",
+    "dataIntro": "Depending on what you use, Creatix handles the following data:",
+    "dataAccount": "Account (optional): your email address, display name and, if you sign in with Google, your profile picture. Firebase Authentication (Google) stores them. Passwords are handled by Firebase and we never see them.",
+    "dataHistory": "History and favourites (signed-in users only): the channels you analysed or saved, stored in Cloud Firestore (Google) so they sync across your devices.",
+    "dataUsage": "Usage limits: a keyed hash (HMAC) of your IP address (anonymous visitors) or of your user ID (signed-in users) identifies a daily counter that protects the shared YouTube API quota. The IP address is never stored in clear.",
+    "dataFeedback": "Feedback: the message you send and, if you are signed in, your user ID and email address. It is stored so we can follow up, and forwarded to us by email through Resend. We do not store your IP address with feedback.",
+    "dataReports": "Scheduled reports (optional, verified email required): if you subscribe, your email address, the channel the report is about, how often you want it and the language. To show changes we keep one snapshot of the channel public statistics (subscribers, views, videos), overwritten on every report and never kept for more than 30 days. Reports are sent through Resend.",
+    "dataAnalytics": "Analytics: Vercel Web Analytics and Speed Insights measure page views and performance in aggregate, without cookies. Creatix uses no other analytics or tag manager.",
+    "dataLogs": "Technical logs: our host, Vercel, processes your IP address, browser and the pages you request in order to serve the site and protect it from abuse.",
+    "youtubeTitle": "YouTube API Services",
+    "youtubeDesc": "Creatix uses YouTube API Services to read public data about channels, videos and comments. It only reads public data and does not ask for access to your YouTube account. By using Creatix you also agree to be bound by the YouTube Terms of Service, and the Google Privacy Policy applies to the data processed by YouTube API Services.",
+    "youtubeRetention": "Statistics about channels (subscribers, views, video counts and similar) that Creatix stores, for example in your history or in its cache, are refreshed or deleted within 30 days, as the YouTube API Services Developer Policies require.",
+    "youtubeEstimates": "Revenue, CPM and similar figures are estimates calculated by Creatix. They are not YouTube data.",
+    "youtubeTos": "YouTube Terms of Service",
+    "googlePrivacy": "Google Privacy Policy",
+    "toolsTitle": "What the tools do with data",
+    "toolsDesc": "The tools fetch public data from YouTube when you use them and show the results in your browser. Apart from your history (if you are signed in) and a cache that maps @handles to channel IDs for at most 30 days, nothing you analyse is stored. Exports (PDF, Excel, CSV and TXT) are generated in your browser.",
+    "howWeUseTitle": "How we use data",
+    "howWeUseIntro": "We use the data above only to:",
+    "howWeUse1": "Provide the tools, your account and your synced history.",
+    "howWeUse2": "Enforce fair daily limits that protect the shared YouTube API quota.",
+    "howWeUse3": "Answer feedback and send the reports you asked for.",
+    "howWeUse4": "Keep the service secure and understand, in aggregate, how it is used.",
+    "howWeUseNoSell": "Creatix shows no ads. We do not sell, rent or share your personal data for advertising.",
+    "legalBasisTitle": "Legal basis (GDPR)",
+    "legalBasisIntro": "Under Article 6 of the GDPR we process data on these grounds:",
+    "legalBasisContract": "Performance of a contract: to provide your account, your history and the reports you subscribe to.",
+    "legalBasisLegitimate": "Legitimate interest: to enforce usage limits, prevent abuse, keep the service secure and measure it in aggregate.",
+    "legalBasisConsent": "Consent: for optional emails, such as scheduled reports. You can withdraw it at any time with the unsubscribe link or by writing to us. Creatix sets no optional cookies.",
+    "processorsTitle": "Service providers",
+    "processorsIntro": "These providers process data on our behalf. Some are based in the United States and rely on Standard Contractual Clauses or the EU-US Data Privacy Framework:",
+    "processorFirebase": "Google Firebase (Authentication and Cloud Firestore): accounts, history, favourites, usage counters and feedback.",
+    "processorVercel": "Vercel: hosting, technical logs, Web Analytics and Speed Insights.",
+    "processorResend": "Resend: email delivery (account emails, feedback notifications and scheduled reports).",
+    "processorGoogle": "Google (YouTube API Services): public YouTube data about channels, videos and comments.",
+    "processorLinks": {
+      "firebase": "Firebase privacy",
+      "vercel": "Vercel privacy policy",
+      "resend": "Resend privacy policy",
+      "google": "Google Privacy Policy"
     },
-    "affiliateTitle": "Affiliate links",
-    "affiliateDesc": "Some links on our Partners page are affiliate links. This means we may receive a commission if you make a purchase or registration through them, at no additional cost to you. These links are clearly identified on the Partners page.",
-    "storageTitle": "Storage and security",
-    "storageDesc": "Your data is securely stored on Supabase, a platform that meets industry security standards. Passwords are stored encrypted and we never have access to them in plain text.",
+    "retentionTitle": "How long we keep data",
+    "retentionAccount": "Account, history and favourites: until you delete them or ask us to delete your account.",
+    "retentionYoutube": "Statistics about YouTube channels: at most 30 days, then refreshed or deleted.",
+    "retentionUsage": "Usage counters (hashed IP address or user ID): only for the day they count, deleted within 7 days.",
+    "retentionFeedback": "Feedback: as long as needed to follow up, at most 12 months.",
+    "retentionReports": "Report subscriptions: until you unsubscribe (every report has a one-click unsubscribe link) or ask us to delete your account.",
+    "retentionLogs": "Hosting logs: as set by Vercel's retention, usually a few days.",
+    "deletionTitle": "Deleting your account",
+    "deletionDesc": "You can delete your account from your profile (Delete account): your account and data are deleted right away. You can also write to creatix@maecly.com from the address you signed up with, and we delete your account, history, favourites and report subscriptions within 30 days.",
+    "securityTitle": "Security",
+    "securityDesc": "Data is stored on Google Cloud through Firebase and encrypted in transit and at rest. Firestore security rules make sure only you can read your history. Signed-in sessions use a secure, HTTP-only cookie.",
     "rightsTitle": "Your rights",
-    "rightsIntro": "You have the right to:",
-    "rights1": "Access all your stored personal data.",
-    "rights2": "Request correction of incorrect data.",
-    "rights3": "Request complete deletion of your account and data.",
+    "rightsIntro": "Wherever you live, you can ask us to:",
+    "rights1": "Give you access to the personal data we hold about you.",
+    "rights2": "Correct inaccurate data.",
+    "rights3": "Delete your account and your data.",
     "rights4": "Export your data in a readable format.",
-    "rights5": "Withdraw consent for non-essential data processing.",
-    "rights6": "Object to processing based on legitimate interest.",
-    "regionalRightsTitle": "Your rights by region",
-    "gdprTitle": "European Union (GDPR)",
-    "gdprIntro": "EU residents have additional rights under GDPR:",
-    "gdprRight1": "Right to data portability in a machine-readable format.",
-    "gdprRight2": "Right to lodge a complaint with your local supervisory authority.",
-    "gdprRight3": "Right to restrict processing in certain circumstances.",
-    "gdprAuthority": "You may contact your local Data Protection Authority. For reference, the lead supervisory authority list is available at the European Data Protection Board website.",
+    "rights5": "Stop optional processing you consented to.",
+    "rights6": "Stop processing based on legitimate interest, if you object to it.",
+    "rightsHow": "Write to creatix@maecly.com. We answer within 30 days.",
+    "regionalRightsTitle": "Rights by region",
+    "gdprTitle": "European Union, EEA and United Kingdom (GDPR)",
+    "gdprDesc": "You also have the right to data portability, to restrict processing and to lodge a complaint with your data protection authority.",
     "ccpaTitle": "California (CCPA/CPRA)",
-    "ccpaIntro": "California residents have specific rights under CCPA:",
-    "ccpaRight1": "Right to know what personal information is collected, used, and shared.",
-    "ccpaRight2": "Right to delete personal information.",
-    "ccpaRight3": "Right to opt-out of the sale of personal information.",
-    "ccpaRight4": "Right to non-discrimination for exercising your privacy rights.",
-    "ccpaNoSell": "We do not sell your personal information. To exercise your CCPA rights, contact us or use the 'Do Not Sell My Personal Information' link in our footer.",
+    "ccpaDesc": "You have the right to know, delete and correct your personal information, and not to be discriminated against for exercising these rights. We do not sell your personal information or share it for cross-context behavioural advertising.",
     "pipedaTitle": "Canada (PIPEDA)",
-    "pipedaIntro": "Canadian residents have rights under PIPEDA:",
-    "pipedaRight1": "Right to access your personal information.",
-    "pipedaRight2": "Right to challenge the accuracy of your information.",
-    "pipedaRight3": "Right to withdraw consent (with certain exceptions).",
-    "pipedaAuthority": "You may file a complaint with the Office of the Privacy Commissioner of Canada (OPC) at priv.gc.ca.",
-    "breachTitle": "Data breach notification",
-    "breachDesc": "In the event of a data breach that poses a risk to your rights and freedoms, we will notify the relevant supervisory authority within 72 hours (as required by GDPR) and affected users without undue delay. We maintain incident response procedures to detect, report, and investigate security breaches.",
-    "childrenTitle": "Children's privacy",
-    "childrenDesc": "Our service is not directed to children under 16 years of age. We do not knowingly collect personal information from children. If we discover that a child has provided us with personal data, we will delete it promptly.",
-    "contactTitle": "Contact",
-    "contactDesc": "If you have questions about this policy or want to exercise your rights, contact us at:",
-    "contactDpo": "For privacy-related inquiries, you may also contact our designated privacy representative.",
+    "pipedaDesc": "You can access your information, challenge its accuracy and complain to the Office of the Privacy Commissioner of Canada.",
+    "childrenTitle": "Children",
+    "childrenDesc": "Creatix is not directed at children under 16, and we do not knowingly collect their personal data. If we learn that a child has given us personal data, we delete it.",
     "changesTitle": "Changes to this policy",
-    "changesDesc": "We may update this policy from time to time. We will notify you of significant changes by posting the new policy on this page with an updated 'Last updated' date. We encourage you to review this policy periodically."
+    "changesDesc": "If we change this policy we update the date at the top of this page and announce significant changes on the site. Because Creatix is open source, every change is also visible in its public repository.",
+    "contactTitle": "Contact",
+    "contactDesc": "Questions about this policy, or a request about your data:"
   },
   "cookiesPage": {
     "title": "Cookie Policy",
     "lastUpdated": "Last updated: {date}",
-    "whatAreTitle": "What are cookies?",
-    "whatAreDesc": "Cookies are small text files that websites store on your device to remember information about your visit.",
-    "cookiesWeUseTitle": "Cookies we use",
-    "cookiesWeUseIntro": "At Creatix YT we use the following cookies:",
-    "essentialTitle": "Essential cookies",
-    "essentialDesc": "Required for the site to function. Without them, you couldn't log in or use basic features.",
-    "cookieSession": "Supabase session",
-    "cookieSessionPurpose": "Keeps your user session active",
-    "cookieSessionDuration": "Until logout",
-    "functionalTitle": "Functional cookies",
-    "functionalDesc": "Improve your experience by remembering your preferences.",
-    "cookieConsent": "Cookie consent",
-    "cookieConsentPurpose": "Remembers your cookie preferences",
-    "cookieConsentDuration": "1 year",
-    "cookieTheme": "Language preferences",
-    "cookieThemePurpose": "Remembers your preferred language",
-    "cookieThemeDuration": "1 year",
-    "advertisingTitle": "Advertising cookies",
-    "advertisingDesc": "Used by our advertising partners to show relevant ads. You can opt out from your browser settings.",
-    "cookieAdsterra": "Adsterra",
-    "cookieAdsterraPurpose": "Display ads and measure their performance",
-    "cookieAdsterraDuration": "Variable (up to 2 years)",
-    "advertisingNote": "Note: Premium users do not see ads and these cookies are not used for them.",
-    "manageTitle": "How to manage cookies",
-    "manageDesc": "You can manage your cookie preferences at any time:",
-    "manageOption1": "Using the settings button on the cookie banner.",
-    "manageOption2": "From your browser settings.",
-    "browserSettingsTitle": "Browser settings",
-    "browserSettingsDesc": "Each browser has its own way of managing cookies. Click the links below for detailed instructions:",
-    "tableHeader": "Cookie",
+    "whatAreTitle": "What cookies are",
+    "whatAreDesc": "Cookies are small text files a website stores in your browser. Local storage is a similar mechanism that keeps data only on your device. This page lists both.",
+    "cookiesWeUseTitle": "What Creatix stores",
+    "cookiesWeUseIntro": "The official instance stores the following:",
+    "tableHeader": "Name",
     "tablePurpose": "Purpose",
     "tableDuration": "Duration",
-    "rejectTitle": "How to reject cookies",
-    "rejectIntro": "You have several options to control cookies on our site:",
-    "rejectOption1": "Use the 'Essential only' button on our cookie banner to reject all non-essential cookies.",
-    "rejectOption2": "Click 'Settings' on the cookie banner to choose exactly which types of cookies you want to allow.",
-    "rejectOption3": "Configure your browser to block third-party cookies or all cookies (see browser settings below).",
-    "rejectOption4": "Use browser extensions like 'uBlock Origin' or 'Privacy Badger' to block tracking cookies.",
-    "rejectWarning": "Note: Rejecting essential cookies may prevent you from using certain features like logging in or maintaining your session.",
+    "essentialTitle": "Essential",
+    "essentialDesc": "Needed for the site to work. They are only set when you use the feature they belong to.",
+    "cookieSession": "Session",
+    "cookieSessionPurpose": "Keeps you signed in (only if you sign in)",
+    "cookieSessionDuration": "Up to 14 days, or until you sign out",
+    "cookieLocale": "NEXT_LOCALE",
+    "cookieLocalePurpose": "Remembers the language you chose",
+    "cookieLocaleDuration": "Until you close the browser",
+    "cookieConsent": "cookie-consent (local storage)",
+    "cookieConsentPurpose": "Remembers that you dismissed the cookie notice",
+    "cookieConsentDuration": "Until you clear your browser data",
+    "cookieFeedback": "feedback-button-seen (local storage)",
+    "cookieFeedbackPurpose": "Remembers that you have seen the feedback button hint",
+    "cookieFeedbackDuration": "Until you clear your browser data",
+    "analyticsTitle": "Analytics",
+    "analyticsDesc": "Vercel Web Analytics and Speed Insights measure visits and performance in aggregate, without cookies or any other identifier stored in your browser. Creatix uses no Google Analytics, no tag manager and no other analytics cookies.",
+    "noAdsTitle": "No advertising cookies",
+    "noAdsDesc": "Creatix shows no ads and sets no advertising, analytics or cross-site tracking cookies.",
     "thirdPartyCookies": "Third-party cookies",
-    "thirdPartyCookiesDesc": "Third-party cookies are set by services other than our website. These include:",
-    "thirdPartyAdsterra": "Adsterra advertising cookies for displaying and measuring ad performance.",
-    "thirdPartyGoogle": "Google cookies when using YouTube API services.",
-    "updatePreferencesTitle": "Update your preferences",
-    "updatePreferencesDesc": "You can change your cookie preferences at any time by clicking the cookie settings button in the footer of our website.",
+    "thirdPartyCookiesDesc": "Other companies may set cookies when you use their services through Creatix:",
+    "thirdPartyGoogle": "Google, only when you choose to sign in with Google. See the Google Privacy Policy.",
+    "manageTitle": "How to control cookies",
+    "manageDesc": "You decide what your browser keeps:",
+    "manageOption1": "Block or delete cookies in your browser settings (links below).",
+    "manageOption2": "Use a content blocker such as uBlock Origin or Privacy Badger if you want extra protection on every site.",
+    "manageOption3": "Clear the site data to forget your banner choice and language.",
+    "rejectWarning": "If you block all cookies you cannot sign in, but every tool still works without an account.",
+    "browserSettingsTitle": "Browser settings",
+    "browserSettingsDesc": "Instructions for the most common browsers:",
     "contactTitle": "Contact",
-    "contactDesc": "If you have questions about our use of cookies, please contact us at:"
+    "contactDesc": "Questions about cookies:"
   },
   "terms": {
-    "title": "Terms and Conditions",
+    "title": "Terms of Use",
     "lastUpdated": "Last updated: {date}",
-    "acceptanceTitle": "Acceptance of terms",
-    "acceptanceDesc": "By accessing and using Creatix YT, you accept these terms and conditions. If you disagree with any part, please do not use the service.",
-    "serviceTitle": "Service description",
-    "serviceDesc": "Creatix YT is a suite of free and premium tools for analyzing YouTube content using the official YouTube Data API v3. Our tools include:",
-    "serviceTools": "Channel Analyzer, Description SEO Analyzer, Comments Analyzer, Tags Extractor, Title Generator, Revenue Calculator, Thumbnail Previewer, Trending Thumbnails, Ads Analyzer, and Channel Compare.",
-    "serviceTiersTitle": "Subscription tiers",
-    "serviceTiersIntro": "Some tools and features require a premium subscription. We offer the following tiers:",
-    "serviceTierFree": "Free: Basic access to Channel Analyzer and Description SEO Analyzer with limited daily analyses.",
-    "serviceTierSupporter": "Supporter ($3+): Access to Thumbnail Previewer, Trending Thumbnails, Title Generator, and Channel Compare. Ad-free experience.",
-    "serviceTierPro": "Pro ($10+): Access to Comments Analyzer, Tags Extractor, and Ads Analyzer. Unlimited analyses.",
-    "serviceTierVip": "VIP ($25+): Access to Revenue Calculator and all premium features. Priority support.",
+    "acceptanceTitle": "Acceptance",
+    "acceptanceDesc": "These terms apply to the official instance of Creatix YT at creatix-yt.maecly.com, operated by Miguel Angel Esparza Calero as MAECLY. By using it you accept them. If you do not agree, please do not use the service.",
+    "serviceTitle": "The service",
+    "serviceDesc": "Creatix YT is a free, open-source suite of tools for YouTube creators built on the YouTube Data API v3. It includes:",
+    "serviceTools": "Channel Analyzer, Channel Compare, Tags Extractor, Title Generator, Description SEO Analyzer, Comments Analyzer, Thumbnail Previewer, Trending Thumbnails, Revenue Calculator and Ads Analyzer.",
+    "serviceFreeTitle": "Free, with no ads",
+    "serviceFreeDesc": "Every tool and export is free for everyone. There are no paid plans, no payments and no ads. To protect the shared YouTube API quota, daily usage limits apply, higher for signed-in users.",
+    "accountTitle": "Accounts",
+    "accountDesc": "An account is optional. If you create one, keep your password safe; you are responsible for what happens in your account. You can delete it at any time, as described in the Privacy Policy.",
     "useTitle": "Acceptable use",
-    "useIntro": "By using this service, you agree to:",
-    "use1": "Not use the service for illegal or unauthorized purposes.",
-    "use2": "Not attempt to access private or non-public data.",
-    "use3": "Not overload the service with excessive automated requests.",
-    "use4": "Respect the intellectual property rights of content creators.",
-    "adsTitle": "Advertising",
-    "adsDesc": "The service displays ads provided by Adsterra. Ads help us keep the service free. Premium users can enjoy the service without ads.",
-    "adsDisclaimer": "We have no control over third-party ad content. If you find an inappropriate ad, please contact us.",
-    "donationsTitle": "Donations, Products and Premium",
-    "donationsDesc": "Donations and product purchases are processed through Ko-fi, a third-party platform. By donating or purchasing, you also accept Ko-fi's terms of service.",
-    "donationsProductsNote": "Purchasing a product (plan) on Ko-fi is equivalent to making a donation. Both options grant the same premium benefits and are subject to the same conditions. Products exist solely to facilitate the direct selection of a specific plan.",
-    "donationsBenefits": "Donations and product purchases unlock premium benefits for a limited time based on the amount. Benefits and their duration are detailed on the Support page.",
-    "donationsNoRefund": "Donations and product purchases are voluntary and non-refundable. If you have issues with your transaction, contact Ko-fi directly.",
-    "affiliateTitle": "Affiliate links",
-    "affiliateDesc": "Our Partners page contains affiliate links. This means we may receive a commission if you make a purchase or registration through these links, at no additional cost to you.",
-    "affiliateTransparency": "All affiliate links are clearly identified. We only recommend services we consider useful for our community.",
-    "ipTitle": "Intellectual property",
-    "ipDesc": "The code and design of Creatix YT is property of its creators. Data shown about YouTube channels belongs to their respective creators and YouTube/Google.",
-    "limitationsTitle": "Limitations of liability",
-    "limitationsIntro": "Creatix YT is provided \"as is\". We do not guarantee:",
-    "limitation1": "The accuracy or completeness of the data shown.",
-    "limitation2": "Continuous availability of the service.",
-    "limitation3": "That the service will be error-free.",
-    "youtubeTitle": "Use of YouTube API",
-    "youtubeDesc": "This service uses the YouTube API and is subject to YouTube's Terms of Service and Google's Policies. By using Creatix YT, you also accept:",
+    "useIntro": "When you use Creatix you agree to:",
+    "use1": "Not use it for illegal or unauthorised purposes.",
+    "use2": "Not try to access private or non-public data.",
+    "use3": "Not overload the service or get around the daily limits, for example with automated requests or many accounts.",
+    "use4": "Respect the rights of content creators and the YouTube Terms of Service.",
+    "youtubeTitle": "YouTube API Services",
+    "youtubeDesc": "Creatix uses YouTube API Services. By using Creatix you also agree to be bound by the YouTube Terms of Service, and the Google Privacy Policy applies to the data processed by YouTube API Services:",
     "youtubeTos": "YouTube Terms of Service",
     "googlePrivacy": "Google Privacy Policy",
-    "changesTitle": "Changes to terms",
-    "changesDesc": "We reserve the right to modify these terms at any time. Changes will be posted on this page with the update date.",
-    "jurisdictionTitle": "Governing law and jurisdiction",
-    "jurisdictionDesc": "These Terms are governed by and construed in accordance with the laws of Ecuador, without regard to conflict of law principles. We operate globally and are committed to complying with applicable laws in each jurisdiction where we provide our services.",
-    "jurisdictionVenue": "Any disputes arising from these Terms shall be resolved in the courts of Ecuador, unless applicable local law requires otherwise.",
-    "jurisdictionInternational": "For users in the European Union, you may also be entitled to bring proceedings in your country of residence. For users in California, please see the dispute resolution section below.",
-    "disputeTitle": "Dispute resolution",
-    "disputeIntro": "We want to address your concerns without the need for formal legal proceedings. Before filing a claim, please contact us to try to resolve the dispute informally.",
-    "disputeArbitration": "For California residents: You agree that any dispute, claim or controversy arising out of or relating to these Terms or the Service shall be resolved by binding arbitration, rather than in court, except that you may assert claims in small claims court if your claims qualify.",
-    "disputeClassWaiver": "Class action waiver: You agree that any dispute resolution proceedings will be conducted only on an individual basis and not in a class, consolidated, or representative action.",
-    "disputeOptOut": "You may opt out of the arbitration agreement by sending written notice within 30 days of first accepting these Terms to our contact email.",
+    "youtubeEstimates": "Revenue, CPM and monetisation figures are estimates calculated by Creatix, not YouTube data. Do not rely on them for financial decisions.",
+    "youtubeAffiliation": "Creatix is not affiliated with, endorsed by or sponsored by YouTube or Google.",
+    "licenseTitle": "Open-source licence and trademarks",
+    "licenseDesc": "The source code of Creatix is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). You may use, study, modify and run it under that licence; if you let others use a modified version over a network, you must offer them its source code.",
+    "trademarkDesc": "The licence does not cover the brand. The names “Creatix” and “Creatix YT” and the logo belong to MAECLY, and forks must use their own.",
+    "licenseLink": "Source code",
+    "trademarkLink": "Trademark policy",
+    "contentTitle": "Content and data",
+    "contentDesc": "Data about YouTube channels belongs to their creators and to YouTube. If you send feedback, we may use it to improve Creatix.",
+    "limitationsTitle": "No warranty",
+    "limitationsIntro": "Creatix is provided “as is”, free of charge and without warranties. We do not guarantee:",
+    "limitation1": "That the data shown is accurate or complete.",
+    "limitation2": "That the service is always available, or that the YouTube API quota lasts all day.",
+    "limitation3": "That the service is free of errors.",
+    "liabilityDesc": "To the extent the law allows, we are not liable for indirect damages or losses arising from the use of Creatix.",
+    "terminationTitle": "Suspension",
+    "terminationDesc": "We may limit or suspend access for anyone who abuses the service or breaks these terms.",
+    "jurisdictionTitle": "Governing law",
+    "jurisdictionDesc": "These terms are governed by the laws of Ecuador. If a dispute arises, please write to us first so we can try to resolve it informally.",
+    "jurisdictionInternational": "If you are a consumer in the European Union or another country whose law gives you mandatory protections, those protections still apply, and you may bring proceedings in your country of residence.",
+    "changesTitle": "Changes to these terms",
+    "changesDesc": "We may update these terms. The date at the top shows the latest version, and every change is visible in the public repository.",
     "contactTitle": "Contact",
-    "contactDesc": "If you have questions about these terms or need to report an issue, contact us at:"
+    "contactDesc": "Questions about these terms, or something to report:"
   },
   "about": {
     "badge": "About Creatix YT",
@@ -691,9 +617,9 @@
     "slogan": "Discover the power of data",
     "description": "The ultimate suite of tools to analyze any YouTube channel. Get detailed statistics, visualize trends, and make data-driven decisions.",
     "stats": {
-      "analyses": "Analyses",
-      "tools": "Pro Tools",
-      "countries": "Countries"
+      "tools": "Free tools",
+      "languages": "Languages",
+      "license": "Open-source licence"
     },
     "founder": {
       "badge": "Founder",
@@ -711,7 +637,7 @@
       "subtitle": "The principles that guide us",
       "privacy": {
         "title": "Privacy",
-        "description": "Your data stays yours. No tracking, no selling."
+        "description": "Your data stays yours. No ads, and we never sell your data."
       },
       "innovation": {
         "title": "Innovation",
@@ -727,7 +653,7 @@
       "subtitle": "Key milestones along the way",
       "milestone1": "Initial launch of Creatix YT",
       "milestone2": "5 core tools released",
-      "milestone3": "Premium tier system via Ko-fi",
+      "milestone3": "Free, open-source relaunch",
       "milestone4": "10+ tools now available",
       "milestone5": "Comments Analyzer launched",
       "milestone6": "Channel Comparison tool",
@@ -764,26 +690,22 @@
       "title": "Multilingual",
       "description": "Available in Spanish and English for global users"
     },
-    "supportTitle": "Support Us",
-    "supportDesc": "Your support helps us keep the service running for everyone.",
-    "supportPremium": "Premium Plans",
-    "supportPremiumDesc": "Get exclusive features and support the project.",
-    "viewPlans": "View plans",
-    "supportPartners": "Partners",
-    "supportPartnersLabel": "Collaborations",
-    "supportPartnersDesc": "Discover collaboration opportunities.",
-    "viewPartners": "View partners",
+    "supportTitle": "Support the project",
+    "supportDesc": "Creatix is free and open source. You can help by sharing it, reporting bugs or contributing.",
     "contactTitle": "Contact",
-    "contactDesc": "Have questions, suggestions, or found a bug? Contact us:"
+    "contactDesc": "Have questions, suggestions, or found a bug? Contact us:",
+    "supportOpenSource": "Free and open source",
+    "supportOpenSourceDesc": "No paid plans and no ads. The code is released under AGPL-3.0.",
+    "viewOpenSource": "Learn more"
   },
   "hero": {
     "badge": "The Complete YouTube Toolkit",
-    "title": "10 Pro Tools for YouTube Creators",
+    "title": "10 Free Tools for YouTube Creators",
     "typewriter1": "Analyze any channel in seconds",
     "typewriter2": "Optimize thumbnails & titles",
     "typewriter3": "Extract tags & boost SEO",
     "typewriter4": "Estimate revenue potential",
-    "stats": "Free to start"
+    "stats": "100% free · open source · no ads"
   },
   "features": {
     "title": "Everything you need",
@@ -808,10 +730,6 @@
       "title": "Compare Channels",
       "description": "Compare statistics between multiple YouTube channels"
     },
-    "premium": {
-      "title": "Premium Features",
-      "description": "Unlock advanced analytics, no limits, no ads"
-    },
     "history": {
       "title": "Search History",
       "description": "Save your favorite channels and access previous analyses"
@@ -819,6 +737,10 @@
     "multilang": {
       "title": "Multilingual",
       "description": "Available in Spanish and English for users worldwide"
+    },
+    "openSource": {
+      "title": "Free & Open Source",
+      "description": "Every tool and export for everyone, no ads"
     }
   },
   "howItWorks": {
@@ -849,31 +771,7 @@
     "title": "Try these channels",
     "subtitle": "Click any to analyze"
   },
-  "premium": {
-    "featureLocked": "Premium Feature",
-    "upgradeMessage": "Unlock this feature by becoming a {tier} supporter",
-    "supportButton": "Support Us",
-    "learnMore": "Learn more",
-    "tierFeature1": "Compare 2 channels",
-    "tierFeature2": "+20 analyses/day",
-    "tierFeature3": "Compare 5 channels",
-    "tierFeature4": "Unlimited analyses",
-    "tierFeature5": "Export to CSV",
-    "tierFeature6": "All Pro features",
-    "tierFeature7": "Export to PDF",
-    "tierFeature8": "90 days duration",
-    "unlimited": "Unlimited",
-    "analysisRemaining": "analyses left today",
-    "limitReached": "Daily limit reached",
-    "limitReachedDesc": "You've used all your free analyses for today. Support us to get more!",
-    "badge": "Premium",
-    "daysRemaining": "{days} days remaining",
-    "supporter": "Supporter",
-    "pro": "Pro",
-    "vip": "VIP",
-    "thankYou": "Thank you for your support!",
-    "premiumInsights": "Premium Insights",
-    "tierFeatures": "Features",
+  "insights": {
     "compare": {
       "title": "Compare Channels",
       "subtitle": "Analyze multiple channels side by side",
@@ -896,15 +794,6 @@
         "clickToAdd": "Click to add",
         "clickToRemove": "Click to remove",
         "alreadyAdded": "Already added"
-      },
-      "historicalMode": {
-        "current": "Current",
-        "historical": "Historical",
-        "loadingMonths": "Loading months...",
-        "noCommonMonths": "No common months",
-        "selectMonth": "Select month",
-        "viewingMonth": "Viewing: {month}",
-        "dataNote": "Showing historical data for selected month"
       }
     },
     "export": {
@@ -983,7 +872,6 @@
     "sponsorship_low": "Low",
     "estimatedRate": "Est. Rate/Video",
     "monetizationDisclaimer": "* Estimates are approximations based on industry averages. Actual revenue varies by niche, geography, and other factors.",
-    "supporter": "Supporter",
     "viralDetection": "Viral Video Detection",
     "viralVideosFound": "Viral Videos Found",
     "viralRate": "Viral Rate",
@@ -1129,176 +1017,39 @@
     "categoryRecs": {
       "categoryPerformsBetter": "\"{category}\" videos perform 50%+ better than average",
       "considerReducingCategory": "Consider reducing \"{category}\" content"
+    },
+    "advancedInsights": "Advanced insights",
+    "period_3m": "3 months",
+    "period_6m": "6 months",
+    "period_1y": "1 year",
+    "period_2y": "2 years",
+    "consistency_low": "Low",
+    "consistency_medium": "Medium",
+    "consistency_high": "High",
+    "daysShort": {
+      "Sunday": "Sun",
+      "Monday": "Mon",
+      "Tuesday": "Tue",
+      "Wednesday": "Wed",
+      "Thursday": "Thu",
+      "Friday": "Fri",
+      "Saturday": "Sat"
     }
   },
   "registration": {
     "modalTitle": "Create your free account!",
     "modalSubtitle": "Sign up to continue analyzing channels",
-    "benefit1": "Unlimited analyses",
+    "benefit1": "More channel analyses per day",
     "benefit2": "Save your search history",
     "benefit3": "Bookmark favorite channels",
     "benefit4": "Access from any device",
     "registerButton": "Create free account",
     "loginButton": "I already have an account",
-    "limitMessage": "You've used your free analysis"
-  },
-  "support": {
-    "title": "Support Creatix YT",
-    "subtitle": "Choose the plan that fits you best",
-    "description": "Creatix YT is a free project. Your support helps us maintain the service and add new features.",
-    "oneTime": "one-time payment",
-    "duration": "{days} days of premium",
-    "currentPlan": "Current Plan",
-    "selectPlan": "Select",
-    "supportButton": "Support on Ko-fi",
-    "free": "Free",
-    "features": {
-      "analysisPerDay": "{count} analyses per day",
-      "analysisUnlimited": "Unlimited analyses",
-      "compareChannels": "Compare up to {count} channels",
-      "noCompare": "No channel comparison",
-      "exportTxt": "Export to TXT",
-      "exportCsv": "Export to CSV",
-      "exportPdf": "Export to PDF",
-      "exportXlsx": "Export to Excel (XLSX)",
-      "exportAll": "Export to CSV, TXT, PDF & XLSX",
-      "exportFormats": "Export to {formats}",
-      "noExport": "No data export",
-      "extendedHistory": "Extended history",
-      "basicHistory": "Basic history",
-      "noAds": "No ads",
-      "withAds": "With ads",
-      "basicFeatures": "Basic features",
-      "shortsBreakdown": "Shorts vs Long-form analysis",
-      "uploadSchedule": "Upload schedule insights",
-      "engagementScore": "Engagement score",
-      "titleAnalysis": "Title pattern analysis",
-      "tagAnalysis": "Tag effectiveness analysis",
-      "descriptionChannelAnalysis": "Full channel description analysis",
-      "viralDetection": "Viral video detection",
-      "categoryPerformance": "Category performance",
-      "historicalTracking": "Historical growth tracking",
-      "channelHealthScore": "Channel health score",
-      "growthPrediction": "Growth predictions",
-      "monetization": "Monetization intelligence",
-      "benchmarking": "Industry benchmarking",
-      "relatedChannels": "Related channels",
-      "commentAnalysis": "Comment sentiment analysis",
-      "commentsAnalyzerAdvanced": "Advanced comments analysis (Topics, Languages, Spam, Emoji)",
-      "historicalCrossChannel": "Cross-channel historical comparison",
-      "scheduledReports": "Scheduled email reports"
-    },
-    "donation": {
-      "title": "Prefer to donate freely?",
-      "description": "You can also support us with any amount. Every donation helps us keep improving.",
-      "button": "Donate on Ko-fi"
-    },
-    "faq": {
-      "title": "Frequently Asked Questions",
-      "q1": "How does it work?",
-      "a1": "Make a donation on Ko-fi using the same email as your Creatix YT account. Your premium will be activated automatically within minutes.",
-      "q2": "Is it a subscription?",
-      "a2": "No, it's a one-time payment. Your premium lasts based on the amount donated: $3 = 30 days, $10 = 30 days, $25 = 90 days.",
-      "q3": "Can I donate without an account?",
-      "a3": "Yes, but you need to create an account with the same email you used on Ko-fi to activate the benefits.",
-      "q4": "What happens when my premium expires?",
-      "a4": "You automatically return to the Free plan. You can donate again at any time to renew.",
-      "q5": "Can I change my plan?",
-      "a5": "Yes, simply make a new donation with the amount of the plan you want. The time is added to what you already had.",
-      "q6": "What's the difference between donating and buying a plan?",
-      "a6": "There's no difference. Purchasing a product (plan) on Ko-fi is equivalent to making a donation. Products exist solely to facilitate the direct selection of a specific plan. Both options grant the same premium benefits."
-    },
-    "recommended": "Recommended",
-    "bestValue": "Best Value",
-    "popular": "Popular",
-    "table": {
-      "title": "Plan Comparison",
-      "feature": "Feature",
-      "price": "Price",
-      "duration": "Duration",
-      "toolsSection": "Tools",
-      "exportsSection": "Exports",
-      "featuresSection": "Features",
-      "channelAnalyzer": "Channel Analyzer",
-      "compareChannels": "Channel Compare",
-      "thumbnailPreviewer": "Thumbnail Previewer",
-      "trendingThumbnails": "Trending Thumbnails",
-      "commentsAnalyzer": "Comments Analyzer",
-      "adsAnalyzer": "Ads Analyzer",
-      "revenueCalculator": "Revenue Calculator",
-      "descriptionAnalyzer": "Description Analyzer",
-      "noAds": "No ads"
-    },
-    "thumbnailPreviewer": {
-      "title": "Thumbnail Previewer",
-      "description": "Preview thumbnails on YouTube",
-      "notIncluded": "Not included in this plan"
-    },
-    "toolsHighlight": {
-      "creatorTools": "Creator Tools Suite",
-      "creatorToolsDesc": "Thumbnail previewer, trending thumbnails & title generator",
-      "tagsExtractor": "Tags Extractor",
-      "tagsExtractorDesc": "Extract & analyze video tags for SEO optimization",
-      "revenueCalculator": "Revenue Calculator Pro",
-      "revenueCalculatorDesc": "Detailed earnings analysis, projections & sponsorship rates",
-      "noTools": "Premium Tools",
-      "upgradeForTools": "Upgrade to access creator tools"
-    },
-    "socialProof": {
-      "freeUsers": "{count}+ creators started here",
-      "supporterUsers": "{count}+ creators upgraded",
-      "proUsers": "Most chosen by professionals",
-      "vipUsers": "Join {count}+ power users",
-      "savingsPerDay": "Just ${amount}/day",
-      "savingsVsCompetitors": "Save {percent}% vs competitors",
-      "bestValue": "Best value: ${amount}/day"
-    },
-    "mostPopular": "Most Popular",
-    "quickCompare": "Quick Compare",
-    "newInThisTier": "New in {tier}",
-    "toolsIncluded": "Tools Included",
-    "toolsLocked": "Unlock with upgrade",
-    "more": "more",
-    "tools": {
-      "channelAnalyzer": "Channel Analyzer",
-      "descriptionAnalyzer": "Description Analyzer",
-      "thumbnailPreviewer": "Thumbnail Previewer",
-      "titleGenerator": "Title Generator",
-      "trendingThumbnails": "Trending Thumbnails",
-      "channelCompare": "Channel Compare",
-      "commentsAnalyzer": "Comments Analyzer",
-      "tagsExtractor": "Tags Extractor",
-      "adsAnalyzer": "Ads Analyzer",
-      "revenueCalculator": "Revenue Calculator",
-      "scheduledReports": "Scheduled Reports"
-    },
-    "toolPreviews": {
-      "channelAnalyzer": "Deep dive into any YouTube channel's performance",
-      "descriptionAnalyzer": "Optimize your video descriptions for SEO",
-      "thumbnailPreviewer": "See how thumbnails look across devices",
-      "titleGenerator": "AI-powered title suggestions for higher CTR",
-      "trendingThumbnails": "Discover trending thumbnail styles in your niche",
-      "channelCompare": "Side-by-side comparison of channels",
-      "commentsAnalyzer": "Sentiment analysis and engagement insights",
-      "tagsExtractor": "Extract and analyze tags from any video",
-      "adsAnalyzer": "Estimate ad revenue and optimize placements",
-      "revenueCalculator": "Detailed earnings projections and analysis",
-      "scheduledReports": "Automated email reports on your schedule"
-    },
-    "compareFeatures": {
-      "analysisPerDay": "Analyses per day",
-      "maxChannelsToCompare": "Channels to compare",
-      "canExportCsv": "CSV Export",
-      "canExportPdf": "PDF Export",
-      "noAds": "No ads",
-      "thumbnailPreviewer": "Thumbnail Previewer",
-      "commentsAnalyzerBasic": "Comments Analyzer",
-      "monetizationInsights": "Monetization Insights"
-    }
+    "limitMessage": "You've reached today's free analysis limit"
   },
   "tools": {
     "title": "Tools",
-    "subtitle": "Premium tools for YouTube creators",
+    "subtitle": "Free tools for YouTube creators",
     "openTool": "Open tool",
     "comingSoon": "More tools coming soon",
     "comingSoonDesc": "We're working on more tools to help YouTube creators.",
@@ -1321,10 +1072,6 @@
     "thumbnailPreviewer": {
       "title": "Thumbnail Previewer",
       "description": "Preview how your thumbnail will look on different devices",
-      "badge": "SUPPORTER",
-      "premiumFeature": "Premium Feature",
-      "premiumDescription": "The Thumbnail Previewer is available for Supporter tier and above.",
-      "supportOnKofi": "Support on Ko-fi",
       "videoId": "Video ID",
       "customImage": "Custom Image",
       "availableResolutions": "Available Resolutions",
@@ -1484,8 +1231,6 @@
     "trendingThumbnails": {
       "title": "Trending Thumbnails",
       "description": "Explore trending YouTube thumbnails for inspiration",
-      "badge": "SUPPORTER",
-      "supporterBadge": "SUPPORTER",
       "backToTools": "Back to Tools",
       "category": "Category",
       "region": "Region",
@@ -1494,11 +1239,6 @@
       "views": "views",
       "retry": "Try again",
       "noResults": "No trending videos found for this region/category",
-      "premiumRequired": {
-        "title": "Premium Feature",
-        "description": "The Trending Thumbnails Explorer is available for Supporter tier and above.",
-        "cta": "Support on Ko-fi"
-      },
       "errors": {
         "fetchError": "Error fetching trending videos"
       },
@@ -1535,7 +1275,6 @@
     "tagsExtractor": {
       "title": "Tags Extractor",
       "description": "Extract and analyze YouTube video tags to improve SEO",
-      "badge": "PRO",
       "backToTools": "Back to Tools",
       "singleTab": "Single Video",
       "channelTab": "Channel Analysis",
@@ -1562,7 +1301,6 @@
       "videosAnalyzed": "videos analyzed",
       "showing": "Showing",
       "of": "of",
-      "currentTier": "Current tier",
       "stats": {
         "totalTags": "Total Unique Tags",
         "avgPerVideo": "Average Tags/Video",
@@ -1589,16 +1327,9 @@
         "videoNotFound": "Video not found",
         "channelNotFound": "Channel not found",
         "apiError": "Error fetching data. Please try again.",
-        "noAccess": "PRO tier required",
         "Authentication required": "Please log in to use this tool",
-        "PRO tier required": "PRO tier required to use this tool",
         "Invalid YouTube video URL": "Invalid YouTube video URL",
         "Video not found": "Video not found"
-      },
-      "premiumRequired": {
-        "title": "PRO Feature",
-        "description": "The Tags Extractor is available for Pro tier and above. Upgrade to unlock advanced tag analysis!",
-        "cta": "Upgrade to Pro"
       },
       "empty": {
         "title": "Enter a URL to get started",
@@ -1614,12 +1345,10 @@
     "descriptionAnalyzer": {
       "title": "Description SEO Analyzer",
       "description": "Analyze and optimize your video descriptions for better SEO",
-      "badge": "SUPPORTER",
       "freeBadge": "FREE",
       "backToTools": "Back to Tools",
       "singleTab": "Single Video",
       "channelTab": "Channel Analysis",
-      "channelTabLocked": "Unlock with SUPPORTER",
       "inputLabelSingle": "YouTube video URL",
       "inputLabelChannel": "YouTube channel URL",
       "inputPlaceholderSingle": "https://youtube.com/watch?v=...",
@@ -1727,11 +1456,6 @@
         "title": "Enter a URL to get started",
         "subtitle": "Analyze a single video description or review your entire channel"
       },
-      "premiumRequired": {
-        "title": "Channel Analysis - SUPPORTER Feature",
-        "description": "Upgrade to SUPPORTER to unlock full channel description analysis, templates, and advanced insights.",
-        "cta": "Upgrade to SUPPORTER"
-      },
       "errors": {
         "invalidUrl": "Please enter a valid YouTube URL",
         "videoNotFound": "Video not found",
@@ -1743,8 +1467,6 @@
     "titleGenerator": {
       "title": "Title Generator",
       "description": "Analyze your channel's title patterns and optimize your next video title",
-      "badge": "SUPPORTER",
-      "supporterBadge": "SUPPORTER",
       "backToTools": "Back to Tools",
       "inputLabel": "Enter channel URL to analyze titles",
       "inputPlaceholder": "https://youtube.com/@channel",
@@ -1752,7 +1474,6 @@
       "analyzing": "Analyzing...",
       "videosAnalyzed": "videos analyzed",
       "analyzeAnother": "Analyze another",
-      "currentTier": "Current tier",
       "views": "views",
       "tabs": {
         "patterns": "Patterns",
@@ -1831,11 +1552,6 @@
         "loadError": "Error loading channel data",
         "noVideos": "This channel has no public videos"
       },
-      "premiumRequired": {
-        "title": "SUPPORTER Feature",
-        "description": "The Title Generator is available for Supporter tier and above. Upgrade to unlock data-driven title optimization!",
-        "cta": "Upgrade to Supporter"
-      },
       "empty": {
         "title": "Enter a channel URL to get started",
         "subtitle": "We'll analyze the channel's video titles and show you what patterns work best"
@@ -1889,10 +1605,9 @@
       }
     },
     "revenueCalculator": {
-      "title": "Revenue Calculator Pro",
+      "title": "Revenue Calculator",
       "description": "Calculate your potential YouTube earnings with detailed CPM estimates, projections, and sponsorship analysis.",
       "backToTools": "Back to Tools",
-      "currentTier": "Current tier",
       "tabs": {
         "calculator": "Calculator",
         "analysis": "Channel Analysis"
@@ -1970,7 +1685,10 @@
         "title": "Revenue Projections",
         "growthRate": "growth rate",
         "views": "views",
-        "note": "Projections based on current growth rate and seasonal adjustments"
+        "note": "Projections based on current growth rate and seasonal adjustments",
+        "period_threeMonth": "3 months",
+        "period_sixMonth": "6 months",
+        "period_twelveMonth": "12 months"
       },
       "sponsorship": {
         "title": "Sponsorship Rate Card",
@@ -2003,19 +1721,12 @@
         "insightConsistentDesc": "Regular uploads help maintain audience and ad revenue",
         "insightInfrequent": "Infrequent Uploads",
         "insightInfrequentDesc": "More frequent uploads could increase monthly revenue"
-      },
-      "premiumRequired": {
-        "title": "VIP Feature",
-        "description": "The Revenue Calculator Pro is available exclusively for VIP members. Upgrade to unlock detailed earnings analysis, projections, and sponsorship rate cards.",
-        "cta": "Upgrade to VIP"
       }
     },
     "adsAnalyzer": {
       "title": "Ads Analyzer",
       "description": "Plan YouTube ad campaigns with ROI estimates, video selection, and budget planning",
-      "proBadge": "PRO",
       "backToTools": "Back to Tools",
-      "currentTier": "Current tier",
       "disclaimer": "Estimates are based on industry averages. Actual results may vary based on targeting, content quality, and market conditions.",
       "tabs": {
         "roi": "ROI Estimator",
@@ -2249,20 +1960,13 @@
         "automotive": "Automotive",
         "pets": "Pets",
         "diy": "DIY/Crafts"
-      },
-      "premiumRequired": {
-        "title": "PRO Feature",
-        "description": "The Ads Analyzer is available for Pro tier and above. Upgrade to unlock ROI estimates, video selection, and budget planning tools.",
-        "cta": "Upgrade to Pro"
       }
     },
     "commentsAnalyzer": {
       "title": "Comments Analyzer",
       "description": "Analyze YouTube comments with sentiment analysis, topics, languages, and more",
-      "badge": "PRO+",
       "analyze": "Analyze",
       "analyzing": "Analyzing comments...",
-      "currentTier": "Current tier",
       "mode": {
         "video": "Single Video",
         "channel": "Channel"
@@ -2398,40 +2102,11 @@
         "invalidUrl": "Invalid URL format",
         "fetchFailed": "Failed to fetch comments",
         "unknown": "An unknown error occurred"
-      },
-      "premiumRequired": {
-        "title": "PRO Feature",
-        "description": "The Comments Analyzer is available for Pro tier and above. Upgrade to unlock sentiment analysis, engagement insights, and more.",
-        "cta": "Upgrade to Pro"
-      },
-      "vipRequired": {
-        "title": "VIP Feature",
-        "description": "This feature is available exclusively for VIP members. Upgrade to unlock topics, language analysis, spam detection, emoji analysis, and action center.",
-        "cta": "Upgrade to VIP"
       }
     },
     "channelCompare": {
       "title": "Compare Channels",
       "description": "Compare statistics between multiple YouTube channels side by side"
-    }
-  },
-  "partners": {
-    "title": "Partners",
-    "subtitle": "Collaborate with us and discover opportunities",
-    "coffee": {
-      "title": "Buy us a coffee",
-      "description": "If you like the tool, consider buying us a coffee. Every contribution helps us maintain the project.",
-      "button": "Go to Ko-fi"
-    },
-    "adsterra": {
-      "title": "Do you have a website?",
-      "description": "Join Adsterra and start earning money from your traffic. Payments from $5 via PayPal, no minimum traffic.",
-      "button": "Sign up for Adsterra"
-    },
-    "lootbar": {
-      "title": "Lootbar Gaming",
-      "description": "Buy skins, items and coins for your favorite games at amazing prices. Exclusive deals for gamers.",
-      "button": "Go to Lootbar"
     }
   },
   "comparePage": {
@@ -2556,14 +2231,6 @@
     "export": {
       "exportCsv": "Export CSV",
       "exportPdf": "Export PDF (Coming Soon)"
-    },
-    "upsell": {
-      "unlockTitleAnalysis": "Unlock Title Pattern Analysis",
-      "titleAnalysisDesc": "Discover what makes titles perform best - emoji usage, numbers, capitalization patterns, and common words that drive clicks.",
-      "upgradeToPro": "Upgrade to Pro",
-      "unlockMonetization": "Unlock Monetization Insights",
-      "monetizationDesc": "Get estimated monthly revenue, sponsor potential analysis, channel health scores, and 6-month growth predictions.",
-      "upgradeToVip": "Upgrade to VIP"
     }
   },
   "toolsAbout": {
@@ -2573,10 +2240,7 @@
     "howItWorks": "How does it work?",
     "whatCanYouDo": "What can you do with this?",
     "accessTool": "Access this tool",
-    "signInToAccess": "Sign in to access",
-    "viewPlans": "View {tier}+ Plans",
     "learnMore": "What is this tool?",
-    "requiresTier": "This tool requires {tier} tier or higher",
     "stepperTitle": "How does it work?",
     "featuresTitle": "Features",
     "channelAnalyzer": {
@@ -2586,17 +2250,50 @@
       "typeAnimationPhrases": "View statistics|Monthly trends|Top videos|Export data",
       "whatIs": "The Channel Analyzer is a free tool that provides comprehensive statistics for any YouTube channel. Enter a channel URL to see video counts, view trends, monthly/yearly breakdowns, and identify top-performing content.",
       "steps": {
-        "step1": { "title": "Enter Channel URL", "description": "Paste any YouTube channel URL" },
-        "step2": { "title": "Analysis in Progress", "description": "We fetch all video data" },
-        "step3": { "title": "View Results", "description": "Explore statistics and insights" }
+        "step1": {
+          "title": "Enter Channel URL",
+          "description": "Paste any YouTube channel URL"
+        },
+        "step2": {
+          "title": "Analysis in Progress",
+          "description": "We fetch all video data"
+        },
+        "step3": {
+          "title": "View Results",
+          "description": "Explore statistics and insights"
+        }
       },
       "features": {
-        "feature1": { "icon": "chart-bar", "title": "Complete Statistics", "description": "Total videos, views, average duration, and more" },
-        "feature2": { "icon": "calendar", "title": "Monthly Breakdown", "description": "See upload frequency and view trends by month" },
-        "feature3": { "icon": "trending-up", "title": "Yearly Trends", "description": "Track channel growth over the years" },
-        "feature4": { "icon": "star", "title": "Top Videos", "description": "Identify best-performing content" },
-        "feature5": { "icon": "download", "title": "Export Data", "description": "Export to CSV or PDF (premium)" },
-        "feature6": { "icon": "history", "title": "Search History", "description": "Save and bookmark analyzed channels" }
+        "feature1": {
+          "icon": "chart-bar",
+          "title": "Complete Statistics",
+          "description": "Total videos, views, average duration, and more"
+        },
+        "feature2": {
+          "icon": "calendar",
+          "title": "Monthly Breakdown",
+          "description": "See upload frequency and view trends by month"
+        },
+        "feature3": {
+          "icon": "trending-up",
+          "title": "Yearly Trends",
+          "description": "Track channel growth over the years"
+        },
+        "feature4": {
+          "icon": "star",
+          "title": "Top Videos",
+          "description": "Identify best-performing content"
+        },
+        "feature5": {
+          "icon": "download",
+          "title": "Export Data",
+          "description": "Export to PDF, Excel, CSV and TXT"
+        },
+        "feature6": {
+          "icon": "history",
+          "title": "Search History",
+          "description": "Save and bookmark analyzed channels"
+        }
       },
       "demoTitle": "Try it now",
       "demoDescription": "Analyze any YouTube channel for free"
@@ -2608,18 +2305,54 @@
       "typeAnimationPhrases": "Sentiment analysis|Topic discovery|Language detection|Spam filtering",
       "whatIs": "The Comments Analyzer is a powerful tool that extracts valuable insights from YouTube comments. Analyze sentiment, discover trending topics, detect languages, identify spam, and find actionable engagement opportunities.",
       "steps": {
-        "step1": { "title": "Enter Video/Channel URL", "description": "Paste a video or channel URL" },
-        "step2": { "title": "Fetch Comments", "description": "We collect and process comments" },
-        "step3": { "title": "AI Analysis", "description": "Sentiment, topics, languages detected" },
-        "step4": { "title": "Get Insights", "description": "Review actionable recommendations" }
+        "step1": {
+          "title": "Enter Video/Channel URL",
+          "description": "Paste a video or channel URL"
+        },
+        "step2": {
+          "title": "Fetch Comments",
+          "description": "We collect and process comments"
+        },
+        "step3": {
+          "title": "AI Analysis",
+          "description": "Sentiment, topics, languages detected"
+        },
+        "step4": {
+          "title": "Get Insights",
+          "description": "Review actionable recommendations"
+        }
       },
       "features": {
-        "feature1": { "icon": "heart", "title": "Sentiment Analysis", "description": "Understand audience emotions and reactions" },
-        "feature2": { "icon": "chat", "title": "Topic Discovery", "description": "Find what your audience is talking about" },
-        "feature3": { "icon": "globe", "title": "Language Detection", "description": "See your audience's language distribution" },
-        "feature4": { "icon": "shield", "title": "Spam Detection", "description": "Identify bots and low-quality comments" },
-        "feature5": { "icon": "emoji", "title": "Emoji Analysis", "description": "Analyze emoji usage patterns" },
-        "feature6": { "icon": "bell", "title": "Action Center", "description": "Find questions and fans to engage with" }
+        "feature1": {
+          "icon": "heart",
+          "title": "Sentiment Analysis",
+          "description": "Understand audience emotions and reactions"
+        },
+        "feature2": {
+          "icon": "chat",
+          "title": "Topic Discovery",
+          "description": "Find what your audience is talking about"
+        },
+        "feature3": {
+          "icon": "globe",
+          "title": "Language Detection",
+          "description": "See your audience's language distribution"
+        },
+        "feature4": {
+          "icon": "shield",
+          "title": "Spam Detection",
+          "description": "Identify bots and low-quality comments"
+        },
+        "feature5": {
+          "icon": "emoji",
+          "title": "Emoji Analysis",
+          "description": "Analyze emoji usage patterns"
+        },
+        "feature6": {
+          "icon": "bell",
+          "title": "Action Center",
+          "description": "Find questions and fans to engage with"
+        }
       },
       "demoTitle": "Analyze your comments",
       "demoDescription": "Discover what your audience really thinks"
@@ -2631,19 +2364,58 @@
       "typeAnimationPhrases": "in mobile search|on desktop|in dark mode|in suggested",
       "whatIs": "A visual tool that lets you see exactly how your thumbnail will appear in YouTube search results, suggested videos, and across different devices (mobile, tablet, desktop, TV).",
       "steps": {
-        "step1": { "title": "Upload or paste URL", "description": "Load your thumbnail or paste a video URL" },
-        "step2": { "title": "Preview", "description": "See the search results mockup" },
-        "step3": { "title": "Analyze colors", "description": "Check palette and contrast" },
-        "step4": { "title": "Test cropping", "description": "Different contexts and devices" },
-        "step5": { "title": "Get score", "description": "Clickability rating" }
+        "step1": {
+          "title": "Upload or paste URL",
+          "description": "Load your thumbnail or paste a video URL"
+        },
+        "step2": {
+          "title": "Preview",
+          "description": "See the search results mockup"
+        },
+        "step3": {
+          "title": "Analyze colors",
+          "description": "Check palette and contrast"
+        },
+        "step4": {
+          "title": "Test cropping",
+          "description": "Different contexts and devices"
+        },
+        "step5": {
+          "title": "Get score",
+          "description": "Clickability rating"
+        }
       },
       "features": {
-        "feature1": { "icon": "compare", "title": "Compare designs", "description": "Side-by-side multiple thumbnails" },
-        "feature2": { "icon": "eye", "title": "Detect issues", "description": "Readability on small screens" },
-        "feature3": { "icon": "palette", "title": "Optimize colors", "description": "Light and dark YouTube themes" },
-        "feature4": { "icon": "download", "title": "Download", "description": "All YouTube resolutions" },
-        "feature5": { "icon": "chart", "title": "Improve CTR", "description": "Data-driven decisions" },
-        "feature6": { "icon": "sparkles", "title": "Clickability score", "description": "Score and recommendations" }
+        "feature1": {
+          "icon": "compare",
+          "title": "Compare designs",
+          "description": "Side-by-side multiple thumbnails"
+        },
+        "feature2": {
+          "icon": "eye",
+          "title": "Detect issues",
+          "description": "Readability on small screens"
+        },
+        "feature3": {
+          "icon": "palette",
+          "title": "Optimize colors",
+          "description": "Light and dark YouTube themes"
+        },
+        "feature4": {
+          "icon": "download",
+          "title": "Download",
+          "description": "All YouTube resolutions"
+        },
+        "feature5": {
+          "icon": "chart",
+          "title": "Improve CTR",
+          "description": "Data-driven decisions"
+        },
+        "feature6": {
+          "icon": "sparkles",
+          "title": "Clickability score",
+          "description": "Score and recommendations"
+        }
       },
       "demoTitle": "Try the previewer",
       "demoDescription": "Edit the title and see how it would look on YouTube"
@@ -2655,18 +2427,54 @@
       "typeAnimationPhrases": "in Gaming|in Music|in Tech|in Vlogs",
       "whatIs": "An explorer that shows you thumbnails from currently trending videos on YouTube, filtered by region and category.",
       "steps": {
-        "step1": { "title": "Select region", "description": "US, UK, Spain and more" },
-        "step2": { "title": "Choose category", "description": "Gaming, Music, Tech, etc." },
-        "step3": { "title": "Browse thumbnails", "description": "Navigate trending videos" },
-        "step4": { "title": "Analyze in detail", "description": "Click to see more" }
+        "step1": {
+          "title": "Select region",
+          "description": "US, UK, Spain and more"
+        },
+        "step2": {
+          "title": "Choose category",
+          "description": "Gaming, Music, Tech, etc."
+        },
+        "step3": {
+          "title": "Browse thumbnails",
+          "description": "Navigate trending videos"
+        },
+        "step4": {
+          "title": "Analyze in detail",
+          "description": "Click to see more"
+        }
       },
       "features": {
-        "feature1": { "icon": "trending", "title": "Always updated", "description": "Real-time trending data" },
-        "feature2": { "icon": "globe", "title": "Multi-region", "description": "Explore trends by country" },
-        "feature3": { "icon": "eye", "title": "Detailed view", "description": "Analyze each thumbnail deeply" },
-        "feature4": { "icon": "sparkles", "title": "Inspiration", "description": "Discover successful visual patterns" },
-        "feature5": { "icon": "search", "title": "Advanced filters", "description": "By category and region" },
-        "feature6": { "icon": "zap", "title": "Quick access", "description": "Open in Thumbnail Previewer" }
+        "feature1": {
+          "icon": "trending",
+          "title": "Always updated",
+          "description": "Real-time trending data"
+        },
+        "feature2": {
+          "icon": "globe",
+          "title": "Multi-region",
+          "description": "Explore trends by country"
+        },
+        "feature3": {
+          "icon": "eye",
+          "title": "Detailed view",
+          "description": "Analyze each thumbnail deeply"
+        },
+        "feature4": {
+          "icon": "sparkles",
+          "title": "Inspiration",
+          "description": "Discover successful visual patterns"
+        },
+        "feature5": {
+          "icon": "search",
+          "title": "Advanced filters",
+          "description": "By category and region"
+        },
+        "feature6": {
+          "icon": "zap",
+          "title": "Quick access",
+          "description": "Open in Thumbnail Previewer"
+        }
       },
       "demoTitle": "Trending preview",
       "demoDescription": "This is how trending thumbnails look in different categories"
@@ -2678,18 +2486,54 @@
       "typeAnimationPhrases": "with numbers|with questions|with emojis|with power words",
       "whatIs": "An analyzer that examines the titles across your channel to identify patterns, successful formulas, and optimization opportunities.",
       "steps": {
-        "step1": { "title": "Enter URL", "description": "Your YouTube channel" },
-        "step2": { "title": "Title analysis", "description": "We examine all your videos" },
-        "step3": { "title": "See patterns", "description": "Numbers, emojis, power words" },
-        "step4": { "title": "Score titles", "description": "Evaluate new ideas" }
+        "step1": {
+          "title": "Enter URL",
+          "description": "Your YouTube channel"
+        },
+        "step2": {
+          "title": "Title analysis",
+          "description": "We examine all your videos"
+        },
+        "step3": {
+          "title": "See patterns",
+          "description": "Numbers, emojis, power words"
+        },
+        "step4": {
+          "title": "Score titles",
+          "description": "Evaluate new ideas"
+        }
       },
       "features": {
-        "feature1": { "icon": "chart", "title": "Pattern analysis", "description": "Identify what works on your channel" },
-        "feature2": { "icon": "zap", "title": "Power words", "description": "Urgency, curiosity, value, emotion" },
-        "feature3": { "icon": "file", "title": "Templates", "description": "Based on your best videos" },
-        "feature4": { "icon": "sparkles", "title": "Title scorer", "description": "Score before publishing" },
-        "feature5": { "icon": "compare", "title": "Compare approaches", "description": "A/B test titles" },
-        "feature6": { "icon": "trending", "title": "Trends", "description": "Patterns that get more views" }
+        "feature1": {
+          "icon": "chart",
+          "title": "Pattern analysis",
+          "description": "Identify what works on your channel"
+        },
+        "feature2": {
+          "icon": "zap",
+          "title": "Power words",
+          "description": "Urgency, curiosity, value, emotion"
+        },
+        "feature3": {
+          "icon": "file",
+          "title": "Templates",
+          "description": "Based on your best videos"
+        },
+        "feature4": {
+          "icon": "sparkles",
+          "title": "Title scorer",
+          "description": "Score before publishing"
+        },
+        "feature5": {
+          "icon": "compare",
+          "title": "Compare approaches",
+          "description": "A/B test titles"
+        },
+        "feature6": {
+          "icon": "trending",
+          "title": "Trends",
+          "description": "Patterns that get more views"
+        }
       },
       "demoTitle": "Pattern analysis",
       "demoDescription": "See how we detect patterns in titles"
@@ -2701,18 +2545,54 @@
       "typeAnimationPhrases": "from any video|from competitors|with high effectiveness|for better ranking",
       "whatIs": "A powerful tool that extracts tags from any YouTube video and analyzes tag effectiveness across channels.",
       "steps": {
-        "step1": { "title": "Enter URL", "description": "Video or YouTube channel" },
-        "step2": { "title": "Extract tags", "description": "All tags instantly" },
-        "step3": { "title": "Analyze effectiveness", "description": "Correlation with views" },
-        "step4": { "title": "Export data", "description": "CSV or TXT" }
+        "step1": {
+          "title": "Enter URL",
+          "description": "Video or YouTube channel"
+        },
+        "step2": {
+          "title": "Extract tags",
+          "description": "All tags instantly"
+        },
+        "step3": {
+          "title": "Analyze effectiveness",
+          "description": "Correlation with views"
+        },
+        "step4": {
+          "title": "Export data",
+          "description": "CSV or TXT"
+        }
       },
       "features": {
-        "feature1": { "icon": "tag", "title": "Bulk extraction", "description": "From individual videos or channels" },
-        "feature2": { "icon": "chart", "title": "Effectiveness analysis", "description": "Which tags get more views" },
-        "feature3": { "icon": "copy", "title": "One-click copy", "description": "Copy tag sets easily" },
-        "feature4": { "icon": "download", "title": "Export data", "description": "CSV and TXT available" },
-        "feature5": { "icon": "search", "title": "Find gaps", "description": "Tags you're missing" },
-        "feature6": { "icon": "users", "title": "Spy competition", "description": "See what tags others use" }
+        "feature1": {
+          "icon": "tag",
+          "title": "Bulk extraction",
+          "description": "From individual videos or channels"
+        },
+        "feature2": {
+          "icon": "chart",
+          "title": "Effectiveness analysis",
+          "description": "Which tags get more views"
+        },
+        "feature3": {
+          "icon": "copy",
+          "title": "One-click copy",
+          "description": "Copy tag sets easily"
+        },
+        "feature4": {
+          "icon": "download",
+          "title": "Export data",
+          "description": "CSV and TXT available"
+        },
+        "feature5": {
+          "icon": "search",
+          "title": "Find gaps",
+          "description": "Tags you're missing"
+        },
+        "feature6": {
+          "icon": "users",
+          "title": "Spy competition",
+          "description": "See what tags others use"
+        }
       },
       "demoTitle": "Try extraction",
       "demoDescription": "Click any tag to copy it"
@@ -2724,43 +2604,121 @@
       "typeAnimationPhrases": "for better ranking|with keyword analysis|with CTA detection|for more views",
       "whatIs": "A comprehensive tool that analyzes your YouTube video descriptions for SEO effectiveness. Get a detailed score breakdown, keyword extraction, readability metrics, and actionable recommendations to improve your video's discoverability.",
       "steps": {
-        "step1": { "title": "Enter URL", "description": "Video or channel URL" },
-        "step2": { "title": "Get SEO Score", "description": "0-100 with breakdown" },
-        "step3": { "title": "Extract Keywords", "description": "Top performing keywords" },
-        "step4": { "title": "View Recommendations", "description": "Actionable improvements" },
-        "step5": { "title": "Export or Copy", "description": "Save your analysis" }
+        "step1": {
+          "title": "Enter URL",
+          "description": "Video or channel URL"
+        },
+        "step2": {
+          "title": "Get SEO Score",
+          "description": "0-100 with breakdown"
+        },
+        "step3": {
+          "title": "Extract Keywords",
+          "description": "Top performing keywords"
+        },
+        "step4": {
+          "title": "View Recommendations",
+          "description": "Actionable improvements"
+        },
+        "step5": {
+          "title": "Export or Copy",
+          "description": "Save your analysis"
+        }
       },
       "features": {
-        "feature1": { "icon": "chart", "title": "SEO Scoring", "description": "Comprehensive 0-100 score" },
-        "feature2": { "icon": "search", "title": "Keyword Extraction", "description": "Top keywords with relevance" },
-        "feature3": { "icon": "book", "title": "Readability Analysis", "description": "Flesch-Kincaid scoring" },
-        "feature4": { "icon": "link", "title": "Link Detection", "description": "YouTube, social, website links" },
-        "feature5": { "icon": "hash", "title": "Hashtag Analysis", "description": "Optimal hashtag usage" },
-        "feature6": { "icon": "megaphone", "title": "CTA Detection", "description": "Subscribe, like, comment CTAs" }
+        "feature1": {
+          "icon": "chart",
+          "title": "SEO Scoring",
+          "description": "Comprehensive 0-100 score"
+        },
+        "feature2": {
+          "icon": "search",
+          "title": "Keyword Extraction",
+          "description": "Top keywords with relevance"
+        },
+        "feature3": {
+          "icon": "book",
+          "title": "Readability Analysis",
+          "description": "Flesch-Kincaid scoring"
+        },
+        "feature4": {
+          "icon": "link",
+          "title": "Link Detection",
+          "description": "YouTube, social, website links"
+        },
+        "feature5": {
+          "icon": "hash",
+          "title": "Hashtag Analysis",
+          "description": "Optimal hashtag usage"
+        },
+        "feature6": {
+          "icon": "megaphone",
+          "title": "CTA Detection",
+          "description": "Subscribe, like, comment CTAs"
+        }
       },
       "demoTitle": "Try the analyzer",
       "demoDescription": "See how descriptions are scored for SEO"
     },
     "revenueCalculator": {
-      "title": "Revenue Calculator Pro",
+      "title": "Revenue Calculator",
       "subtitle": "Estimate your earnings with precision",
       "description": "Calculate your potential YouTube earnings with detailed CPM estimates and projections",
       "typeAnimationPhrases": "by country|by niche|by format|with projections",
       "whatIs": "An advanced calculator that estimates YouTube ad revenue based on views, audience location, niche, and content type with detailed breakdowns.",
       "steps": {
-        "step1": { "title": "Enter views", "description": "Monthly or total" },
-        "step2": { "title": "Select country", "description": "Your audience location" },
-        "step3": { "title": "Choose niche", "description": "Directly affects CPM" },
-        "step4": { "title": "See estimated CPM", "description": "With adjustment factors" },
-        "step5": { "title": "Projections", "description": "Monthly and annual" }
+        "step1": {
+          "title": "Enter views",
+          "description": "Monthly or total"
+        },
+        "step2": {
+          "title": "Select country",
+          "description": "Your audience location"
+        },
+        "step3": {
+          "title": "Choose niche",
+          "description": "Directly affects CPM"
+        },
+        "step4": {
+          "title": "See estimated CPM",
+          "description": "With adjustment factors"
+        },
+        "step5": {
+          "title": "Projections",
+          "description": "Monthly and annual"
+        }
       },
       "features": {
-        "feature1": { "icon": "dollar", "title": "CPM by country", "description": "Updated AdSense data" },
-        "feature2": { "icon": "chart", "title": "By niche", "description": "Finance, Tech, Gaming and more" },
-        "feature3": { "icon": "trending", "title": "Projections", "description": "Future growth" },
-        "feature4": { "icon": "compare", "title": "Shorts vs Long", "description": "Compare formats" },
-        "feature5": { "icon": "users", "title": "Sponsorships", "description": "Recommended rates" },
-        "feature6": { "icon": "sparkles", "title": "Detailed breakdown", "description": "Understand each factor" }
+        "feature1": {
+          "icon": "dollar",
+          "title": "CPM by country",
+          "description": "Updated AdSense data"
+        },
+        "feature2": {
+          "icon": "chart",
+          "title": "By niche",
+          "description": "Finance, Tech, Gaming and more"
+        },
+        "feature3": {
+          "icon": "trending",
+          "title": "Projections",
+          "description": "Future growth"
+        },
+        "feature4": {
+          "icon": "compare",
+          "title": "Shorts vs Long",
+          "description": "Compare formats"
+        },
+        "feature5": {
+          "icon": "users",
+          "title": "Sponsorships",
+          "description": "Recommended rates"
+        },
+        "feature6": {
+          "icon": "sparkles",
+          "title": "Detailed breakdown",
+          "description": "Understand each factor"
+        }
       },
       "demoTitle": "Quick calculator",
       "demoDescription": "Adjust views and country to see estimates"
@@ -2772,18 +2730,54 @@
       "typeAnimationPhrases": "ROI estimates|best videos to promote|detect paid ads|budget planning",
       "whatIs": "A comprehensive tool for planning and analyzing YouTube ad campaigns. Calculate potential ROI, find your best videos for promotion, detect if competitors use paid promotion, and plan your advertising budget.",
       "steps": {
-        "step1": { "title": "Choose analysis", "description": "ROI, Selection, Detection, or Planning" },
-        "step2": { "title": "Enter details", "description": "Budget, channel URL, or goals" },
-        "step3": { "title": "Get insights", "description": "Data-driven recommendations" },
-        "step4": { "title": "Plan campaigns", "description": "Optimize your ad spend" }
+        "step1": {
+          "title": "Choose analysis",
+          "description": "ROI, Selection, Detection, or Planning"
+        },
+        "step2": {
+          "title": "Enter details",
+          "description": "Budget, channel URL, or goals"
+        },
+        "step3": {
+          "title": "Get insights",
+          "description": "Data-driven recommendations"
+        },
+        "step4": {
+          "title": "Plan campaigns",
+          "description": "Optimize your ad spend"
+        }
       },
       "features": {
-        "feature1": { "icon": "calculator", "title": "ROI Estimator", "description": "Calculate expected returns" },
-        "feature2": { "icon": "video", "title": "Video Selector", "description": "Find promotion-ready videos" },
-        "feature3": { "icon": "search", "title": "Ads Detector", "description": "Identify paid promotion" },
-        "feature4": { "icon": "calendar", "title": "Budget Planner", "description": "Plan campaign spending" },
-        "feature5": { "icon": "chart", "title": "Industry Benchmarks", "description": "CPV data by niche" },
-        "feature6": { "icon": "sparkles", "title": "Smart Recommendations", "description": "AI-driven insights" }
+        "feature1": {
+          "icon": "calculator",
+          "title": "ROI Estimator",
+          "description": "Calculate expected returns"
+        },
+        "feature2": {
+          "icon": "video",
+          "title": "Video Selector",
+          "description": "Find promotion-ready videos"
+        },
+        "feature3": {
+          "icon": "search",
+          "title": "Ads Detector",
+          "description": "Identify paid promotion"
+        },
+        "feature4": {
+          "icon": "calendar",
+          "title": "Budget Planner",
+          "description": "Plan campaign spending"
+        },
+        "feature5": {
+          "icon": "chart",
+          "title": "Industry Benchmarks",
+          "description": "CPV data by niche"
+        },
+        "feature6": {
+          "icon": "sparkles",
+          "title": "Smart Recommendations",
+          "description": "AI-driven insights"
+        }
       },
       "demoTitle": "Try the analyzer",
       "demoDescription": "See how the tool calculates ROI for your campaigns"
@@ -2795,153 +2789,65 @@
       "typeAnimationPhrases": "subscribers|total views|upload frequency|growth",
       "whatIs": "A comparison tool that lets you analyze multiple YouTube channels simultaneously, showing key metrics and trends side by side.",
       "steps": {
-        "step1": { "title": "Add channels", "description": "2-5 channels by URL" },
-        "step2": { "title": "Comparison", "description": "Metrics side by side" },
-        "step3": { "title": "Analyze trends", "description": "Growth patterns" },
-        "step4": { "title": "Get insights", "description": "What they do differently" }
+        "step1": {
+          "title": "Add channels",
+          "description": "2-5 channels by URL"
+        },
+        "step2": {
+          "title": "Comparison",
+          "description": "Metrics side by side"
+        },
+        "step3": {
+          "title": "Analyze trends",
+          "description": "Growth patterns"
+        },
+        "step4": {
+          "title": "Get insights",
+          "description": "What they do differently"
+        }
       },
       "features": {
-        "feature1": { "icon": "compare", "title": "Side-by-side", "description": "Up to 5 channels at once" },
-        "feature2": { "icon": "trending", "title": "Trends", "description": "Historical growth" },
-        "feature3": { "icon": "chart", "title": "Key metrics", "description": "Subs, views, engagement" },
-        "feature4": { "icon": "search", "title": "Content gaps", "description": "Opportunities you're missing" },
-        "feature5": { "icon": "zap", "title": "Frequency", "description": "Compare schedules" },
-        "feature6": { "icon": "sparkles", "title": "Insights", "description": "Learn from the best" }
+        "feature1": {
+          "icon": "compare",
+          "title": "Side-by-side",
+          "description": "Up to 5 channels at once"
+        },
+        "feature2": {
+          "icon": "trending",
+          "title": "Trends",
+          "description": "Growth trends"
+        },
+        "feature3": {
+          "icon": "chart",
+          "title": "Key metrics",
+          "description": "Subs, views, engagement"
+        },
+        "feature4": {
+          "icon": "search",
+          "title": "Content gaps",
+          "description": "Opportunities you're missing"
+        },
+        "feature5": {
+          "icon": "zap",
+          "title": "Frequency",
+          "description": "Compare schedules"
+        },
+        "feature6": {
+          "icon": "sparkles",
+          "title": "Insights",
+          "description": "Learn from the best"
+        }
       },
       "demoTitle": "Comparison preview",
       "demoDescription": "This is how two channel metrics compare"
-    }
-  },
-  "historical": {
-    "title": "Historical Monthly Comparison",
-    "subtitle": "Compare your channel statistics across different months",
-    "maxMonths": "Maximum {max} months to compare",
-    "learnMore": "Learn more",
-    "selectChannel": "Select a channel",
-    "selectChannelPlaceholder": "Choose a channel from your history",
-    "loadingChannels": "Loading channels...",
-    "selectMonths": "Select months to compare",
-    "selected": "selected",
-    "selectAtLeast2": "Select at least 2 months to compare",
-    "compare": "Compare",
-    "comparing": "Comparing...",
-    "minMonthsError": "Select at least 2 months to compare",
-    "noData": "No historical data for this channel",
-    "noDataHint": "Analyze this channel to start saving monthly data",
-    "noChannels": "You don't have channels with historical data",
-    "noChannelsHint": "Analyze channels from the main page to start saving data",
-    "analyzeFirst": "Analyze a channel",
-    "comparingMonths": "Comparing {count} months",
-    "trendSummary": "Trend Summary",
-    "comparisonChart": "Comparison Chart",
-    "metricsTable": "Metrics Table",
-    "month": "Month",
-    "metrics": {
-      "videos": "Videos",
-      "video_count": "Videos",
-      "totalViews": "Total Views",
-      "total_views": "Total Views",
-      "avgViews": "Average Views",
-      "avg_views": "Average Views",
-      "avgDuration": "Average Duration",
-      "shorts": "Shorts",
-      "engagement": "Engagement",
-      "engagement_rate": "Engagement",
-      "topVideo": "Top Video"
     },
-    "vipUpsell": {
-      "title": "Unlock Cross-Channel Comparison",
-      "description": "Compare the historical evolution of your channel against your competitors month by month with the VIP plan.",
-      "cta": "Upgrade to VIP"
-    },
-    "about": {
-      "title": "Historical Monthly Comparison",
-      "subtitle": "Identify growth trends by comparing your channel's performance month by month.",
-      "features": {
-        "monthlyComparison": {
-          "title": "Monthly Comparison",
-          "description": "Select up to 12 months and compare them side by side to see your evolution."
-        },
-        "trendAnalysis": {
-          "title": "Trend Analysis",
-          "description": "Visualize whether you're growing or declining in videos, views, and engagement."
-        },
-        "detailedMetrics": {
-          "title": "Detailed Metrics",
-          "description": "Access advanced statistics including Shorts, duration, and engagement rate."
-        },
-        "exportData": {
-          "title": "Export Data",
-          "description": "Download your comparisons in CSV for external analysis."
-        }
-      },
-      "tierComparison": {
-        "title": "Available Plans",
-        "pro": {
-          "months": "Compare up to 3 months",
-          "metrics": "Basic metrics",
-          "export": "Export to CSV"
-        },
-        "vip": {
-          "months": "Compare up to 12 months",
-          "metrics": "Advanced metrics (Shorts, engagement)",
-          "crossChannel": "Compare 2 channels historically",
-          "export": "Export to CSV and PDF"
-        }
-      },
-      "cta": "View Premium Plans"
-    }
-  },
-  "tierUpgrade": {
-    "modalTitle": "Unlock {featureName}",
-    "requiresTier": "This feature requires {tier} plan",
-    "currentTier": "Your current plan",
-    "requiredTier": "Required plan",
-    "benefits": "{tier} benefits",
-    "viewPlans": "View All Plans",
-    "upgradeTo": "Upgrade to {tier}",
-    "upgradeOnKofi": "Upgrade on Ko-fi",
-    "tierBenefits": {
-      "supporter": {
-        "1": "Compare 2 channels",
-        "2": "25 analyses per day",
-        "3": "Thumbnail Previewer",
-        "4": "Title Generator",
-        "5": "Trending Thumbnails"
-      },
-      "pro": {
-        "1": "Unlimited analyses",
-        "2": "Full Tags Extractor",
-        "3": "Full Ads Analyzer",
-        "4": "Export to CSV",
-        "5": "No ads"
-      },
-      "vip": {
-        "1": "All Pro features included",
-        "2": "Revenue Calculator Pro",
-        "3": "Export to PDF",
-        "4": "90 days duration",
-        "5": "Priority support"
-      }
-    },
-    "scenarios": {
-      "supporterToPro": {
-        "headline": "Upgrade to Pro",
-        "subheadline": "Unlock advanced SEO and Ads tools"
-      },
-      "supporterToVip": {
-        "headline": "Become VIP",
-        "subheadline": "Access all features + extended duration"
-      },
-      "proToVip": {
-        "headline": "Go VIP",
-        "subheadline": "Unlock Revenue Calculator and PDF export"
-      }
-    }
+    "freeBadge": "FREE",
+    "freeForEveryone": "Free for everyone, no paid plans.",
+    "openTool": "Open tool"
   },
   "toolConnections": {
     "discoverMore": "Discover More Tools",
-    "discoverMoreDesc": "Continue analyzing this channel with our premium tools",
+    "discoverMoreDesc": "Keep analyzing this channel with our other free tools",
     "analyzeThumbnail": "Analyze Thumbnail",
     "analyzeThumbnailDesc": "Analyze the thumbnail with mockups and color analysis",
     "extractTags": "Extract Tags",
@@ -2992,7 +2898,7 @@
       },
       "card2": {
         "title": "Benchmark Performance",
-        "description": "Compare your channel metrics against your historical data to identify what's working."
+        "description": "Review your channel's monthly and yearly evolution to identify what's working."
       },
       "card3": {
         "title": "Content Strategy",
@@ -3140,17 +3046,14 @@
     "revenueCalculator": "Revenue Calculator",
     "profile": "Profile",
     "settings": "Settings",
-    "security": "Security",
-    "premium": "Premium",
-    "support": "Pricing",
     "about": "About",
     "privacy": "Privacy",
     "terms": "Terms",
     "cookies": "Cookies",
     "compare": "Compare",
-    "historical": "Historical",
-    "partners": "Partners",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "openSource": "Open source",
+    "faq": "FAQ"
   },
   "feedback": {
     "button": {
@@ -3230,16 +3133,132 @@
   },
   "faqPage": {
     "title": "Frequently Asked Questions",
-    "subtitle": "Find answers to common questions about our Creatix YT tools, premium plans, privacy, and more.",
+    "subtitle": "Answers to the most common questions about Creatix YT: tools, limits, privacy and open source.",
+    "metaDescription": "Answers about Creatix YT's free, open-source tools: usage limits, privacy and more.",
     "noFaqs": "No FAQs available at this time.",
     "allCategories": "All",
     "categories": {
       "general": "General",
       "channel-analyzer": "Channel Analyzer",
       "tools": "Tools",
-      "premium": "Premium",
       "privacy": "Privacy",
-      "technical": "Technical"
+      "technical": "Technical",
+      "open-source": "Open source"
     }
+  },
+  "openSource": {
+    "title": "Free & open source",
+    "subtitle": "Creatix YT is free for everyone: no paid plans, no ads, and its source code is public under the AGPL-3.0 licence.",
+    "free": {
+      "title": "100% free",
+      "description": "Every tool and export (PDF, Excel, CSV and TXT) is available to everyone. Daily limits only exist to protect the YouTube API quota."
+    },
+    "license": {
+      "title": "Open source (AGPL-3.0)",
+      "description": "You can study the code, modify it and run your own instance, sharing your changes under the same license."
+    },
+    "help": {
+      "title": "How to help",
+      "description": "Share Creatix with other creators, report bugs, suggest ideas through the feedback form or contribute code."
+    },
+    "ctaTools": "Browse tools",
+    "ctaFeedback": "Send feedback",
+    "ctaFaq": "FAQ",
+    "sourceTitle": "Source code",
+    "sourceDesc": "Every line of Creatix is public. Read it, report issues or send improvements on GitHub.",
+    "ctaSource": "View the source code",
+    "ctaLicense": "Read the licence",
+    "licenseDetailsTitle": "What the AGPL-3.0 licence means",
+    "licenseDetails1": "You can use, study, copy and modify Creatix for any purpose, including commercial use.",
+    "licenseDetails2": "If you distribute it, or let other people use a modified version over a network, you must offer them its full source code under the same licence.",
+    "licenseDetails3": "It comes with no warranty. See the licence text for the exact terms.",
+    "trademarkTitle": "Name and logo",
+    "trademarkDesc": "The licence covers the code, not the brand. The names “Creatix” and “Creatix YT” and the logo belong to MAECLY: if you publish a fork, give it your own name and logo.",
+    "ctaTrademarks": "Trademark policy",
+    "selfHostTitle": "Run your own instance",
+    "selfHostIntro": "Creatix runs on free tiers. To host your own copy you need:",
+    "selfHostStep1": "Node.js 20 or newer and a copy of the repository (npm ci).",
+    "selfHostStep2": "A YouTube Data API v3 key (YOUTUBE_API_KEY) from Google Cloud.",
+    "selfHostStep3": "A Firebase project on the free Spark plan for accounts and synced history. For local development, the Firebase emulators are enough.",
+    "selfHostStep4": "Optionally, a Resend account to send emails.",
+    "selfHostStep5": "Deploy to Vercel or any Node.js host, and point the source-code link at your fork.",
+    "ctaSelfHost": "Self-hosting guide",
+    "contributeTitle": "Contribute",
+    "contributeDesc": "Bug reports, translations and pull requests are welcome. Contributions are accepted under the Creatix Contributor License Agreement.",
+    "ctaContribute": "How to contribute"
+  },
+  "emails": {
+    "footer": "Creatix YT · Free, open-source tools for creators",
+    "verifyEmail": {
+      "subject": "Confirm your email for Creatix YT",
+      "preheader": "One click to activate your account.",
+      "heading": "Confirm your email",
+      "greeting": "Hi {name},",
+      "greetingAnonymous": "Hi,",
+      "body": "Thanks for creating your Creatix YT account. Press the button to confirm your email address.",
+      "button": "Confirm email",
+      "fallback": "If the button does not work, copy this link into your browser:",
+      "ignore": "If you did not create an account, ignore this email."
+    },
+    "passwordReset": {
+      "subject": "Reset your Creatix YT password",
+      "preheader": "Choose a new password.",
+      "heading": "Reset your password",
+      "body": "We received a request to change the password of your account. Press the button to choose a new one.",
+      "button": "Choose a new password",
+      "fallback": "If the button does not work, copy this link into your browser:",
+      "expiry": "The link expires in 1 hour and can only be used once.",
+      "ignore": "If you did not ask for this, ignore this email: your password will not change."
+    },
+    "report": {
+      "subjectWeekly": "Your weekly report for {channel}",
+      "subjectMonthly": "Your monthly report for {channel}",
+      "preheader": "Subscribers, views and the top recent videos of {channel}.",
+      "headingWeekly": "Weekly report",
+      "headingMonthly": "Monthly report",
+      "introDeltas": "This is how {channel} changed since your last report on {date}.",
+      "introCurrent": "These are the current numbers of {channel}.",
+      "firstReport": "Changes since the previous report will show up from the next email.",
+      "retentionNote": "YouTube's API policy does not let us keep channel statistics for more than 30 days, so this report shows current values only.",
+      "subscribers": "Subscribers",
+      "views": "Views",
+      "videos": "Videos",
+      "hidden": "Hidden",
+      "noChange": "No change",
+      "topVideosTitle": "Top recent videos",
+      "topVideosEmpty": "No recent uploads.",
+      "videoViews": "{views} views",
+      "button": "Analyze in Creatix",
+      "fallback": "If the button does not work, copy this link into your browser:",
+      "whyWeekly": "You get this email because you subscribed to weekly reports for this channel on Creatix YT.",
+      "whyMonthly": "You get this email because you subscribed to monthly reports for this channel on Creatix YT.",
+      "unsubscribe": "Unsubscribe from this report",
+      "manage": "Manage your reports",
+      "dataSource": "Statistics from the YouTube Data API. Creatix YT is not affiliated with YouTube."
+    },
+    "unsubscribe": {
+      "title": "Unsubscribe from a report",
+      "confirmBody": "Stop receiving email reports for {channel}?",
+      "confirmButton": "Unsubscribe",
+      "doneTitle": "You are unsubscribed",
+      "doneBody": "You will not get more reports for {channel}. You can subscribe again from your profile.",
+      "invalidTitle": "This link is not valid",
+      "invalidBody": "The unsubscribe link is invalid or was already used. You can manage your reports from your profile.",
+      "home": "Go to Creatix YT",
+      "manage": "Manage reports"
+    }
+  },
+  "notFoundPage": {
+    "code": "Error 404",
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has moved.",
+    "home": "Back to home",
+    "tools": "Browse tools"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred. Try again in a few seconds.",
+    "retry": "Try again",
+    "home": "Back to home"
   }
 }

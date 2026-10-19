@@ -10,7 +10,6 @@ import type {
 import { CreatixPDF, PDF_COLORS, formatNumber } from '../core/pdf-document';
 
 interface ExportOptions {
-  tier: 'pro' | 'vip';
   locale: 'es' | 'en';
 }
 
@@ -21,12 +20,11 @@ export async function exportDescriptionSinglePdf(
   result: SingleDescriptionResult,
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale } = options;
+  const { locale } = options;
   const t = getTranslations(locale);
 
   const pdf = new CreatixPDF({
     title: t.descriptionAnalysis,
-    tier,
     locale,
   });
 
@@ -148,12 +146,11 @@ export async function exportDescriptionChannelPdf(
   result: ChannelDescriptionAnalysis,
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale } = options;
+  const { locale } = options;
   const t = getTranslations(locale);
 
   const pdf = new CreatixPDF({
     title: `${t.channelDescriptionAnalysis}: ${result.channelTitle}`,
-    tier,
     locale,
   });
 

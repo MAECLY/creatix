@@ -55,7 +55,7 @@ export default async function DescriptionAnalyzerAboutPage({ params }: Props) {
       )}
       <ToolAboutPage
         toolKey="descriptionAnalyzer"
-        requiredTier="FREE"
+        accent="emerald"
         icon={DescriptionIcon}
       />
     </>

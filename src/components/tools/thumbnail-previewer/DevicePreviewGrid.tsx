@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useDevices } from '@/hooks/useDevices';
+import { DEVICES_BY_CATEGORY, THUMBNAIL_DEVICES } from '@/data/thumbnailDevices';
 import type { DeviceCategory } from '@/types/thumbnail';
 import DeviceCategoryTabs from './DeviceCategoryTabs';
 import DevicePreviewCard from './DevicePreviewCard';
@@ -11,61 +11,21 @@ interface DevicePreviewGridProps {
 }
 
 export default function DevicePreviewGrid({ thumbnailUrl }: DevicePreviewGridProps) {
-  const { devices, devicesByCategory, loading, error } = useDevices();
   const [activeCategory, setActiveCategory] = useState<DeviceCategory | 'all'>('all');
 
   const filteredDevices = useMemo(() => {
     if (activeCategory === 'all') {
-      return devices;
+      return THUMBNAIL_DEVICES;
     }
-    return devicesByCategory[activeCategory] || [];
-  }, [devices, devicesByCategory, activeCategory]);
+    return DEVICES_BY_CATEGORY[activeCategory] || [];
+  }, [activeCategory]);
 
-  const counts = useMemo(
-    () => ({
-      mobile: devicesByCategory.mobile.length,
-      tablet: devicesByCategory.tablet.length,
-      desktop: devicesByCategory.desktop.length,
-      tv: devicesByCategory.tv.length,
-    }),
-    [devicesByCategory]
-  );
-
-  if (loading) {
-    return (
-      <div className="space-y-6">
-        {/* Skeleton tabs */}
-        <div className="flex gap-2">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div
-              key={i}
-              className="h-10 w-24 bg-zinc-800 rounded-lg animate-pulse"
-            />
-          ))}
-        </div>
-        {/* Skeleton grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="flex flex-col items-center">
-              <div className="w-32 h-56 bg-zinc-800 rounded-xl animate-pulse" />
-              <div className="mt-3 space-y-2">
-                <div className="h-4 w-24 bg-zinc-800 rounded animate-pulse" />
-                <div className="h-3 w-16 bg-zinc-800 rounded animate-pulse mx-auto" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="p-6 bg-red-500/10 border border-red-500/30 rounded-lg text-center">
-        <p className="text-red-400">Error loading devices: {error}</p>
-      </div>
-    );
-  }
+  const counts = {
+    mobile: DEVICES_BY_CATEGORY.mobile.length,
+    tablet: DEVICES_BY_CATEGORY.tablet.length,
+    desktop: DEVICES_BY_CATEGORY.desktop.length,
+    tv: DEVICES_BY_CATEGORY.tv.length,
+  };
 
   return (
     <div className="space-y-6">

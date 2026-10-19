@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useTagsExtractor } from '@/hooks/useTagsExtractor';
@@ -10,29 +10,19 @@ import {
   SingleVideoTags,
   ChannelTagAnalysis,
 } from '@/components/tools/tags-extractor';
-import type { PremiumTier } from '@/lib/kofi';
 import ExportMenu from '@/components/shared/ExportMenu';
 import { exportTagsSingleCSV, exportTagsChannelCSV, exportTagEffectivenessCSV } from '@/lib/export-csv';
 import { exportTagsSingleTxt, exportTagsChannelTxt } from '@/lib/export-txt';
 import { exportTagsExtractorPdf, exportSingleVideoTagsPdf } from '@/lib/export-pdf';
 import { exportTagsExtractorXlsx, exportSingleVideoTagsXlsx } from '@/lib/export-xlsx';
 
-interface TagsExtractorContentProps {
-  hasAccess: boolean;
-  tier: PremiumTier;
-}
-
-export default function TagsExtractorContent({
-  hasAccess,
-  tier,
-}: TagsExtractorContentProps) {
+export default function TagsExtractorContent() {
   const t = useTranslations('tools.tagsExtractor');
-  const tExport = useTranslations('premium.export');
+  const tExport = useTranslations('insights.export');
   const tAbout = useTranslations('toolsAbout');
   const searchParams = useSearchParams();
   const locale = useLocale() as 'es' | 'en';
   const hasInitialized = useRef(false);
-  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
 
   const {
     mode,
@@ -56,7 +46,7 @@ export default function TagsExtractorContent({
 
   // Auto-load based on URL parameters
   useEffect(() => {
-    if (!hasAccess || loading || hasInitialized.current) return;
+    if (loading || hasInitialized.current) return;
 
     // Auto-load video if ?v= is present
     if (videoIdParam && !singleVideoResult) {
@@ -86,7 +76,7 @@ export default function TagsExtractorContent({
     } else if (modeParam === 'channel' && mode !== 'channel') {
       setMode('channel');
     }
-  }, [videoIdParam, channelParam, modeParam, hasAccess, loading, mode, singleVideoResult, channelAnalysisResult, setMode, fetchSingleVideoTags, fetchChannelAnalysis]);
+  }, [videoIdParam, channelParam, modeParam, loading, mode, singleVideoResult, channelAnalysisResult, setMode, fetchSingleVideoTags, fetchChannelAnalysis]);
 
   const handleSubmit = (url: string) => {
     if (mode === 'single') {
@@ -96,59 +86,6 @@ export default function TagsExtractorContent({
     }
   };
 
-  // Premium gate
-  if (!hasAccess) {
-    return (
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="text-center py-16">
-          <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
-            <svg
-              className="w-10 h-10 text-zinc-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-              />
-            </svg>
-          </div>
-          <h2 className="text-2xl font-bold text-white mb-4">
-            {t('premiumRequired.title')}
-          </h2>
-          <p className="text-zinc-400 mb-8 max-w-md mx-auto">
-            {t('premiumRequired.description')}
-          </p>
-          <Link
-            href="/support"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium rounded-lg transition-all"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
-              />
-            </svg>
-            {t('premiumRequired.cta')}
-          </Link>
-          <p className="text-zinc-500 text-sm mt-4">
-            {t('currentTier')}: <span className="text-zinc-400 capitalize">{tier}</span>
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
       {/* Header */}
@@ -157,14 +94,11 @@ export default function TagsExtractorContent({
           <h1 className="text-3xl md:text-4xl font-bold text-white">
             {t('title')}
           </h1>
-          <span className="px-2 py-1 bg-gradient-to-r from-purple-600/20 to-blue-600/20 border border-purple-500/30 rounded text-xs font-medium text-purple-400">
-            PRO
-          </span>
         </div>
         <p className="text-zinc-400 text-lg">{t('description')}</p>
         <Link
           href="/tools/tags-extractor/about"
-          className="inline-flex items-center gap-1 mt-2 text-sm text-zinc-500 hover:text-cyan-400 transition-colors"
+          className="inline-flex items-center gap-1 mt-2 text-sm text-zinc-400 hover:text-cyan-400 transition-colors"
         >
           {tAbout('learnMore')}
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -210,7 +144,7 @@ export default function TagsExtractorContent({
                   label: tExport('fullReport'),
                   format: 'pdf',
                   action: async () => {
-                    await exportSingleVideoTagsPdf(singleVideoResult, { tier: pdfTier, locale });
+                    await exportSingleVideoTagsPdf(singleVideoResult, { locale });
                   },
                 },
                 {
@@ -261,7 +195,7 @@ export default function TagsExtractorContent({
                   label: tExport('fullReport'),
                   format: 'pdf',
                   action: async () => {
-                    await exportTagsExtractorPdf(channelAnalysisResult, { tier: pdfTier, locale });
+                    await exportTagsExtractorPdf(channelAnalysisResult, { locale });
                   },
                 },
                 {

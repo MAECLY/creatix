@@ -1,8 +1,8 @@
+import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { createClient } from '@/lib/supabase/server';
 import { generatePageMetadata } from '@/lib/seo';
+import ToolPageFallback from '@/components/tools/ToolPageFallback';
 import ChannelAnalyzerContent from './ChannelAnalyzerContent';
-import type { PremiumTier } from '@/lib/kofi';
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -26,35 +26,12 @@ export default async function ChannelAnalyzerPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const t = await getTranslations('tools.channelAnalyzer');
 
-  // Get premium status if user is authenticated
-  let tier: PremiumTier = 'free';
-
-  if (user) {
-    const { data: premiumData } = await supabase
-      .from('user_premium')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
-
-    const isPremium =
-      premiumData?.is_premium &&
-      premiumData?.premium_until &&
-      new Date(premiumData.premium_until) > new Date();
-
-    tier = isPremium ? premiumData.tier : 'free';
-  }
-
-  // Channel Analyzer is FREE - no tier check needed
-  // Rate limiting is handled by the API (/api/youtube)
+  // The client part reads the query string: keep the heading in the static HTML.
   return (
-    <ChannelAnalyzerContent
-      isAuthenticated={!!user}
-      tier={tier}
-    />
+    <Suspense fallback={<ToolPageFallback title={t('title')} description={t('description')} />}>
+      <ChannelAnalyzerContent />
+    </Suspense>
   );
 }

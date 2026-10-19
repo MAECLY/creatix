@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import type { SingleDescriptionResult as SingleDescriptionResultType } from '@/types/descriptionAnalyzer';
 import { SEOScoreGauge } from './SEOScoreGauge';
@@ -22,7 +22,7 @@ interface SingleDescriptionResultProps {
 export function SingleDescriptionResult({ result }: SingleDescriptionResultProps) {
   const t = useTranslations('tools.descriptionAnalyzer');
   const tConnections = useTranslations('toolConnections');
-  const tExport = useTranslations('premium.export');
+  const tExport = useTranslations('insights.export');
   const locale = useLocale() as 'es' | 'en';
 
   // Export options for ExportMenu
@@ -44,7 +44,7 @@ export function SingleDescriptionResult({ result }: SingleDescriptionResultProps
       label: tExport('fullReport'),
       format: 'pdf',
       action: async () => {
-        await exportDescriptionSinglePdf(result, { tier: 'pro', locale });
+        await exportDescriptionSinglePdf(result, { locale });
       },
     },
     {

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import {
   BarChart,
   Bar,
@@ -24,6 +25,7 @@ interface MonthlyChartProps {
 }
 
 export function MonthlyBarChart({ data, dataKey, title, color = '#06b6d4' }: MonthlyChartProps) {
+  const t = useTranslations('charts');
   const chartData = Object.entries(data)
     .sort(([a], [b]) => a.localeCompare(b))
     .slice(-24) // Last 24 months
@@ -64,7 +66,7 @@ export function MonthlyBarChart({ data, dataKey, title, color = '#06b6d4' }: Mon
               borderRadius: '8px',
             }}
             labelStyle={{ color: '#e5e7eb' }}
-            formatter={(value) => [formatValue(value as number), dataKey === 'count' ? 'Videos' : 'Views']}
+            formatter={(value) => [formatValue(value as number), dataKey === 'count' ? t('seriesVideos') : t('seriesViews')]}
           />
           <Bar dataKey={dataKey} fill={color} radius={[4, 4, 0, 0]} />
         </BarChart>
@@ -78,6 +80,7 @@ interface YearlyChartProps {
 }
 
 export function YearlyBarChart({ data }: YearlyChartProps) {
+  const t = useTranslations('charts');
   const chartData = Object.entries(data)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([year, stats]) => ({
@@ -94,7 +97,7 @@ export function YearlyBarChart({ data }: YearlyChartProps) {
 
   return (
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
-      <h3 className="text-lg font-semibold text-zinc-200 mb-4">Videos por Ano</h3>
+      <h3 className="text-lg font-semibold text-zinc-200 mb-4">{t('videosByYear')}</h3>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={chartData}>
           <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
@@ -108,7 +111,7 @@ export function YearlyBarChart({ data }: YearlyChartProps) {
             }}
             labelStyle={{ color: '#e5e7eb' }}
           />
-          <Bar dataKey="videos" fill="#06b6d4" radius={[4, 4, 0, 0]} name="Videos" />
+          <Bar dataKey="videos" fill="#06b6d4" radius={[4, 4, 0, 0]} name={t('seriesVideos')} />
         </BarChart>
       </ResponsiveContainer>
       <ResponsiveContainer width="100%" height={300} className="mt-4">
@@ -123,9 +126,9 @@ export function YearlyBarChart({ data }: YearlyChartProps) {
               borderRadius: '8px',
             }}
             labelStyle={{ color: '#e5e7eb' }}
-            formatter={(value) => [formatValue(value as number), 'Vistas']}
+            formatter={(value) => [formatValue(value as number), t('seriesViews')]}
           />
-          <Bar dataKey="views" fill="#8b5cf6" radius={[4, 4, 0, 0]} name="Vistas" />
+          <Bar dataKey="views" fill="#8b5cf6" radius={[4, 4, 0, 0]} name={t('seriesViews')} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -137,6 +140,7 @@ interface TrendChartProps {
 }
 
 export function ViewsTrendChart({ data }: TrendChartProps) {
+  const t = useTranslations('charts');
   const chartData = Object.entries(data)
     .sort(([a], [b]) => a.localeCompare(b))
     .slice(-24)
@@ -154,7 +158,7 @@ export function ViewsTrendChart({ data }: TrendChartProps) {
 
   return (
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
-      <h3 className="text-lg font-semibold text-zinc-200 mb-4">Tendencia de Vistas Promedio</h3>
+      <h3 className="text-lg font-semibold text-zinc-200 mb-4">{t('avgViewsTrend')}</h3>
       <ResponsiveContainer width="100%" height={300}>
         <LineChart data={chartData}>
           <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
@@ -167,7 +171,7 @@ export function ViewsTrendChart({ data }: TrendChartProps) {
               borderRadius: '8px',
             }}
             labelStyle={{ color: '#e5e7eb' }}
-            formatter={(value) => [formatValue(value as number), 'Promedio']}
+            formatter={(value) => [formatValue(value as number), t('seriesAverage')]}
           />
           <Line
             type="monotone"
@@ -189,6 +193,7 @@ interface YearDistributionProps {
 const COLORS = ['#06b6d4', '#8b5cf6', '#f59e0b', '#10b981', '#ef4444', '#ec4899'];
 
 export function YearDistributionPie({ data }: YearDistributionProps) {
+  const t = useTranslations('charts');
   const chartData = Object.entries(data)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([year, stats]) => ({
@@ -198,7 +203,7 @@ export function YearDistributionPie({ data }: YearDistributionProps) {
 
   return (
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
-      <h3 className="text-lg font-semibold text-zinc-200 mb-4">Distribucion por Ano</h3>
+      <h3 className="text-lg font-semibold text-zinc-200 mb-4">{t('yearDistribution')}</h3>
       <ResponsiveContainer width="100%" height={300}>
         <PieChart>
           <Pie
@@ -235,7 +240,7 @@ export function YearDistributionPie({ data }: YearDistributionProps) {
             }}
             labelStyle={{ color: '#e5e7eb' }}
             itemStyle={{ color: '#e5e7eb' }}
-            formatter={(value) => [`${value as number} videos`, '']}
+            formatter={(value) => [t('videosCount', { count: value as number }), '']}
           />
         </PieChart>
       </ResponsiveContainer>

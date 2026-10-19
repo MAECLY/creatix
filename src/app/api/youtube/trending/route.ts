@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { youtubeApiBase } from '@/server/youtube/apiBase';
+import { withDailyLimit } from '@/server/usageLimit';
+import { parseTrendingQuery } from '@/server/youtube/trendingQuery';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
-const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
+const YOUTUBE_API_BASE = youtubeApiBase();
 
 export interface TrendingVideo {
   videoId: string;
@@ -42,7 +45,7 @@ interface YouTubeResponse {
   nextPageToken?: string;
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
@@ -52,9 +55,11 @@ export async function GET(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url);
-    const categoryId = searchParams.get('category') || '';
-    const regionCode = searchParams.get('region') || 'US';
-    const maxResults = Math.min(parseInt(searchParams.get('maxResults') || '12'), 50);
+    const query = parseTrendingQuery(searchParams);
+    if (!query) {
+      return NextResponse.json({ error: 'Invalid region, category or maxResults', code: 'invalid_query' }, { status: 400 });
+    }
+    const { categoryId, regionCode, maxResults } = query;
 
     // Build YouTube API URL
     const params = new URLSearchParams({
@@ -65,8 +70,8 @@ export async function GET(request: NextRequest) {
       key: YOUTUBE_API_KEY,
     });
 
-    // Add category if specified (0 means all categories)
-    if (categoryId && categoryId !== '0') {
+    // Add category if specified ('' means all categories)
+    if (categoryId) {
       params.append('videoCategoryId', categoryId);
     }
 
@@ -79,15 +84,15 @@ export async function GET(request: NextRequest) {
       const errorData = await response.json();
       console.error('YouTube API error:', errorData);
       return NextResponse.json(
-        { error: 'Failed to fetch trending videos' },
-        { status: response.status }
+        { error: 'Failed to fetch trending videos', code: 'youtube_unavailable' },
+        { status: 502 }
       );
     }
 
     const data: YouTubeResponse = await response.json();
 
     // Transform to our format
-    const videos: TrendingVideo[] = data.items.map((item) => ({
+    const videos: TrendingVideo[] = (data.items ?? []).map((item) => ({
       videoId: item.id,
       title: item.snippet.title,
       channelName: item.snippet.channelTitle,
@@ -116,3 +121,6 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+// One videos.list call per uncached request: counted against the shared daily API allowance.
+export const GET = withDailyLimit('api', handleGet);

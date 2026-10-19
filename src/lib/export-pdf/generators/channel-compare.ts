@@ -7,7 +7,6 @@ import type { EnhancedChannelData } from '@/types/compare';
 import { CreatixPDF, PDF_COLORS, formatNumber, formatCurrency } from '../core/pdf-document';
 
 interface ExportOptions {
-  tier: 'pro' | 'vip';
   locale: 'es' | 'en';
 }
 
@@ -18,12 +17,11 @@ export async function exportChannelComparePdf(
   channels: EnhancedChannelData[],
   options: ExportOptions
 ): Promise<void> {
-  const { tier, locale } = options;
+  const { locale } = options;
   const t = getTranslations(locale);
 
   const pdf = new CreatixPDF({
     title: t.channelComparison,
-    tier,
     locale,
   });
 
@@ -99,8 +97,8 @@ export async function exportChannelComparePdf(
     pdf.addTable(titleColumns, titleRows);
   }
 
-  // 4. Monetization (VIP)
-  if (tier === 'vip' && channels.some(ch => ch.estimatedMonthlyRevenue)) {
+  // 4. Monetization
+  if (channels.some(ch => ch.estimatedMonthlyRevenue)) {
     pdf.addSection(t.monetization, PDF_COLORS.warning);
 
     const monetColumns = [

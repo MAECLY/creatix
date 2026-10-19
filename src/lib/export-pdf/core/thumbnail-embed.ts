@@ -6,6 +6,21 @@
 import type { jsPDF } from 'jspdf';
 import { PDF_PAGE, PDF_COLORS, PDF_FONTS } from './branding';
 
+/**
+ * Widths and quality the Next.js image optimizer accepts with the default
+ * config (`imageSizes` + `deviceSizes`, `qualities: [75]`). Any other
+ * `w`/`q` answers 400 INVALID_IMAGE_OPTIMIZE_REQUEST.
+ */
+const NEXT_IMAGE_WIDTHS = [16, 32, 48, 64, 96, 128, 256, 384, 640, 750, 828, 1080, 1200, 1920, 2048, 3840];
+const NEXT_IMAGE_QUALITY = 75;
+
+/** `/_next/image` URL for a thumbnail, snapped to the smallest allowed width >= `width`. */
+export function nextImageProxyUrl(src: string, width: number): string {
+  const w = NEXT_IMAGE_WIDTHS.find((allowed) => allowed >= width) ?? NEXT_IMAGE_WIDTHS[NEXT_IMAGE_WIDTHS.length - 1];
+  return `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=${NEXT_IMAGE_QUALITY}`;
+}
+
+
 export interface ThumbnailData {
   url: string;
   title?: string;
@@ -56,7 +71,7 @@ export async function fetchThumbnailBase64(
 
   try {
     // Use Next.js image optimization proxy to handle CORS
-    const proxyUrl = `/_next/image?url=${encodeURIComponent(thumbnailUrl)}&w=${Math.round((opts.maxWidth || 80) * 4)}&q=${Math.round((opts.quality || 0.8) * 100)}`;
+    const proxyUrl = nextImageProxyUrl(thumbnailUrl, (opts.maxWidth || 80) * 4);
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), opts.timeout);

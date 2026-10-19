@@ -55,7 +55,7 @@ export default async function TrendingThumbnailsAboutPage({ params }: Props) {
       )}
       <ToolAboutPage
         toolKey="trendingThumbnails"
-        requiredTier="SUPPORTER"
+        accent="cyan"
         icon={TrendingIcon}
       />
     </>

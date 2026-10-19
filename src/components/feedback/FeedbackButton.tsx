@@ -5,10 +5,6 @@ import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import FeedbackModal from './FeedbackModal';
 
-interface FeedbackButtonProps {
-  isAuthenticated: boolean;
-}
-
 // Store for tracking if user has seen the feedback button
 const STORAGE_KEY = 'feedback-button-seen';
 
@@ -25,7 +21,7 @@ function getServerSnapshot(): boolean {
   return true; // Default to "seen" on server to avoid flash
 }
 
-export default function FeedbackButton({ isAuthenticated }: FeedbackButtonProps) {
+export default function FeedbackButton() {
   const t = useTranslations('feedback');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
@@ -50,11 +46,6 @@ export default function FeedbackButton({ isAuthenticated }: FeedbackButtonProps)
     localStorage.setItem(STORAGE_KEY, 'true');
     window.dispatchEvent(new Event('storage'));
   }, []);
-
-  // Don't render for unauthenticated users
-  if (!isAuthenticated) {
-    return null;
-  }
 
   return (
     <>

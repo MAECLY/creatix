@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useAdsAnalyzer } from '@/hooks/useAdsAnalyzer';
@@ -11,7 +11,6 @@ import {
   AdsDetectorTab,
   BudgetPlannerTab,
 } from '@/components/tools/ads-analyzer';
-import type { PremiumTier } from '@/lib/kofi';
 import type { AdsAnalyzerTab as TabType } from '@/types/ads-analyzer';
 import ExportMenu from '@/components/shared/ExportMenu';
 import {
@@ -38,11 +37,6 @@ import {
   exportAdsDetectorXlsx,
   exportBudgetPlannerXlsx,
 } from '@/lib/export-xlsx';
-
-interface AdsAnalyzerContentProps {
-  hasAccess: boolean;
-  tier: PremiumTier;
-}
 
 const TABS: { id: TabType; labelKey: string; icon: React.ReactNode }[] = [
   {
@@ -83,17 +77,13 @@ const TABS: { id: TabType; labelKey: string; icon: React.ReactNode }[] = [
   },
 ];
 
-export default function AdsAnalyzerContent({
-  hasAccess,
-  tier,
-}: AdsAnalyzerContentProps) {
+export default function AdsAnalyzerContent() {
   const t = useTranslations('tools.adsAnalyzer');
-  const tExport = useTranslations('premium.export');
+  const tExport = useTranslations('insights.export');
   const tAbout = useTranslations('toolsAbout');
   const searchParams = useSearchParams();
   const hasInitialized = useRef(false);
   const locale = useLocale() as 'es' | 'en';
-  const pdfTier = tier === 'vip' ? 'vip' : 'pro';
 
   const {
     activeTab,
@@ -133,7 +123,7 @@ export default function AdsAnalyzerContent({
 
   // Auto-load based on URL parameters
   useEffect(() => {
-    if (!hasAccess || loading || hasInitialized.current) return;
+    if (loading || hasInitialized.current) return;
 
     // Auto-load channel analysis if ?channel= is present
     if (channelParam && !videoSelectorResult) {
@@ -152,60 +142,7 @@ export default function AdsAnalyzerContent({
       detectPaidPromotion(youtubeUrl);
       return;
     }
-  }, [channelParam, videoIdParam, hasAccess, loading, videoSelectorResult, adsDetectorResult, setActiveTab, analyzeChannelForPromotion, detectPaidPromotion]);
-
-  // Premium gate
-  if (!hasAccess) {
-    return (
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="text-center py-16">
-          <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
-            <svg
-              className="w-10 h-10 text-zinc-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-              />
-            </svg>
-          </div>
-          <h2 className="text-2xl font-bold text-white mb-4">
-            {t('premiumRequired.title')}
-          </h2>
-          <p className="text-zinc-400 mb-8 max-w-md mx-auto">
-            {t('premiumRequired.description')}
-          </p>
-          <Link
-            href="/support"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-medium rounded-lg transition-all"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
-              />
-            </svg>
-            {t('premiumRequired.cta')}
-          </Link>
-          <p className="text-zinc-500 text-sm mt-4">
-            {t('currentTier')}: <span className="text-zinc-400 capitalize">{tier}</span>
-          </p>
-        </div>
-      </div>
-    );
-  }
+  }, [channelParam, videoIdParam, loading, videoSelectorResult, adsDetectorResult, setActiveTab, analyzeChannelForPromotion, detectPaidPromotion]);
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
@@ -215,14 +152,11 @@ export default function AdsAnalyzerContent({
           <h1 className="text-3xl md:text-4xl font-bold text-white">
             {t('title')}
           </h1>
-          <span className="px-2 py-1 bg-gradient-to-r from-purple-600/20 to-pink-600/20 border border-purple-500/30 rounded text-xs font-medium text-purple-400">
-            {t('proBadge')}
-          </span>
         </div>
         <p className="text-zinc-400 text-lg">{t('description')}</p>
         <Link
           href="/tools/ads-analyzer/about"
-          className="inline-flex items-center gap-1 mt-2 text-sm text-zinc-500 hover:text-cyan-400 transition-colors"
+          className="inline-flex items-center gap-1 mt-2 text-sm text-zinc-400 hover:text-cyan-400 transition-colors"
         >
           {tAbout('learnMore')}
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -282,7 +216,7 @@ export default function AdsAnalyzerContent({
                       id: 'pdf-roi',
                       label: tExport('pdfReport'),
                       format: 'pdf',
-                      action: () => exportROIEstimatorPdf(roiResult, { tier: pdfTier, locale }),
+                      action: () => exportROIEstimatorPdf(roiResult, { locale }),
                     },
                     {
                       id: 'xlsx-roi',
@@ -325,7 +259,7 @@ export default function AdsAnalyzerContent({
                       id: 'pdf-selector',
                       label: tExport('pdfReport'),
                       format: 'pdf',
-                      action: () => exportVideoSelectorPdf(videoSelectorResult, { tier: pdfTier, locale }),
+                      action: () => exportVideoSelectorPdf(videoSelectorResult, { locale }),
                     },
                     {
                       id: 'xlsx-selector',
@@ -368,7 +302,7 @@ export default function AdsAnalyzerContent({
                       id: 'pdf-detector',
                       label: tExport('pdfReport'),
                       format: 'pdf',
-                      action: () => exportAdsDetectorPdf(adsDetectorResult, { tier: pdfTier, locale }),
+                      action: () => exportAdsDetectorPdf(adsDetectorResult, { locale }),
                     },
                     {
                       id: 'xlsx-detector',
@@ -411,7 +345,7 @@ export default function AdsAnalyzerContent({
                       id: 'pdf-planner',
                       label: tExport('pdfReport'),
                       format: 'pdf',
-                      action: () => exportBudgetPlannerPdf(budgetResult, { tier: pdfTier, locale }),
+                      action: () => exportBudgetPlannerPdf(budgetResult, { locale }),
                     },
                     {
                       id: 'xlsx-planner',

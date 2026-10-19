@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
 import { extractVideoId } from '@/lib/thumbnail';
 import type { SingleVideoTagsResult, VideoTagsApiResponse } from '@/types/tags';
+import { youtubeApiBase } from '@/server/youtube/apiBase';
+import { withDailyLimit } from '@/server/usageLimit';
+import { invalidBody, readJsonObject, youtubeErrorResponse } from '@/server/youtube/routeErrors';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
-const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
+const YOUTUBE_API_BASE = youtubeApiBase();
 
 async function fetchFromYouTube(
   endpoint: string,
@@ -24,44 +26,17 @@ async function fetchFromYouTube(
   return response.json();
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
-    // Check authentication
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
+    if (!YOUTUBE_API_KEY) {
       return NextResponse.json<VideoTagsApiResponse>(
-        { success: false, error: 'Authentication required' },
-        { status: 401 }
+        { success: false, error: 'YouTube API key not configured' },
+        { status: 500 }
       );
     }
 
-    // Check premium tier (PRO or VIP required)
-    const { data: premiumData } = await supabase
-      .from('user_premium')
-      .select('tier, is_premium, premium_until')
-      .eq('user_id', user.id)
-      .single();
-
-    const tier = premiumData?.tier || 'free';
-    const isPremiumActive =
-      premiumData?.is_premium &&
-      new Date(premiumData.premium_until) > new Date();
-    const hasAccess =
-      isPremiumActive && (tier === 'pro' || tier === 'vip');
-
-    if (!hasAccess) {
-      return NextResponse.json<VideoTagsApiResponse>(
-        { success: false, error: 'PRO tier required' },
-        { status: 403 }
-      );
-    }
-
-    // Parse request body
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidBody({ success: false });
     const { url } = body;
 
     if (!url || typeof url !== 'string') {
@@ -121,13 +96,9 @@ export async function POST(request: NextRequest) {
       data: result,
     });
   } catch (error) {
-    console.error('Video tags API error:', error);
-    return NextResponse.json<VideoTagsApiResponse>(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
-      },
-      { status: 500 }
-    );
+    return youtubeErrorResponse(error, 'Video tags API error', { success: false });
   }
 }
+
+// One videos.list call per request: counted against the shared daily API allowance.
+export const POST = withDailyLimit('api', handlePost);

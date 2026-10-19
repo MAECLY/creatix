@@ -35,7 +35,7 @@ export interface GrowthTrend {
   dataPoints: { date: string; value: number }[];
 }
 
-// Basic channel data (Free tier - just for display, comparison requires Supporter+)
+// Basic channel data (display)
 export interface BasicChannelData {
   id: string;
   title: string;
@@ -54,13 +54,13 @@ export interface EnhancedChannelData extends BasicChannelData {
   country: string;
   bannerUrl?: string;
 
-  // Computed metrics (Supporter+)
+  // Computed metrics
   channelAgeMonths: number;
   uploadFrequency: number; // videos per month
   avgViewsPerVideo: number;
   engagementRate: number; // (likes + comments) / views * 100
 
-  // Shorts breakdown (Supporter+)
+  // Shorts breakdown
   shortsCount: number;
   longsCount: number;
   shortsPercentage: number;
@@ -77,7 +77,7 @@ export interface EnhancedChannelData extends BasicChannelData {
   titlePatterns: TitleAnalysis;
   recentVideos: VideoBasic[]; // last 30 videos for trend analysis
 
-  // VIP features
+  // Monetization and health metrics
   estimatedMonthlyRevenue: { min: number; max: number };
   estimatedRPM: number;
   sponsorPotential: 'low' | 'medium' | 'high' | 'very_high';

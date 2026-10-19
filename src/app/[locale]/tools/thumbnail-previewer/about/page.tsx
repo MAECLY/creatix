@@ -55,7 +55,7 @@ export default async function ThumbnailPreviewerAboutPage({ params }: Props) {
       )}
       <ToolAboutPage
         toolKey="thumbnailPreviewer"
-        requiredTier="SUPPORTER"
+        accent="cyan"
         icon={ThumbnailIcon}
       />
     </>

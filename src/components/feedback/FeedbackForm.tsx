@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
+import { csrfFetch } from '@/lib/auth/api';
 
 interface FeedbackFormProps {
   source?: 'modal' | 'page' | 'profile';
@@ -48,10 +49,9 @@ export default function FeedbackForm({
     setError(null);
 
     try {
-      const response = await fetch('/api/feedback', {
+      const response = await csrfFetch('/api/feedback', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           feature_category: category,
           desired_features: features,
           channel_goals: goals,
@@ -59,7 +59,7 @@ export default function FeedbackForm({
           additional_context: additionalContext || undefined,
           source,
           locale,
-        }),
+        },
       });
 
       const data = await response.json();

@@ -55,7 +55,7 @@ export default async function ChannelAnalyzerAboutPage({ params }: Props) {
       )}
       <ToolAboutPage
         toolKey="channelAnalyzer"
-        requiredTier="FREE"
+        accent="emerald"
         icon={AnalyzerIcon}
       />
     </>

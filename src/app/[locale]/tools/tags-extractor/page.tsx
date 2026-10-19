@@ -1,7 +1,7 @@
-import { redirect } from 'next/navigation';
+import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { createClient } from '@/lib/supabase/server';
 import { generatePageMetadata } from '@/lib/seo';
+import ToolPageFallback from '@/components/tools/ToolPageFallback';
 import TagsExtractorContent from './TagsExtractorContent';
 
 type Props = {
@@ -27,37 +27,12 @@ export default async function TagsExtractorPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const t = await getTranslations('tools.tagsExtractor');
 
-  // Redirect to about page if not authenticated
-  if (!user) {
-    redirect('/tools/tags-extractor/about');
-  }
-
-  // Get premium status
-  const { data: premiumData } = await supabase
-    .from('user_premium')
-    .select('*')
-    .eq('user_id', user.id)
-    .single();
-
-  const isPremium =
-    premiumData?.is_premium &&
-    premiumData?.premium_until &&
-    new Date(premiumData.premium_until) > new Date();
-
-  const tier = isPremium ? premiumData.tier : 'free';
-
-  // Check if user has access to tags extractor (pro+)
-  const hasAccess = tier === 'pro' || tier === 'vip';
-
-  // Redirect to support page with highlight if no access
-  if (!hasAccess) {
-    redirect('/support?highlight=pro&tool=tagsExtractor');
-  }
-
-  return <TagsExtractorContent hasAccess={hasAccess} tier={tier} />;
+  // The client part reads the query string: keep the heading in the static HTML.
+  return (
+    <Suspense fallback={<ToolPageFallback title={t('title')} description={t('description')} />}>
+      <TagsExtractorContent />
+    </Suspense>
+  );
 }

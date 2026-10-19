@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
+import { apiErrorMessageKey } from '@/lib/api-errors';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { PremiumTier } from '@/lib/kofi';
 import type { EnhancedAnalysisResult } from '@/lib/comments-enhanced';
 
 // Tab components
@@ -15,7 +15,7 @@ import LanguageTab from '@/components/tools/comments-analyzer/LanguageTab';
 import QualityTab from '@/components/tools/comments-analyzer/QualityTab';
 import EmojiTab from '@/components/tools/comments-analyzer/EmojiTab';
 import ActionCenterTab from '@/components/tools/comments-analyzer/ActionCenterTab';
-import TierLockedButton from '@/components/shared/premium/TierLockedButton';
+import ToolLinkButton from '@/components/shared/ToolLinkButton';
 import { Tag, FileText, Search, Image as ImageIcon } from 'lucide-react';
 import ExportMenu from '@/components/shared/ExportMenu';
 import { exportCommentsCSV, exportCommentsKeywordsCSV, exportTopFansCSV } from '@/lib/export-csv';
@@ -25,9 +25,6 @@ import { exportCommentsAnalyzerXlsx } from '@/lib/export-xlsx';
 import { useLocale } from 'next-intl';
 
 interface CommentsAnalyzerContentProps {
-  hasBasicAccess: boolean;
-  hasAdvancedAccess: boolean;
-  tier: PremiumTier;
   initialVideoId?: string;
   initialChannelId?: string;
   initialMode?: 'video' | 'channel';
@@ -36,32 +33,27 @@ interface CommentsAnalyzerContentProps {
 type AnalysisMode = 'video' | 'channel';
 type TabId = 'sentiment' | 'engagement' | 'topics' | 'language' | 'quality' | 'emoji' | 'actions';
 
-const TABS: { id: TabId; labelKey: string; icon: string; vipOnly: boolean }[] = [
-  { id: 'sentiment', labelKey: 'tabs.sentiment', icon: 'heart', vipOnly: false },
-  { id: 'engagement', labelKey: 'tabs.engagement', icon: 'trending-up', vipOnly: false },
-  { id: 'topics', labelKey: 'tabs.topics', icon: 'hash', vipOnly: true },
-  { id: 'language', labelKey: 'tabs.language', icon: 'globe', vipOnly: true },
-  { id: 'quality', labelKey: 'tabs.quality', icon: 'shield', vipOnly: true },
-  { id: 'emoji', labelKey: 'tabs.emoji', icon: 'smile', vipOnly: true },
-  { id: 'actions', labelKey: 'tabs.actions', icon: 'zap', vipOnly: true },
+const TABS: { id: TabId; labelKey: string; icon: string }[] = [
+  { id: 'sentiment', labelKey: 'tabs.sentiment', icon: 'heart' },
+  { id: 'engagement', labelKey: 'tabs.engagement', icon: 'trending-up' },
+  { id: 'topics', labelKey: 'tabs.topics', icon: 'hash' },
+  { id: 'language', labelKey: 'tabs.language', icon: 'globe' },
+  { id: 'quality', labelKey: 'tabs.quality', icon: 'shield' },
+  { id: 'emoji', labelKey: 'tabs.emoji', icon: 'smile' },
+  { id: 'actions', labelKey: 'tabs.actions', icon: 'zap' },
 ];
 
 export default function CommentsAnalyzerContent({
-  hasBasicAccess,
-  hasAdvancedAccess,
-  tier,
   initialVideoId,
   initialChannelId,
   initialMode,
 }: CommentsAnalyzerContentProps) {
   const t = useTranslations('tools.commentsAnalyzer');
-  const tExport = useTranslations('premium.export');
+  const tErrors = useTranslations('errors');
+  const tExport = useTranslations('insights.export');
   const tAbout = useTranslations('toolsAbout');
   const tConn = useTranslations('toolConnections');
   const locale = useLocale() as 'es' | 'en';
-
-  // Determine PDF tier (pro can export PDF, vip gets thumbnails)
-  const pdfTier: 'pro' | 'vip' = hasAdvancedAccess ? 'vip' : 'pro';
 
   const [mode, setMode] = useState<AnalysisMode>(initialMode || 'video');
   const [url, setUrl] = useState('');
@@ -129,8 +121,9 @@ export default function CommentsAnalyzerContent({
       });
 
       if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || t('errors.fetchFailed'));
+        const data = await response.json().catch(() => ({}));
+        const key = apiErrorMessageKey(response.status, data);
+        throw new Error(key ? tErrors(key) : data.message || data.error || t('errors.fetchFailed'));
       }
 
       const data = await response.json();
@@ -140,7 +133,7 @@ export default function CommentsAnalyzerContent({
     } finally {
       setLoading(false);
     }
-  }, [url, mode, extractId, t]);
+  }, [url, mode, extractId, t, tErrors]);
 
   // Auto-load if initial params provided
   useEffect(() => {
@@ -170,68 +163,19 @@ export default function CommentsAnalyzerContent({
       case 'engagement':
         return <EngagementTab data={result} />;
       case 'topics':
-        return hasAdvancedAccess && result.topics ? (
-          <TopicsTab data={result} />
-        ) : (
-          <VipLockedContent />
-        );
+        return result.topics ? <TopicsTab data={result} /> : null;
       case 'language':
-        return hasAdvancedAccess && result.languages ? (
-          <LanguageTab data={result} />
-        ) : (
-          <VipLockedContent />
-        );
+        return result.languages ? <LanguageTab data={result} /> : null;
       case 'quality':
-        return hasAdvancedAccess && result.spamAnalysis ? (
-          <QualityTab data={result} />
-        ) : (
-          <VipLockedContent />
-        );
+        return result.spamAnalysis ? <QualityTab data={result} /> : null;
       case 'emoji':
-        return hasAdvancedAccess && result.emojiAnalysis ? (
-          <EmojiTab data={result} />
-        ) : (
-          <VipLockedContent />
-        );
+        return result.emojiAnalysis ? <EmojiTab data={result} /> : null;
       case 'actions':
-        return hasAdvancedAccess && result.actionItems ? (
-          <ActionCenterTab data={result} />
-        ) : (
-          <VipLockedContent />
-        );
+        return result.actionItems ? <ActionCenterTab data={result} /> : null;
       default:
         return null;
     }
   };
-
-  // Premium gate
-  if (!hasBasicAccess) {
-    return (
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="text-center py-16">
-          <div className="w-20 h-20 mx-auto mb-6 bg-zinc-800 rounded-full flex items-center justify-center">
-            <svg className="w-10 h-10 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-          </div>
-          <h2 className="text-2xl font-bold text-white mb-4">{t('premiumRequired.title')}</h2>
-          <p className="text-zinc-400 mb-8 max-w-md mx-auto">{t('premiumRequired.description')}</p>
-          <Link
-            href="/support?highlight=pro&tool=commentsAnalyzer"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium rounded-lg transition-all"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-            </svg>
-            {t('premiumRequired.cta')}
-          </Link>
-          <p className="text-zinc-500 text-sm mt-4">
-            {t('currentTier')}: <span className="text-zinc-400 capitalize">{tier}</span>
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
@@ -239,19 +183,11 @@ export default function CommentsAnalyzerContent({
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
           <h1 className="text-3xl md:text-4xl font-bold text-white">{t('title')}</h1>
-          <span className="px-2 py-1 text-xs font-semibold bg-cyan-500/20 text-cyan-400 rounded">
-            PRO+
-          </span>
-          {hasAdvancedAccess && (
-            <span className="px-2 py-1 text-xs font-semibold bg-amber-500/20 text-amber-400 rounded">
-              VIP
-            </span>
-          )}
         </div>
         <p className="text-zinc-400 text-lg">{t('description')}</p>
         <Link
           href="/tools/comments-analyzer/about"
-          className="inline-flex items-center gap-1 mt-2 text-sm text-zinc-500 hover:text-cyan-400 transition-colors"
+          className="inline-flex items-center gap-1 mt-2 text-sm text-zinc-400 hover:text-cyan-400 transition-colors"
         >
           {tAbout('learnMore')}
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -298,19 +234,19 @@ export default function CommentsAnalyzerContent({
         </div>
 
         {/* URL Input */}
-        <div className="flex gap-3">
+        <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && fetchAnalysis()}
             placeholder={mode === 'video' ? t('placeholder.video') : t('placeholder.channel')}
-            className="flex-1 bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-500 transition-colors"
+            className="flex-1 min-w-0 bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-500 transition-colors"
           />
           <button
             onClick={fetchAnalysis}
             disabled={loading || !url.trim()}
-            className="px-6 py-3 bg-cyan-600 hover:bg-cyan-500 disabled:bg-zinc-700 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors flex items-center gap-2"
+            className="px-6 py-3 bg-cyan-600 hover:bg-cyan-500 disabled:bg-zinc-700 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2 shrink-0"
           >
             {loading ? (
               <>
@@ -414,7 +350,7 @@ export default function CommentsAnalyzerContent({
                       label: tExport('fullReport'),
                       format: 'pdf',
                       action: async () => {
-                        await exportCommentsAnalyzerPdf(result, { tier: pdfTier, locale });
+                        await exportCommentsAnalyzerPdf(result, { locale });
                       },
                     },
                     {
@@ -435,7 +371,6 @@ export default function CommentsAnalyzerContent({
               {/* Tab Navigation */}
               <div className="flex overflow-x-auto border-b border-zinc-800">
                 {TABS.map((tab) => {
-                  const isLocked = tab.vipOnly && !hasAdvancedAccess;
                   return (
                     <button
                       key={tab.id}
@@ -444,15 +379,10 @@ export default function CommentsAnalyzerContent({
                         activeTab === tab.id
                           ? 'text-cyan-400 border-b-2 border-cyan-400 bg-cyan-500/5'
                           : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'
-                      } ${isLocked ? 'opacity-60' : ''}`}
+                      }`}
                     >
                       <TabIcon icon={tab.icon} />
                       {t(tab.labelKey)}
-                      {isLocked && (
-                        <svg className="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-                        </svg>
-                      )}
                     </button>
                   );
                 })}
@@ -480,65 +410,49 @@ export default function CommentsAnalyzerContent({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Tags Extractor */}
-                <TierLockedButton
-                  requiredTier="pro"
-                  featureName={tConn('extractTags')}
-                  featureDescription={tConn('extractTagsDesc')}
+                <ToolLinkButton
                   href={mode === 'video' && result.videoBreakdown?.[0]?.videoId
                     ? `/tools/tags-extractor?v=${result.videoBreakdown[0].videoId}&mode=single`
                     : `/tools/tags-extractor?channel=${encodeURIComponent(url)}`
                   }
                   variant="secondary"
                   icon={<Tag className="w-4 h-4" />}
-                  showBadge
                   className="justify-start text-left"
                 >
                   {tConn('extractTags')}
-                </TierLockedButton>
+                </ToolLinkButton>
 
                 {/* Title Generator */}
-                <TierLockedButton
-                  requiredTier="supporter"
-                  featureName={tConn('analyzeTitles')}
-                  featureDescription={tConn('analyzeTitlesDesc')}
+                <ToolLinkButton
                   href={`/tools/title-generator?channel=${encodeURIComponent(url)}`}
                   variant="secondary"
                   icon={<FileText className="w-4 h-4" />}
-                  showBadge
                   className="justify-start text-left"
                 >
                   {tConn('analyzeTitles')}
-                </TierLockedButton>
+                </ToolLinkButton>
 
                 {/* Thumbnail Previewer */}
                 {result.videoBreakdown?.[0]?.videoId && (
-                  <TierLockedButton
-                    requiredTier="supporter"
-                    featureName={tConn('analyzeThumbnail')}
-                    featureDescription={tConn('analyzeThumbnailDesc')}
+                  <ToolLinkButton
                     href={`/tools/thumbnail-previewer?v=${result.videoBreakdown[0].videoId}`}
                     variant="secondary"
                     icon={<ImageIcon className="w-4 h-4" />}
-                    showBadge
                     className="justify-start text-left"
                   >
                     {tConn('analyzeThumbnail')}
-                  </TierLockedButton>
+                  </ToolLinkButton>
                 )}
 
                 {/* Ads Analyzer */}
-                <TierLockedButton
-                  requiredTier="pro"
-                  featureName={tConn('findBestVideos')}
-                  featureDescription={tConn('findBestVideosDesc')}
+                <ToolLinkButton
                   href={`/tools/ads-analyzer?channel=${encodeURIComponent(url)}&tab=selector`}
                   variant="secondary"
                   icon={<Search className="w-4 h-4" />}
-                  showBadge
                   className="justify-start text-left"
                 >
                   {tConn('findBestVideos')}
-                </TierLockedButton>
+                </ToolLinkButton>
               </div>
             </div>
           </motion.div>
@@ -568,30 +482,4 @@ function TabIcon({ icon }: { icon: string }) {
     default:
       return null;
   }
-}
-
-// VIP Locked Content
-function VipLockedContent() {
-  const t = useTranslations('tools.commentsAnalyzer');
-
-  return (
-    <div className="text-center py-12">
-      <div className="w-16 h-16 mx-auto mb-4 bg-amber-500/10 rounded-full flex items-center justify-center">
-        <svg className="w-8 h-8 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-          <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-        </svg>
-      </div>
-      <h3 className="text-xl font-bold text-white mb-2">{t('vipRequired.title')}</h3>
-      <p className="text-zinc-400 mb-6 max-w-sm mx-auto">{t('vipRequired.description')}</p>
-      <Link
-        href="/support?highlight=vip&tool=commentsAnalyzer"
-        className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-medium rounded-lg transition-all"
-      >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-        </svg>
-        {t('vipRequired.cta')}
-      </Link>
-    </div>
-  );
 }

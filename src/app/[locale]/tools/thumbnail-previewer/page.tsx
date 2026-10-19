@@ -1,7 +1,7 @@
-import { redirect } from 'next/navigation';
+import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { createClient } from '@/lib/supabase/server';
 import { generatePageMetadata } from '@/lib/seo';
+import ToolPageFallback from '@/components/tools/ToolPageFallback';
 import ThumbnailPreviewerContent from './ThumbnailPreviewerContent';
 
 type Props = {
@@ -26,39 +26,12 @@ export default async function ThumbnailPreviewerPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const t = await getTranslations('tools.thumbnailPreviewer');
 
-  // Redirect to about page if not authenticated
-  if (!user) {
-    redirect('/tools/thumbnail-previewer/about');
-  }
-
-  // Get premium status
-  const { data: premiumData } = await supabase
-    .from('user_premium')
-    .select('*')
-    .eq('user_id', user.id)
-    .single();
-
-  const isPremium =
-    premiumData?.is_premium &&
-    premiumData?.premium_until &&
-    new Date(premiumData.premium_until) > new Date();
-
-  const tier = isPremium ? premiumData.tier : 'free';
-
-  // Check if user has access to thumbnail previewer (supporter+)
-  const hasAccess = tier === 'supporter' || tier === 'pro' || tier === 'vip';
-
-  // Redirect to support page with highlight if no access
-  if (!hasAccess) {
-    redirect('/support?highlight=supporter&tool=thumbnailPreviewer');
-  }
-
+  // The client part reads the query string: keep the heading in the static HTML.
   return (
-    <ThumbnailPreviewerContent hasAccess={hasAccess} tier={tier} />
+    <Suspense fallback={<ToolPageFallback title={t('title')} description={t('description')} />}>
+      <ThumbnailPreviewerContent />
+    </Suspense>
   );
 }

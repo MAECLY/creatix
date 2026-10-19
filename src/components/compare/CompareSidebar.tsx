@@ -32,7 +32,7 @@ export default function CompareSidebar({
   maxChannels,
   currentCount,
 }: CompareSidebarProps) {
-  const t = useTranslations('premium.compare.sidebar');
+  const t = useTranslations('insights.compare.sidebar');
   const { history, isAuthenticated, fetchHistory } = useSearchHistory();
 
   // Fetch history when authenticated and sidebar opens

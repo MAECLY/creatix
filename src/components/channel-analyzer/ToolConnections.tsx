@@ -3,8 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { Sparkles, Tag, FileText, Search, DollarSign, Image as ImageIcon, TrendingUp, GitCompare, MessageSquare, AlignLeft } from 'lucide-react';
-import TierLockedButton from '@/components/shared/premium/TierLockedButton';
-import type { PremiumTier } from '@/lib/kofi';
+import ToolLinkButton from '@/components/shared/ToolLinkButton';
 
 interface ToolConnectionsProps {
   channel: {
@@ -16,7 +15,6 @@ interface ToolConnectionsProps {
 
 interface ToolConnection {
   id: string;
-  tier: PremiumTier;
   icon: React.ReactNode;
   getHref: (channel: { id: string; title: string }, topVideoId?: string) => string;
   translationKey: string;
@@ -26,7 +24,6 @@ interface ToolConnection {
 const TOOL_CONNECTIONS: ToolConnection[] = [
   {
     id: 'tags-extractor',
-    tier: 'pro',
     icon: <Tag className="w-4 h-4" />,
     getHref: (channel) => `/tools/tags-extractor?channel=${encodeURIComponent(channel.title)}`,
     translationKey: 'extractTags',
@@ -34,7 +31,6 @@ const TOOL_CONNECTIONS: ToolConnection[] = [
   },
   {
     id: 'title-generator',
-    tier: 'supporter',
     icon: <FileText className="w-4 h-4" />,
     getHref: (channel) => `/tools/title-generator?channel=${encodeURIComponent(channel.title)}`,
     translationKey: 'analyzeTitles',
@@ -42,7 +38,6 @@ const TOOL_CONNECTIONS: ToolConnection[] = [
   },
   {
     id: 'ads-analyzer',
-    tier: 'pro',
     icon: <Search className="w-4 h-4" />,
     getHref: (channel) => `/tools/ads-analyzer?channel=${encodeURIComponent(channel.title)}&tab=selector`,
     translationKey: 'findBestVideos',
@@ -50,7 +45,6 @@ const TOOL_CONNECTIONS: ToolConnection[] = [
   },
   {
     id: 'revenue-calculator',
-    tier: 'vip',
     icon: <DollarSign className="w-4 h-4" />,
     getHref: (channel) => `/tools/revenue-calculator?channel=${encodeURIComponent(channel.title)}`,
     translationKey: 'estimateRevenue',
@@ -58,7 +52,6 @@ const TOOL_CONNECTIONS: ToolConnection[] = [
   },
   {
     id: 'trending-thumbnails',
-    tier: 'supporter',
     icon: <TrendingUp className="w-4 h-4" />,
     getHref: () => `/tools/trending-thumbnails`,
     translationKey: 'viewPatterns',
@@ -66,7 +59,6 @@ const TOOL_CONNECTIONS: ToolConnection[] = [
   },
   {
     id: 'channel-compare',
-    tier: 'supporter',
     icon: <GitCompare className="w-4 h-4" />,
     getHref: (channel) => `/compare?channels=${channel.id}`,
     translationKey: 'compareChannels',
@@ -74,7 +66,6 @@ const TOOL_CONNECTIONS: ToolConnection[] = [
   },
   {
     id: 'comments-analyzer',
-    tier: 'pro',
     icon: <MessageSquare className="w-4 h-4" />,
     getHref: (channel) => `/tools/comments-analyzer?channel=${encodeURIComponent(channel.title)}`,
     translationKey: 'analyzeComments',
@@ -82,7 +73,6 @@ const TOOL_CONNECTIONS: ToolConnection[] = [
   },
   {
     id: 'description-analyzer',
-    tier: 'supporter',
     icon: <AlignLeft className="w-4 h-4" />,
     getHref: (channel) => `/tools/description-analyzer?channel=${encodeURIComponent(channel.title)}`,
     translationKey: 'analyzeDescription',
@@ -92,7 +82,6 @@ const TOOL_CONNECTIONS: ToolConnection[] = [
 
 export default function ToolConnections({ channel, topVideoId }: ToolConnectionsProps) {
   const t = useTranslations('toolConnections');
-  const tTools = useTranslations('tools');
 
   return (
     <motion.section
@@ -116,35 +105,27 @@ export default function ToolConnections({ channel, topVideoId }: ToolConnections
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Thumbnail Previewer - uses top video */}
         {topVideoId && (
-          <TierLockedButton
-            requiredTier="supporter"
-            featureName={tTools('thumbnailPreviewer.title')}
-            featureDescription={t('analyzeThumbnailDesc')}
+          <ToolLinkButton
             href={`/tools/thumbnail-previewer?v=${topVideoId}`}
             variant="secondary"
             icon={<ImageIcon className="w-4 h-4" />}
-            showBadge
             className="justify-start text-left"
           >
             {t('analyzeThumbnail')}
-          </TierLockedButton>
+          </ToolLinkButton>
         )}
 
         {/* Other tool connections */}
         {TOOL_CONNECTIONS.map((tool) => (
-          <TierLockedButton
+          <ToolLinkButton
             key={tool.id}
-            requiredTier={tool.tier}
-            featureName={tTools(`${tool.id.replace('-', '')}.title`, { defaultValue: t(tool.translationKey) })}
-            featureDescription={t(tool.descKey)}
             href={tool.getHref(channel, topVideoId)}
             variant="secondary"
             icon={tool.icon}
-            showBadge
             className="justify-start text-left"
           >
             {t(tool.translationKey)}
-          </TierLockedButton>
+          </ToolLinkButton>
         ))}
       </div>
     </motion.section>

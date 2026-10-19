@@ -32,10 +32,30 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
 
+# firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+# GCP / Firebase service account keys (default download names)
+*-service-account*.json
+service-account*.json
+*-firebase-adminsdk-*.json
+youtube-analytics-profile-*.json
+/secrets/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# test artifacts
+/test-results
+/playwright-report
+/playwright-report-auth
+/blob-report
+/playwright/.cache
