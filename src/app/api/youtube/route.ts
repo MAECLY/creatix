@@ -11,6 +11,14 @@ import { resolveChannelIdByHandle } from '@/server/youtube/resolveHandle';
 import { youtubeApiBase } from '@/server/youtube/apiBase';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
+
+/**
+ * Machine-readable error codes for the analyzer client, which maps them to
+ * localized messages (`errors.*`). `error` keeps a human-readable text for
+ * API consumers; the UI never shows it.
+ */
+export type AnalyzerErrorCode = 'empty_url' | 'invalid_url' | 'not_configured' | 'channel_not_found' | 'youtube_unavailable';
+const CHANNEL_NOT_FOUND = 'Canal no encontrado';
 const YOUTUBE_API_BASE = youtubeApiBase();
 
 async function fetchFromYouTube(endpoint: string, params: Record<string, string>) {
@@ -35,7 +43,7 @@ async function getChannelInfo(channelId: string): Promise<ChannelInfo> {
   });
 
   if (!data.items || data.items.length === 0) {
-    throw new Error('Canal no encontrado');
+    throw new Error(CHANNEL_NOT_FOUND);
   }
 
   const channel = data.items[0];
@@ -58,7 +66,7 @@ async function getUploadPlaylistId(channelId: string): Promise<string> {
   });
 
   if (!data.items || data.items.length === 0) {
-    throw new Error('Canal no encontrado');
+    throw new Error(CHANNEL_NOT_FOUND);
   }
 
   return data.items[0].contentDetails.relatedPlaylists.uploads;
@@ -137,31 +145,33 @@ async function getAllVideosFromPlaylist(
   return videos;
 }
 
-const jsonError = (status: number, error: string) => Response.json({ error }, { status });
+const jsonError = (status: number, error: string, code: AnalyzerErrorCode) =>
+  Response.json({ error, code }, { status });
 
 export async function POST(request: NextRequest) {
   // Validate everything that costs no YouTube quota first, so bad input or a
   // misconfigured server never uses up the visitor's daily analyses.
   if (!YOUTUBE_API_KEY) {
-    return jsonError(500, 'YouTube API key no configurada. Agrega YOUTUBE_API_KEY a tu archivo .env.local');
+    return jsonError(500, 'YouTube API key no configurada. Agrega YOUTUBE_API_KEY a tu archivo .env.local', 'not_configured');
   }
 
   let url: unknown;
   try {
     ({ url } = await request.json());
   } catch {
-    return jsonError(400, 'URL es requerida');
+    return jsonError(400, 'URL es requerida', 'empty_url');
   }
 
   if (typeof url !== 'string' || !url.trim()) {
-    return jsonError(400, 'URL es requerida');
+    return jsonError(400, 'URL es requerida', 'empty_url');
   }
 
   const channelIdentifier = extractChannelId(url);
   if (!channelIdentifier) {
     return jsonError(
       400,
-      'URL de canal invalida. Formatos soportados: youtube.com/channel/ID, youtube.com/@handle, youtube.com/user/username'
+      'URL de canal invalida. Formatos soportados: youtube.com/channel/ID, youtube.com/@handle, youtube.com/user/username',
+      'invalid_url',
     );
   }
 
@@ -198,7 +208,7 @@ export async function POST(request: NextRequest) {
         if (channelIdentifier.type === 'id') {
           channelId = channelIdentifier.value;
         } else {
-          channelId = await resolveChannelIdByHandle(channelIdentifier.value, fetchFromYouTube, 'Canal no encontrado');
+          channelId = await resolveChannelIdByHandle(channelIdentifier.value, fetchFromYouTube, CHANNEL_NOT_FOUND);
         }
 
         // Step 2: Get channel info
@@ -222,7 +232,9 @@ export async function POST(request: NextRequest) {
               step: 4,
               message: 'Descargando estadisticas...',
               progress: Math.min(85, Math.round(videoProgress)),
-              detail: `${current} de ${total} videos`,
+              // The client renders the localized "{current} of {total} videos".
+              current,
+              total,
             });
           }
         );
@@ -237,7 +249,10 @@ export async function POST(request: NextRequest) {
       } catch (error) {
         console.error('YouTube API error:', error);
         await release();
-        send({ type: 'error', message: error instanceof Error ? error.message : 'Error al obtener datos de YouTube' });
+        const notFound = error instanceof Error && error.message === CHANNEL_NOT_FOUND;
+        const code: AnalyzerErrorCode = notFound ? 'channel_not_found' : 'youtube_unavailable';
+        // The upstream message is only logged; the client shows a localized text for the code.
+        send({ type: 'error', code, message: notFound ? CHANNEL_NOT_FOUND : 'Error al obtener datos de YouTube' });
       } finally {
         closeController();
       }

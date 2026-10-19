@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { formatNumber } from '@/lib/youtube';
+import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 
 interface ChannelBannerProps {
   channel: {
@@ -24,6 +25,9 @@ export default function ChannelBanner({
   isBookmarked,
   onToggleBookmark,
 }: ChannelBannerProps) {
+  const tStats = useTranslations('stats');
+  const tBookmark = useTranslations('bookmark');
+  const { formatNumber } = useLocaleFormat();
   const [bookmarked, setBookmarked] = useState(isBookmarked);
   const [animating, setAnimating] = useState(false);
 
@@ -59,10 +63,12 @@ export default function ChannelBanner({
         )}
         <div>
           <h2 className="text-2xl font-bold text-zinc-100">{channel.title}</h2>
-          <p className="text-zinc-400">
-            {formatNumber(channel.subscriberCount)} suscriptores •{' '}
-            {formatNumber(channel.videoCount)} videos •{' '}
-            {formatNumber(channel.viewCount)} vistas totales
+          <p className="text-zinc-400" data-testid="channel-summary">
+            {tStats('channelSummary', {
+              subscribers: formatNumber(channel.subscriberCount),
+              videos: formatNumber(channel.videoCount),
+              views: formatNumber(channel.viewCount),
+            })}
           </p>
         </div>
       </div>
@@ -91,7 +97,7 @@ export default function ChannelBanner({
             />
           </svg>
           <span className="text-sm font-medium hidden sm:inline">
-            {bookmarked ? 'Guardado' : 'Guardar'}
+            {bookmarked ? tBookmark('saved') : tBookmark('save')}
           </span>
 
           {/* Pulse animation on bookmark */}

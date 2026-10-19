@@ -9,7 +9,8 @@
     "back": "Volver",
     "clear": "Limpiar",
     "invalidUrl": "URL inválida",
-    "errorLoadingThumbnail": "Error al cargar el thumbnail"
+    "errorLoadingThumbnail": "Error al cargar el thumbnail",
+    "close": "Cerrar"
   },
   "nav": {
     "login": "Iniciar Sesión",
@@ -74,7 +75,8 @@
     "average": "promedio",
     "subscribers": "suscriptores",
     "videos": "videos",
-    "views": "vistas totales"
+    "views": "vistas totales",
+    "channelSummary": "{subscribers} suscriptores • {videos} videos • {views} vistas totales"
   },
   "charts": {
     "videosByMonth": "Videos por Mes",
@@ -93,7 +95,9 @@
   },
   "topVideos": {
     "byViews": "Top 10 Videos por Vistas",
-    "byDuration": "Top 10 Videos más Largos"
+    "byDuration": "Top 10 Videos más Largos",
+    "viewsLabel": "vistas",
+    "durationLabel": "duración"
   },
   "table": {
     "title": "Título",
@@ -111,7 +115,14 @@
     "count": "Videos",
     "totalViews": "Vistas Totales",
     "avgViews": "Vistas Promedio",
-    "totalDuration": "Duración Total"
+    "totalDuration": "Duración Total",
+    "monthlyTitle": "Estadísticas Mensuales",
+    "avgDuration": "Duración Promedio",
+    "allVideos": "Todos los Videos ({count})",
+    "searchByTitle": "Buscar por título...",
+    "sortBy": "Ordenar:",
+    "viewsCount": "{views} vistas",
+    "pageRange": "Mostrando {start} - {end} de {total}"
   },
   "auth": {
     "email": "Email",
@@ -234,7 +245,10 @@
     "addBookmark": "Guardar",
     "deleteFromHistory": "Eliminar del historial",
     "ago": "hace",
-    "justNow": "hace un momento"
+    "justNow": "hace un momento",
+    "subscribers": "{count} suscriptores",
+    "subsShort": "{count} subs",
+    "youtubeChannel": "Canal de YouTube"
   },
   "bookmark": {
     "save": "Guardar",
@@ -793,7 +807,10 @@
         "signIn": "Inicia sesión para ver tu historial",
         "clickToAdd": "Clic para agregar",
         "clickToRemove": "Clic para quitar",
-        "alreadyAdded": "Ya agregado"
+        "alreadyAdded": "Ya agregado",
+        "signInButton": "Iniciar sesión",
+        "youtubeChannel": "Canal de YouTube",
+        "subs": "{count} subs"
       }
     },
     "export": {
@@ -1092,7 +1109,11 @@
         "mobile": "Móvil",
         "tablet": "Tablet",
         "desktop": "Escritorio",
-        "tv": "TV"
+        "tv": "TV",
+        "all": "Todos",
+        "thumbnailSize": "Miniatura: {width} × {height}",
+        "noDevices": "No hay dispositivos en esta categoría.",
+        "previewAlt": "Vista previa de la miniatura en {device}"
       },
       "resolutions": {
         "default": "Baja (120×90)",
@@ -1109,27 +1130,32 @@
         "addThumbnail": "Agregar thumbnail",
         "removeThumbnail": "Eliminar",
         "thumbnail": "Thumbnail",
-        "mainThumbnail": "Thumbnail Principal"
+        "mainThumbnail": "Thumbnail Principal",
+        "sideBySidePreview": "Vista lado a lado"
       },
       "mockup": {
         "title": "Simulador de Resultados de Búsqueda",
         "subtitle": "Ve cómo se vería tu thumbnail en los resultados de YouTube",
         "channelName": "Nombre del canal",
         "videoTitle": "Título del video",
-        "views": "vistas",
-        "uploadedAgo": "hace",
         "defaultTitle": "Título de Video Increíble Va Aquí - ¡Haz Clic para Ver!",
         "defaultChannel": "Tu Canal",
-        "defaultViews": "1.2M vistas",
-        "defaultUploadedAgo": "hace 2 días",
+        "defaultViews": "1200000",
+        "defaultUploadedAgo": "2 días",
         "mobile": "Móvil",
         "desktop": "Escritorio",
         "sampleDescription": "Esta es una descripción de video de ejemplo que aparece en los resultados de búsqueda...",
         "homeFeed": "Inicio",
         "otherVideo": "Otro Video",
         "channel": "Canal",
-        "placeholderViews": "123K vistas",
-        "placeholderAgo": "hace 1 semana"
+        "placeholderAgo": "1 semana",
+        "viewsLabel": "Vistas (número)",
+        "uploadedAgoLabel": "Publicado hace",
+        "metaViews": "{views} vistas",
+        "metaUploadedAgo": "hace {time}",
+        "thumbnailAlt": "Miniatura",
+        "mainThumbnailAlt": "Miniatura principal",
+        "comparisonThumbnailAlt": "Miniatura de comparación"
       },
       "errors": {
         "invalidUrl": "URL de video inválida",
@@ -1169,7 +1195,8 @@
           "thumbnailTooDark": "Tu thumbnail es muy oscuro. Agrega elementos brillantes para atraer atención.",
           "thumbnailTooLight": "Tu thumbnail es muy claro. Agrega contraste con colores más oscuros.",
           "goodColorBalance": "¡Excelente balance de colores! Tu thumbnail debería destacar en ambos temas oscuro y claro."
-        }
+        },
+        "previewAlt": "Vista previa de la miniatura"
       },
       "croppingPreview": {
         "title": "Vista Previa de Recorte",
@@ -1226,7 +1253,8 @@
           "improveComposition": "Centra los elementos importantes y asegura un brillo balanceado en toda la imagen.",
           "greatThumbnail": "¡Excelente thumbnail! Tu imagen tiene buen contraste, colores vibrantes y debería tener buen rendimiento."
         }
-      }
+      },
+      "currentThumbnailAlt": "Miniatura actual"
     },
     "trendingThumbnails": {
       "title": "Thumbnails Trending",
@@ -1445,7 +1473,35 @@
         "lowAvgScore": "Tu puntuación SEO promedio es baja. Enfócate en mejorar descripciones.",
         "lowTimestampsUsage": "Solo el {percent}% de descripciones tienen timestamps. Agrega timestamps para mejorar navegación.",
         "lowCTAUsage": "Solo el {percent}% de descripciones tienen CTAs. Agrega prompts de engagement.",
-        "shortDescriptions": "Tus descripciones son muy cortas en promedio. Expándelas para mejor SEO."
+        "shortDescriptions": "Tus descripciones son muy cortas en promedio. Expándelas para mejor SEO.",
+        "overview": "Resumen",
+        "videosCount": "({count} videos)",
+        "performance": "{value}% rendimiento",
+        "viewsCount": "{views} vistas",
+        "scoreValue": "Puntuación: {score}",
+        "wordsCount": "{count} palabras",
+        "linkTypes": "Tipos de enlace",
+        "percentOfVideos": "{percent}% de los videos",
+        "templateVideos": "{count} videos",
+        "templateAvgViews": "Promedio: {views} vistas",
+        "confidence": {
+          "high": "alta",
+          "medium": "media",
+          "low": "baja"
+        },
+        "linkType": {
+          "youtube": "YouTube",
+          "social": "Redes sociales",
+          "website": "Sitio web",
+          "affiliate": "Afiliados",
+          "other": "Otros"
+        },
+        "structure": {
+          "timestamps": "marcas de tiempo",
+          "hashtags": "hashtags",
+          "links": "enlaces",
+          "cta": "CTA"
+        }
       },
       "export": {
         "csv": "Exportar CSV",
@@ -1462,6 +1518,12 @@
         "channelNotFound": "Canal no encontrado",
         "apiError": "Error al obtener datos. Por favor intenta de nuevo.",
         "noDescription": "Este video no tiene descripción"
+      },
+      "single": {
+        "views": "Vistas",
+        "likes": "Me gusta",
+        "words": "Palabras",
+        "breakdownTitle": "Desglose de la puntuación SEO"
       }
     },
     "titleGenerator": {
@@ -1602,7 +1664,8 @@
         "tryAddingPowerWords": "Intenta agregar palabras poderosas como \"{word}\"",
         "createsCuriosity": "Genera curiosidad",
         "specificAndActionable": "Específico y accionable"
-      }
+      },
+      "powerWordTooltip": "{views} vistas promedio, {count} usos"
     },
     "revenueCalculator": {
       "title": "Calculadora de ingresos",
@@ -1721,6 +1784,21 @@
         "insightConsistentDesc": "Subidas regulares ayudan a mantener audiencia e ingresos",
         "insightInfrequent": "Subidas Infrecuentes",
         "insightInfrequentDesc": "Subidas más frecuentes podrían aumentar los ingresos mensuales"
+      },
+      "analysisSummary": {
+        "subs": "{count} subs",
+        "views": "{count} vistas",
+        "videos": "{count} videos"
+      },
+      "formatShare": {
+        "shorts": "Shorts: {percent}%",
+        "regular": "Normales: {percent}%",
+        "long": "Largos: {percent}%"
+      },
+      "countrySelect": {
+        "placeholder": "Selecciona un país...",
+        "search": "Buscar país...",
+        "noResults": "No se encontraron países"
       }
     },
     "adsAnalyzer": {
@@ -2204,7 +2282,8 @@
       "hasBestSponsor": "tiene el mejor potencial de patrocinios",
       "hasHighestHealth": "tiene la mayor puntuación de salud",
       "hasBestGrowth": "tiene la mejor tendencia de crecimiento",
-      "hasMostConsistent": "tiene las subidas más consistentes"
+      "hasMostConsistent": "tiene las subidas más consistentes",
+      "perMonth": "{amount}/mes"
     },
     "titleAnalysis": {
       "title": "Análisis de Patrones de Títulos",
@@ -3030,7 +3109,13 @@
         "title": "Análisis de CTAs",
         "description": "Asegura que tus descripciones incluyan llamadas a la acción efectivas y enlaces esenciales."
       }
-    }
+    },
+    "open": "Información de la herramienta",
+    "prevSlide": "Diapositiva anterior",
+    "nextSlide": "Diapositiva siguiente",
+    "goToSlide": "Ir a la diapositiva {number}",
+    "swipe": "Desliza para navegar",
+    "close": "Cerrar"
   },
   "breadcrumbs": {
     "home": "Inicio",
@@ -3260,5 +3345,118 @@
     "description": "Ha ocurrido un error inesperado. Inténtalo de nuevo en unos segundos.",
     "retry": "Reintentar",
     "home": "Volver al inicio"
+  },
+  "pageTitles": {
+    "login": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "settings": "Ajustes",
+    "feedback": "Comentarios",
+    "reports": "Reportes"
+  },
+  "aboutDemo": {
+    "badge": "Demo",
+    "channel": {
+      "videos": "Videos",
+      "totalViews": "Vistas totales",
+      "avgViews": "Vistas promedio",
+      "month": "Mes",
+      "views": "Vistas"
+    },
+    "ads": {
+      "noAds": "No se detectaron anuncios",
+      "likelyPaid": "Probablemente pagado",
+      "possible": "Posible",
+      "organic": "Orgánico",
+      "indicators": {
+        "disclosure": "divulgación",
+        "brand": "marca",
+        "affiliate": "afiliado",
+        "review": "reseña"
+      },
+      "video1": "Reseña de producto: los mejores auriculares 2024",
+      "video2": "Mi rutina de mañana",
+      "video3": "Reseña HONESTA - Nuevo iPhone"
+    },
+    "search": {
+      "defaultTitle": "10 consejos para hacer crecer tu canal de YouTube rápido",
+      "editTitle": "Edita el título...",
+      "channel": "YT Creator",
+      "time": "2 días"
+    },
+    "trending": {
+      "gaming": "Videojuegos",
+      "music": "Música",
+      "tech": "Tecnología",
+      "vlogs": "Vlogs"
+    },
+    "patterns": {
+      "title1": "10 CONSEJOS para DUPLICAR tus vistas",
+      "title2": "Por qué dejé mi trabajo para ser YouTuber",
+      "title3": "¡Cómo editar videos RÁPIDO! (Tutorial 2024)",
+      "labels": {
+        "number": "número",
+        "caps": "mayúsculas",
+        "story": "historia",
+        "howTo": "cómo hacer",
+        "year": "año"
+      }
+    },
+    "tags": {
+      "copied": "¡Copiado!",
+      "items": {
+        "t1": "consejos youtube",
+        "t2": "crecer canal",
+        "t3": "algoritmo",
+        "t4": "miniaturas",
+        "t5": "SEO",
+        "t6": "viral",
+        "t7": "suscriptores",
+        "t8": "monetización"
+      }
+    },
+    "calculator": {
+      "monthlyViews": "Vistas mensuales",
+      "viewsCount": "{views} vistas",
+      "audience": "Audiencia principal",
+      "estimated": "Ingresos mensuales estimados"
+    },
+    "comments": {
+      "sentimentDistribution": "Distribución de sentimiento",
+      "positive": "Positivo",
+      "neutral": "Neutral",
+      "negative": "Negativo",
+      "topEmotion": "Emoción principal",
+      "love": "Amor",
+      "languages": "Idiomas",
+      "languagesValue": "{count} detectados",
+      "spam": "Spam",
+      "spamValue": "{percent}% filtrado",
+      "topComments": "Comentarios destacados",
+      "comment1": "¡Este video cambió mi perspectiva por completo!",
+      "comment2": "¿Puedes hacer un video de seguimiento sobre este tema?"
+    },
+    "description": {
+      "length": "Longitud",
+      "keywords": "Palabras clave",
+      "links": "Enlaces",
+      "hashtags": "Hashtags",
+      "timestamps": "Marcas de tiempo",
+      "ctas": "CTAs",
+      "wordsTip": "{count} palabras",
+      "densityTip": "{percent}% de densidad",
+      "linksTip": "{count} enlaces encontrados",
+      "hashtagsTip": "{count} hashtags",
+      "chaptersTip": "{count} capítulos",
+      "ctaTip": "Suscríbete, Me gusta",
+      "seoScore": "Puntuación SEO:",
+      "good": "Buena"
+    },
+    "compare": {
+      "channelA": "Canal A",
+      "channelB": "Canal B",
+      "subs": "Subs",
+      "views": "Vistas",
+      "videos": "Videos"
+    }
   }
 }

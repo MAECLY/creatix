@@ -1,8 +1,9 @@
 'use client';
 
-import { YouTubeVideo, formatNumber, formatDuration } from '@/lib/youtube';
+import { useTranslations } from 'next-intl';
+import { YouTubeVideo, formatDuration } from '@/lib/youtube';
 import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 
 interface TopVideosProps {
   videos: YouTubeVideo[];
@@ -12,6 +13,8 @@ interface TopVideosProps {
 }
 
 export default function TopVideos({ videos, title, sortBy, limit = 10 }: TopVideosProps) {
+  const t = useTranslations('topVideos');
+  const { formatNumber, dateLocale } = useLocaleFormat();
   const sortedVideos = [...videos]
     .sort((a, b) => b[sortBy] - a[sortBy])
     .slice(0, limit);
@@ -36,7 +39,7 @@ export default function TopVideos({ videos, title, sortBy, limit = 10 }: TopVide
             <div className="flex-1 min-w-0">
               <p className="text-sm text-zinc-200 truncate">{video.title}</p>
               <p className="text-xs text-zinc-500 mt-1">
-                {format(new Date(video.publishedAt), 'dd MMM yyyy', { locale: es })}
+                {format(new Date(video.publishedAt), 'dd MMM yyyy', { locale: dateLocale })}
               </p>
             </div>
             <div className="flex-shrink-0 text-right">
@@ -46,7 +49,7 @@ export default function TopVideos({ videos, title, sortBy, limit = 10 }: TopVide
                   : formatDuration(video.durationSeconds)}
               </p>
               <p className="text-xs text-zinc-500">
-                {sortBy === 'viewCount' ? 'vistas' : 'duracion'}
+                {sortBy === 'viewCount' ? t('viewsLabel') : t('durationLabel')}
               </p>
             </div>
           </a>

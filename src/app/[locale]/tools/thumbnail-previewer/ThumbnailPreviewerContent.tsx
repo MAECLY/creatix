@@ -142,7 +142,7 @@ export default function ThumbnailPreviewerContent() {
               <div className="relative w-40 aspect-video rounded-lg overflow-hidden flex-shrink-0">
                 <Image
                   src={currentUrl}
-                  alt="Current thumbnail"
+                  alt={t('currentThumbnailAlt')}
                   fill
                   className="object-cover"
                   unoptimized

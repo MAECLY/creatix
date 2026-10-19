@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Play, Check, Copy, TrendingUp, Users, Eye, Video } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/hooks/useLocaleFormat';
+import { intlLocale } from '@/lib/i18n/format';
 
 import type { AboutAccent } from './types';
 
@@ -38,16 +41,20 @@ const accentColors: Record<AboutAccent, { text: string; bg: string; border: stri
 
 // Demo: Channel Analyzer - Stats Preview
 function DemoChannelAnalyzer({ colors }: { colors: typeof accentColors.emerald }) {
+  const t = useTranslations('aboutDemo.channel');
+  const { locale, formatNumber, formatFullNumber } = useLocaleFormat();
   const stats = [
-    { label: 'Videos', value: '1,247', trend: '+12%' },
-    { label: 'Total Views', value: '45.2M', trend: '+8%' },
-    { label: 'Avg Views', value: '36.2K', trend: '+5%' },
+    { label: t('videos'), value: formatFullNumber(1247), trend: '+12%' },
+    { label: t('totalViews'), value: formatNumber(45_200_000), trend: '+8%' },
+    { label: t('avgViews'), value: formatNumber(36_200), trend: '+5%' },
   ];
 
+  const monthName = (month: number) =>
+    new Intl.DateTimeFormat(intlLocale(locale), { month: 'short', timeZone: 'UTC' }).format(Date.UTC(2025, month, 15));
   const monthlyData = [
-    { month: 'Oct', videos: 12, views: '1.2M' },
-    { month: 'Nov', videos: 15, views: '1.8M' },
-    { month: 'Dec', videos: 18, views: '2.1M' },
+    { month: monthName(9), videos: 12, views: formatNumber(1_200_000) },
+    { month: monthName(10), videos: 15, views: formatNumber(1_800_000) },
+    { month: monthName(11), videos: 18, views: formatNumber(2_100_000) },
   ];
 
   return (
@@ -72,9 +79,9 @@ function DemoChannelAnalyzer({ colors }: { colors: typeof accentColors.emerald }
       {/* Mini Monthly Table */}
       <div className="bg-zinc-800 rounded-lg overflow-hidden">
         <div className="grid grid-cols-3 gap-2 p-2 bg-zinc-700/50 text-xs text-zinc-400 font-medium">
-          <span>Month</span>
-          <span className="text-center">Videos</span>
-          <span className="text-right">Views</span>
+          <span>{t('month')}</span>
+          <span className="text-center">{t('videos')}</span>
+          <span className="text-right">{t('views')}</span>
         </div>
         {monthlyData.map((row, i) => (
           <motion.div
@@ -84,7 +91,7 @@ function DemoChannelAnalyzer({ colors }: { colors: typeof accentColors.emerald }
             transition={{ delay: 0.3 + i * 0.1 }}
             className="grid grid-cols-3 gap-2 p-2 text-sm border-t border-zinc-700/50"
           >
-            <span className="text-zinc-300">{row.month}</span>
+            <span className="text-zinc-300 capitalize">{row.month}</span>
             <span className={`text-center ${colors.text}`}>{row.videos}</span>
             <span className="text-right text-zinc-300">{row.views}</span>
           </motion.div>
@@ -96,10 +103,11 @@ function DemoChannelAnalyzer({ colors }: { colors: typeof accentColors.emerald }
 
 // Demo: Ads Analyzer - Ad Score Cards
 function DemoAdsAnalyzer({ colors }: { colors: typeof accentColors.cyan }) {
-  const videos = [
-    { title: 'Product Review: Best Headphones 2024', score: 92, indicators: ['disclosure', 'brand', 'affiliate'] },
-    { title: 'My Morning Routine', score: 15, indicators: [] },
-    { title: 'HONEST Review - New iPhone', score: 78, indicators: ['brand', 'review'] },
+  const t = useTranslations('aboutDemo.ads');
+  const videos: { title: string; score: number; indicators: Array<'disclosure' | 'brand' | 'affiliate' | 'review'> }[] = [
+    { title: t('video1'), score: 92, indicators: ['disclosure', 'brand', 'affiliate'] },
+    { title: t('video2'), score: 15, indicators: [] },
+    { title: t('video3'), score: 78, indicators: ['brand', 'review'] },
   ];
 
   const getScoreColor = (score: number) => {
@@ -133,16 +141,16 @@ function DemoAdsAnalyzer({ colors }: { colors: typeof accentColors.cyan }) {
               {video.indicators.length > 0 ? (
                 video.indicators.map((ind) => (
                   <span key={ind} className={`text-xs px-2 py-0.5 rounded ${colors.bg} ${colors.text}`}>
-                    {ind}
+                    {t(`indicators.${ind}`)}
                   </span>
                 ))
               ) : (
-                <span className="text-xs text-zinc-500">No ads detected</span>
+                <span className="text-xs text-zinc-500">{t('noAds')}</span>
               )}
             </div>
           </div>
           <div className={`px-2 py-1 rounded text-xs font-medium ${video.score >= 70 ? 'bg-red-500/20 text-red-400' : video.score >= 40 ? 'bg-yellow-500/20 text-yellow-400' : 'bg-green-500/20 text-green-400'}`}>
-            {video.score >= 70 ? 'Likely Paid' : video.score >= 40 ? 'Possible' : 'Organic'}
+            {video.score >= 70 ? t('likelyPaid') : video.score >= 40 ? t('possible') : t('organic')}
           </div>
         </motion.div>
       ))}
@@ -152,7 +160,10 @@ function DemoAdsAnalyzer({ colors }: { colors: typeof accentColors.cyan }) {
 
 // Demo: Thumbnail Previewer - Search mockup
 function DemoSearchMockup() {
-  const [title, setTitle] = useState('10 Tips to Grow Your YouTube Channel Fast');
+  const t = useTranslations('aboutDemo.search');
+  const tMockup = useTranslations('tools.thumbnailPreviewer.mockup');
+  const { formatNumber } = useLocaleFormat();
+  const [title, setTitle] = useState(() => t('defaultTitle'));
 
   return (
     <div className="space-y-4">
@@ -161,7 +172,7 @@ function DemoSearchMockup() {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         className="w-full px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-500"
-        placeholder="Edit title..."
+        placeholder={t('editTitle')}
       />
       <div className="bg-zinc-800 rounded-lg p-4 flex gap-4">
         <div className="w-40 h-24 bg-gradient-to-br from-red-500 to-pink-600 rounded-lg flex items-center justify-center">
@@ -169,7 +180,9 @@ function DemoSearchMockup() {
         </div>
         <div className="flex-1">
           <h4 className="text-white font-medium line-clamp-2 mb-1">{title}</h4>
-          <p className="text-zinc-500 text-sm">YT Creator • 125K views • 2 days ago</p>
+          <p className="text-zinc-500 text-sm">
+            {[t('channel'), tMockup('metaViews', { views: formatNumber(125_000) }), tMockup('metaUploadedAgo', { time: t('time') })].join(' • ')}
+          </p>
         </div>
       </div>
     </div>
@@ -178,11 +191,13 @@ function DemoSearchMockup() {
 
 // Demo: Trending Thumbnails - Grid
 function DemoTrendingGrid({ colors }: { colors: typeof accentColors.cyan }) {
+  const t = useTranslations('aboutDemo.trending');
+  const { formatNumber } = useLocaleFormat();
   const thumbnails = [
-    { category: 'Gaming', views: '1.2M' },
-    { category: 'Music', views: '5.4M' },
-    { category: 'Tech', views: '890K' },
-    { category: 'Vlogs', views: '2.1M' },
+    { category: t('gaming'), views: formatNumber(1_200_000) },
+    { category: t('music'), views: formatNumber(5_400_000) },
+    { category: t('tech'), views: formatNumber(890_000) },
+    { category: t('vlogs'), views: formatNumber(2_100_000) },
   ];
 
   return (
@@ -221,10 +236,11 @@ function DemoTrendingGrid({ colors }: { colors: typeof accentColors.cyan }) {
 
 // Demo: Title Generator - Pattern Analysis
 function DemoPatternAnalysis() {
-  const titles = [
-    { text: '10 TIPS to DOUBLE Your Views', patterns: ['number', 'caps'] },
-    { text: 'Why I Quit My Job to Be a YouTuber', patterns: ['story'] },
-    { text: 'How to Edit Videos FAST! (2024 Tutorial)', patterns: ['howTo', 'year'] },
+  const t = useTranslations('aboutDemo.patterns');
+  const titles: { text: string; patterns: Array<'number' | 'caps' | 'story' | 'howTo' | 'year'> }[] = [
+    { text: t('title1'), patterns: ['number', 'caps'] },
+    { text: t('title2'), patterns: ['story'] },
+    { text: t('title3'), patterns: ['howTo', 'year'] },
   ];
 
   const patternStyles: Record<string, string> = {
@@ -267,7 +283,7 @@ function DemoPatternAnalysis() {
           <div className="flex gap-2 mt-2">
             {item.patterns.map((p) => (
               <span key={p} className="text-xs px-2 py-0.5 bg-zinc-700 rounded text-zinc-400">
-                {p}
+                {t(`labels.${p}`)}
               </span>
             ))}
           </div>
@@ -279,17 +295,9 @@ function DemoPatternAnalysis() {
 
 // Demo: Tags Extractor - Clickable tags
 function DemoTagsCloud({ colors }: { colors: typeof accentColors.cyan }) {
+  const t = useTranslations('aboutDemo.tags');
   const [copiedTag, setCopiedTag] = useState<string | null>(null);
-  const tags = [
-    'youtube tips',
-    'grow channel',
-    'algorithm',
-    'thumbnails',
-    'SEO',
-    'viral',
-    'subscribers',
-    'monetization',
-  ];
+  const tags = (['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'] as const).map((key) => t(`items.${key}`));
 
   const handleCopy = (tag: string) => {
     setCopiedTag(tag);
@@ -312,7 +320,7 @@ function DemoTagsCloud({ colors }: { colors: typeof accentColors.cyan }) {
         >
           {copiedTag === tag ? (
             <span className="flex items-center gap-1">
-              <Check className="w-3 h-3" /> Copied!
+              <Check className="w-3 h-3" /> {t('copied')}
             </span>
           ) : (
             <span className="flex items-center gap-1">
@@ -327,6 +335,15 @@ function DemoTagsCloud({ colors }: { colors: typeof accentColors.cyan }) {
 
 // Demo: Revenue Calculator - Mini calculator
 function DemoMiniCalculator({ colors }: { colors: typeof accentColors.cyan }) {
+  const t = useTranslations('aboutDemo.calculator');
+  const { locale, formatFullNumber } = useLocaleFormat();
+  const regionName = (code: string) => {
+    try {
+      return new Intl.DisplayNames([intlLocale(locale)], { type: 'region' }).of(code) ?? code;
+    } catch {
+      return code;
+    }
+  };
   const [views, setViews] = useState(100000);
   const [country, setCountry] = useState('US');
 
@@ -337,7 +354,7 @@ function DemoMiniCalculator({ colors }: { colors: typeof accentColors.cyan }) {
   return (
     <div className="space-y-4">
       <div>
-        <label className="text-sm text-zinc-400 mb-1 block">Monthly Views</label>
+        <label className="text-sm text-zinc-400 mb-1 block">{t('monthlyViews')}</label>
         <input
           type="range"
           min="10000"
@@ -347,24 +364,24 @@ function DemoMiniCalculator({ colors }: { colors: typeof accentColors.cyan }) {
           onChange={(e) => setViews(Number(e.target.value))}
           className="w-full accent-cyan-500"
         />
-        <p className={`text-lg font-medium ${colors.text}`}>{views.toLocaleString()} views</p>
+        <p className={`text-lg font-medium ${colors.text}`}>{t('viewsCount', { views: formatFullNumber(views) })}</p>
       </div>
       <div>
-        <label className="text-sm text-zinc-400 mb-1 block">Primary Audience</label>
+        <label className="text-sm text-zinc-400 mb-1 block">{t('audience')}</label>
         <select
           value={country}
           onChange={(e) => setCountry(e.target.value)}
           className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-white"
         >
-          <option value="US">United States</option>
-          <option value="UK">United Kingdom</option>
-          <option value="ES">Spain</option>
-          <option value="MX">Mexico</option>
-          <option value="IN">India</option>
+          <option value="US">{regionName('US')}</option>
+          <option value="UK">{regionName('GB')}</option>
+          <option value="ES">{regionName('ES')}</option>
+          <option value="MX">{regionName('MX')}</option>
+          <option value="IN">{regionName('IN')}</option>
         </select>
       </div>
       <div className={`p-4 rounded-lg ${colors.bg} ${colors.border} border`}>
-        <p className="text-zinc-400 text-sm">Estimated Monthly Revenue</p>
+        <p className="text-zinc-400 text-sm">{t('estimated')}</p>
         <p className={`text-2xl font-bold ${colors.text}`}>
           ${revenue.toFixed(0)} - ${(revenue * 1.5).toFixed(0)}
         </p>
@@ -376,28 +393,29 @@ function DemoMiniCalculator({ colors }: { colors: typeof accentColors.cyan }) {
 
 // Demo: Comments Analyzer - Sentiment and insights
 function DemoCommentsAnalyzer({ colors }: { colors: typeof accentColors.purple }) {
+  const t = useTranslations('aboutDemo.comments');
   const sentimentData = [
-    { label: 'Positive', value: 68, color: 'bg-green-500' },
-    { label: 'Neutral', value: 22, color: 'bg-yellow-500' },
-    { label: 'Negative', value: 10, color: 'bg-red-500' },
+    { label: t('positive'), value: 68, color: 'bg-green-500' },
+    { label: t('neutral'), value: 22, color: 'bg-yellow-500' },
+    { label: t('negative'), value: 10, color: 'bg-red-500' },
   ];
 
   const insights = [
-    { icon: '❤️', label: 'Top Emotion', value: 'Love' },
-    { icon: '🌍', label: 'Languages', value: '5 detected' },
-    { icon: '🛡️', label: 'Spam', value: '3% filtered' },
+    { icon: '❤️', label: t('topEmotion'), value: t('love') },
+    { icon: '🌍', label: t('languages'), value: t('languagesValue', { count: 5 }) },
+    { icon: '🛡️', label: t('spam'), value: t('spamValue', { percent: 3 }) },
   ];
 
-  const topComments = [
-    { text: 'This video changed my perspective completely!', sentiment: 'positive', likes: 234 },
-    { text: 'Can you make a follow-up video on this topic?', sentiment: 'neutral', likes: 89 },
+  const topComments: { text: string; sentiment: 'positive' | 'neutral'; likes: number }[] = [
+    { text: t('comment1'), sentiment: 'positive', likes: 234 },
+    { text: t('comment2'), sentiment: 'neutral', likes: 89 },
   ];
 
   return (
     <div className="space-y-4">
       {/* Sentiment Bar */}
       <div className="space-y-2">
-        <p className="text-sm text-zinc-400">Sentiment Distribution</p>
+        <p className="text-sm text-zinc-400">{t('sentimentDistribution')}</p>
         <div className="h-4 rounded-full overflow-hidden flex">
           {sentimentData.map((item, i) => (
             <motion.div
@@ -438,7 +456,7 @@ function DemoCommentsAnalyzer({ colors }: { colors: typeof accentColors.purple }
 
       {/* Sample Comments */}
       <div className="space-y-2">
-        <p className="text-sm text-zinc-400">Top Comments</p>
+        <p className="text-sm text-zinc-400">{t('topComments')}</p>
         {topComments.map((comment, i) => (
           <motion.div
             key={i}
@@ -462,7 +480,7 @@ function DemoCommentsAnalyzer({ colors }: { colors: typeof accentColors.purple }
               <span className={`px-1.5 py-0.5 rounded ${
                 comment.sentiment === 'positive' ? 'bg-green-500/20 text-green-400' : 'bg-zinc-700 text-zinc-400'
               }`}>
-                {comment.sentiment}
+                {t(comment.sentiment)}
               </span>
             </div>
           </motion.div>
@@ -474,13 +492,15 @@ function DemoCommentsAnalyzer({ colors }: { colors: typeof accentColors.purple }
 
 // Demo: Description Analyzer - SEO Score
 function DemoDescriptionAnalyzer({ colors }: { colors: typeof accentColors.emerald }) {
+  const t = useTranslations('aboutDemo.description');
+  const { formatFullNumber } = useLocaleFormat();
   const scoreComponents = [
-    { label: 'Length', score: 18, max: 20, tip: '450 words' },
-    { label: 'Keywords', score: 16, max: 20, tip: '2.3% density' },
-    { label: 'Links', score: 12, max: 15, tip: '3 links found' },
-    { label: 'Hashtags', score: 8, max: 10, tip: '4 hashtags' },
-    { label: 'Timestamps', score: 15, max: 15, tip: '6 chapters' },
-    { label: 'CTAs', score: 14, max: 20, tip: 'Subscribe, Like' },
+    { label: t('length'), score: 18, max: 20, tip: t('wordsTip', { count: 450 }) },
+    { label: t('keywords'), score: 16, max: 20, tip: t('densityTip', { percent: formatFullNumber(2.3) }) },
+    { label: t('links'), score: 12, max: 15, tip: t('linksTip', { count: 3 }) },
+    { label: t('hashtags'), score: 8, max: 10, tip: t('hashtagsTip', { count: 4 }) },
+    { label: t('timestamps'), score: 15, max: 15, tip: t('chaptersTip', { count: 6 }) },
+    { label: t('ctas'), score: 14, max: 20, tip: t('ctaTip') },
   ];
 
   const totalScore = scoreComponents.reduce((sum, c) => sum + c.score, 0);
@@ -531,7 +551,9 @@ function DemoDescriptionAnalyzer({ colors }: { colors: typeof accentColors.emera
             <span className="text-xs text-zinc-500">/ {maxScore}</span>
           </div>
         </div>
-        <p className="mt-2 text-sm text-zinc-400">SEO Score: <span className={colors.text}>Good</span></p>
+        <p className="mt-2 text-sm text-zinc-400">
+          {t('seoScore')} <span className={colors.text}>{t('good')}</span>
+        </p>
       </motion.div>
 
       {/* Score Breakdown */}
@@ -566,9 +588,11 @@ function DemoDescriptionAnalyzer({ colors }: { colors: typeof accentColors.emera
 
 // Demo: Channel Compare - Mini comparison
 function DemoCompareCards() {
+  const t = useTranslations('aboutDemo.compare');
+  const { formatNumber } = useLocaleFormat();
   const channels = [
-    { name: 'Channel A', subs: 250000, views: 45000000, videos: 320 },
-    { name: 'Channel B', subs: 180000, views: 62000000, videos: 580 },
+    { name: t('channelA'), subs: 250000, views: 45000000, videos: 320 },
+    { name: t('channelB'), subs: 180000, views: 62000000, videos: 580 },
   ];
 
   const maxSubs = Math.max(...channels.map((c) => c.subs));
@@ -590,9 +614,9 @@ function DemoCompareCards() {
             <div>
               <div className="flex justify-between text-xs text-zinc-400 mb-1">
                 <span className="flex items-center gap-1">
-                  <Users className="w-3 h-3" /> Subs
+                  <Users className="w-3 h-3" /> {t('subs')}
                 </span>
-                <span>{(channel.subs / 1000).toFixed(0)}K</span>
+                <span>{formatNumber(channel.subs)}</span>
               </div>
               <div className="h-2 bg-zinc-700 rounded-full overflow-hidden">
                 <motion.div
@@ -607,9 +631,9 @@ function DemoCompareCards() {
             <div>
               <div className="flex justify-between text-xs text-zinc-400 mb-1">
                 <span className="flex items-center gap-1">
-                  <Eye className="w-3 h-3" /> Views
+                  <Eye className="w-3 h-3" /> {t('views')}
                 </span>
-                <span>{(channel.views / 1000000).toFixed(0)}M</span>
+                <span>{formatNumber(channel.views)}</span>
               </div>
               <div className="h-2 bg-zinc-700 rounded-full overflow-hidden">
                 <motion.div
@@ -624,7 +648,7 @@ function DemoCompareCards() {
             <div>
               <div className="flex justify-between text-xs text-zinc-400 mb-1">
                 <span className="flex items-center gap-1">
-                  <Video className="w-3 h-3" /> Videos
+                  <Video className="w-3 h-3" /> {t('videos')}
                 </span>
                 <span>{channel.videos}</span>
               </div>
@@ -646,6 +670,7 @@ function DemoCompareCards() {
 
 // Main component
 export default function AboutDemo({ toolKey, accent, demoTitle, demoDescription }: AboutDemoProps) {
+  const t = useTranslations('aboutDemo');
   const colors = accentColors[accent];
 
   const renderDemo = () => {
@@ -686,7 +711,7 @@ export default function AboutDemo({ toolKey, accent, demoTitle, demoDescription 
       >
         <div className={`inline-flex items-center gap-2 px-3 py-1 mb-4 rounded-full ${colors.bg} ${colors.border} border`}>
           <TrendingUp className={`w-4 h-4 ${colors.text}`} />
-          <span className={`text-sm font-medium ${colors.text}`}>Demo</span>
+          <span className={`text-sm font-medium ${colors.text}`}>{t('badge')}</span>
         </div>
         <h2 className="text-2xl md:text-3xl font-bold text-zinc-100 mb-2">{demoTitle}</h2>
         <p className="text-zinc-400">{demoDescription}</p>

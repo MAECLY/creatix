@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { intlLocale } from '@/lib/i18n/format';
 import { useRouter } from 'next/navigation';
 import type { SingleVideoTagsResult, TagsExportFormat } from '@/types/tags';
 import { TagsList } from './TagsList';
@@ -21,6 +22,7 @@ export function SingleVideoTags({
 }: SingleVideoTagsProps) {
   const t = useTranslations('tools.tagsExtractor');
   const tc = useTranslations('toolConnections');
+  const locale = useLocale();
   const router = useRouter();
 
   const handleViewThumbnail = () => {
@@ -46,7 +48,7 @@ export function SingleVideoTags({
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString(undefined, {
+    return new Date(dateString).toLocaleDateString(intlLocale(locale), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

@@ -2,9 +2,14 @@
 
 import { useState, useRef } from 'react';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ThumbnailComparison, ThumbnailData } from '@/types/thumbnail';
 import { extractVideoId, getThumbnailUrls, getAvailableResolutions } from '@/lib/thumbnail';
+import { formatCompactNumber } from '@/lib/i18n/format';
+import { formatMockupViews, normalizeMockupAgo } from '@/lib/thumbnail-mockup';
+
+/** View count used by the faded placeholder cards of the home feed. */
+const PLACEHOLDER_VIEWS = 123_000;
 
 interface SearchResultMockupProps {
   thumbnailUrl: string;
@@ -23,11 +28,23 @@ export default function SearchResultMockup({
   const tComparison = useTranslations('tools.thumbnailPreviewer.comparison');
   const tInput = useTranslations('tools.thumbnailPreviewer');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
 
   const [title, setTitle] = useState(t('defaultTitle'));
   const [channelName, setChannelName] = useState(t('defaultChannel'));
   const [views, setViews] = useState(t('defaultViews'));
   const [uploadedAgo, setUploadedAgo] = useState(t('defaultUploadedAgo'));
+
+  // The inputs hold raw values; every card adds the localized wording once.
+  const viewsText = formatMockupViews(views, locale);
+  const agoText = normalizeMockupAgo(uploadedAgo);
+  const viewsMeta = viewsText ? t('metaViews', { views: viewsText }) : '';
+  const agoMeta = agoText ? t('metaUploadedAgo', { time: agoText }) : '';
+  const metaLine = [viewsMeta, agoMeta].filter(Boolean).join(' • ');
+  const placeholderMeta = [
+    t('metaViews', { views: formatCompactNumber(PLACEHOLDER_VIEWS, locale) }),
+    t('metaUploadedAgo', { time: t('placeholderAgo') }),
+  ].join(' • ');
 
   // Comparison input state
   const [compareUrl, setCompareUrl] = useState('');
@@ -114,23 +131,26 @@ export default function SearchResultMockup({
           />
         </div>
         <div>
-          <label className="block text-xs text-zinc-500 mb-1">{t('views')}</label>
+          <label htmlFor="mockup-views" className="block text-xs text-zinc-500 mb-1">{t('viewsLabel')}</label>
           <input
+            id="mockup-views"
+            inputMode="numeric"
             type="text"
             value={views}
             onChange={(e) => setViews(e.target.value)}
             className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
-            placeholder="1.2M"
+            placeholder={t('defaultViews')}
           />
         </div>
         <div>
-          <label className="block text-xs text-zinc-500 mb-1">{t('uploadedAgo')}</label>
+          <label htmlFor="mockup-uploaded-ago" className="block text-xs text-zinc-500 mb-1">{t('uploadedAgoLabel')}</label>
           <input
+            id="mockup-uploaded-ago"
             type="text"
             value={uploadedAgo}
             onChange={(e) => setUploadedAgo(e.target.value)}
             className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
-            placeholder="2 days"
+            placeholder={t('defaultUploadedAgo')}
           />
         </div>
       </div>
@@ -147,14 +167,16 @@ export default function SearchResultMockup({
           </div>
           <div className="bg-zinc-950 rounded-xl p-3 border border-zinc-800">
             <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-3">
-              <Image src={thumbnailUrl} alt="Thumbnail" fill className="object-cover" unoptimized />
+              <Image src={thumbnailUrl} alt={t('thumbnailAlt')} fill className="object-cover" unoptimized />
               <div className="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/80 rounded text-white text-xs font-medium">12:34</div>
             </div>
             <div className="flex gap-3">
               <div className="w-9 h-9 bg-zinc-700 rounded-full flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <h3 className="text-white font-medium text-sm line-clamp-2 mb-1">{title}</h3>
-                <p className="text-zinc-500 text-xs">{channelName} • {views} {t('views')} • {uploadedAgo}</p>
+                <p className="text-zinc-500 text-xs" data-testid="mockup-meta-mobile">
+                  {[channelName, metaLine].filter(Boolean).join(' • ')}
+                </p>
               </div>
             </div>
           </div>
@@ -171,12 +193,12 @@ export default function SearchResultMockup({
           <div className="bg-zinc-950 rounded-xl p-4 border border-zinc-800">
             <div className="flex gap-4">
               <div className="relative w-48 aspect-video flex-shrink-0 rounded-lg overflow-hidden">
-                <Image src={thumbnailUrl} alt="Thumbnail" fill className="object-cover" unoptimized />
+                <Image src={thumbnailUrl} alt={t('thumbnailAlt')} fill className="object-cover" unoptimized />
                 <div className="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/80 rounded text-white text-xs font-medium">12:34</div>
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="text-white font-medium text-base line-clamp-2 mb-1">{title}</h3>
-                <p className="text-zinc-400 text-xs mb-1">{views} {t('views')} • {uploadedAgo} {t('uploadedAgo')}</p>
+                <p className="text-zinc-400 text-xs mb-1" data-testid="mockup-meta-desktop">{metaLine}</p>
                 <div className="flex items-center gap-2 mb-1">
                   <div className="w-5 h-5 bg-zinc-700 rounded-full" />
                   <span className="text-zinc-400 text-xs">{channelName}</span>
@@ -201,7 +223,7 @@ export default function SearchResultMockup({
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className={i === 0 ? '' : 'opacity-40'}>
                 <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-2">
-                  <Image src={thumbnailUrl} alt="Thumbnail" fill className="object-cover" unoptimized />
+                  <Image src={thumbnailUrl} alt={t('thumbnailAlt')} fill className="object-cover" unoptimized />
                   <div className="absolute bottom-1 right-1 px-1 py-0.5 bg-black/80 rounded text-white text-[10px] font-medium">12:34</div>
                 </div>
                 <div className="flex gap-2">
@@ -209,7 +231,9 @@ export default function SearchResultMockup({
                   <div className="flex-1 min-w-0">
                     <h3 className="text-white font-medium text-xs line-clamp-2 mb-0.5">{i === 0 ? title : t('otherVideo')}</h3>
                     <p className="text-zinc-500 text-[10px]">{i === 0 ? channelName : t('channel')}</p>
-                    <p className="text-zinc-500 text-[10px]">{i === 0 ? views : t('placeholderViews')} • {i === 0 ? uploadedAgo : t('placeholderAgo')}</p>
+                    <p className="text-zinc-500 text-[10px]" data-testid={i === 0 ? 'mockup-meta-feed' : undefined}>
+                      {i === 0 ? metaLine : placeholderMeta}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -271,7 +295,7 @@ export default function SearchResultMockup({
                 <span className="text-xs font-medium text-cyan-400">{tComparison('mainThumbnail')}</span>
               </div>
               <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-2">
-                <Image src={thumbnailUrl} alt="Main thumbnail" fill className="object-cover" unoptimized />
+                <Image src={thumbnailUrl} alt={t('mainThumbnailAlt')} fill className="object-cover" unoptimized />
                 <div className="absolute bottom-1 right-1 px-1 py-0.5 bg-black/80 rounded text-white text-xs font-medium">12:34</div>
               </div>
               <div className="flex gap-2">
@@ -279,6 +303,7 @@ export default function SearchResultMockup({
                 <div className="flex-1 min-w-0">
                   <p className="text-white text-xs line-clamp-1">{title}</p>
                   <p className="text-zinc-500 text-[10px]">{channelName}</p>
+                  <p className="text-zinc-500 text-[10px]">{metaLine}</p>
                 </div>
               </div>
             </div>
@@ -298,7 +323,7 @@ export default function SearchResultMockup({
                   <span className="text-xs font-medium text-zinc-400">{comp.label || `${tComparison('thumbnail')} ${index + 2}`}</span>
                 </div>
                 <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-2">
-                  <Image src={getThumbnailUrl(comp)} alt="Comparison thumbnail" fill className="object-cover" unoptimized />
+                  <Image src={getThumbnailUrl(comp)} alt={t('comparisonThumbnailAlt')} fill className="object-cover" unoptimized />
                   <div className="absolute bottom-1 right-1 px-1 py-0.5 bg-black/80 rounded text-white text-xs font-medium">12:34</div>
                 </div>
                 <div className="flex gap-2">
@@ -306,6 +331,7 @@ export default function SearchResultMockup({
                   <div className="flex-1 min-w-0">
                     <p className="text-white text-xs line-clamp-1">{title}</p>
                     <p className="text-zinc-500 text-[10px]">{channelName}</p>
+                    <p className="text-zinc-500 text-[10px]">{metaLine}</p>
                   </div>
                 </div>
               </div>

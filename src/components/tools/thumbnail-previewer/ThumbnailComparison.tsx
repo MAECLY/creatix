@@ -194,7 +194,7 @@ export default function ThumbnailComparison({
       {allThumbnails.length >= 2 && (
         <div className="mt-8">
           <h4 className="text-md font-medium text-zinc-300 mb-4">
-            Side-by-Side Preview
+            {t('sideBySidePreview')}
           </h4>
           <div className="flex gap-4 overflow-x-auto pb-4">
             {allThumbnails.map((thumb) => (

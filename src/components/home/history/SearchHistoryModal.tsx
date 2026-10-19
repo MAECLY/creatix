@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { SearchHistoryEntry } from '@/hooks/useSearchHistory';
-import { formatNumber } from '@/lib/youtube';
+import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 
 interface SearchHistoryModalProps {
   isOpen: boolean;
@@ -15,22 +16,6 @@ interface SearchHistoryModalProps {
   onSelectChannel: (url: string) => void;
 }
 
-function formatTimeAgo(dateString: string): string {
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMs / 3600000);
-  const diffDays = Math.floor(diffMs / 86400000);
-
-  if (diffMins < 1) return 'hace un momento';
-  if (diffMins < 60) return `hace ${diffMins} min`;
-  if (diffHours < 24) return `hace ${diffHours}h`;
-  if (diffDays === 1) return 'ayer';
-  if (diffDays < 7) return `hace ${diffDays} dias`;
-  return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
-}
-
 export default function SearchHistoryModal({
   isOpen,
   onClose,
@@ -40,6 +25,9 @@ export default function SearchHistoryModal({
   onClearAll,
   onSelectChannel,
 }: SearchHistoryModalProps) {
+  const t = useTranslations('history');
+  const tCommon = useTranslations('common');
+  const { formatNumber, formatTimeAgo } = useLocaleFormat();
   const [showBookmarkedOnly, setShowBookmarkedOnly] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -95,7 +83,7 @@ export default function SearchHistoryModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-700/50">
           <h2 className="text-xl font-bold text-zinc-100">
-            Historial de Busquedas
+            {t('title')}
           </h2>
           <button
             onClick={onClose}
@@ -140,7 +128,7 @@ export default function SearchHistoryModal({
                 d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
               />
             </svg>
-            <span>Solo guardados</span>
+            <span>{t('bookmarked')}</span>
           </button>
 
           <div className="flex-1" />
@@ -168,7 +156,7 @@ export default function SearchHistoryModal({
                   d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                 />
               </svg>
-              <span>{confirmClear ? 'Confirmar' : 'Limpiar todo'}</span>
+              <span>{confirmClear ? tCommon('confirm') : t('clearAll')}</span>
             </button>
           )}
         </div>
@@ -194,13 +182,13 @@ export default function SearchHistoryModal({
               </div>
               <p className="text-zinc-400 mb-1">
                 {showBookmarkedOnly
-                  ? 'No tienes canales guardados'
-                  : 'No hay historial de busquedas'}
+                  ? t('emptyBookmarks')
+                  : t('empty')}
               </p>
               <p className="text-sm text-zinc-600">
                 {showBookmarkedOnly
-                  ? 'Guarda canales usando el icono de bookmark'
-                  : 'Tus busquedas apareceran aqui'}
+                  ? t('bookmarkSubtitle')
+                  : t('emptySubtitle')}
               </p>
             </div>
           ) : (
@@ -253,11 +241,11 @@ export default function SearchHistoryModal({
                     <div className="flex items-center gap-2 text-sm text-zinc-500">
                       {entry.subscriber_count && (
                         <span>
-                          {formatNumber(entry.subscriber_count)} subs
+                          {t('subsShort', { count: formatNumber(entry.subscriber_count) })}
                         </span>
                       )}
                       <span>•</span>
-                      <span>{formatTimeAgo(entry.searched_at)}</span>
+                      <span>{formatTimeAgo(new Date(entry.searched_at))}</span>
                     </div>
                   </button>
 
@@ -271,7 +259,7 @@ export default function SearchHistoryModal({
                           ? 'text-cyan-400 hover:bg-cyan-500/20'
                           : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-700/50'
                       }`}
-                      title={entry.is_bookmarked ? 'Quitar de guardados' : 'Guardar'}
+                      title={entry.is_bookmarked ? t('removeBookmark') : t('addBookmark')}
                     >
                       <svg
                         className="w-5 h-5"
@@ -292,7 +280,7 @@ export default function SearchHistoryModal({
                     <button
                       onClick={() => onDelete(entry.id)}
                       className="p-2 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-all"
-                      title="Eliminar del historial"
+                      title={t('deleteFromHistory')}
                     >
                       <svg
                         className="w-5 h-5"

@@ -150,9 +150,9 @@ export function AnalysisTab({
               {analysis.channelTitle}
             </h3>
             <div className="flex gap-4 text-sm text-zinc-400">
-              <span>{formatNumber(analysis.subscriberCount)} subs</span>
-              <span>{formatNumber(analysis.totalViews)} views</span>
-              <span>{analysis.totalVideos} videos</span>
+              <span>{t('analysisSummary.subs', { count: formatNumber(analysis.subscriberCount) })}</span>
+              <span>{t('analysisSummary.views', { count: formatNumber(analysis.totalViews) })}</span>
+              <span>{t('analysisSummary.videos', { count: analysis.totalVideos })}</span>
             </div>
           </div>
           <button
@@ -255,21 +255,21 @@ export function AnalysisTab({
             <div
               className="bg-purple-500 transition-all"
               style={{ width: `${analysis.formatDistribution.shorts}%` }}
-              title={`Shorts: ${analysis.formatDistribution.shorts.toFixed(1)}%`}
+              title={t('formatShare.shorts', { percent: analysis.formatDistribution.shorts.toFixed(1) })}
             />
           )}
           {analysis.formatDistribution.regular > 0 && (
             <div
               className="bg-cyan-500 transition-all"
               style={{ width: `${analysis.formatDistribution.regular}%` }}
-              title={`Regular: ${analysis.formatDistribution.regular.toFixed(1)}%`}
+              title={t('formatShare.regular', { percent: analysis.formatDistribution.regular.toFixed(1) })}
             />
           )}
           {analysis.formatDistribution.long > 0 && (
             <div
               className="bg-green-500 transition-all"
               style={{ width: `${analysis.formatDistribution.long}%` }}
-              title={`Long: ${analysis.formatDistribution.long.toFixed(1)}%`}
+              title={t('formatShare.long', { percent: analysis.formatDistribution.long.toFixed(1) })}
             />
           )}
         </div>
@@ -278,19 +278,19 @@ export function AnalysisTab({
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 bg-purple-500 rounded" />
             <span className="text-zinc-400">
-              Shorts: {analysis.formatDistribution.shorts.toFixed(1)}%
+              {t('formatShare.shorts', { percent: analysis.formatDistribution.shorts.toFixed(1) })}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 bg-cyan-500 rounded" />
             <span className="text-zinc-400">
-              Regular: {analysis.formatDistribution.regular.toFixed(1)}%
+              {t('formatShare.regular', { percent: analysis.formatDistribution.regular.toFixed(1) })}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 bg-green-500 rounded" />
             <span className="text-zinc-400">
-              Long: {analysis.formatDistribution.long.toFixed(1)}%
+              {t('formatShare.long', { percent: analysis.formatDistribution.long.toFixed(1) })}
             </span>
           </div>
         </div>

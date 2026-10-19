@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import type { ChannelDescriptionAnalysis as ChannelDescriptionAnalysisType } from '@/types/descriptionAnalyzer';
 import { SEOScoreGauge } from './SEOScoreGauge';
 import ExportMenu, { type ExportOption } from '@/components/shared/ExportMenu';
@@ -23,15 +24,18 @@ interface PatternStatCardProps {
 }
 
 function PatternStatCard({ label, stats }: PatternStatCardProps) {
+  const t = useTranslations('tools.descriptionAnalyzer.channel');
   return (
     <div className="p-4 bg-zinc-800/50 rounded-lg border border-zinc-700/50">
       <div className="text-sm text-zinc-400 mb-2">{label}</div>
       <div className="flex items-baseline gap-2">
         <span className="text-2xl font-bold text-white">{stats.percentage}%</span>
-        <span className="text-sm text-zinc-500">({stats.count} videos)</span>
+        <span className="text-sm text-zinc-500">{t('videosCount', { count: stats.count })}</span>
       </div>
       <div className={`text-xs mt-1 ${stats.performanceMultiplier >= 1 ? 'text-green-400' : 'text-red-400'}`}>
-        {stats.performanceMultiplier >= 1 ? '+' : ''}{Math.round((stats.performanceMultiplier - 1) * 100)}% performance
+        {t('performance', {
+          value: `${stats.performanceMultiplier >= 1 ? '+' : ''}${Math.round((stats.performanceMultiplier - 1) * 100)}`,
+        })}
       </div>
     </div>
   );
@@ -91,14 +95,14 @@ export function ChannelDescriptionAnalysis({ result }: ChannelDescriptionAnalysi
   ];
 
   const tabs: { id: TabType; label: string }[] = [
-    { id: 'overview', label: 'Overview' },
+    { id: 'overview', label: t('channel.overview') },
     { id: 'best', label: t('channel.bestPerforming') },
     { id: 'worst', label: t('channel.worstPerforming') },
     { id: 'patterns', label: t('channel.commonPatterns') },
     { id: 'keywords', label: t('keywords.title') },
   ];
 
-  const formatNumber = (num: number) => new Intl.NumberFormat().format(num);
+  const { formatFullNumber: formatNumber } = useLocaleFormat();
 
   return (
     <div className="space-y-6">
@@ -201,9 +205,9 @@ export function ChannelDescriptionAnalysis({ result }: ChannelDescriptionAnalysi
                 <div className="flex-1 min-w-0">
                   <h4 className="text-white font-medium line-clamp-1">{video.title}</h4>
                   <div className="flex gap-4 text-sm text-zinc-500 mt-1">
-                    <span>{formatNumber(video.viewCount)} views</span>
-                    <span>Score: {video.seoScore}</span>
-                    <span>{video.wordCount} words</span>
+                    <span>{t('channel.viewsCount', { views: formatNumber(video.viewCount) })}</span>
+                    <span>{t('channel.scoreValue', { score: video.seoScore })}</span>
+                    <span>{t('channel.wordsCount', { count: video.wordCount })}</span>
                   </div>
                   <p className="text-zinc-400 text-sm mt-2 line-clamp-2">{video.description}</p>
                 </div>
@@ -230,9 +234,9 @@ export function ChannelDescriptionAnalysis({ result }: ChannelDescriptionAnalysi
                 <div className="flex-1 min-w-0">
                   <h4 className="text-white font-medium line-clamp-1">{video.title}</h4>
                   <div className="flex gap-4 text-sm text-zinc-500 mt-1">
-                    <span>{formatNumber(video.viewCount)} views</span>
-                    <span>Score: {video.seoScore}</span>
-                    <span>{video.wordCount} words</span>
+                    <span>{t('channel.viewsCount', { views: formatNumber(video.viewCount) })}</span>
+                    <span>{t('channel.scoreValue', { score: video.seoScore })}</span>
+                    <span>{t('channel.wordsCount', { count: video.wordCount })}</span>
                   </div>
                   <p className="text-zinc-400 text-sm mt-2 line-clamp-2">{video.description}</p>
                 </div>
@@ -252,12 +256,12 @@ export function ChannelDescriptionAnalysis({ result }: ChannelDescriptionAnalysi
             {/* Link Patterns */}
             {result.linkPatterns.length > 0 && (
               <div>
-                <h4 className="text-lg font-semibold text-white mb-3">Link Types</h4>
+                <h4 className="text-lg font-semibold text-white mb-3">{t('channel.linkTypes')}</h4>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {result.linkPatterns.map((link) => (
                     <div key={link.type} className="p-3 bg-zinc-800/50 rounded-lg text-center">
-                      <div className="text-xl font-bold text-white capitalize">{link.type}</div>
-                      <div className="text-sm text-zinc-500">{link.percentage}% of videos</div>
+                      <div className="text-xl font-bold text-white">{t(`channel.linkType.${link.type}`)}</div>
+                      <div className="text-sm text-zinc-500">{t('channel.percentOfVideos', { percent: link.percentage })}</div>
                     </div>
                   ))}
                 </div>
@@ -277,15 +281,15 @@ export function ChannelDescriptionAnalysis({ result }: ChannelDescriptionAnalysi
                           template.confidence === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
                           'bg-zinc-600/20 text-zinc-400'
                         }`}>
-                          {template.confidence}
+                          {t(`channel.confidence.${template.confidence}`)}
                         </span>
-                        <span className="text-zinc-500 text-sm">{template.count} videos</span>
-                        <span className="text-zinc-500 text-sm">Avg: {formatNumber(template.avgViews)} views</span>
+                        <span className="text-zinc-500 text-sm">{t('channel.templateVideos', { count: template.count })}</span>
+                        <span className="text-zinc-500 text-sm">{t('channel.templateAvgViews', { views: formatNumber(template.avgViews) })}</span>
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {template.structure.map((item) => (
                           <span key={item} className="px-2 py-1 bg-cyan-500/20 text-cyan-400 rounded text-sm capitalize">
-                            {item}
+                            {t(`channel.structure.${item}`)}
                           </span>
                         ))}
                       </div>

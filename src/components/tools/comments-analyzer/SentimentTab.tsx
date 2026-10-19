@@ -1,6 +1,7 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { intlLocale } from '@/lib/i18n/format';
 import { PieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import type { EnhancedAnalysisResult } from '@/lib/comments-enhanced';
 
@@ -16,6 +17,7 @@ const COLORS = {
 
 export default function SentimentTab({ data }: SentimentTabProps) {
   const t = useTranslations('tools.commentsAnalyzer');
+  const locale = useLocale();
 
   const pieData = [
     { name: t('sentiment.positive'), value: data.sentimentBreakdown.positive, color: COLORS.positive },
@@ -83,7 +85,7 @@ export default function SentimentTab({ data }: SentimentTabProps) {
                   <XAxis
                     dataKey="date"
                     tick={{ fill: '#71717a', fontSize: 10 }}
-                    tickFormatter={(value) => new Date(value).toLocaleDateString('en', { month: 'short', day: 'numeric' })}
+                    tickFormatter={(value) => new Date(value).toLocaleDateString(intlLocale(locale), { month: 'short', day: 'numeric' })}
                   />
                   <YAxis tick={{ fill: '#71717a', fontSize: 10 }} />
                   <Tooltip
