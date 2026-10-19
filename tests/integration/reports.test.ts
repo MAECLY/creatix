@@ -209,6 +209,36 @@ describe('report cron on Firestore', () => {
     expect(await reports.listDue(NOW, 10)).toEqual([]);
   });
 
+  it('a frequency toggle keeps the cadence and a sent report refreshes the title', async () => {
+    const { reports } = await import('@/server/data');
+    const { nextSendOnFrequencyChange } = await import('@/server/reports/schedule');
+    await seed('t', 'UCtoggle00000000000000001', new Date('2026-10-19T00:00:00Z'));
+    await reports.markSent('t', 'UCtoggle00000000000000001', {
+      lastSentAt: NOW,
+      nextSendAt: new Date('2026-10-26T00:00:00Z'),
+      snapshot: null,
+      title: 'Fresh title',
+    });
+    const ref = db.doc('reports/t/channels/UCtoggle00000000000000001');
+    expect((await ref.get()).get('title')).toBe('Fresh title');
+
+    const later = new Date('2026-10-20T10:00:00Z');
+    const toMonthly = await reports.update('t', 'UCtoggle00000000000000001', {
+      frequency: 'monthly',
+      nextSendAt: (current) => nextSendOnFrequencyChange(current, 'monthly', later),
+    });
+    expect(toMonthly?.nextSendAt).toBe('2026-11-19T00:00:00.000Z');
+    const toWeekly = await reports.update('t', 'UCtoggle00000000000000001', {
+      frequency: 'weekly',
+      nextSendAt: (current) => nextSendOnFrequencyChange(current, 'weekly', later),
+    });
+    expect(toWeekly?.nextSendAt).toBe('2026-10-26T00:00:00.000Z');
+    const stored = await ref.get();
+    expect(stored.get('nextSendAt').toDate().toISOString()).toBe('2026-10-26T00:00:00.000Z');
+    expect(stored.get('frequency')).toBe('weekly');
+    expect(stored.get('locale')).toBe('es');
+  });
+
   it('the cron route runs with the secret and answers 401 without it', async () => {
     const bearer = { authorization: `Bearer ${process.env.CRON_SECRET}` };
     expect((await routes.cronReports.GET(new Request(`${ORIGIN}/api/cron/reports`))).status).toBe(401);
