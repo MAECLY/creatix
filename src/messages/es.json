@@ -437,7 +437,7 @@
     "dataHistory": "Historial y favoritos (solo con sesión iniciada): los canales que analizaste o guardaste, almacenados en Cloud Firestore (Google) para sincronizarlos entre tus dispositivos.",
     "dataUsage": "Límites de uso: un hash con clave (HMAC) de tu dirección IP (visitantes anónimos) o de tu ID de usuario (con sesión iniciada) identifica un contador diario que protege la cuota compartida de la API de YouTube. La IP nunca se guarda en claro.",
     "dataFeedback": "Feedback: el mensaje que envías y, si tienes la sesión iniciada, tu ID de usuario y tu correo electrónico. Se guarda para poder responderte y nos llega por correo a través de Resend. No guardamos tu IP con el feedback.",
-    "dataReports": "Informes programados (opcional): si te suscribes, tu correo electrónico, el canal del informe y la frecuencia que elijas. Los informes se envían a través de Resend.",
+    "dataReports": "Informes programados (opcional, requiere correo verificado): si te suscribes, tu correo electrónico, el canal del informe, la frecuencia y el idioma que elijas. Para mostrar los cambios guardamos una instantánea de las estadísticas públicas del canal (suscriptores, visualizaciones, vídeos), que se sobrescribe en cada informe y nunca se guarda más de 30 días. Los informes se envían a través de Resend.",
     "dataAnalytics": "Analítica: Vercel Web Analytics y Speed Insights miden visitas y rendimiento de forma agregada, sin cookies. Creatix no usa ninguna otra herramienta de analítica ni gestor de etiquetas.",
     "dataLogs": "Registros técnicos: nuestro proveedor de alojamiento, Vercel, trata tu dirección IP, tu navegador y las páginas que pides para servir el sitio y protegerlo de abusos.",
     "youtubeTitle": "Servicios de la API de YouTube",
