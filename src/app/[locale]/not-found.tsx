@@ -6,10 +6,12 @@ import Header from '@/components/shared/layout/Header';
  * Localized 404, rendered inside the locale layout (header, footer, cookie
  * notice). Unknown localized paths reach it through `[...rest]/page.tsx`.
  */
-export async function generateMetadata() {
-  const t = await getTranslations('notFoundPage');
-  return { title: t('metaTitle'), robots: { index: false } };
-}
+// Static metadata on purpose: a root path the proxy skips (`/nope.png`) is
+// matched as `[locale]` = "nope.png" on the static home route, and Next still
+// resolves this file's metadata there. `getTranslations()` without a locale
+// reads request headers, which turns that static render into a 500. The page
+// keeps the locale layout's title.
+export const metadata = { robots: { index: false } };
 
 export default async function NotFound() {
   const t = await getTranslations('notFoundPage');
