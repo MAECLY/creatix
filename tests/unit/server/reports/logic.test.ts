@@ -16,6 +16,7 @@ import {
   firstSendAt,
   isReportFrequency,
   nextSendAfter,
+  nextSendOnFrequencyChange,
   startOfUtcDay,
 } from '@/server/reports/schedule';
 import { computeDeltas, isSnapshotUsable, toSnapshot } from '@/server/reports/snapshot';
@@ -65,6 +66,30 @@ describe('report scheduling (nextSendAt)', () => {
     const next = nextSendAfter(sentAt, 'weekly');
     expect(next.getTime() <= d('2026-10-26T14:00:00Z').getTime()).toBe(true);
     expect(next.getTime() > d('2026-10-25T14:00:00Z').getTime()).toBe(true);
+  });
+
+  it('a frequency change never brings a report forward of its cadence', () => {
+    const now = d('2026-10-20T10:00:00Z');
+    const sent = { frequency: 'weekly' as const, lastSentAt: '2026-10-19T14:00:00.000Z', nextSendAt: '2026-10-26T00:00:00.000Z' };
+    // Same frequency or nothing sent yet: keep the current date.
+    expect(nextSendOnFrequencyChange(sent, 'weekly', now)).toBeNull();
+    expect(nextSendOnFrequencyChange({ ...sent, lastSentAt: null }, 'monthly', now)).toBeNull();
+    // weekly -> monthly: one month after the last report.
+    const monthly = nextSendOnFrequencyChange(sent, 'monthly', now)!;
+    expect(monthly.toISOString()).toBe('2026-11-19T00:00:00.000Z');
+    // ... and back to weekly: the weekly cadence, not tomorrow.
+    const back = nextSendOnFrequencyChange({ ...sent, frequency: 'monthly', nextSendAt: monthly.toISOString() }, 'weekly', now)!;
+    expect(back.toISOString()).toBe('2026-10-26T00:00:00.000Z');
+    expect(back.getTime()).toBeGreaterThan(firstSendAt(now).getTime());
+  });
+
+  it('a frequency change never postpones a report that is already due', () => {
+    const now = d('2026-12-01T10:00:00Z');
+    const due = { frequency: 'monthly' as const, lastSentAt: '2026-10-19T14:00:00.000Z', nextSendAt: '2026-12-01T00:00:00.000Z' };
+    expect(nextSendOnFrequencyChange(due, 'weekly', now)!.toISOString()).toBe('2026-12-01T00:00:00.000Z');
+    // Overdue but scheduled later (e.g. a lease): at the latest tomorrow.
+    const later = { ...due, nextSendAt: '2026-12-05T00:00:00.000Z' };
+    expect(nextSendOnFrequencyChange(later, 'weekly', now)!.toISOString()).toBe('2026-12-02T00:00:00.000Z');
   });
 
   it('validates frequencies', () => {

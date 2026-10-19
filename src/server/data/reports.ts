@@ -48,11 +48,19 @@ export interface ReportsStore {
   list(uid: string): Promise<ReportSubscription[]>;
   /** Atomically enforces `max` subscriptions per user and one per channel. */
   add(uid: string, input: NewReportSubscription, max?: number): Promise<AddReportResult>;
-  /** Changes the frequency (and the next send); `null` when it does not exist. */
+  /**
+   * Changes the frequency (and the locale when given); `null` when it does not
+   * exist. `nextSendAt` gets the current subscription (read in the same
+   * transaction) and returns the new next send, or `null` to keep it.
+   */
   update(
     uid: string,
     channelId: string,
-    patch: { frequency: ReportFrequency; locale?: ReportLocale; nextSendAt: Date },
+    patch: {
+      frequency: ReportFrequency;
+      locale?: ReportLocale;
+      nextSendAt?: (current: ReportSubscription) => Date | null;
+    },
   ): Promise<ReportSubscription | null>;
   remove(uid: string, channelId: string): Promise<boolean>;
   /** Subscriptions with `nextSendAt <= now`, oldest due first, across every user. */
@@ -139,9 +147,10 @@ export function createMemoryReportsStore(now: () => Date = () => new Date()): Re
     async update(uid, channelId, patch) {
       const record = byUser.get(uid)?.get(channelId);
       if (!record) return null;
+      const nextSendAt = patch.nextSendAt?.(toPublic(record)) ?? null;
       record.frequency = patch.frequency;
       if (patch.locale) record.locale = patch.locale;
-      record.nextSendAt = patch.nextSendAt.toISOString();
+      if (nextSendAt) record.nextSendAt = nextSendAt.toISOString();
       return toPublic(record);
     },
 

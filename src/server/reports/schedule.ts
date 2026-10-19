@@ -62,6 +62,30 @@ export function nextSendAfter(sentAt: Date, frequency: ReportFrequency): Date {
   return frequency === 'weekly' ? new Date(day.getTime() + 7 * DAY_MS) : addUtcMonths(day, 1);
 }
 
+/**
+ * `nextSendAt` after the user changes the frequency, or `null` to keep the
+ * current one. Changing it must never bring a report forward of its regular
+ * cadence (toggling weekly/monthly would otherwise send one every day) nor
+ * postpone one that is already due:
+ *
+ * - same frequency, or no report sent yet: keep the current date
+ * - otherwise the regular date for the new frequency after the last report,
+ *   at the earliest the next UTC day; when that date has already passed, the
+ *   current date when it is due by tomorrow, else the next UTC day
+ */
+export function nextSendOnFrequencyChange(
+  current: { frequency: ReportFrequency; nextSendAt: string; lastSentAt: string | null },
+  frequency: ReportFrequency,
+  now: Date,
+): Date | null {
+  if (current.frequency === frequency || !current.lastSentAt) return null;
+  const tomorrow = firstSendAt(now);
+  const regular = nextSendAfter(new Date(current.lastSentAt), frequency);
+  if (regular.getTime() > now.getTime()) return regular.getTime() > tomorrow.getTime() ? regular : tomorrow;
+  const scheduled = new Date(current.nextSendAt);
+  return scheduled.getTime() <= tomorrow.getTime() ? scheduled : tomorrow;
+}
+
 /** When a deferred subscription is due again: the start of the next UTC day. */
 export function deferredSendAt(now: Date): Date {
   return firstSendAt(now);

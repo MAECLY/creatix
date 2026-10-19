@@ -138,6 +138,34 @@ describe('/api/reports permissions', () => {
     expect((await (await route.GET(request('/api/reports', { uid: 'u1' }))).json()).subscriptions).toEqual([]);
   });
 
+  it('keeps the regular cadence when the frequency is toggled', async () => {
+    const route = await import('@/app/api/reports/route');
+    const data = await import('@/server/data');
+    const { firstSendAt, nextSendAfter } = await import('@/server/reports/schedule');
+    await data.reports.add('u1', { channelId: 'UCa', title: 'A', frequency: 'weekly', locale: 'en', nextSendAt: new Date() });
+    const sentAt = new Date();
+    const regular = nextSendAfter(sentAt, 'weekly');
+    await data.reports.markSent('u1', 'UCa', { lastSentAt: sentAt, nextSendAt: regular, snapshot: null });
+
+    const patch = async (frequency: string, locale?: string) => {
+      const res = await route.PATCH(
+        request('/api/reports', { method: 'PATCH', uid: 'u1', body: { channelId: 'UCa', frequency, ...(locale ? { locale } : {}) } }),
+      );
+      expect(res.status).toBe(200);
+      return (await res.json()).subscription as { nextSendAt: string; locale: string; frequency: string };
+    };
+
+    expect((await patch('weekly')).nextSendAt).toBe(regular.toISOString());
+    const monthly = await patch('monthly');
+    expect(monthly.nextSendAt).toBe(nextSendAfter(sentAt, 'monthly').toISOString());
+    const weekly = await patch('weekly');
+    expect(weekly.nextSendAt).toBe(regular.toISOString());
+    expect(Date.parse(weekly.nextSendAt)).toBeGreaterThan(firstSendAt(new Date()).getTime());
+    // The locale only changes when it is sent.
+    expect(weekly.locale).toBe('en');
+    expect((await patch('weekly', 'es')).locale).toBe('es');
+  });
+
   it("never reaches another user's subscriptions", async () => {
     stubYouTube();
     const route = await import('@/app/api/reports/route');

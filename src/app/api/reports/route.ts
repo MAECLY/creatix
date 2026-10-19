@@ -5,7 +5,7 @@ import { getCurrentUser, withFreshRecord } from '@/server/auth/session';
 import { reports, usage, type ReportLocale, type ReportSubscription } from '@/server/data';
 import { isValidChannelId } from '@/server/data/reports';
 import { ChannelNotFoundError, parseChannelInput, resolveReportChannel } from '@/server/reports/channelInput';
-import { firstSendAt, isReportFrequency } from '@/server/reports/schedule';
+import { firstSendAt, isReportFrequency, nextSendOnFrequencyChange } from '@/server/reports/schedule';
 import { YouTubeNotConfiguredError } from '@/server/youtube/client';
 
 /**
@@ -13,7 +13,7 @@ import { YouTubeNotConfiguredError } from '@/server/youtube/client';
  *
  *   GET    /api/reports                                   list + limit
  *   POST   /api/reports   {channel, frequency, locale}    subscribe (verified email only)
- *   PATCH  /api/reports   {channelId, frequency, locale}  change the frequency
+ *   PATCH  /api/reports   {channelId, frequency, locale?} change the frequency (keeps the cadence)
  *   DELETE /api/reports?channelId=X                       unsubscribe
  *
  * Mutations pass the CSRF guard (same origin, JSON, double-submit token) and
@@ -139,12 +139,14 @@ export async function PATCH(request: NextRequest) {
   if (typeof channelId !== 'string' || !isValidChannelId(channelId)) return json({ error: 'invalid_body' }, 400);
   if (!isReportFrequency(body?.frequency)) return json({ error: 'invalid_frequency' }, 400);
 
+  const frequency = body.frequency;
+  const now = new Date();
   try {
     const updated = await reports.update(user.uid, channelId, {
-      frequency: body.frequency,
+      frequency,
       locale: body?.locale === undefined ? undefined : toLocale(body.locale),
-      // A new frequency starts from the next day, like a new subscription.
-      nextSendAt: firstSendAt(new Date()),
+      // Never earlier than the regular cadence after the last report, never later than a due report.
+      nextSendAt: (current) => nextSendOnFrequencyChange(current, frequency, now),
     });
     return updated ? json({ subscription: toPublic(updated) }) : json({ error: 'not_found' }, 404);
   } catch (err) {

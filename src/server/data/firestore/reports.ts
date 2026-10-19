@@ -123,20 +123,20 @@ export function createFirestoreReportsStore(db: Firestore, now: () => Date = () 
       return db.runTransaction(async (tx) => {
         const doc = await tx.get(ref);
         if (!doc.exists) return null;
+        const current = toSubscription(doc);
+        if (!current) return null;
+        const nextSendAt = patch.nextSendAt?.(current) ?? null;
         tx.update(ref, {
           frequency: patch.frequency,
           ...(patch.locale ? { locale: patch.locale } : {}),
-          nextSendAt: Timestamp.fromDate(patch.nextSendAt),
+          ...(nextSendAt ? { nextSendAt: Timestamp.fromDate(nextSendAt) } : {}),
         });
-        const current = toSubscription(doc);
-        return current
-          ? {
-              ...current,
-              frequency: patch.frequency,
-              locale: patch.locale ?? current.locale,
-              nextSendAt: patch.nextSendAt.toISOString(),
-            }
-          : null;
+        return {
+          ...current,
+          frequency: patch.frequency,
+          locale: patch.locale ?? current.locale,
+          nextSendAt: nextSendAt ? nextSendAt.toISOString() : current.nextSendAt,
+        };
       });
     },
 
