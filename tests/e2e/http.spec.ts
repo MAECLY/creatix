@@ -14,6 +14,16 @@ test.describe('404 page', () => {
       expect(consoleErrors).toEqual([]);
     });
   }
+
+  // Root paths the locale proxy skips (file extensions, metadata route names)
+  // reach `[locale]` with an invalid locale: they must answer 404, never 500.
+  for (const path of ['/missing-file-qa.png', '/missing-file-qa.ico', '/twitter-image']) {
+    test(`${path} answers 404, not 500`, async ({ request, isMobile }) => {
+      test.skip(isMobile, 'HTTP-only checks run once');
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status()).toBe(404);
+    });
+  }
 });
 
 test.describe('SEO: tool pages ship their heading in the server HTML (no JS)', () => {
