@@ -84,7 +84,7 @@ test.describe('auth with the Firebase emulator', () => {
     await page.goto('/es/profile/settings');
     await expect(page.getByTestId('profile-email')).toHaveText(email);
     await expect(page.getByTestId('email-verified-status')).toHaveText(es.profile.account.verified);
-    await expect(page.getByRole('button', { name: 'User menu' })).toBeVisible();
+    await expect(page.getByRole('button', { name: es.nav.userMenu })).toBeVisible();
 
     // Sign out everywhere -> profile is protected again.
     await page.getByRole('button', { name: es.profile.sessions.signOutEverywhere }).click();

@@ -216,6 +216,36 @@ describe('/api/feedback', () => {
     expect(notify.sendFeedbackNotification).toHaveBeenCalledWith(expect.objectContaining({ email: 'Anonymous' }));
   });
 
+  it('rejects non-string optional fields with 400 invalid_body (not 500)', async () => {
+    const { POST } = await import('@/app/api/feedback/route');
+    for (const extra of [{ channel_url: 123 }, { additional_context: { a: 1 } }, { channel_url: ['x'] }]) {
+      const res = await POST(request('/api/feedback', { method: 'POST', body: { ...valid, ...extra }, ip: '203.0.113.20' }));
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: 'invalid_body' });
+    }
+    expect(afterTasks).toHaveLength(0);
+  });
+
+  it('accepts only real YouTube https/http URLs as channel_url', async () => {
+    const { POST } = await import('@/app/api/feedback/route');
+    for (const channel_url of [
+      'https://youtube.com.evil.example/x',
+      'https://notyoutube.com/@x',
+      'javascript://youtube.com/%0Aalert(1)',
+      'data:text/html,youtube.com',
+      'https://user@youtube.com/@x',
+      `https://www.youtube.com/@${'a'.repeat(300)}`,
+    ]) {
+      const res = await POST(request('/api/feedback', { method: 'POST', body: { ...valid, channel_url }, ip: '203.0.113.21' }));
+      expect(res.status, channel_url).toBe(400);
+      expect(await res.json()).toEqual({ error: 'invalid_channel_url' });
+    }
+    const ok = await POST(
+      request('/api/feedback', { method: 'POST', body: { ...valid, channel_url: 'https://www.youtube.com/@creator' }, ip: '203.0.113.22' }),
+    );
+    expect(ok.status).toBe(200);
+  });
+
   it('records the uid and email of a signed-in user', async () => {
     const data = await import('@/server/data');
     const create = vi.spyOn(data.feedback, 'create');

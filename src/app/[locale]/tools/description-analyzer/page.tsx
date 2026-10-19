@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { generatePageMetadata } from '@/lib/seo';
+import ToolPageFallback from '@/components/tools/ToolPageFallback';
 import DescriptionAnalyzerContent from './DescriptionAnalyzerContent';
 
 type Props = {
@@ -25,7 +27,12 @@ export default async function DescriptionAnalyzerPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
+  const t = await getTranslations('tools.descriptionAnalyzer');
+
+  // The client part reads the query string: keep the heading in the static HTML.
   return (
-    <DescriptionAnalyzerContent />
+    <Suspense fallback={<ToolPageFallback title={t('title')} description={t('description')} />}>
+      <DescriptionAnalyzerContent />
+    </Suspense>
   );
 }

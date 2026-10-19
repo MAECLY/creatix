@@ -21,7 +21,13 @@
     "menu": "Menu",
     "home": "Home",
     "settings": "Settings",
-    "openSource": "Open source"
+    "openSource": "Open source",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "userMenu": "User menu",
+    "userNavigation": "User navigation",
+    "toolsNavigation": "Tools navigation",
+    "breadcrumb": "Breadcrumb"
   },
   "home": {
     "title": "Analyze any channel",
@@ -77,7 +83,13 @@
     "totalViewsByMonth": "Total Views by Month",
     "avgViewsByMonth": "Average Views by Month",
     "viewsTrend": "Views Trend",
-    "yearDistribution": "Distribution by Year"
+    "yearDistribution": "Distribution by Year",
+    "videosByYear": "Videos by year",
+    "avgViewsTrend": "Average views trend",
+    "seriesVideos": "Videos",
+    "seriesViews": "Views",
+    "seriesAverage": "Average",
+    "videosCount": "{count} videos"
   },
   "topVideos": {
     "byViews": "Top 10 Videos by Views",
@@ -412,7 +424,11 @@
     },
     "openSource": "Open source",
     "sourceCode": "Open source · AGPL-3.0",
-    "sourceCodeLabel": "Source code of Creatix on GitHub, licensed under AGPL-3.0"
+    "sourceCodeLabel": "Source code of Creatix on GitHub, licensed under AGPL-3.0",
+    "navTools": "Tools navigation",
+    "navResources": "Resources navigation",
+    "navCompany": "Company navigation",
+    "navLegal": "Legal navigation"
   },
   "cookieBanner": {
     "title": "Only essential storage",
@@ -1002,7 +1018,23 @@
       "categoryPerformsBetter": "\"{category}\" videos perform 50%+ better than average",
       "considerReducingCategory": "Consider reducing \"{category}\" content"
     },
-    "advancedInsights": "Advanced insights"
+    "advancedInsights": "Advanced insights",
+    "period_3m": "3 months",
+    "period_6m": "6 months",
+    "period_1y": "1 year",
+    "period_2y": "2 years",
+    "consistency_low": "Low",
+    "consistency_medium": "Medium",
+    "consistency_high": "High",
+    "daysShort": {
+      "Sunday": "Sun",
+      "Monday": "Mon",
+      "Tuesday": "Tue",
+      "Wednesday": "Wed",
+      "Thursday": "Thu",
+      "Friday": "Fri",
+      "Saturday": "Sat"
+    }
   },
   "registration": {
     "modalTitle": "Create your free account!",
@@ -1653,7 +1685,10 @@
         "title": "Revenue Projections",
         "growthRate": "growth rate",
         "views": "views",
-        "note": "Projections based on current growth rate and seasonal adjustments"
+        "note": "Projections based on current growth rate and seasonal adjustments",
+        "period_threeMonth": "3 months",
+        "period_sixMonth": "6 months",
+        "period_twelveMonth": "12 months"
       },
       "sponsorship": {
         "title": "Sponsorship Rate Card",
@@ -3212,5 +3247,18 @@
       "home": "Go to Creatix YT",
       "manage": "Manage reports"
     }
+  },
+  "notFoundPage": {
+    "code": "Error 404",
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has moved.",
+    "home": "Back to home",
+    "tools": "Browse tools"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred. Try again in a few seconds.",
+    "retry": "Try again",
+    "home": "Back to home"
   }
 }

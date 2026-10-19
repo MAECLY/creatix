@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { apiErrorMessageKey } from '@/lib/api-errors';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -187,7 +187,7 @@ export default function CommentsAnalyzerContent({
         <p className="text-zinc-400 text-lg">{t('description')}</p>
         <Link
           href="/tools/comments-analyzer/about"
-          className="inline-flex items-center gap-1 mt-2 text-sm text-zinc-500 hover:text-cyan-400 transition-colors"
+          className="inline-flex items-center gap-1 mt-2 text-sm text-zinc-400 hover:text-cyan-400 transition-colors"
         >
           {tAbout('learnMore')}
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -234,19 +234,19 @@ export default function CommentsAnalyzerContent({
         </div>
 
         {/* URL Input */}
-        <div className="flex gap-3">
+        <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && fetchAnalysis()}
             placeholder={mode === 'video' ? t('placeholder.video') : t('placeholder.channel')}
-            className="flex-1 bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-500 transition-colors"
+            className="flex-1 min-w-0 bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-500 transition-colors"
           />
           <button
             onClick={fetchAnalysis}
             disabled={loading || !url.trim()}
-            className="px-6 py-3 bg-cyan-600 hover:bg-cyan-500 disabled:bg-zinc-700 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors flex items-center gap-2"
+            className="px-6 py-3 bg-cyan-600 hover:bg-cyan-500 disabled:bg-zinc-700 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2 shrink-0"
           >
             {loading ? (
               <>

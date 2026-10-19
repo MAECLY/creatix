@@ -36,10 +36,12 @@ import { getClientIp } from '@/server/request';
  * registered either. The global daily cap counts real sends only: it is
  * checked there, after the account lookup returned a link, and given back when
  * the email is definitely not sent. Requests for unknown addresses never use
- * it, so they cannot block password recovery for everyone. A larger global
- * ceiling (`PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT`, 200/day) is checked
- * before every account lookup, so rotating addresses and IPs cannot drive an
- * unbounded number of Firebase Auth lookups either.
+ * it, so they cannot block password recovery for everyone. A much larger
+ * global ceiling (`PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT`, 2,000/day) is
+ * checked before every account lookup as a hard backstop on Firebase Auth
+ * calls. It is far above real use because it also stops lookups for real
+ * accounts; the per-IP limit (IPv6 counted per /64, see `getClientIp`) and the
+ * per-address limit are what stop a flood from one client.
  */
 
 const USER_MISSING = new Set(['auth/user-not-found', 'auth/email-not-found']);

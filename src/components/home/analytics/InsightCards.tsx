@@ -184,13 +184,11 @@ interface UploadScheduleCardProps {
   data: UploadScheduleAnalysis;
 }
 
-const _DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
 export function UploadScheduleCard({ data }: UploadScheduleCardProps) {
   const t = useTranslations('insights');
 
   const dayData = Object.entries(data.avgViewsByDay).map(([day, avgViews]) => ({
-    day: day.slice(0, 3),
+    day: t(`daysShort.${day}`),
     views: Math.round(avgViews),
     uploads: data.uploadsByDay[day] || 0,
   }));
@@ -229,7 +227,9 @@ export function UploadScheduleCard({ data }: UploadScheduleCardProps) {
       <div className="grid grid-cols-3 gap-4 mb-6">
         <div className="bg-zinc-900/50 rounded-xl p-3">
           <p className="text-xs text-zinc-400">{t('bestDay')}</p>
-          <p className="text-lg font-bold text-green-400">{data.bestDayOfWeek}</p>
+          <p className="text-lg font-bold text-green-400">
+            {data.bestDayOfWeek === 'N/A' ? '—' : t(`days.${data.bestDayOfWeek}`)}
+          </p>
         </div>
         <div className="bg-zinc-900/50 rounded-xl p-3">
           <p className="text-xs text-zinc-400">{t('bestHour')}</p>
@@ -237,7 +237,7 @@ export function UploadScheduleCard({ data }: UploadScheduleCardProps) {
         </div>
         <div className="bg-zinc-900/50 rounded-xl p-3">
           <p className="text-xs text-zinc-400">{t('consistency')}</p>
-          <p className={`text-lg font-bold capitalize ${consistencyColor}`}>{data.consistency}</p>
+          <p className={`text-lg font-bold ${consistencyColor}`}>{t(`consistency_${data.consistency}`)}</p>
         </div>
       </div>
 
@@ -502,7 +502,7 @@ export function MonetizationInsightsCard({ data }: MonetizationInsightsCardProps
   );
 }
 
-// Viral Videos Detection Component (Pro+)
+// Viral Videos Detection Component
 interface ViralVideosCardProps {
   data: ViralVideoAnalysis;
 }
@@ -515,9 +515,6 @@ export function ViralVideosCard({ data }: ViralVideosCardProps) {
       <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
         <div className="flex items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold text-zinc-200">{t('viralDetection')}</h3>
-          <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-            Pro+
-          </span>
         </div>
         <div className="text-center py-8">
           <div className="w-16 h-16 mx-auto mb-4 bg-zinc-700/50 rounded-full flex items-center justify-center">
@@ -536,9 +533,6 @@ export function ViralVideosCard({ data }: ViralVideosCardProps) {
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('viralDetection')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-          Pro+
-        </span>
       </div>
 
       {/* Stats Summary */}
@@ -742,7 +736,7 @@ export function GrowthPredictionCard({ data }: GrowthPredictionCardProps) {
   const chartData = [
     { period: t('now'), subscribers: data.currentSubscribers, views: data.currentViews },
     ...data.predictions.map(p => ({
-      period: p.period,
+      period: t(`period_${p.period}`),
       subscribers: p.subscribers,
       views: p.views,
     })),
@@ -827,7 +821,7 @@ export function GrowthPredictionCard({ data }: GrowthPredictionCardProps) {
   );
 }
 
-// Category Performance Component (Pro+)
+// Category Performance Component
 interface CategoryPerformanceCardProps {
   data: CategoryPerformance;
 }
@@ -840,9 +834,6 @@ export function CategoryPerformanceCard({ data }: CategoryPerformanceCardProps) 
       <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
         <div className="flex items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold text-zinc-200">{t('categoryPerformance')}</h3>
-          <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-            Pro+
-          </span>
         </div>
         <div className="text-center py-8">
           <p className="text-zinc-400">{t('noCategoryData')}</p>
@@ -867,9 +858,6 @@ export function CategoryPerformanceCard({ data }: CategoryPerformanceCardProps) 
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('categoryPerformance')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-          Pro+
-        </span>
       </div>
 
       {/* Best Category */}
@@ -952,7 +940,13 @@ export function CategoryPerformanceCard({ data }: CategoryPerformanceCardProps) 
   );
 }
 
-// Benchmarking Component (Pro+)
+// Benchmarking Component
+function formatBenchmarkValue(key: string, value: number): string {
+  if (key === 'engagementRate' || key === 'viewsToSubRatio') return `${value.toFixed(1)}%`;
+  if (key === 'videoDuration') return `${value.toFixed(1)} min`;
+  return formatNumber(value);
+}
+
 interface BenchmarkingCardProps {
   data: BenchmarkComparison;
 }
@@ -988,9 +982,6 @@ export function BenchmarkingCard({ data }: BenchmarkingCardProps) {
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('benchmarking')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-          Pro+
-        </span>
       </div>
 
       {/* Category & Overall Rating */}
@@ -1023,9 +1014,7 @@ export function BenchmarkingCard({ data }: BenchmarkingCardProps) {
                 <div className="flex justify-between text-xs mb-1">
                   <span className="text-zinc-500">{t('yourChannel')}</span>
                   <span className="text-white font-medium">
-                    {metric.key === 'engagementRate' || metric.key === 'viewsToSubRatio'
-                      ? `${metric.channel.toFixed(1)}%`
-                      : formatNumber(metric.channel)}
+                    {formatBenchmarkValue(metric.key, metric.channel)}
                   </span>
                 </div>
                 <div className="h-2 bg-zinc-700 rounded-full overflow-hidden">
@@ -1042,9 +1031,7 @@ export function BenchmarkingCard({ data }: BenchmarkingCardProps) {
               <div className="text-right w-20">
                 <p className="text-xs text-zinc-500">{t('benchmark')}</p>
                 <p className="text-xs text-zinc-400">
-                  {metric.key === 'engagementRate' || metric.key === 'viewsToSubRatio'
-                    ? `${metric.benchmark.toFixed(1)}%`
-                    : formatNumber(metric.benchmark)}
+                  {formatBenchmarkValue(metric.key, metric.benchmark)}
                 </p>
               </div>
             </div>
@@ -1085,7 +1072,7 @@ export function BenchmarkingCard({ data }: BenchmarkingCardProps) {
   );
 }
 
-// Related Channels Component (Pro+)
+// Related Channels Component
 export interface RelatedChannel {
   id: string;
   title: string;
@@ -1108,9 +1095,6 @@ export function RelatedChannelsCard({ channels, loading }: RelatedChannelsCardPr
       <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
         <div className="flex items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold text-zinc-200">{t('relatedChannels')}</h3>
-          <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-            Pro+
-          </span>
         </div>
         <div className="flex items-center justify-center py-12">
           <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
@@ -1124,9 +1108,6 @@ export function RelatedChannelsCard({ channels, loading }: RelatedChannelsCardPr
       <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
         <div className="flex items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold text-zinc-200">{t('relatedChannels')}</h3>
-          <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-            Pro+
-          </span>
         </div>
         <div className="text-center py-8">
           <p className="text-zinc-400">{t('noRelatedChannels')}</p>
@@ -1139,9 +1120,6 @@ export function RelatedChannelsCard({ channels, loading }: RelatedChannelsCardPr
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('relatedChannels')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-          Pro+
-        </span>
       </div>
 
       <p className="text-sm text-zinc-400 mb-4">{t('relatedChannelsDesc')}</p>

@@ -59,10 +59,10 @@ The suite does not test code that P2 deletes: Supabase, Ko-fi/premium, IndexNow 
 
 ## E2E smoke tests (Playwright)
 
-- Config: `playwright.config.ts`. Specs: `tests/e2e/smoke.spec.ts`. The `consoleErrors` fixture is in `tests/e2e/fixtures.ts`.
-- **No backend is needed.** The web server starts with a placeholder Supabase URL (`http://127.0.0.1:54399`, where nothing listens). It has no YouTube API key and no Firebase.
+- Config: `playwright.config.ts`. Specs: `tests/e2e/smoke.spec.ts`, `legal.spec.ts`, `privacy.spec.ts`, and since P7 `http.spec.ts` (security headers, root metadata routes, PWA icons, localized 404, server-rendered tool headings, locale-prefixed links), `a11y.spec.ts` (mobile drawer: inert when closed, dialog with focus trap and Escape; translated landmark names) and `export.spec.ts` (chart capture with oklab/oklch colors). The `consoleErrors` fixture is in `tests/e2e/fixtures.ts`.
+- **No backend is needed.** The web server has no YouTube API key and no Firebase (no Supabase since P2).
 - All third-party requests (analytics, ads, CDNs, YouTube images) are aborted, so the suite is hermetic.
-- Each test fails on any console error or uncaught page error, except the known backend-related ones listed in `KNOWN_BACKEND_ERRORS`: failed loads and the unreachable placeholder backend.
+- Each test fails on any console error or uncaught page error, except the known backend-related ones listed in `KNOWN_BACKEND_ERRORS`: failed loads, and the Vercel Analytics / Speed Insights scripts that only exist on Vercel (locally they are 404 HTML, which `nosniff` refuses to execute).
 - Coverage: locale negotiation (`/` goes to `/es` or `/en` depending on `Accept-Language`, with `es` as the fallback), the home page in both locales, the tools index listing every tool, the thumbnail previewer page, the language switcher (desktop) and no horizontal overflow (desktop and mobile).
 - Expected strings come from `src/messages/{es,en}.json`, so copy changes do not break the tests.
 
@@ -76,8 +76,6 @@ E2E_PORT=3200 npm run test:e2e               # another port
 E2E_DEBUG=1 npm run test:e2e                 # show the Next.js server logs
 npx playwright show-report                   # open the last HTML report
 ```
-
-> With `next dev`, the unreachable placeholder Supabase sometimes makes the first request return a 500. The cause is the `FeedbackButtonWrapper` auth call. Locally, Playwright retries once. `next start` is not affected, and the issue goes away when P2 removes Supabase.
 
 ## Auth tests (P3)
 
@@ -120,7 +118,7 @@ Unit tests (`npm test`, memory stores, mocked firebase-admin and YouTube):
 - `tests/unit/server/reports/cron.test.ts`: the report job with injected YouTube, owner lookup and mailer: sends with `List-Unsubscribe`/`List-Unsubscribe-Post` and an idempotency key, stores one snapshot and the next date, defers what is over the budget, no API calls without budget, stops on a quota refusal mid-run, definite vs uncertain failures, unverified owners, orphan removal, vanished channels, YouTube down, deltas only with a snapshot at most 30 days old, a claimed subscription is not sent twice.
 - `tests/unit/server/reports/routes.test.ts`: `/api/reports` (401 without a session, CSRF 403/415, add/list/update/remove, another user's subscriptions unreachable, verified email required, 3 per user, one per channel, input validation, unknown channel), `/api/reports/unsubscribe` (GET changes nothing, POST one-click without login or CSRF, single use, malformed and unknown tokens), cron routes (401 without or with a wrong secret, 503 without `CRON_SECRET`, 200 with it, constant-time comparison).
 - `tests/unit/server/usage-fail-closed.test.ts`: YouTube limits answer 503 `service_unavailable` on Vercel, in production and with Firestore when the usage store fails (`DataBackendMisconfiguredError` included), fail open only in local development on the memory store, and the SSE analyzer returns the 503 before streaming.
-- `tests/unit/server/auth/auth-routes.test.ts`: password reset lookup ceiling (200/day) checked before `generatePasswordResetLink`, units kept when the send threw or timed out and released on a Resend error response.
+- `tests/unit/server/auth/auth-routes.test.ts`: password reset lookup ceiling (2,000/day) checked before `generatePasswordResetLink`, a /64 cannot rotate IPv6 addresses, 200 unknown-address lookups do not block a real account, units kept when the send threw or timed out and released on a Resend error response.
 - `tests/unit/server/email-send.test.ts`: report and monthly buckets, headers and idempotency key passed to Resend, units kept after a thrown or uncertain send, sender and recipient parsing (wrapping quotes, malformed values).
 
 Integration (`npm run test:integration`): `tests/integration/reports.test.ts` against the Auth and Firestore emulators with a local YouTube stub (`YOUTUBE_API_BASE_URL`): document layout of `reports/{uid}/channels/{channelId}`, user isolation and the verified email requirement on real session cookies, account deletion removing `reports/{uid}` with its channels, due selection on the `channels` collection group (oldest first, not-due untouched) and deferral over the budget, single claim, cron route auth, one-click unsubscribe by token hash (no raw token stored), cleanup deleting only expired `usage`/`channelHandleCache` docs and clearing snapshots older than 30 days, bounded batches, cleanup route auth.

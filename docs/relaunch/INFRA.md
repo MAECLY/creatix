@@ -174,7 +174,7 @@ Unsubscribe: every email carries a new random token (32 bytes, base64url) in the
 | Scheduled reports | 30/day | `emailReport_global_resend-report_{yyyymmdd}` |
 | Auth (verification, reset) | the rest, never less than 50/day | (no sub-cap) |
 
-Password reset also has its own caps: 5/day per IP, 3/day per address, 40 real sends/day, and 200 account lookups/day checked before `generatePasswordResetLink`. Units are released only when the email was definitely not sent.
+Password reset also has its own caps: 5/day per IP, 3/day per address, 40 real sends/day, and a 2,000/day backstop on account lookups checked before `generatePasswordResetLink` (far above real use, because it also stops lookups for real accounts). Per-IP limits count an IPv6 client by its /64 network and an IPv4-mapped address as IPv4 (`rateLimitIpKey`). Units are released only when the email was definitely not sent.
 
 ### Indexes
 `firebase deploy --only firestore:indexes --project youtube-analytics-profile` deploys the field overrides on the `channels` collection group: `nextSendAt` (ASC), `unsubscribeTokenHashes` (array-contains) and `snapshot.capturedAt` (ASC), each keeping the default collection-scope indexes.

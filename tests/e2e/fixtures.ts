@@ -15,6 +15,9 @@ const KNOWN_BACKEND_ERRORS: RegExp[] = [
   /Failed to load resource/i, // blocked third-party resources
   /net::ERR_/i,
   /Failed to fetch|fetch failed/i,
+  // Vercel Analytics / Speed Insights scripts only exist on Vercel; locally they
+  // are 404 HTML, which X-Content-Type-Options: nosniff refuses to execute.
+  /Refused to execute script from '[^']*\/_vercel\//,
 ];
 
 const isKnownError = (text: string) => KNOWN_BACKEND_ERRORS.some((re) => re.test(text));

@@ -23,11 +23,11 @@ makes the script fail until it is reviewed.
 
 ## Summary
 
-521 production packages.
+522 production packages.
 
 | Licence | Packages |
 |---|---:|
-| MIT | 319 |
+| MIT | 320 |
 | Apache-2.0 | 109 |
 | ISC | 37 |
 | BSD-3-Clause | 16 |
@@ -62,7 +62,7 @@ https://github.com/lovell/sharp-libvips.
 
 | Package | Version | Licence | Optional |
 |---|---|---|---|
-| @babel/runtime | 7.28.4 | MIT |  |
+| @babel/runtime | 7.29.10 | MIT |  |
 | @eloqnt/config | 0.1.1 | MIT |  |
 | @eloqnt/format-json | 0.1.0 | MIT |  |
 | @eloqnt/format-po | 0.1.1 | MIT |  |
@@ -382,7 +382,8 @@ https://github.com/lovell/sharp-libvips.
 | graceful-fs | 4.2.11 | ISC |  |
 | gtoken | 8.0.0 | MIT |  |
 | html-entities | 2.6.0 | MIT | yes |
-| html2canvas | 1.4.1 | MIT |  |
+| html2canvas | 1.4.1 | MIT | yes |
+| html2canvas-pro | 2.4.5 | MIT |  |
 | http-parser-js | 0.5.10 | MIT |  |
 | http-proxy-agent | 7.0.2 | MIT |  |
 | https-proxy-agent | 7.0.6 | MIT |  |
@@ -410,8 +411,8 @@ https://github.com/lovell/sharp-libvips.
 | json-bigint | 1.0.0 | MIT |  |
 | jsonfile | 6.2.0 | MIT |  |
 | jsonwebtoken | 9.0.3 | MIT |  |
-| jspdf | 3.0.4 | MIT |  |
-| jspdf-autotable | 5.0.9 | MIT |  |
+| jspdf | 4.2.1 | MIT |  |
+| jspdf-autotable | 5.0.8 | MIT |  |
 | jszip | 3.10.1 | (MIT OR GPL-3.0-or-later) |  |
 | jwa | 2.0.1 | MIT |  |
 | jwks-rsa | 4.1.0 | MIT |  |

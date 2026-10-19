@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withDailyLimit } from '@/server/usageLimit';
 import { youtubeApiBase } from '@/server/youtube/apiBase';
+import { youtubeErrorResponse } from '@/server/youtube/routeErrors';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 const YOUTUBE_API_BASE = youtubeApiBase();
@@ -114,11 +115,7 @@ async function handleGet(request: NextRequest) {
 
     return NextResponse.json({ channels });
   } catch (error) {
-    console.error('Related channels API error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
+    return youtubeErrorResponse(error, 'Related channels API error');
   }
 }
 

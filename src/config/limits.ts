@@ -70,11 +70,14 @@ export const VERIFY_EMAIL_DAILY_LIMIT_PER_UID = 5;
 
 /**
  * Account lookups (`generatePasswordResetLink`) allowed per UTC day across the
- * whole deployment, checked before the lookup. Independent of (and larger
- * than) the send cap above: it bounds Firebase Auth calls made for addresses
- * that may not exist, which never reach the send cap.
+ * whole deployment, checked before the lookup: a hard bound on Firebase Auth
+ * calls made for addresses that may not exist (they never reach the send cap
+ * above). It is a last-resort backstop, not the main control: the per-IP
+ * limit (IPv6 grouped by /64) and the per-address limit stop floods first.
+ * Once reached it also skips lookups for real accounts, so it is set far
+ * above real use: filling it takes 400 distinct networks (5 each) in one day.
  */
-export const PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT = 200;
+export const PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT = 2000;
 
 /** Resend free plan: 100 emails per day. */
 export const RESEND_DAILY_QUOTA = 100;

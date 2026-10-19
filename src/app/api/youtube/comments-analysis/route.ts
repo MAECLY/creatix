@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withDailyLimit } from '@/server/usageLimit';
 import { analyzeCommentsEnhanced, type YouTubeComment } from '@/lib/comments-enhanced';
 import { youtubeApiBase } from '@/server/youtube/apiBase';
+import { invalidBody, readJsonObject, youtubeErrorResponse } from '@/server/youtube/routeErrors';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 const YOUTUBE_API_BASE = youtubeApiBase();
@@ -180,12 +181,13 @@ async function handlePost(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidBody();
     const { mode, videoId, channelId, videoIds } = body;
 
     let allComments: YouTubeComment[] = [];
 
-    if (mode === 'video' && videoId) {
+    if (mode === 'video' && typeof videoId === 'string' && videoId) {
       // Single video mode - fetch all comments (up to 1000)
       // First get video title
       const videoData = await fetchFromYouTube('videos', {
@@ -196,7 +198,7 @@ async function handlePost(request: NextRequest) {
       const videoTitle = videoData.items?.[0]?.snippet?.title || videoId;
       allComments = await fetchVideoComments(videoId, videoTitle, 1000);
 
-    } else if (mode === 'channel' && channelId) {
+    } else if (mode === 'channel' && typeof channelId === 'string' && channelId) {
       // Channel mode - get top 5 by views + 5 most recent
       const videos = await fetchChannelVideos(channelId);
 
@@ -206,9 +208,9 @@ async function handlePost(request: NextRequest) {
         allComments.push(...comments);
       }
 
-    } else if (mode === 'videos' && videoIds && Array.isArray(videoIds)) {
+    } else if (mode === 'videos' && Array.isArray(videoIds) && videoIds.some((id) => typeof id === 'string' && id)) {
       // Multiple videos mode (for interconnection from Channel Analyzer)
-      const limitedVideoIds = videoIds.slice(0, 10);
+      const limitedVideoIds = videoIds.filter((id): id is string => typeof id === 'string' && !!id).slice(0, 10);
 
       // Get video titles
       const videoData = await fetchFromYouTube('videos', {
@@ -266,11 +268,7 @@ async function handlePost(request: NextRequest) {
 
     return NextResponse.json(analysis);
   } catch (error) {
-    console.error('Comments Analysis API error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
+    return youtubeErrorResponse(error, 'Comments Analysis API error');
   }
 }
 

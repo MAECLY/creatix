@@ -3,6 +3,7 @@ import { withDailyLimit } from '@/server/usageLimit';
 import { extractChannelId } from '@/lib/youtube';
 import { resolveChannelIdByHandle } from '@/server/youtube/resolveHandle';
 import { youtubeApiBase } from '@/server/youtube/apiBase';
+import { invalidBody, readJsonObject, youtubeErrorResponse } from '@/server/youtube/routeErrors';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 const YOUTUBE_API_BASE = youtubeApiBase();
@@ -82,11 +83,7 @@ async function handleGet(request: NextRequest) {
       videoCount: parseInt(channel.statistics.videoCount || '0', 10),
     });
   } catch (error) {
-    console.error('Channel API error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
+    return youtubeErrorResponse(error, 'Channel API error');
   }
 }
 
@@ -99,9 +96,11 @@ async function handlePost(request: NextRequest) {
       );
     }
 
-    const { url } = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidBody();
+    const { url } = body;
 
-    if (!url) {
+    if (!url || typeof url !== 'string') {
       return NextResponse.json(
         { error: 'URL is required' },
         { status: 400 }
@@ -150,11 +149,7 @@ async function handlePost(request: NextRequest) {
       viewCount: parseInt(channel.statistics.viewCount || '0', 10),
     });
   } catch (error) {
-    console.error('Channel API error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
+    return youtubeErrorResponse(error, 'Channel API error');
   }
 }
 

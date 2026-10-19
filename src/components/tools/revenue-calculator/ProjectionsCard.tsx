@@ -29,9 +29,9 @@ export function ProjectionsCard({ projections, growthRate }: ProjectionsCardProp
   };
 
   const periods = [
-    { key: 'threeMonth', data: projections.threeMonth, label: '3 months' },
-    { key: 'sixMonth', data: projections.sixMonth, label: '6 months' },
-    { key: 'twelveMonth', data: projections.twelveMonth, label: '12 months' },
+    { key: 'threeMonth', data: projections.threeMonth, label: t('projections.period_threeMonth') },
+    { key: 'sixMonth', data: projections.sixMonth, label: t('projections.period_sixMonth') },
+    { key: 'twelveMonth', data: projections.twelveMonth, label: t('projections.period_twelveMonth') },
   ];
 
   return (

@@ -29,7 +29,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text-summary', 'html', 'lcov', 'json-summary'],
       reportsDirectory: './coverage',
-      include: ['src/lib/**/*.{ts,tsx}', 'src/server/**/*.ts', 'src/config/**/*.ts', 'src/data/**/*.ts'],
+      // Route handlers are the main security surface: measure them too.
+      include: ['src/lib/**/*.{ts,tsx}', 'src/server/**/*.ts', 'src/config/**/*.ts', 'src/data/**/*.ts', 'src/app/api/**/*.{ts,tsx}'],
       exclude: [
         // Browser-only rendering pipelines (jsPDF / ExcelJS / canvas).
         'src/lib/export-pdf/**',

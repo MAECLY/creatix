@@ -16,6 +16,7 @@ import {
 import { COMPARE_MAX_VIDEOS } from '@/config/limits';
 import { resolveChannelIdByHandle } from '@/server/youtube/resolveHandle';
 import { youtubeApiBase } from '@/server/youtube/apiBase';
+import { invalidBody, readJsonObject, youtubeErrorResponse } from '@/server/youtube/routeErrors';
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 const YOUTUBE_API_BASE = youtubeApiBase();
@@ -267,9 +268,11 @@ async function handlePost(request: NextRequest) {
       );
     }
 
-    const { url } = await request.json() as { url: string };
+    const body = await readJsonObject(request);
+    if (!body) return invalidBody();
+    const { url } = body;
 
-    if (!url) {
+    if (!url || typeof url !== 'string') {
       return NextResponse.json({ error: 'URL is required' }, { status: 400 });
     }
 
@@ -338,7 +341,7 @@ async function handlePost(request: NextRequest) {
       country: channel.snippet.country || 'Unknown',
       bannerUrl: channel.brandingSettings?.image?.bannerExternalUrl,
 
-      // Computed metrics (Supporter+)
+      // Computed metrics
       channelAgeMonths,
       uploadFrequency: Math.round(uploadFrequency * 10) / 10,
       avgViewsPerVideo,
@@ -420,11 +423,7 @@ async function handlePost(request: NextRequest) {
 
     return NextResponse.json(enhancedData);
   } catch (error) {
-    console.error('Compare API error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
+    return youtubeErrorResponse(error, 'Compare API error');
   }
 }
 
