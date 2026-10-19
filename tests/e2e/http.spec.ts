@@ -30,6 +30,12 @@ test.describe('HTTP: headers and metadata routes', () => {
     });
   }
 
+  test('the unsubscribe page (token in the URL) keeps Referrer-Policy: no-referrer', async ({ request }) => {
+    const response = await request.get('/api/reports/unsubscribe?token=x');
+    expect(response.headers()['referrer-policy']).toBe('no-referrer');
+    expect(response.headers()['x-frame-options']).toBe('DENY');
+  });
+
   const metadataRoutes: Array<[string, RegExp]> = [
     ['/manifest.webmanifest', /application\/manifest\+json/],
     ['/icon', /image\/png/],

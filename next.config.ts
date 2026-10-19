@@ -15,7 +15,12 @@ const nextConfig: NextConfig = {
     return config;
   },
   async headers() {
-    return [{ source: '/:path*', headers: [...SECURITY_HEADERS] }];
+    return [
+      { source: '/:path*', headers: [...SECURITY_HEADERS] },
+      // The unsubscribe page carries a secret token in its URL: never send it as a referrer.
+      // Config headers override route headers, and the last matching rule wins.
+      { source: '/api/reports/unsubscribe', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
+    ];
   },
   async redirects() {
     // Removed in the free relaunch: pricing became the open-source page and
