@@ -1,5 +1,5 @@
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
-import { USAGE_TTL_MS, usageDocId, type UsageStore } from '../usage';
+import { usageDocId, usageTtlMs, type UsageStore } from '../usage';
 
 export const USAGE_COLLECTION = 'usage';
 
@@ -9,7 +9,8 @@ export const USAGE_COLLECTION = 'usage';
  * `checkAndIncrement` runs in a transaction (one read, at most one write), so
  * concurrent requests on different instances cannot both take the last unit.
  * The subject is HMAC-hashed with `USAGE_HASH_SECRET` (`getSecret`), so raw IPs
- * never reach Firestore. A TTL policy on `expiresAt` deletes old counters.
+ * never reach Firestore. Spark has no TTL policies: the daily cleanup cron
+ * (`/api/cron/cleanup`) deletes counters whose `expiresAt` has passed.
  */
 export function createFirestoreUsageStore(
   db: Firestore,
@@ -32,7 +33,7 @@ export function createFirestoreUsageStore(
 
         tx.set(
           ref,
-          { count: FieldValue.increment(1), expiresAt: Timestamp.fromMillis(at.getTime() + USAGE_TTL_MS) },
+          { count: FieldValue.increment(1), expiresAt: Timestamp.fromMillis(at.getTime() + usageTtlMs(bucket)) },
           { merge: true },
         );
         const count = current + 1;
@@ -47,6 +48,11 @@ export function createFirestoreUsageStore(
         if (!snapshot.exists || countOf(snapshot.get('count')) <= 0) return;
         tx.update(ref, { count: FieldValue.increment(-1) });
       });
+    },
+
+    async peek(subject, bucket = 'analysis') {
+      const snapshot = await collection.doc(usageDocId(subject, now(), bucket, getSecret())).get();
+      return countOf(snapshot.get('count'));
     },
   };
 }
