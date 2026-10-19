@@ -337,7 +337,7 @@ export default function MonetizationCard({ channels }: MonetizationCardProps) {
                     ch.estimatedMonthlyRevenue.max > max.estimatedMonthlyRevenue.max ? ch : max
                   ).title}{' '}
                   {t('hasHighestRevenue')} (
-                  {formatCurrency(Math.max(...channels.map((c) => c.estimatedMonthlyRevenue.max)))}/month)
+                  {t('perMonth', { amount: formatCurrency(Math.max(...channels.map((c) => c.estimatedMonthlyRevenue.max))) })})
                 </li>
                 <li>
                   {channels.reduce((max, ch) => (ch.healthScore > max.healthScore ? ch : max)).title}{' '}

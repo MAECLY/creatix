@@ -251,7 +251,7 @@ export default function ToolInfoPopup({ toolKey, className = '' }: ToolInfoPopup
             setIsOpen(false);
           }}
           className="p-1.5 rounded-full hover:bg-zinc-700/50 transition-colors"
-          aria-label="Close"
+          aria-label={t('close')}
         >
           <X className="w-4 h-4 text-zinc-500" />
         </button>
@@ -268,7 +268,7 @@ export default function ToolInfoPopup({ toolKey, className = '' }: ToolInfoPopup
                 goToPrevSlide();
               }}
               className="absolute left-1 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-zinc-800/80 hover:bg-zinc-700 transition-colors"
-              aria-label="Previous slide"
+              aria-label={t('prevSlide')}
             >
               <ChevronLeft className="w-4 h-4 text-zinc-400" />
             </button>
@@ -278,7 +278,7 @@ export default function ToolInfoPopup({ toolKey, className = '' }: ToolInfoPopup
                 goToNextSlide();
               }}
               className="absolute right-1 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-zinc-800/80 hover:bg-zinc-700 transition-colors"
-              aria-label="Next slide"
+              aria-label={t('nextSlide')}
             >
               <ChevronRight className="w-4 h-4 text-zinc-400" />
             </button>
@@ -327,13 +327,13 @@ export default function ToolInfoPopup({ toolKey, className = '' }: ToolInfoPopup
                   ? 'bg-cyan-500 w-4'
                   : 'bg-zinc-600 hover:bg-zinc-500'
               }`}
-              aria-label={`Go to slide ${index + 1}`}
+              aria-label={t('goToSlide', { number: index + 1 })}
             />
           ))}
         </div>
         {isMobile && (
           <span className="text-[10px] text-zinc-500">
-            Swipe to navigate
+            {t('swipe')}
           </span>
         )}
       </div>
@@ -350,7 +350,7 @@ export default function ToolInfoPopup({ toolKey, className = '' }: ToolInfoPopup
           setIsOpen(!isOpen);
         }}
         className="p-1 rounded-full hover:bg-zinc-700/50 transition-colors group"
-        aria-label="Tool information"
+        aria-label={t('open')}
         aria-expanded={isOpen}
       >
         <Info className="w-4 h-4 text-zinc-500 group-hover:text-cyan-400 transition-colors" />

@@ -10,6 +10,7 @@ interface FeedbackModalProps {
 }
 
 export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
+  const tCommon = useTranslations('common');
   const t = useTranslations('feedback');
 
   return (
@@ -37,7 +38,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
             <button
               onClick={onClose}
               className="absolute top-4 right-4 text-zinc-500 hover:text-zinc-300 transition-colors"
-              aria-label="Close"
+              aria-label={tCommon('close')}
             >
               <svg
                 className="w-6 h-6"

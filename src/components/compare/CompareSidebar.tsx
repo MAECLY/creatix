@@ -7,7 +7,7 @@ import { Link } from '@/i18n/routing';
 import { Bookmark, Clock, Plus, Check, LogIn, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useSearchHistory, SearchHistoryEntry } from '@/hooks/useSearchHistory';
-import { formatNumber } from '@/lib/youtube';
+import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 
 interface CompareSidebarProps {
   isOpen: boolean;
@@ -120,7 +120,7 @@ export default function CompareSidebar({
                     className="inline-flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-medium rounded-lg transition-colors"
                   >
                     <LogIn className="w-4 h-4" />
-                    Sign In
+                    {t('signInButton')}
                   </Link>
                 </div>
               )}
@@ -200,6 +200,7 @@ interface ChannelItemProps {
 }
 
 function ChannelItem({ entry, isSelected, canAdd, onToggle, t }: ChannelItemProps) {
+  const { formatNumber } = useLocaleFormat();
   const handleClick = () => {
     if (isSelected) {
       onToggle(entry.search_url, true);
@@ -251,8 +252,8 @@ function ChannelItem({ entry, isSelected, canAdd, onToggle, t }: ChannelItemProp
         </p>
         <p className="text-xs text-zinc-500">
           {entry.subscriber_count
-            ? `${formatNumber(entry.subscriber_count)} subs`
-            : 'YouTube Channel'}
+            ? t('subs', { count: formatNumber(entry.subscriber_count) })
+            : t('youtubeChannel')}
         </p>
       </div>
 

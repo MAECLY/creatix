@@ -12,6 +12,7 @@ export default function RegistrationPromptModal({
   isOpen,
   onClose,
 }: RegistrationPromptModalProps) {
+  const tCommon = useTranslations('common');
   const t = useTranslations('registration');
   const router = useRouter();
 
@@ -46,7 +47,7 @@ export default function RegistrationPromptModal({
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-zinc-500 hover:text-zinc-300 transition-colors"
-          aria-label="Close"
+          aria-label={tCommon('close')}
         >
           <svg
             className="w-6 h-6"

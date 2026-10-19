@@ -807,7 +807,10 @@
         "signIn": "Inicia sesión para ver tu historial",
         "clickToAdd": "Clic para agregar",
         "clickToRemove": "Clic para quitar",
-        "alreadyAdded": "Ya agregado"
+        "alreadyAdded": "Ya agregado",
+        "signInButton": "Iniciar sesión",
+        "youtubeChannel": "Canal de YouTube",
+        "subs": "{count} subs"
       }
     },
     "export": {
@@ -2222,7 +2225,8 @@
       "hasBestSponsor": "tiene el mejor potencial de patrocinios",
       "hasHighestHealth": "tiene la mayor puntuación de salud",
       "hasBestGrowth": "tiene la mejor tendencia de crecimiento",
-      "hasMostConsistent": "tiene las subidas más consistentes"
+      "hasMostConsistent": "tiene las subidas más consistentes",
+      "perMonth": "{amount}/mes"
     },
     "titleAnalysis": {
       "title": "Análisis de Patrones de Títulos",
@@ -3048,7 +3052,13 @@
         "title": "Análisis de CTAs",
         "description": "Asegura que tus descripciones incluyan llamadas a la acción efectivas y enlaces esenciales."
       }
-    }
+    },
+    "open": "Información de la herramienta",
+    "prevSlide": "Diapositiva anterior",
+    "nextSlide": "Diapositiva siguiente",
+    "goToSlide": "Ir a la diapositiva {number}",
+    "swipe": "Desliza para navegar",
+    "close": "Cerrar"
   },
   "breadcrumbs": {
     "home": "Inicio",

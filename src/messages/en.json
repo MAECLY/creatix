@@ -807,7 +807,10 @@
         "signIn": "Sign in to see your history",
         "clickToAdd": "Click to add",
         "clickToRemove": "Click to remove",
-        "alreadyAdded": "Already added"
+        "alreadyAdded": "Already added",
+        "signInButton": "Sign in",
+        "youtubeChannel": "YouTube channel",
+        "subs": "{count} subs"
       }
     },
     "export": {
@@ -2222,7 +2225,8 @@
       "hasBestSponsor": "has the best sponsor potential",
       "hasHighestHealth": "has the highest health score",
       "hasBestGrowth": "has the best growth trend",
-      "hasMostConsistent": "has the most consistent uploads"
+      "hasMostConsistent": "has the most consistent uploads",
+      "perMonth": "{amount}/month"
     },
     "titleAnalysis": {
       "title": "Title Pattern Analysis",
@@ -3048,7 +3052,13 @@
         "title": "CTA Analysis",
         "description": "Ensure your descriptions include effective calls-to-action and essential links."
       }
-    }
+    },
+    "open": "Tool information",
+    "prevSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "goToSlide": "Go to slide {number}",
+    "swipe": "Swipe to navigate",
+    "close": "Close"
   },
   "breadcrumbs": {
     "home": "Home",
