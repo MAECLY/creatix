@@ -23,11 +23,11 @@ makes the script fail until it is reviewed.
 
 ## Summary
 
-521 production packages.
+522 production packages.
 
 | Licence | Packages |
 |---|---:|
-| MIT | 319 |
+| MIT | 320 |
 | Apache-2.0 | 109 |
 | ISC | 37 |
 | BSD-3-Clause | 16 |
@@ -382,7 +382,8 @@ https://github.com/lovell/sharp-libvips.
 | graceful-fs | 4.2.11 | ISC |  |
 | gtoken | 8.0.0 | MIT |  |
 | html-entities | 2.6.0 | MIT | yes |
-| html2canvas | 1.4.1 | MIT |  |
+| html2canvas | 1.4.1 | MIT | yes |
+| html2canvas-pro | 2.4.5 | MIT |  |
 | http-parser-js | 0.5.10 | MIT |  |
 | http-proxy-agent | 7.0.2 | MIT |  |
 | https-proxy-agent | 7.0.6 | MIT |  |
