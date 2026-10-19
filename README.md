@@ -19,22 +19,22 @@
   <img alt="Firebase Spark" src="https://img.shields.io/badge/Firebase-Spark-06b6d4?style=flat-square&labelColor=18181b">
   <a href="README.es.md"><img alt="English and Spanish" src="https://img.shields.io/badge/English%20%C2%B7%20Espa%C3%B1ol-UI-06b6d4?style=flat-square&labelColor=18181b"></a>
   <img alt="No ads" src="https://img.shields.io/badge/ads-none-06b6d4?style=flat-square&labelColor=18181b">
+  <a href="https://creatix-yt.maecly.com/en"><img alt="Status: live" src="https://img.shields.io/badge/status-live-22c55e?style=flat-square&labelColor=18181b"></a>
 </p>
 
 <p align="center">
   <a href="https://creatix-yt.maecly.com/en"><b>Website</b></a> ·
   <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#self-hosting">Self-hosting</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="README.es.md">Español</a>
 </p>
 
-> [!NOTE]
-> **Relaunch in progress.** Creatix is being relaunched as a free, open-source
-> project on Vercel, Firebase (Spark plan) and Resend. Every tool already works
-> without an account; sign-in, synced history and scheduled email reports are
-> being rolled out phase by phase. Progress lives in
-> [`docs/relaunch/TRACKER.md`](docs/relaunch/TRACKER.md).
+> [!TIP]
+> **Live at [creatix-yt.maecly.com](https://creatix-yt.maecly.com/en).** Every
+> tool works without an account; sign in with Google or email to sync your
+> history and get scheduled email reports.
 
 ---
 
@@ -59,18 +59,24 @@ protect the shared YouTube API quota (see [`src/config/limits.ts`](src/config/li
 - **Exports for everyone:** PDF, Excel (XLSX), CSV and TXT, generated in your browser.
 - **English and Spanish**, with localized URLs (`/en`, `/es`).
 - **Installable** as a Progressive Web App.
-- **Optional account** (Google or email and password, through Firebase Auth) to sync your history and favourite channels. *Rolling out.*
-- **Scheduled email reports** about your own channel. *Rolling out.*
+- **Optional account** (Google or email and password, through Firebase Auth) to sync your search history and saved channels.
+- **Scheduled email reports**: a weekly or monthly email with the subscribers, views and top recent videos of up to 3 channels (verified email required).
 
 ## Screenshots
 
-> Screenshots will be added before the repository goes public.
-
-<!--
 <p align="center">
-  <img src=".github/readme/en/analyzer.webp" width="100%" alt="Channel Analyzer">
+  <img src="docs/screenshots/home.webp" width="100%" alt="Creatix home page: 10 free tools for YouTube creators, with the channel search box">
 </p>
--->
+
+| Channel Analyzer | Thumbnail Previewer |
+|---|---|
+| <img src="docs/screenshots/channel-analyzer.webp" alt="Channel Analyzer results: totals, averages and monthly charts for a public channel"> | <img src="docs/screenshots/thumbnail-previewer.webp" alt="Thumbnail Previewer: an uploaded thumbnail in mobile and desktop YouTube search results"> |
+
+<p align="center">
+  <img src="docs/screenshots/profile-reports.webp" width="100%" alt="Profile, Email reports: add a channel and choose a weekly or monthly report">
+</p>
+
+<sub>Captured from <a href="https://creatix-yt.maecly.com/en">creatix-yt.maecly.com</a>. The profile screenshot uses a demo account on the same build against the Firebase emulators.</sub>
 
 ## Self-hosting
 
