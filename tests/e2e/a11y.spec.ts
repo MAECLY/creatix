@@ -6,7 +6,8 @@ test.describe('a11y: mobile menu drawer', () => {
   test('closed drawer is out of the tab order; open drawer is a dialog that Escape closes', async ({ page, consoleErrors }) => {
     await page.goto('/es/faq');
     const drawer = page.locator('#mobile-menu');
-    const burger = page.getByRole('button', { name: messages.es.nav.openMenu });
+    const burger = page.locator('button[aria-controls="mobile-menu"]');
+    await expect(burger).toHaveAccessibleName(messages.es.nav.openMenu);
 
     // Closed: inert, so Tab never lands on an off-screen item.
     await expect(drawer).toHaveAttribute('inert', '');

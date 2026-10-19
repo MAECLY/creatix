@@ -60,7 +60,7 @@ describe('proxy matcher', () => {
   const matcher = new RegExp(`^${config.matcher[0]}$`);
 
   it('skips the root metadata routes so next-intl does not prefix them with a locale', () => {
-    for (const path of ['/manifest.webmanifest', '/icon', '/apple-icon', '/opengraph-image', '/twitter-image', '/favicon.ico', '/robots.txt', '/sitemap.xml']) {
+    for (const path of ['/manifest.webmanifest', '/icon', '/apple-icon', '/opengraph-image', '/twitter-image', '/favicon.ico', '/robots.txt', '/sitemap.xml', '/_vercel/insights/script.js']) {
       expect(matcher.test(path), path).toBe(false);
     }
   });

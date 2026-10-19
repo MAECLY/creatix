@@ -76,6 +76,6 @@ export const config = {
      *   redirects them to /es/... and they answer 404
      * - public folder assets
      */
-    '/((?!_next/static|_next/image|favicon.ico|sitemap\\.xml|robots\\.txt|manifest\\.webmanifest$|(?:icon|apple-icon|opengraph-image|twitter-image)(?:$|/)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    '/((?!_next/static|_next/image|_vercel|favicon.ico|sitemap\\.xml|robots\\.txt|manifest\\.webmanifest$|(?:icon|apple-icon|opengraph-image|twitter-image)(?:$|/)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 };

@@ -11,7 +11,7 @@ test.describe('404 page', () => {
       await expect(page.getByRole('link', { name: messages[locale].notFoundPage.home })).toBeVisible();
       // Inside the locale layout: footer with the AGPL source link.
       await expect(page.locator('footer')).toBeVisible();
-      expect(consoleErrors.filter((e) => !/404/.test(e))).toEqual([]);
+      expect(consoleErrors).toEqual([]);
     });
   }
 });
