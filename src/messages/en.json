@@ -353,7 +353,8 @@
     "videoUrlNotChannel": "This is a video URL. Please enter a channel URL (e.g., youtube.com/@channelname)",
     "channelUrlNotVideo": "This is a channel URL. Please enter a video URL (e.g., youtube.com/watch?v=...)",
     "duplicateChannel": "This channel is already added to the comparison",
-    "dailyLimitReached": "You've reached today's analysis limit. Try again tomorrow."
+    "dailyLimitReached": "You've reached today's analysis limit. Try again tomorrow.",
+    "serviceUnavailable": "The service is temporarily unavailable. Please try again in a few minutes."
   },
   "footer": {
     "tagline": "10 free tools for YouTube creators",
