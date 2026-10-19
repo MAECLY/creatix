@@ -80,7 +80,14 @@ test.describe('HTTP: headers and metadata routes', () => {
     ['/icon', /image\/png/],
     ['/apple-icon', /image\/png/],
     ['/opengraph-image', /image\/png/],
+    // PWA icons referenced by the manifest.
+    ['/api/icon/192', /image\/png/],
+    ['/api/icon/512', /image\/png/],
   ];
+
+  test('/api/icon rejects sizes other than 192 and 512', async ({ request }) => {
+    expect((await request.get('/api/icon/100')).status()).toBe(400);
+  });
 
   for (const [path, contentType] of metadataRoutes) {
     test(`${path} is served at the root (no locale redirect)`, async ({ request }) => {
