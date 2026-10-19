@@ -65,7 +65,7 @@ export default function DeviceCategoryTabs({
             }`}
           >
             {CATEGORY_ICONS[category]}
-            <span>{category === 'all' ? 'All' : t(category)}</span>
+            <span>{t(category)}</span>
             <span
               className={`px-1.5 py-0.5 rounded text-xs ${
                 isActive ? 'bg-cyan-700' : 'bg-zinc-700'

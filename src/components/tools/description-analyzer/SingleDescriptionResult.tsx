@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { Link } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import type { SingleDescriptionResult as SingleDescriptionResultType } from '@/types/descriptionAnalyzer';
 import { SEOScoreGauge } from './SEOScoreGauge';
 import { ScoreBreakdownCard } from './ScoreBreakdownCard';
@@ -66,9 +67,7 @@ export function SingleDescriptionResult({ result }: SingleDescriptionResultProps
     }
   };
 
-  const formatNumber = (num: number) => {
-    return new Intl.NumberFormat().format(num);
-  };
+  const { formatFullNumber: formatNumber } = useLocaleFormat();
 
   const breakdownIcons = {
     length: (
@@ -136,15 +135,15 @@ export function SingleDescriptionResult({ result }: SingleDescriptionResultProps
             <div className="grid grid-cols-3 gap-4 text-center">
               <div>
                 <div className="text-lg font-bold text-white">{formatNumber(result.viewCount)}</div>
-                <div className="text-xs text-zinc-500">Views</div>
+                <div className="text-xs text-zinc-500">{t('single.views')}</div>
               </div>
               <div>
                 <div className="text-lg font-bold text-white">{formatNumber(result.likeCount)}</div>
-                <div className="text-xs text-zinc-500">Likes</div>
+                <div className="text-xs text-zinc-500">{t('single.likes')}</div>
               </div>
               <div>
                 <div className="text-lg font-bold text-white">{result.wordCount}</div>
-                <div className="text-xs text-zinc-500">Words</div>
+                <div className="text-xs text-zinc-500">{t('single.words')}</div>
               </div>
             </div>
           </div>
@@ -158,7 +157,7 @@ export function SingleDescriptionResult({ result }: SingleDescriptionResultProps
 
       {/* Score Breakdown */}
       <div className="bg-zinc-900/50 rounded-xl border border-zinc-800 p-6">
-        <h3 className="text-lg font-semibold text-white mb-4">{t('seoScore')} Breakdown</h3>
+        <h3 className="text-lg font-semibold text-white mb-4">{t('single.breakdownTitle')}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <ScoreBreakdownCard
             component={result.seoScore.breakdown.length}

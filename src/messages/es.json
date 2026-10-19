@@ -1109,7 +1109,10 @@
         "mobile": "Móvil",
         "tablet": "Tablet",
         "desktop": "Escritorio",
-        "tv": "TV"
+        "tv": "TV",
+        "all": "Todos",
+        "thumbnailSize": "Miniatura: {width} × {height}",
+        "noDevices": "No hay dispositivos en esta categoría."
       },
       "resolutions": {
         "default": "Baja (120×90)",
@@ -1126,7 +1129,8 @@
         "addThumbnail": "Agregar thumbnail",
         "removeThumbnail": "Eliminar",
         "thumbnail": "Thumbnail",
-        "mainThumbnail": "Thumbnail Principal"
+        "mainThumbnail": "Thumbnail Principal",
+        "sideBySidePreview": "Vista lado a lado"
       },
       "mockup": {
         "title": "Simulador de Resultados de Búsqueda",
@@ -1190,7 +1194,8 @@
           "thumbnailTooDark": "Tu thumbnail es muy oscuro. Agrega elementos brillantes para atraer atención.",
           "thumbnailTooLight": "Tu thumbnail es muy claro. Agrega contraste con colores más oscuros.",
           "goodColorBalance": "¡Excelente balance de colores! Tu thumbnail debería destacar en ambos temas oscuro y claro."
-        }
+        },
+        "previewAlt": "Vista previa de la miniatura"
       },
       "croppingPreview": {
         "title": "Vista Previa de Recorte",
@@ -1247,7 +1252,8 @@
           "improveComposition": "Centra los elementos importantes y asegura un brillo balanceado en toda la imagen.",
           "greatThumbnail": "¡Excelente thumbnail! Tu imagen tiene buen contraste, colores vibrantes y debería tener buen rendimiento."
         }
-      }
+      },
+      "currentThumbnailAlt": "Miniatura actual"
     },
     "trendingThumbnails": {
       "title": "Thumbnails Trending",
@@ -1466,7 +1472,35 @@
         "lowAvgScore": "Tu puntuación SEO promedio es baja. Enfócate en mejorar descripciones.",
         "lowTimestampsUsage": "Solo el {percent}% de descripciones tienen timestamps. Agrega timestamps para mejorar navegación.",
         "lowCTAUsage": "Solo el {percent}% de descripciones tienen CTAs. Agrega prompts de engagement.",
-        "shortDescriptions": "Tus descripciones son muy cortas en promedio. Expándelas para mejor SEO."
+        "shortDescriptions": "Tus descripciones son muy cortas en promedio. Expándelas para mejor SEO.",
+        "overview": "Resumen",
+        "videosCount": "({count} videos)",
+        "performance": "{value}% rendimiento",
+        "viewsCount": "{views} vistas",
+        "scoreValue": "Puntuación: {score}",
+        "wordsCount": "{count} palabras",
+        "linkTypes": "Tipos de enlace",
+        "percentOfVideos": "{percent}% de los videos",
+        "templateVideos": "{count} videos",
+        "templateAvgViews": "Promedio: {views} vistas",
+        "confidence": {
+          "high": "alta",
+          "medium": "media",
+          "low": "baja"
+        },
+        "linkType": {
+          "youtube": "YouTube",
+          "social": "Redes sociales",
+          "website": "Sitio web",
+          "affiliate": "Afiliados",
+          "other": "Otros"
+        },
+        "structure": {
+          "timestamps": "marcas de tiempo",
+          "hashtags": "hashtags",
+          "links": "enlaces",
+          "cta": "CTA"
+        }
       },
       "export": {
         "csv": "Exportar CSV",
@@ -1483,6 +1517,12 @@
         "channelNotFound": "Canal no encontrado",
         "apiError": "Error al obtener datos. Por favor intenta de nuevo.",
         "noDescription": "Este video no tiene descripción"
+      },
+      "single": {
+        "views": "Vistas",
+        "likes": "Me gusta",
+        "words": "Palabras",
+        "breakdownTitle": "Desglose de la puntuación SEO"
       }
     },
     "titleGenerator": {
@@ -1623,7 +1663,8 @@
         "tryAddingPowerWords": "Intenta agregar palabras poderosas como \"{word}\"",
         "createsCuriosity": "Genera curiosidad",
         "specificAndActionable": "Específico y accionable"
-      }
+      },
+      "powerWordTooltip": "{views} vistas promedio, {count} usos"
     },
     "revenueCalculator": {
       "title": "Calculadora de ingresos",
@@ -1742,6 +1783,21 @@
         "insightConsistentDesc": "Subidas regulares ayudan a mantener audiencia e ingresos",
         "insightInfrequent": "Subidas Infrecuentes",
         "insightInfrequentDesc": "Subidas más frecuentes podrían aumentar los ingresos mensuales"
+      },
+      "analysisSummary": {
+        "subs": "{count} subs",
+        "views": "{count} vistas",
+        "videos": "{count} videos"
+      },
+      "formatShare": {
+        "shorts": "Shorts: {percent}%",
+        "regular": "Normales: {percent}%",
+        "long": "Largos: {percent}%"
+      },
+      "countrySelect": {
+        "placeholder": "Selecciona un país...",
+        "search": "Buscar país...",
+        "noResults": "No se encontraron países"
       }
     },
     "adsAnalyzer": {

@@ -140,7 +140,7 @@ export function PatternsTab({ analysis }: PatternsTabProps) {
                     ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
                     : 'bg-zinc-800 border-zinc-700 text-zinc-300'
                 }`}
-                title={`${formatNumber(pw.avgViews)} avg views, ${pw.count} uses`}
+                title={t('powerWordTooltip', { views: formatNumber(pw.avgViews), count: pw.count })}
               >
                 {pw.word}
                 <span className="ml-1 text-xs opacity-70">

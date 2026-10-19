@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 import { DEVICES_BY_CATEGORY, THUMBNAIL_DEVICES } from '@/data/thumbnailDevices';
 import type { DeviceCategory } from '@/types/thumbnail';
 import DeviceCategoryTabs from './DeviceCategoryTabs';
@@ -11,6 +12,7 @@ interface DevicePreviewGridProps {
 }
 
 export default function DevicePreviewGrid({ thumbnailUrl }: DevicePreviewGridProps) {
+  const t = useTranslations('tools.thumbnailPreviewer.devices');
   const [activeCategory, setActiveCategory] = useState<DeviceCategory | 'all'>('all');
 
   const filteredDevices = useMemo(() => {
@@ -49,7 +51,7 @@ export default function DevicePreviewGrid({ thumbnailUrl }: DevicePreviewGridPro
 
       {filteredDevices.length === 0 && (
         <div className="text-center py-12 text-zinc-500">
-          No devices found for this category.
+          {t('noDevices')}
         </div>
       )}
     </div>

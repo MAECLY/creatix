@@ -1109,7 +1109,10 @@
         "mobile": "Mobile",
         "tablet": "Tablet",
         "desktop": "Desktop",
-        "tv": "TV"
+        "tv": "TV",
+        "all": "All",
+        "thumbnailSize": "Thumbnail: {width} × {height}",
+        "noDevices": "No devices found for this category."
       },
       "resolutions": {
         "default": "Low (120×90)",
@@ -1126,7 +1129,8 @@
         "addThumbnail": "Add thumbnail",
         "removeThumbnail": "Remove",
         "thumbnail": "Thumbnail",
-        "mainThumbnail": "Main Thumbnail"
+        "mainThumbnail": "Main Thumbnail",
+        "sideBySidePreview": "Side-by-Side Preview"
       },
       "mockup": {
         "title": "Search Results Simulator",
@@ -1190,7 +1194,8 @@
           "thumbnailTooDark": "Your thumbnail is very dark. Add bright elements to attract attention.",
           "thumbnailTooLight": "Your thumbnail is very light. Add some contrast with darker colors.",
           "goodColorBalance": "Great color balance! Your thumbnail should stand out on both dark and light themes."
-        }
+        },
+        "previewAlt": "Thumbnail preview"
       },
       "croppingPreview": {
         "title": "Cropping Preview",
@@ -1247,7 +1252,8 @@
           "improveComposition": "Center important elements and ensure balanced brightness across the image.",
           "greatThumbnail": "Great thumbnail! Your image has good contrast, vibrant colors, and should perform well."
         }
-      }
+      },
+      "currentThumbnailAlt": "Current thumbnail"
     },
     "trendingThumbnails": {
       "title": "Trending Thumbnails",
@@ -1466,7 +1472,35 @@
         "lowAvgScore": "Your average SEO score is low. Focus on improving descriptions.",
         "lowTimestampsUsage": "Only {percent}% of descriptions have timestamps. Add timestamps to improve navigation.",
         "lowCTAUsage": "Only {percent}% of descriptions have CTAs. Add engagement prompts.",
-        "shortDescriptions": "Your descriptions are too short on average. Expand them for better SEO."
+        "shortDescriptions": "Your descriptions are too short on average. Expand them for better SEO.",
+        "overview": "Overview",
+        "videosCount": "({count} videos)",
+        "performance": "{value}% performance",
+        "viewsCount": "{views} views",
+        "scoreValue": "Score: {score}",
+        "wordsCount": "{count} words",
+        "linkTypes": "Link Types",
+        "percentOfVideos": "{percent}% of videos",
+        "templateVideos": "{count} videos",
+        "templateAvgViews": "Avg: {views} views",
+        "confidence": {
+          "high": "high",
+          "medium": "medium",
+          "low": "low"
+        },
+        "linkType": {
+          "youtube": "YouTube",
+          "social": "Social",
+          "website": "Website",
+          "affiliate": "Affiliate",
+          "other": "Other"
+        },
+        "structure": {
+          "timestamps": "timestamps",
+          "hashtags": "hashtags",
+          "links": "links",
+          "cta": "CTA"
+        }
       },
       "export": {
         "csv": "Export CSV",
@@ -1483,6 +1517,12 @@
         "channelNotFound": "Channel not found",
         "apiError": "Error fetching data. Please try again.",
         "noDescription": "This video has no description"
+      },
+      "single": {
+        "views": "Views",
+        "likes": "Likes",
+        "words": "Words",
+        "breakdownTitle": "SEO Score Breakdown"
       }
     },
     "titleGenerator": {
@@ -1623,7 +1663,8 @@
         "tryAddingPowerWords": "Try adding power words like \"{word}\"",
         "createsCuriosity": "Creates curiosity",
         "specificAndActionable": "Specific and actionable"
-      }
+      },
+      "powerWordTooltip": "{views} avg views, {count} uses"
     },
     "revenueCalculator": {
       "title": "Revenue Calculator",
@@ -1742,6 +1783,21 @@
         "insightConsistentDesc": "Regular uploads help maintain audience and ad revenue",
         "insightInfrequent": "Infrequent Uploads",
         "insightInfrequentDesc": "More frequent uploads could increase monthly revenue"
+      },
+      "analysisSummary": {
+        "subs": "{count} subs",
+        "views": "{count} views",
+        "videos": "{count} videos"
+      },
+      "formatShare": {
+        "shorts": "Shorts: {percent}%",
+        "regular": "Regular: {percent}%",
+        "long": "Long: {percent}%"
+      },
+      "countrySelect": {
+        "placeholder": "Select country...",
+        "search": "Search country...",
+        "noResults": "No countries found"
       }
     },
     "adsAnalyzer": {

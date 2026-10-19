@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import type { ThumbnailDevice } from '@/types/thumbnail';
 
 interface DevicePreviewCardProps {
@@ -12,6 +13,7 @@ export default function DevicePreviewCard({
   device,
   thumbnailUrl,
 }: DevicePreviewCardProps) {
+  const t = useTranslations('tools.thumbnailPreviewer.devices');
   // Scale factor for display (devices would be too large otherwise)
   const getScaleFactor = () => {
     switch (device.category) {
@@ -113,7 +115,7 @@ export default function DevicePreviewCard({
           {device.width} × {device.height}
         </p>
         <p className="text-xs text-cyan-500">
-          Thumbnail: {device.youtubeThumbnailWidth} × {device.youtubeThumbnailHeight}
+          {t('thumbnailSize', { width: device.youtubeThumbnailWidth, height: device.youtubeThumbnailHeight })}
         </p>
       </div>
     </div>

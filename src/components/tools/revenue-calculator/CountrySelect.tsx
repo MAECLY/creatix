@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { Country } from '@/types/revenue';
 
 interface CountrySelectProps {
@@ -12,6 +12,7 @@ interface CountrySelectProps {
 
 export function CountrySelect({ value, onChange, countries }: CountrySelectProps) {
   const locale = useLocale();
+  const t = useTranslations('tools.revenueCalculator.countrySelect');
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [highlightedIndex, setHighlightedIndex] = useState(0);
@@ -127,7 +128,7 @@ export function CountrySelect({ value, onChange, countries }: CountrySelectProps
         }}
       >
         <span className={selectedCountry ? 'text-white' : 'text-zinc-500'}>
-          {selectedCountry ? getDisplayName(selectedCountry) : 'Select country...'}
+          {selectedCountry ? getDisplayName(selectedCountry) : t('placeholder')}
         </span>
         <svg
           className={`w-5 h-5 text-zinc-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
@@ -164,7 +165,7 @@ export function CountrySelect({ value, onChange, countries }: CountrySelectProps
                 value={searchQuery}
                 onChange={handleSearchChange}
                 onKeyDown={handleKeyDown}
-                placeholder={locale === 'es' ? 'Buscar país...' : 'Search country...'}
+                placeholder={t('search')}
                 className="w-full pl-9 pr-3 py-2 bg-zinc-900 border border-zinc-700 rounded-md text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-cyan-500"
                 autoComplete="off"
               />
@@ -179,7 +180,7 @@ export function CountrySelect({ value, onChange, countries }: CountrySelectProps
           >
             {filteredCountries.length === 0 ? (
               <li className="px-4 py-3 text-zinc-500 text-sm text-center">
-                {locale === 'es' ? 'No se encontraron países' : 'No countries found'}
+                {t('noResults')}
               </li>
             ) : (
               filteredCountries.map((country, index) => (

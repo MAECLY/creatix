@@ -309,7 +309,7 @@ function ThemePreview({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={thumbnailUrl}
-            alt="Thumbnail preview"
+            alt={t('previewAlt')}
             className="w-full h-full object-cover"
           />
         </div>
