@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { apiErrorMessageKey } from '@/lib/api-errors';
 import { motion, AnimatePresence } from 'framer-motion';

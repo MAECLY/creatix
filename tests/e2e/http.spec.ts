@@ -41,6 +41,20 @@ test.describe('SEO: tool pages ship their heading in the server HTML (no JS)', (
   }
 });
 
+test.describe('SEO: internal links carry the locale prefix', () => {
+  test.skip(({ isMobile }) => isMobile, 'HTTP-only checks run once');
+
+  for (const locale of locales) {
+    test(`/${locale}/tools links every tool under /${locale}/`, async ({ request }) => {
+      const html = await (await request.get(`/${locale}/tools`)).text();
+      const hrefs = [...html.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]);
+      const toolLinks = hrefs.filter((h) => /\/(tools\/[a-z-]+|compare)$/.test(h));
+      expect(toolLinks.length).toBeGreaterThanOrEqual(10);
+      expect(toolLinks.filter((h) => !h.startsWith(`/${locale}/`))).toEqual([]);
+    });
+  }
+});
+
 test.describe('HTTP: headers and metadata routes', () => {
   // Plain HTTP checks: one browser project is enough.
   test.skip(({ isMobile }) => isMobile, 'HTTP-only checks run once');
