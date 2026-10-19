@@ -126,17 +126,57 @@ First match wins: `DATA_BACKEND=memory|firestore`; Firestore when `FIRESTORE_EMU
 | Path | Fields | Notes |
 |---|---|---|
 | `channelHandleCache/{handleLower}` | `channelId`, `updatedAt`, `expiresAt` | Handle -> id only. Expires after 30 days (YouTube policy): an expired entry is a miss on read. Handles that cannot be doc ids are not cached. |
-| `usage/{bucket}_{kind}_{hash}_{period}` | `count`, `expiresAt` | Transaction + `FieldValue.increment`; `release()` gives a unit back (never below 0). `hash` = HMAC-SHA256(`USAGE_HASH_SECRET`, `kind:id`), 32 hex chars, so no raw IP, uid or email hash is stored (global keys stay readable, e.g. `email_global_resend_20261018`). `period` = `yyyymmdd` (UTC), `yyyymmddHH` for `feedbackHour`. `expiresAt` = write time + 2 days. |
+| `usage/{bucket}_{kind}_{hash}_{period}` | `count`, `expiresAt` | Transaction + `FieldValue.increment`; `release()` gives a unit back (never below 0). `hash` = HMAC-SHA256(`USAGE_HASH_SECRET`, `kind:id`), 32 hex chars, so no raw IP, uid or email hash is stored (global keys stay readable, e.g. `email_global_resend_20261018`). `period` = `yyyymmdd` (UTC), `yyyymmddHH` for `feedbackHour`, `yyyymm` for `emailMonth`. `expiresAt` = write time + 2 days (62 for monthly counters). |
 | `users/{uid}/history/{channelId}` | `channelId`, `title`, `thumbnail`, `searchUrl`, `bookmarked`, `lastSearchedAt` | No channel statistics (YouTube 30-day rule). Lists return the newest 50 plus every bookmark (up to 100, second query on the `bookmarked` + `lastSearchedAt` desc index), newest first, so old bookmarks never disappear; upsert is a transaction plus a `count()` and trims non-bookmarked entries beyond 100 (`bookmarked` + `lastSearchedAt` asc index). `clear` uses `recursiveDelete`. |
 | `feedback/{autoId}` | `category`, `message`, `goals`, `channelUrl?`, `context?`, `email?`, `uid?`, `locale`, `source`, `status`, `createdAt` | Write only; read in the console. Rate limited with the `feedback` (10/day) and `feedbackHour` (3/hour) usage buckets, keyed by uid or hashed IP. |
-| `reports/{uid}` | (P5) | Deleted with the account already. |
+| `reports/{uid}` | `updatedAt` | Parent of the user's report subscriptions; deleted (recursively) with the account. |
+| `reports/{uid}/channels/{channelId}` | `channelId`, `title`, `frequency` (`weekly`/`monthly`), `locale`, `nextSendAt`, `lastSentAt`, `createdAt`, `snapshot` (`subscriberCount`, `viewCount`, `videoCount`, `capturedAt`) or `null`, `unsubscribeTokenHashes` | P5. At most 3 per user (transaction). ONE previous snapshot, overwritten on every send, never used or kept past 30 days. Only SHA-256 hashes of the latest 6 unsubscribe tokens. Queried as the `channels` collection group (see "Reports and crons (P5)"). |
 
 Account deletion (`accountData.deleteUserData`): `recursiveDelete(users/{uid})`, `recursiveDelete(reports/{uid})` and the user's feedback. Any failure stops the route before `auth.deleteUser`.
 
-Expiry without TTL (Spark): handle cache and usage counters are checked on read (`expiresAt`/`updatedAt`); counters are keyed by day, so old ones are never read again. P5's cron removes documents with `expiresAt < now`.
+Expiry without TTL (Spark): handle cache and usage counters are checked on read (`expiresAt`/`updatedAt`); counters are keyed by day, so old ones are never read again. The daily cleanup cron (P5, `/api/cron/cleanup`) deletes documents with `expiresAt < now`.
 
 ### `USAGE_HASH_SECRET`
-Random 32-byte hex, added on 2026-10-18 to Vercel **Preview** (Sensitive) and **Development** (different values). Required on Vercel and whenever real credentials (WIF or a service account key, e.g. a self-hosted `next start`) reach a real Firestore: without it the Firestore counters throw (limits fail open, email and password reset fail closed). Only the Firestore emulator and local runs without real credentials use the fixed, public dev salt. **Production must get its own value in P8.**
+Random 32-byte hex, added on 2026-10-18 to Vercel **Preview** (Sensitive) and **Development** (different values). Required on Vercel and whenever real credentials (WIF or a service account key, e.g. a self-hosted `next start`) reach a real Firestore: without it the Firestore counters throw (since P5 everything fails closed: the YouTube limits answer 503, email and password reset send nothing). Only the Firestore emulator and local runs without real credentials use the fixed, public dev salt. **Production must get its own value in P8.**
+
+## Reports and crons (P5)
+
+### Vercel Cron (`vercel.json`, Vercel Pro)
+
+| Path | Schedule (UTC) | Job |
+|---|---|---|
+| `/api/cron/cleanup` | `0 4 * * *` | `src/server/reports/cleanup.ts`: deletes `usage` and `channelHandleCache` docs with `expiresAt < now` and clears report snapshots captured more than 30 days ago. Batches of 500, at most 10 batches per collection per run; the rest waits for the next day. Logs the counts. Replaces Firestore TTL (needs billing, not on Spark). |
+| `/api/cron/reports` | `0 14 * * *` | `src/server/reports/cron.ts`: sends the due reports up to the remaining report budget, defers the rest to the next UTC day. |
+
+Both routes require `Authorization: Bearer ${CRON_SECRET}` (Vercel Cron sends it), compared in constant time over SHA-256 digests (`src/server/cron.ts`). Without `CRON_SECRET` (or shorter than 16 chars) they answer 503 and do nothing; a missing or wrong header gets 401. Vercel only runs cron jobs on **Production** deployments; on a preview, trigger them by hand with `vercel curl` (or `curl`) and the Preview secret.
+
+### Report job
+1. Budget = min(report bucket left, global daily guard left, monthly guard left) (`src/server/reports/budget.ts`).
+2. Due = up to 200 subscriptions with `nextSendAt <= now`, oldest first (collection group `channels`, single-field index on `nextSendAt` in `COLLECTION_GROUP` scope). The first `budget` are sent, the rest get `nextSendAt` = next UTC day.
+3. `channels.list` for every channel of the run (50 ids per call, 1 unit each), then per channel `playlistItems.list` + `videos.list` for the 3 most viewed of the 10 latest uploads (2 units).
+4. Per subscription: the owner must still exist with a verified email (Admin `getUser`; a deleted user's orphan subscriptions are removed); claim in a transaction (`nextSendAt` must be unchanged; moves it 6 h ahead as a lease and stores the hash of a fresh unsubscribe token), send (`kind: 'report'`, Resend idempotency key `report-{uid}-{channelId}-{yyyymmdd}`), then store the new single snapshot, `lastSentAt` and `nextSendAt` (start of the send day + 7 days, or + 1 calendar month clamped). A budget refusal defers it and every remaining one; a definite failure retries the next day; an uncertain one (thrown, timeout) keeps the regular schedule.
+
+Snapshot rule (YouTube API Services policy, third-party statistics at most 30 days): one snapshot per subscription, overwritten each send. Deltas are shown only when it is at most 30 days old; monthly reports usually get current values only, with a note. The cleanup cron clears older snapshots, so none outlives the window.
+
+Unsubscribe: every email carries a new random token (32 bytes, base64url) in the link and in `List-Unsubscribe` + `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058). `GET /api/reports/unsubscribe?token=` shows a confirmation page (changes nothing, so link scanners cannot unsubscribe), `POST` deletes the subscription. No login; collection group `array-contains` lookup on `unsubscribeTokenHashes` (index in `firestore.indexes.json`). Links from the latest 6 emails work.
+
+### Email budget (`src/config/limits.ts`, enforced in `src/server/email/send.ts`)
+
+| Bucket | Limit | Counter |
+|---|---|---|
+| Every email, per UTC day | 90 (Resend free: 100) | `email_global_resend_{yyyymmdd}` |
+| Every email, per UTC month | 2,800 (Resend free: 3,000) | `emailMonth_global_resend-month_{yyyymm}` |
+| Feedback notifications | 10/day | `emailNotification_global_resend-notification_{yyyymmdd}` |
+| Scheduled reports | 30/day | `emailReport_global_resend-report_{yyyymmdd}` |
+| Auth (verification, reset) | the rest, never less than 50/day | (no sub-cap) |
+
+Password reset also has its own caps: 5/day per IP, 3/day per address, 40 real sends/day, and 200 account lookups/day checked before `generatePasswordResetLink`. Units are released only when the email was definitely not sent.
+
+### Indexes
+`firebase deploy --only firestore:indexes --project youtube-analytics-profile` deploys the field overrides on the `channels` collection group: `nextSendAt` (ASC), `unsubscribeTokenHashes` (array-contains) and `snapshot.capturedAt` (ASC), each keeping the default collection-scope indexes.
+
+### Preview Resend `validation_error` (P4 note), root cause
+The shared `RESEND_API_KEY` (Development, Preview and Production, set in 2025) is rejected by Resend: `GET /domains` with it answers `400 {"name":"validation_error","message":"API key is invalid"}`. `ADMIN_EMAIL` (shared, readable) is a valid address and the Development `RESEND_FROM_EMAIL` is exactly `Creatix <creatix@maecly.com>`; the Preview `RESEND_FROM_EMAIL` is Sensitive and cannot be read back. The code now validates the sender and recipient and logs the Resend error name, so the next failure is self-explanatory. Fix: a new Resend key (sending access, domain `maecly.com`) for Preview and Development, see the manual actions.
 
 ## Vercel
 
@@ -177,7 +217,8 @@ These existing vars are kept: `YOUTUBE_API_KEY`, `RESEND_API_KEY`, `ADMIN_EMAIL`
 ## Repo files
 - `firebase.json`: Firestore rules and indexes, plus emulators for Auth (9099), Firestore (8080) and UI (4000).
 - `.firebaserc`: default project `youtube-analytics-profile`.
-- `firestore.rules` (deny-all for clients) and `firestore.indexes.json` (history trim index).
+- `firestore.rules` (deny-all for clients) and `firestore.indexes.json` (history indexes, plus the `channels` collection group field overrides for reports).
+- `vercel.json`: the two daily Vercel Cron jobs (P5).
 - `.env.example`: variable names only. It is now un-ignored with `!.env.example`.
 - `.gitignore`: adds `supabase/.temp`, Firebase debug logs and service account key names: `*-service-account*.json`, `service-account*.json`, `*-firebase-adminsdk-*.json`, `youtube-analytics-profile-*.json` and `/secrets/`.
 
