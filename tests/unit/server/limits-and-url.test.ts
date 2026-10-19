@@ -7,7 +7,7 @@ import {
   getDailyAnalysisLimit,
 } from '@/config/limits';
 import { DEFAULT_APP_URL, getAppUrl } from '@/lib/app-url';
-import { getClientIp } from '@/server/request';
+import { getClientIp, rateLimitIpKey } from '@/server/request';
 
 describe('rate-limit config', () => {
   it('is generous for everyone and higher when signed in', () => {
@@ -61,5 +61,26 @@ describe('getClientIp', () => {
     expect(getClientIp(new Headers({ 'x-forwarded-for': '6.6.6.6', 'x-real-ip': '1.1.1.1' }))).toBe('1.1.1.1');
     expect(getClientIp(new Headers({ 'cf-connecting-ip': '4.4.4.4' }))).toBeNull();
     expect(getClientIp(new Headers())).toBeNull();
+  });
+
+  it('groups IPv6 clients by /64 and maps IPv4-mapped addresses to IPv4', () => {
+    const a = getClientIp(new Headers({ 'x-real-ip': '2001:db8:1:1::1' }));
+    const b = getClientIp(new Headers({ 'x-real-ip': '2001:0DB8:0001:0001:ffff:ffff:ffff:00c8' }));
+    expect(a).toBe('2001:db8:1:1::/64');
+    expect(b).toBe(a);
+    expect(getClientIp(new Headers({ 'x-real-ip': '2001:db8:1:2::1' }))).not.toBe(a);
+    expect(getClientIp(new Headers({ 'x-vercel-forwarded-for': '::ffff:203.0.113.7' }))).toBe('203.0.113.7');
+    expect(getClientIp(new Headers({ 'x-real-ip': '::1' }))).toBe('0:0:0:0::/64');
+  });
+});
+
+describe('rateLimitIpKey', () => {
+  it('normalizes brackets, zone ids and case, and leaves unparsable values as is', () => {
+    expect(rateLimitIpKey('[2001:DB8::5]')).toBe('2001:db8:0:0::/64');
+    expect(rateLimitIpKey('fe80::1%eth0')).toBe('fe80:0:0:0::/64');
+    expect(rateLimitIpKey('::ffff:7f00:1')).toBe('127.0.0.1');
+    expect(rateLimitIpKey('1.2.3.4')).toBe('1.2.3.4');
+    expect(rateLimitIpKey('not-an-ip')).toBe('not-an-ip');
+    expect(rateLimitIpKey('1:2:3:4:5:6:7:8:9')).toBe('1:2:3:4:5:6:7:8:9');
   });
 });
