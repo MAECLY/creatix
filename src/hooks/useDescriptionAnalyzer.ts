@@ -53,7 +53,7 @@ export function useDescriptionAnalyzer(): UseDescriptionAnalyzerReturn {
       const data = await response.json();
 
       if (!data.success) {
-        throw new Error(data.error || 'Failed to analyze description');
+        throw new Error(data.message || data.error || 'Failed to analyze description');
       }
 
       setSingleResult(data.data);

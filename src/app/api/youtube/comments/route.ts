@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { analyzeComments, type YouTubeComment } from '@/lib/comments';
 import { youtubeApiBase } from '@/server/youtube/apiBase';
+import { withDailyLimit } from '@/server/usageLimit';
+import { invalidBody, readJsonObject, youtubeErrorResponse } from '@/server/youtube/routeErrors';
+
+/** Videos whose comments one request may fetch (one commentThreads call each). */
+const MAX_VIDEOS = 5;
+const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 const YOUTUBE_API_BASE = youtubeApiBase();
@@ -20,7 +26,7 @@ async function fetchFromYouTube(endpoint: string, params: Record<string, string>
   return response.json();
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     if (!YOUTUBE_API_KEY) {
       return NextResponse.json(
@@ -29,17 +35,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { videoIds } = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidBody();
+    const { videoIds } = body;
 
-    if (!videoIds || !Array.isArray(videoIds) || videoIds.length === 0) {
+    if (!Array.isArray(videoIds) || videoIds.length === 0) {
       return NextResponse.json(
-        { error: 'videoIds array is required' },
+        { error: 'videoIds array is required', code: 'invalid_body' },
         { status: 400 }
       );
     }
 
-    // Limit to 5 videos max to avoid too many API calls
-    const limitedVideoIds = videoIds.slice(0, 5);
+    // At most MAX_VIDEOS well-formed ids, so one request costs at most 5 calls.
+    const limitedVideoIds = videoIds
+      .filter((id): id is string => typeof id === 'string' && VIDEO_ID_RE.test(id))
+      .slice(0, MAX_VIDEOS);
+    if (limitedVideoIds.length === 0) {
+      return NextResponse.json(
+        { error: 'videoIds array is required', code: 'invalid_body' },
+        { status: 400 }
+      );
+    }
     const allComments: YouTubeComment[] = [];
 
     // Fetch comments for each video
@@ -111,10 +127,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(analysis);
   } catch (error) {
-    console.error('Comments API error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
+    return youtubeErrorResponse(error, 'Comments API error');
   }
 }
+
+// Up to 5 commentThreads calls per request: counted against the shared daily API allowance.
+export const POST = withDailyLimit('api', handlePost);
