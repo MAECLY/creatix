@@ -7,7 +7,40 @@ export interface ProgressStep {
   id: number;
   label: string;
   status: 'pending' | 'in_progress' | 'completed';
-  detail?: string;
+  /** Videos downloaded so far / expected, rendered as the localized "{current} of {total} videos". */
+  detail?: { current: number; total: number };
+}
+
+/** Keys of the `errors` messages namespace the analyzer can show. */
+export type AnalysisErrorKey = 'emptyUrl' | 'invalidUrl' | 'channelNotFound' | 'apiError' | 'unknownError';
+
+/** Maps the analyzer route's `code` to a localized message key. */
+export function analysisErrorKey(code: unknown): AnalysisErrorKey {
+  switch (code) {
+    case 'empty_url':
+      return 'emptyUrl';
+    case 'invalid_url':
+      return 'invalidUrl';
+    case 'channel_not_found':
+      return 'channelNotFound';
+    case 'not_configured':
+    case 'youtube_unavailable':
+      return 'apiError';
+    default:
+      return 'unknownError';
+  }
+}
+
+/** Server-sent events of the analyzer route (`/api/youtube`). */
+type AnalyzerEvent =
+  | { type: 'progress'; step: number; progress: number; current?: number; total?: number }
+  | { type: 'complete'; data: AnalyticsData }
+  | { type: 'error'; code?: string };
+
+class AnalysisError extends Error {
+  constructor(readonly key: AnalysisErrorKey) {
+    super(key);
+  }
 }
 
 export interface AnalysisState {
@@ -15,7 +48,7 @@ export interface AnalysisState {
   progress: number;
   currentStep: number;
   steps: ProgressStep[];
-  error: string | null;
+  error: AnalysisErrorKey | null;
   data: AnalyticsData | null;
   limitReached: boolean;
   /** A signed-in user used up today's analyses (429 `daily_limit_reached`). */
@@ -104,13 +137,13 @@ export function useYouTubeAnalysis() {
       }
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Error al obtener datos');
+        const errorData = await response.json().catch(() => ({}));
+        throw new AnalysisError(analysisErrorKey(errorData.code));
       }
 
       const reader = response.body?.getReader();
       if (!reader) {
-        throw new Error('No se pudo iniciar la lectura del stream');
+        throw new AnalysisError('unknownError');
       }
 
       const decoder = new TextDecoder();
@@ -126,39 +159,45 @@ export function useYouTubeAnalysis() {
         buffer = lines.pop() || '';
 
         for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            try {
-              const data = JSON.parse(line.slice(6));
-
-              if (data.type === 'progress') {
-                setState(prev => ({
-                  ...prev,
-                  progress: data.progress,
-                  currentStep: data.step,
-                  steps: prev.steps.map(s => ({
-                    ...s,
-                    status: s.id < data.step ? 'completed'
-                          : s.id === data.step ? 'in_progress'
-                          : 'pending',
-                    detail: s.id === data.step ? data.detail : s.detail,
-                  })),
-                }));
-              } else if (data.type === 'complete') {
-                setState(prev => ({
-                  ...prev,
-                  loading: false,
-                  progress: 100,
-                  currentStep: 6,
-                  steps: prev.steps.map(s => ({ ...s, status: 'completed' })),
-                  data: data.data,
-                }));
-              } else if (data.type === 'error') {
-                throw new Error(data.message);
-              }
-            } catch (parseError) {
-              // Skip invalid JSON
-              console.error('Error parsing SSE data:', parseError);
-            }
+          if (!line.startsWith('data: ')) continue;
+          let data: AnalyzerEvent;
+          try {
+            data = JSON.parse(line.slice(6));
+          } catch (parseError) {
+            // Skip invalid JSON
+            console.error('Error parsing SSE data:', parseError);
+            continue;
+          }
+          if (data.type === 'progress') {
+            const event = data;
+            setState(prev => ({
+              ...prev,
+              progress: event.progress,
+              currentStep: event.step,
+              steps: prev.steps.map(s => ({
+                ...s,
+                status: s.id < event.step ? 'completed'
+                      : s.id === event.step ? 'in_progress'
+                      : 'pending',
+                detail:
+                  s.id === event.step && typeof event.current === 'number' && typeof event.total === 'number'
+                    ? { current: event.current, total: event.total }
+                    : s.detail,
+              })),
+            }));
+          } else if (data.type === 'complete') {
+            const result = data.data;
+            setState(prev => ({
+              ...prev,
+              loading: false,
+              progress: 100,
+              currentStep: 6,
+              steps: prev.steps.map(s => ({ ...s, status: 'completed' })),
+              data: result,
+            }));
+          } else if (data.type === 'error') {
+            // Stop reading and show the localized message for the code.
+            throw new AnalysisError(analysisErrorKey(data.code));
           }
         }
       }
@@ -166,7 +205,7 @@ export function useYouTubeAnalysis() {
       setState(prev => ({
         ...prev,
         loading: false,
-        error: err instanceof Error ? err.message : 'Error desconocido',
+        error: err instanceof AnalysisError ? err.key : 'unknownError',
       }));
     }
   }, []);

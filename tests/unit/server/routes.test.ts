@@ -131,7 +131,7 @@ describe('/api/youtube daily limit', () => {
     for (let i = 0; i < ANONYMOUS_DAILY_ANALYSIS_LIMIT + 2; i++) {
       const res = await analyze({ url: 'bad' }, '7.7.7.7');
       expect(res.status).toBe(400);
-      expect((await res.json()).error).toMatch(/URL de canal invalida/);
+      expect(await res.json()).toMatchObject({ code: 'invalid_url', error: expect.stringMatching(/URL de canal invalida/) });
     }
     expect((await analyze({}, '7.7.7.7')).status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -147,7 +147,10 @@ describe('/api/youtube daily limit', () => {
     for (let i = 0; i < ANONYMOUS_DAILY_ANALYSIS_LIMIT + 2; i++) {
       const res = await analyze(valid, '8.8.4.4');
       expect(res.status).toBe(200);
-      expect(await readStream(res)).toContain('"type":"error"');
+      const body = await readStream(res);
+      expect(body).toContain('"type":"error"');
+      // A code the client localizes; the upstream message is only logged.
+      expect(body).toContain('"code":"youtube_unavailable"');
     }
 
     stubYouTube('ok');

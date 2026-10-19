@@ -201,7 +201,7 @@ export default function Home() {
         {error && !loading && (
           <div className="max-w-2xl mx-auto mb-8 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400">
             <p className="font-medium">{tCommon('error')}:</p>
-            <p>{error}</p>
+            <p>{tErrors(error)}</p>
           </div>
         )}
 

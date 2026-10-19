@@ -129,7 +129,7 @@ export default function AnalysisProgress({ progress, steps, currentStep: _curren
                   {stepLabelMap[step.label] || step.label}
                 </span>
                 {step.detail && step.status === 'in_progress' && (
-                  <span className="text-xs text-zinc-500 ml-2">({step.detail})</span>
+                  <span className="text-xs text-zinc-500 ml-2">({t('progress.videosOf', step.detail)})</span>
                 )}
               </div>
             </div>
