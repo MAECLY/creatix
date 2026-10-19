@@ -16,6 +16,31 @@ test.describe('404 page', () => {
   }
 });
 
+test.describe('SEO: tool pages ship their heading in the server HTML (no JS)', () => {
+  test.skip(({ isMobile }) => isMobile, 'HTTP-only checks run once');
+
+  const tools: Array<[string, keyof (typeof messages)['en']['tools']]> = [
+    ['ads-analyzer', 'adsAnalyzer'],
+    ['channel-analyzer', 'channelAnalyzer'],
+    ['description-analyzer', 'descriptionAnalyzer'],
+    ['revenue-calculator', 'revenueCalculator'],
+    ['tags-extractor', 'tagsExtractor'],
+    ['thumbnail-previewer', 'thumbnailPreviewer'],
+    ['title-generator', 'titleGenerator'],
+  ];
+
+  for (const locale of locales) {
+    for (const [slug, key] of tools) {
+      test(`/${locale}/tools/${slug} has an <h1> before hydration`, async ({ request }) => {
+        const html = await (await request.get(`/${locale}/tools/${slug}`)).text();
+        const h1 = /<h1[^>]*>([^<]*)<\/h1>/.exec(html);
+        const title = (messages[locale].tools[key] as { title: string }).title;
+        expect(h1?.[1], 'server-rendered h1').toBe(title.replace(/&/g, '&amp;'));
+      });
+    }
+  }
+});
+
 test.describe('HTTP: headers and metadata routes', () => {
   // Plain HTTP checks: one browser project is enough.
   test.skip(({ isMobile }) => isMobile, 'HTTP-only checks run once');

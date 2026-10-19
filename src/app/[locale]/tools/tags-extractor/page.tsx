@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { generatePageMetadata } from '@/lib/seo';
+import ToolPageFallback from '@/components/tools/ToolPageFallback';
 import TagsExtractorContent from './TagsExtractorContent';
 
 type Props = {
@@ -25,5 +27,12 @@ export default async function TagsExtractorPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <TagsExtractorContent />;
+  const t = await getTranslations('tools.tagsExtractor');
+
+  // The client part reads the query string: keep the heading in the static HTML.
+  return (
+    <Suspense fallback={<ToolPageFallback title={t('title')} description={t('description')} />}>
+      <TagsExtractorContent />
+    </Suspense>
+  );
 }
