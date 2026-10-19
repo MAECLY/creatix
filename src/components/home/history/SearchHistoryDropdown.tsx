@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import { SearchHistoryEntry } from '@/hooks/useSearchHistory';
-import { formatNumber } from '@/lib/youtube';
+import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 
 interface SearchHistoryDropdownProps {
   history: SearchHistoryEntry[];
@@ -15,6 +16,9 @@ export default function SearchHistoryDropdown({
   onSelectChannel,
   onViewAll,
 }: SearchHistoryDropdownProps) {
+  const t = useTranslations('history');
+  const { formatNumber } = useLocaleFormat();
+
   if (history.length === 0) {
     return null;
   }
@@ -41,7 +45,7 @@ export default function SearchHistoryDropdown({
               />
             </svg>
             <span className="text-sm font-medium text-zinc-300">
-              Busquedas Recientes
+              {t('recent')}
             </span>
           </div>
         </div>
@@ -88,8 +92,8 @@ export default function SearchHistoryDropdown({
                 </p>
                 <p className="text-xs text-zinc-500">
                   {entry.subscriber_count
-                    ? `${formatNumber(entry.subscriber_count)} suscriptores`
-                    : 'Canal de YouTube'}
+                    ? t('subscribers', { count: formatNumber(entry.subscriber_count) })
+                    : t('youtubeChannel')}
                 </p>
               </div>
 
@@ -128,7 +132,7 @@ export default function SearchHistoryDropdown({
             onClick={onViewAll}
             className="w-full flex items-center justify-center gap-2 px-4 py-3 border-t border-zinc-700/50 text-sm text-zinc-400 hover:text-cyan-400 hover:bg-zinc-700/30 transition-colors"
           >
-            <span>Ver historial completo</span>
+            <span>{t('viewAll')}</span>
             <svg
               className="w-4 h-4"
               fill="none"
