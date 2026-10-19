@@ -3142,6 +3142,43 @@
       "fallback": "Si el botón no funciona, copia este enlace en tu navegador:",
       "expiry": "El enlace caduca en 1 hora y solo se puede usar una vez.",
       "ignore": "Si no lo pediste tú, ignora este email: tu contraseña no cambiará."
+    },
+    "report": {
+      "subjectWeekly": "Tu informe semanal de {channel}",
+      "subjectMonthly": "Tu informe mensual de {channel}",
+      "preheader": "Suscriptores, visualizaciones y los vídeos recientes más vistos de {channel}.",
+      "headingWeekly": "Informe semanal",
+      "headingMonthly": "Informe mensual",
+      "introDeltas": "Así ha cambiado {channel} desde tu último informe del {date}.",
+      "introCurrent": "Estas son las cifras actuales de {channel}.",
+      "firstReport": "Los cambios respecto al informe anterior aparecerán a partir del próximo correo.",
+      "retentionNote": "La política de la API de YouTube no nos permite guardar estadísticas de canales más de 30 días, así que este informe muestra solo los valores actuales.",
+      "subscribers": "Suscriptores",
+      "views": "Visualizaciones",
+      "videos": "Vídeos",
+      "hidden": "Oculto",
+      "noChange": "Sin cambios",
+      "topVideosTitle": "Vídeos recientes más vistos",
+      "topVideosEmpty": "No hay subidas recientes.",
+      "videoViews": "{views} visualizaciones",
+      "button": "Analizar en Creatix",
+      "fallback": "Si el botón no funciona, copia este enlace en tu navegador:",
+      "whyWeekly": "Recibes este correo porque te suscribiste a informes semanales de este canal en Creatix YT.",
+      "whyMonthly": "Recibes este correo porque te suscribiste a informes mensuales de este canal en Creatix YT.",
+      "unsubscribe": "Darme de baja de este informe",
+      "manage": "Gestionar tus informes",
+      "dataSource": "Estadísticas de la API de datos de YouTube. Creatix YT no está afiliado a YouTube."
+    },
+    "unsubscribe": {
+      "title": "Darse de baja de un informe",
+      "confirmBody": "¿Dejar de recibir informes por correo de {channel}?",
+      "confirmButton": "Darme de baja",
+      "doneTitle": "Te has dado de baja",
+      "doneBody": "No recibirás más informes de {channel}. Puedes volver a suscribirte desde tu perfil.",
+      "invalidTitle": "Este enlace no es válido",
+      "invalidBody": "El enlace de baja no es válido o ya se usó. Puedes gestionar tus informes desde tu perfil.",
+      "home": "Ir a Creatix YT",
+      "manage": "Gestionar informes"
     }
   }
 }

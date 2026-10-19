@@ -3142,6 +3142,43 @@
       "fallback": "If the button does not work, copy this link into your browser:",
       "expiry": "The link expires in 1 hour and can only be used once.",
       "ignore": "If you did not ask for this, ignore this email: your password will not change."
+    },
+    "report": {
+      "subjectWeekly": "Your weekly report for {channel}",
+      "subjectMonthly": "Your monthly report for {channel}",
+      "preheader": "Subscribers, views and the top recent videos of {channel}.",
+      "headingWeekly": "Weekly report",
+      "headingMonthly": "Monthly report",
+      "introDeltas": "This is how {channel} changed since your last report on {date}.",
+      "introCurrent": "These are the current numbers of {channel}.",
+      "firstReport": "Changes since the previous report will show up from the next email.",
+      "retentionNote": "YouTube's API policy does not let us keep channel statistics for more than 30 days, so this report shows current values only.",
+      "subscribers": "Subscribers",
+      "views": "Views",
+      "videos": "Videos",
+      "hidden": "Hidden",
+      "noChange": "No change",
+      "topVideosTitle": "Top recent videos",
+      "topVideosEmpty": "No recent uploads.",
+      "videoViews": "{views} views",
+      "button": "Analyze in Creatix",
+      "fallback": "If the button does not work, copy this link into your browser:",
+      "whyWeekly": "You get this email because you subscribed to weekly reports for this channel on Creatix YT.",
+      "whyMonthly": "You get this email because you subscribed to monthly reports for this channel on Creatix YT.",
+      "unsubscribe": "Unsubscribe from this report",
+      "manage": "Manage your reports",
+      "dataSource": "Statistics from the YouTube Data API. Creatix YT is not affiliated with YouTube."
+    },
+    "unsubscribe": {
+      "title": "Unsubscribe from a report",
+      "confirmBody": "Stop receiving email reports for {channel}?",
+      "confirmButton": "Unsubscribe",
+      "doneTitle": "You are unsubscribed",
+      "doneBody": "You will not get more reports for {channel}. You can subscribe again from your profile.",
+      "invalidTitle": "This link is not valid",
+      "invalidBody": "The unsubscribe link is invalid or was already used. You can manage your reports from your profile.",
+      "home": "Go to Creatix YT",
+      "manage": "Manage reports"
     }
   }
 }
