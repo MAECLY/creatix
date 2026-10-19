@@ -63,7 +63,21 @@ export interface YearlyStats {
 }
 
 // Extract channel ID from various YouTube URL formats
+/** A bare `@handle` or `UC…` channel id typed without a URL (same forms the reports form accepts). */
+const BARE_CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
+const BARE_HANDLE = /^@([A-Za-z0-9._-]{3,100})$/;
+
+export function isBareChannelRef(input: string): boolean {
+  const value = input.trim();
+  return BARE_CHANNEL_ID.test(value) || BARE_HANDLE.test(value);
+}
+
 export function extractChannelId(url: string): { type: 'id' | 'handle' | 'username'; value: string } | null {
+  const bare = url.trim();
+  if (BARE_CHANNEL_ID.test(bare)) return { type: 'id', value: bare };
+  const handle = BARE_HANDLE.exec(bare);
+  if (handle) return { type: 'handle', value: handle[1] };
+
   const patterns = [
     // Channel ID: youtube.com/channel/UCxxxxxxxx
     { regex: /youtube\.com\/channel\/([^/?&]+)/, type: 'id' as const },

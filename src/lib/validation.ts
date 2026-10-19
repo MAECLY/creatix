@@ -1,4 +1,4 @@
-import { extractChannelId } from './youtube';
+import { extractChannelId, isBareChannelRef } from './youtube';
 
 /**
  * Quick validation to check if a string looks like a YouTube URL
@@ -52,6 +52,11 @@ export function validateYouTubeChannelUrl(url: string): {
 } {
   if (!url.trim()) {
     return { isValid: false, errorKey: 'emptyUrl' };
+  }
+
+  // A bare @handle or UC… id is accepted as is.
+  if (isBareChannelRef(url)) {
+    return { isValid: true };
   }
 
   if (!isYouTubeUrl(url)) {

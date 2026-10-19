@@ -28,6 +28,10 @@ describe('extractChannelId', () => {
     ['https://m.youtube.com/@creator?si=tracking', { type: 'handle', value: 'creator' }],
     ['youtube.com/user/legacyname', { type: 'username', value: 'legacyname' }],
     ['https://www.youtube.com/c/CustomName', { type: 'handle', value: 'CustomName' }],
+    // Bare forms, as the reports form accepts them (P7 QA: '@GoogleDevelopers' was rejected).
+    ['@GoogleDevelopers', { type: 'handle', value: 'GoogleDevelopers' }],
+    [' @handle-without-domain ', { type: 'handle', value: 'handle-without-domain' }],
+    ['UC_x5XG1OV2P6uZZ5FSM9Ttw', { type: 'id', value: 'UC_x5XG1OV2P6uZZ5FSM9Ttw' }],
   ])('parses %s', (url, expected) => {
     expect(extractChannelId(url)).toEqual(expected);
   });
@@ -36,7 +40,9 @@ describe('extractChannelId', () => {
     'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     'https://youtu.be/dQw4w9WgXcQ',
     'https://vimeo.com/@someone',
-    '@handle-without-domain',
+    'handle-without-at',
+    '@a',
+    '@has spaces',
     '',
   ])('returns null for non-channel input %s', (url) => {
     expect(extractChannelId(url)).toBeNull();
