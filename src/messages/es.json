@@ -3212,5 +3212,19 @@
       "home": "Ir a Creatix YT",
       "manage": "Gestionar informes"
     }
+  },
+  "notFoundPage": {
+    "metaTitle": "Página no encontrada - Creatix YT",
+    "code": "Error 404",
+    "title": "Página no encontrada",
+    "description": "La página que buscas no existe o se ha movido.",
+    "home": "Volver al inicio",
+    "tools": "Ver herramientas"
+  },
+  "errorPage": {
+    "title": "Algo salió mal",
+    "description": "Ha ocurrido un error inesperado. Inténtalo de nuevo en unos segundos.",
+    "retry": "Reintentar",
+    "home": "Volver al inicio"
   }
 }

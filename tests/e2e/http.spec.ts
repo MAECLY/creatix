@@ -1,5 +1,20 @@
-import { expect, test } from './fixtures';
+import { expect, locales, messages, test } from './fixtures';
 import { SECURITY_HEADERS } from '../../src/config/security-headers';
+
+test.describe('404 page', () => {
+  for (const locale of locales) {
+    test(`unknown paths render the localized, branded 404 in /${locale}`, async ({ page, consoleErrors }) => {
+      const response = await page.goto(`/${locale}/this-page-does-not-exist-qa/nested`);
+      expect(response?.status()).toBe(404);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages[locale].notFoundPage.title);
+      await expect(page.getByRole('link', { name: messages[locale].notFoundPage.home })).toBeVisible();
+      // Inside the locale layout: footer with the AGPL source link.
+      await expect(page.locator('footer')).toBeVisible();
+      expect(consoleErrors.filter((e) => !/404/.test(e))).toEqual([]);
+    });
+  }
+});
 
 test.describe('HTTP: headers and metadata routes', () => {
   // Plain HTTP checks: one browser project is enough.
