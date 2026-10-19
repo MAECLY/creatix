@@ -62,7 +62,7 @@ https://github.com/lovell/sharp-libvips.
 
 | Package | Version | Licence | Optional |
 |---|---|---|---|
-| @babel/runtime | 7.28.4 | MIT |  |
+| @babel/runtime | 7.29.10 | MIT |  |
 | @eloqnt/config | 0.1.1 | MIT |  |
 | @eloqnt/format-json | 0.1.0 | MIT |  |
 | @eloqnt/format-po | 0.1.1 | MIT |  |
@@ -411,8 +411,8 @@ https://github.com/lovell/sharp-libvips.
 | json-bigint | 1.0.0 | MIT |  |
 | jsonfile | 6.2.0 | MIT |  |
 | jsonwebtoken | 9.0.3 | MIT |  |
-| jspdf | 3.0.4 | MIT |  |
-| jspdf-autotable | 5.0.9 | MIT |  |
+| jspdf | 4.2.1 | MIT |  |
+| jspdf-autotable | 5.0.8 | MIT |  |
 | jszip | 3.10.1 | (MIT OR GPL-3.0-or-later) |  |
 | jwa | 2.0.1 | MIT |  |
 | jwks-rsa | 4.1.0 | MIT |  |

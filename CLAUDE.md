@@ -22,7 +22,7 @@ npm run test:integration # Auth + data routes and Firestore stores vs the Auth/F
 npm run test:e2e:auth    # Playwright auth + data journeys vs the emulators (YouTube fixture server)
 npm run test:rules # Firestore rules tests: clients denied everywhere (Firestore emulator, Java)
 npm run i18n:check # es/en translation parity
-npm run audit      # npm audit (high+)
+npm run audit      # npm audit of production deps (high+); dev-only advisories are tracked in TRACKER.md
 ```
 
 ## Post-Change Verification
