@@ -3,6 +3,7 @@ import {
   PASSWORD_RESET_DAILY_LIMIT_PER_EMAIL,
   PASSWORD_RESET_DAILY_LIMIT_PER_IP,
   PASSWORD_RESET_GLOBAL_DAILY_LIMIT,
+  PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT,
 } from '@/config/limits';
 
 const auth = vi.hoisted(() => ({
@@ -279,13 +280,76 @@ describe('POST /api/auth/password-reset', () => {
   it('gives the global unit back when the email is not sent', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     auth.generatePasswordResetLink.mockResolvedValue(link);
-    sent.sendEmail.mockResolvedValue({ ok: false, reason: 'quota' });
+    sent.sendEmail.mockResolvedValue({ ok: false, reason: 'quota', definite: true });
     const data = await import('@/server/data');
     const release = vi.spyOn(data.usage, 'release');
     const { POST } = await import('@/app/api/auth/password-reset/route');
     await POST(post('/api/auth/password-reset', { email: 'a@example.com' }, { 'x-vercel-forwarded-for': '10.7.7.7' }));
     await flushAfter();
     expect(release).toHaveBeenCalledWith({ kind: 'global', id: 'password-reset' }, 'passwordReset');
+  });
+
+  it('keeps the global unit when the send threw or timed out (it may have been delivered)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    auth.generatePasswordResetLink.mockResolvedValue(link);
+    const data = await import('@/server/data');
+    const release = vi.spyOn(data.usage, 'release');
+    const { POST } = await import('@/app/api/auth/password-reset/route');
+
+    sent.sendEmail.mockResolvedValueOnce({ ok: false, reason: 'error', error: 'send_failed', definite: false });
+    await POST(post('/api/auth/password-reset', { email: 'a@example.com' }, { 'x-vercel-forwarded-for': '10.7.7.8' }));
+    await flushAfter();
+    sent.sendEmail.mockRejectedValueOnce(new Error('boom'));
+    await POST(post('/api/auth/password-reset', { email: 'b@example.com' }, { 'x-vercel-forwarded-for': '10.7.7.9' }));
+    await flushAfter();
+    expect(release).not.toHaveBeenCalledWith({ kind: 'global', id: 'password-reset' }, 'passwordReset');
+    const count = await data.usage.peek({ kind: 'global', id: 'password-reset' }, 'passwordReset');
+    expect(count).toBe(2);
+  });
+
+  it('gives the global unit back on a Resend error response', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    auth.generatePasswordResetLink.mockResolvedValue(link);
+    sent.sendEmail.mockResolvedValue({ ok: false, reason: 'error', error: 'validation_error', definite: true });
+    const data = await import('@/server/data');
+    const { POST } = await import('@/app/api/auth/password-reset/route');
+    await POST(post('/api/auth/password-reset', { email: 'a@example.com' }, { 'x-vercel-forwarded-for': '10.7.7.10' }));
+    await flushAfter();
+    expect(await data.usage.peek({ kind: 'global', id: 'password-reset' }, 'passwordReset')).toBe(0);
+  });
+
+  it(`checks a global lookup ceiling (${PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT}/day) before generatePasswordResetLink`, async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    auth.generatePasswordResetLink.mockRejectedValue(Object.assign(new Error('nope'), { code: 'auth/user-not-found' }));
+    const data = await import('@/server/data');
+    const lookups = { kind: 'global', id: 'password-reset-lookup' } as const;
+    for (let i = 0; i < PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT - 1; i++) {
+      await data.usage.checkAndIncrement(lookups, PASSWORD_RESET_LOOKUP_GLOBAL_DAILY_LIMIT, 'passwordReset');
+    }
+    const { POST } = await import('@/app/api/auth/password-reset/route');
+    await POST(post('/api/auth/password-reset', { email: 'last@example.com' }, { 'x-vercel-forwarded-for': '10.6.0.1' }));
+    await flushAfter();
+    expect(auth.generatePasswordResetLink).toHaveBeenCalledTimes(1);
+
+    // Ceiling reached: same generic answer, but no more lookups (and no email) today.
+    auth.generatePasswordResetLink.mockResolvedValue(link);
+    const res = await POST(post('/api/auth/password-reset', { email: 'real@example.com' }, { 'x-vercel-forwarded-for': '10.6.0.2' }));
+    expect(res.status).toBe(200);
+    await flushAfter();
+    expect(auth.generatePasswordResetLink).toHaveBeenCalledTimes(1);
+    expect(sent.sendEmail).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('lookup ceiling'));
+  });
+
+  it('skips the lookup when the lookup counter is unavailable', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const data = await import('@/server/data');
+    const { POST } = await import('@/app/api/auth/password-reset/route');
+    const res = await POST(post('/api/auth/password-reset', { email: 'a@example.com' }, { 'x-vercel-forwarded-for': '10.6.1.1' }));
+    expect(res.status).toBe(200);
+    vi.spyOn(data.usage, 'checkAndIncrement').mockRejectedValue(new Error('firestore down'));
+    await flushAfter();
+    expect(auth.generatePasswordResetLink).not.toHaveBeenCalled();
   });
 
   it('fails closed when the counters are unavailable', async () => {
