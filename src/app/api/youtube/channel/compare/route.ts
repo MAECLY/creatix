@@ -341,7 +341,7 @@ async function handlePost(request: NextRequest) {
       country: channel.snippet.country || 'Unknown',
       bannerUrl: channel.brandingSettings?.image?.bannerExternalUrl,
 
-      // Computed metrics (Supporter+)
+      // Computed metrics
       channelAgeMonths,
       uploadFrequency: Math.round(uploadFrequency * 10) / 10,
       avgViewsPerVideo,

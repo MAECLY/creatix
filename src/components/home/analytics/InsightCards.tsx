@@ -502,7 +502,7 @@ export function MonetizationInsightsCard({ data }: MonetizationInsightsCardProps
   );
 }
 
-// Viral Videos Detection Component (Pro+)
+// Viral Videos Detection Component
 interface ViralVideosCardProps {
   data: ViralVideoAnalysis;
 }
@@ -515,9 +515,6 @@ export function ViralVideosCard({ data }: ViralVideosCardProps) {
       <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
         <div className="flex items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold text-zinc-200">{t('viralDetection')}</h3>
-          <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-            Pro+
-          </span>
         </div>
         <div className="text-center py-8">
           <div className="w-16 h-16 mx-auto mb-4 bg-zinc-700/50 rounded-full flex items-center justify-center">
@@ -536,9 +533,6 @@ export function ViralVideosCard({ data }: ViralVideosCardProps) {
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('viralDetection')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-          Pro+
-        </span>
       </div>
 
       {/* Stats Summary */}
@@ -827,7 +821,7 @@ export function GrowthPredictionCard({ data }: GrowthPredictionCardProps) {
   );
 }
 
-// Category Performance Component (Pro+)
+// Category Performance Component
 interface CategoryPerformanceCardProps {
   data: CategoryPerformance;
 }
@@ -840,9 +834,6 @@ export function CategoryPerformanceCard({ data }: CategoryPerformanceCardProps) 
       <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
         <div className="flex items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold text-zinc-200">{t('categoryPerformance')}</h3>
-          <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-            Pro+
-          </span>
         </div>
         <div className="text-center py-8">
           <p className="text-zinc-400">{t('noCategoryData')}</p>
@@ -867,9 +858,6 @@ export function CategoryPerformanceCard({ data }: CategoryPerformanceCardProps) 
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('categoryPerformance')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-          Pro+
-        </span>
       </div>
 
       {/* Best Category */}
@@ -952,7 +940,7 @@ export function CategoryPerformanceCard({ data }: CategoryPerformanceCardProps) 
   );
 }
 
-// Benchmarking Component (Pro+)
+// Benchmarking Component
 interface BenchmarkingCardProps {
   data: BenchmarkComparison;
 }
@@ -988,9 +976,6 @@ export function BenchmarkingCard({ data }: BenchmarkingCardProps) {
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('benchmarking')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-          Pro+
-        </span>
       </div>
 
       {/* Category & Overall Rating */}
@@ -1085,7 +1070,7 @@ export function BenchmarkingCard({ data }: BenchmarkingCardProps) {
   );
 }
 
-// Related Channels Component (Pro+)
+// Related Channels Component
 export interface RelatedChannel {
   id: string;
   title: string;
@@ -1108,9 +1093,6 @@ export function RelatedChannelsCard({ channels, loading }: RelatedChannelsCardPr
       <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
         <div className="flex items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold text-zinc-200">{t('relatedChannels')}</h3>
-          <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-            Pro+
-          </span>
         </div>
         <div className="flex items-center justify-center py-12">
           <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
@@ -1124,9 +1106,6 @@ export function RelatedChannelsCard({ channels, loading }: RelatedChannelsCardPr
       <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
         <div className="flex items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold text-zinc-200">{t('relatedChannels')}</h3>
-          <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-            Pro+
-          </span>
         </div>
         <div className="text-center py-8">
           <p className="text-zinc-400">{t('noRelatedChannels')}</p>
@@ -1139,9 +1118,6 @@ export function RelatedChannelsCard({ channels, loading }: RelatedChannelsCardPr
     <div className="bg-zinc-800/50 rounded-2xl p-6 border border-zinc-700/50">
       <div className="flex items-center gap-2 mb-4">
         <h3 className="text-lg font-semibold text-zinc-200">{t('relatedChannels')}</h3>
-        <span className="px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400 rounded-full">
-          Pro+
-        </span>
       </div>
 
       <p className="text-sm text-zinc-400 mb-4">{t('relatedChannelsDesc')}</p>
