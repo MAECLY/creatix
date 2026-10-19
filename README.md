@@ -109,12 +109,17 @@ Then add to `.env.local`:
 
 ```bash
 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099   # browser SDK; without it the client targets the real project
 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
 ```
 
 ### Deploying
 
-Any Node.js host works; the official instance runs on Vercel.
+The official instance runs on Vercel. Other Node.js hosts work for the tools,
+but rate limiting and password reset rely on the client IP that the Vercel edge
+sets (`x-vercel-forwarded-for` / `x-real-ip`, see `src/server/request.ts`):
+without a trusted IP header per-IP limits are skipped and password reset
+answers 429. Make your proxy set `x-real-ip` (and strip any client value).
 
 1. Create a Firebase project (Spark plan), a web app, and enable Authentication
    (email/password and Google) and Cloud Firestore. Deploy the rules with
@@ -122,13 +127,15 @@ Any Node.js host works; the official instance runs on Vercel.
 2. Set the variables from [`.env.example`](.env.example) in your host:
    `YOUTUBE_API_KEY`, `APP_URL`, the `NEXT_PUBLIC_FIREBASE_*` web config, the
    Firebase Admin credentials (Workload Identity Federation or a service-account
-   key), and optionally `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `CRON_SECRET`.
+   key), `USAGE_HASH_SECRET` (required with real credentials: the rate-limited
+   tools answer 503 without it), and optionally `RESEND_API_KEY`,
+   `RESEND_FROM_EMAIL` and `CRON_SECRET`.
 3. **Rebrand and point to your source.** The name "Creatix", the logo and the
    official domain are not covered by the licence (see
    [TRADEMARKS.md](TRADEMARKS.md)), and AGPL-3.0 section 13 requires a public
    instance to link to the source code it runs. Set `SOURCE_REPO_URL` in
-   [`src/config/site.ts`](src/config/site.ts) to your fork, and remove the
-   analytics IDs of the official instance.
+   [`src/config/site.ts`](src/config/site.ts) to your fork, and replace the
+   search-console verification tags in `src/app/[locale]/layout.tsx`.
 
 ## Architecture
 

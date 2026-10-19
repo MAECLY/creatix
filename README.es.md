@@ -111,12 +111,18 @@ Y añade a `.env.local`:
 
 ```bash
 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099   # SDK del navegador; sin ella el cliente usa el proyecto real
 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
 ```
 
 ### Despliegue
 
-Sirve cualquier servidor Node.js; la instancia oficial corre en Vercel.
+La instancia oficial corre en Vercel. Otros servidores Node.js sirven para las
+herramientas, pero los límites de uso y el restablecimiento de contraseña usan
+la IP del cliente que pone el edge de Vercel (`x-vercel-forwarded-for` /
+`x-real-ip`, ver `src/server/request.ts`): sin una cabecera de IP de confianza
+no hay límites por IP y el restablecimiento responde 429. Haz que tu proxy
+ponga `x-real-ip` (y descarte el valor que envíe el cliente).
 
 1. Crea un proyecto de Firebase (plan Spark) con una web app, y activa
    Authentication (email/contraseña y Google) y Cloud Firestore. Despliega las
@@ -124,14 +130,16 @@ Sirve cualquier servidor Node.js; la instancia oficial corre en Vercel.
 2. Define en tu proveedor las variables de [`.env.example`](.env.example):
    `YOUTUBE_API_KEY`, `APP_URL`, la configuración web `NEXT_PUBLIC_FIREBASE_*`,
    las credenciales de Firebase Admin (Workload Identity Federation o una clave
-   de cuenta de servicio) y, opcionalmente, `RESEND_API_KEY`,
-   `RESEND_FROM_EMAIL` y `CRON_SECRET`.
+   de cuenta de servicio), `USAGE_HASH_SECRET` (obligatoria con credenciales
+   reales: sin ella las herramientas con límite responden 503) y,
+   opcionalmente, `RESEND_API_KEY`, `RESEND_FROM_EMAIL` y `CRON_SECRET`.
 3. **Cambia la marca y enlaza tu código.** El nombre "Creatix", el logo y el
    dominio oficial no están cubiertos por la licencia (ver
    [TRADEMARKS.md](TRADEMARKS.md)), y la sección 13 de la AGPL-3.0 exige que una
    instancia pública enlace al código fuente que ejecuta. Apunta
    `SOURCE_REPO_URL` en [`src/config/site.ts`](src/config/site.ts) a tu fork y
-   quita los IDs de analítica de la instancia oficial.
+   cambia las etiquetas de verificación de buscadores de
+   `src/app/[locale]/layout.tsx`.
 
 ## Arquitectura
 

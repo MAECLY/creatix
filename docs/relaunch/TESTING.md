@@ -59,10 +59,10 @@ The suite does not test code that P2 deletes: Supabase, Ko-fi/premium, IndexNow 
 
 ## E2E smoke tests (Playwright)
 
-- Config: `playwright.config.ts`. Specs: `tests/e2e/smoke.spec.ts`. The `consoleErrors` fixture is in `tests/e2e/fixtures.ts`.
-- **No backend is needed.** The web server starts with a placeholder Supabase URL (`http://127.0.0.1:54399`, where nothing listens). It has no YouTube API key and no Firebase.
+- Config: `playwright.config.ts`. Specs: `tests/e2e/smoke.spec.ts`, `legal.spec.ts`, `privacy.spec.ts`, and since P7 `http.spec.ts` (security headers, root metadata routes, PWA icons, localized 404, server-rendered tool headings, locale-prefixed links), `a11y.spec.ts` (mobile drawer: inert when closed, dialog with focus trap and Escape; translated landmark names) and `export.spec.ts` (chart capture with oklab/oklch colors). The `consoleErrors` fixture is in `tests/e2e/fixtures.ts`.
+- **No backend is needed.** The web server has no YouTube API key and no Firebase (no Supabase since P2).
 - All third-party requests (analytics, ads, CDNs, YouTube images) are aborted, so the suite is hermetic.
-- Each test fails on any console error or uncaught page error, except the known backend-related ones listed in `KNOWN_BACKEND_ERRORS`: failed loads and the unreachable placeholder backend.
+- Each test fails on any console error or uncaught page error, except the known backend-related ones listed in `KNOWN_BACKEND_ERRORS`: failed loads, and the Vercel Analytics / Speed Insights scripts that only exist on Vercel (locally they are 404 HTML, which `nosniff` refuses to execute).
 - Coverage: locale negotiation (`/` goes to `/es` or `/en` depending on `Accept-Language`, with `es` as the fallback), the home page in both locales, the tools index listing every tool, the thumbnail previewer page, the language switcher (desktop) and no horizontal overflow (desktop and mobile).
 - Expected strings come from `src/messages/{es,en}.json`, so copy changes do not break the tests.
 
@@ -76,8 +76,6 @@ E2E_PORT=3200 npm run test:e2e               # another port
 E2E_DEBUG=1 npm run test:e2e                 # show the Next.js server logs
 npx playwright show-report                   # open the last HTML report
 ```
-
-> With `next dev`, the unreachable placeholder Supabase sometimes makes the first request return a 500. The cause is the `FeedbackButtonWrapper` auth call. Locally, Playwright retries once. `next start` is not affected, and the issue goes away when P2 removes Supabase.
 
 ## Auth tests (P3)
 
