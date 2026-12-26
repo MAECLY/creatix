@@ -23,17 +23,17 @@ makes the script fail until it is reviewed.
 
 ## Summary
 
-522 production packages.
+509 production packages.
 
 | Licence | Packages |
 |---|---:|
-| MIT | 320 |
+| MIT | 314 |
 | Apache-2.0 | 109 |
-| ISC | 37 |
+| ISC | 29 |
 | BSD-3-Clause | 16 |
 | Apache-2.0 AND MIT | 11 |
 | LGPL-3.0-or-later | 10 |
-| BlueOak-1.0.0 | 4 |
+| BlueOak-1.0.0 | 5 |
 | Apache-2.0 AND LGPL-3.0-or-later | 3 |
 | (MIT AND Zlib) | 2 |
 | (MIT OR GPL-3.0-or-later) | 1 |
@@ -130,43 +130,43 @@ https://github.com/lovell/sharp-libvips.
 | @grpc/proto-loader | 0.7.15 | Apache-2.0 |  |
 | @grpc/proto-loader | 0.8.1 | Apache-2.0 |  |
 | @img/colour | 1.1.0 | MIT | yes |
-| @img/sharp-darwin-arm64 | 0.35.5 | Apache-2.0 | yes |
-| @img/sharp-darwin-x64 | 0.35.5 | Apache-2.0 | yes |
-| @img/sharp-freebsd-wasm32 | 0.35.5 | Apache-2.0 | yes |
-| @img/sharp-libvips-darwin-arm64 | 1.3.4 | LGPL-3.0-or-later | yes |
-| @img/sharp-libvips-darwin-x64 | 1.3.4 | LGPL-3.0-or-later | yes |
-| @img/sharp-libvips-linux-arm | 1.3.4 | LGPL-3.0-or-later | yes |
-| @img/sharp-libvips-linux-arm64 | 1.3.4 | LGPL-3.0-or-later | yes |
-| @img/sharp-libvips-linux-ppc64 | 1.3.4 | LGPL-3.0-or-later | yes |
-| @img/sharp-libvips-linux-riscv64 | 1.3.4 | LGPL-3.0-or-later | yes |
-| @img/sharp-libvips-linux-s390x | 1.3.4 | LGPL-3.0-or-later | yes |
-| @img/sharp-libvips-linux-x64 | 1.3.4 | LGPL-3.0-or-later | yes |
-| @img/sharp-libvips-linuxmusl-arm64 | 1.3.4 | LGPL-3.0-or-later | yes |
-| @img/sharp-libvips-linuxmusl-x64 | 1.3.4 | LGPL-3.0-or-later | yes |
-| @img/sharp-linux-arm | 0.35.5 | Apache-2.0 | yes |
-| @img/sharp-linux-arm64 | 0.35.5 | Apache-2.0 | yes |
-| @img/sharp-linux-ppc64 | 0.35.5 | Apache-2.0 | yes |
-| @img/sharp-linux-riscv64 | 0.35.5 | Apache-2.0 | yes |
-| @img/sharp-linux-s390x | 0.35.5 | Apache-2.0 | yes |
-| @img/sharp-linux-x64 | 0.35.5 | Apache-2.0 | yes |
-| @img/sharp-linuxmusl-arm64 | 0.35.5 | Apache-2.0 | yes |
-| @img/sharp-linuxmusl-x64 | 0.35.5 | Apache-2.0 | yes |
-| @img/sharp-wasm32 | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later AND MIT | yes |
-| @img/sharp-webcontainers-wasm32 | 0.35.5 | Apache-2.0 | yes |
-| @img/sharp-win32-arm64 | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | yes |
-| @img/sharp-win32-ia32 | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | yes |
-| @img/sharp-win32-x64 | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | yes |
-| @isaacs/cliui | 8.0.2 | ISC |  |
+| @img/sharp-darwin-arm64 | 0.35.6 | Apache-2.0 | yes |
+| @img/sharp-darwin-x64 | 0.35.6 | Apache-2.0 | yes |
+| @img/sharp-freebsd-wasm32 | 0.35.6 | Apache-2.0 | yes |
+| @img/sharp-libvips-darwin-arm64 | 1.3.5 | LGPL-3.0-or-later | yes |
+| @img/sharp-libvips-darwin-x64 | 1.3.5 | LGPL-3.0-or-later | yes |
+| @img/sharp-libvips-linux-arm | 1.3.5 | LGPL-3.0-or-later | yes |
+| @img/sharp-libvips-linux-arm64 | 1.3.5 | LGPL-3.0-or-later | yes |
+| @img/sharp-libvips-linux-ppc64 | 1.3.5 | LGPL-3.0-or-later | yes |
+| @img/sharp-libvips-linux-riscv64 | 1.3.5 | LGPL-3.0-or-later | yes |
+| @img/sharp-libvips-linux-s390x | 1.3.5 | LGPL-3.0-or-later | yes |
+| @img/sharp-libvips-linux-x64 | 1.3.5 | LGPL-3.0-or-later | yes |
+| @img/sharp-libvips-linuxmusl-arm64 | 1.3.5 | LGPL-3.0-or-later | yes |
+| @img/sharp-libvips-linuxmusl-x64 | 1.3.5 | LGPL-3.0-or-later | yes |
+| @img/sharp-linux-arm | 0.35.6 | Apache-2.0 | yes |
+| @img/sharp-linux-arm64 | 0.35.6 | Apache-2.0 | yes |
+| @img/sharp-linux-ppc64 | 0.35.6 | Apache-2.0 | yes |
+| @img/sharp-linux-riscv64 | 0.35.6 | Apache-2.0 | yes |
+| @img/sharp-linux-s390x | 0.35.6 | Apache-2.0 | yes |
+| @img/sharp-linux-x64 | 0.35.6 | Apache-2.0 | yes |
+| @img/sharp-linuxmusl-arm64 | 0.35.6 | Apache-2.0 | yes |
+| @img/sharp-linuxmusl-x64 | 0.35.6 | Apache-2.0 | yes |
+| @img/sharp-wasm32 | 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later AND MIT | yes |
+| @img/sharp-webcontainers-wasm32 | 0.35.6 | Apache-2.0 | yes |
+| @img/sharp-win32-arm64 | 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later | yes |
+| @img/sharp-win32-ia32 | 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later | yes |
+| @img/sharp-win32-x64 | 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later | yes |
+| @isaacs/nonrecursive-glob-match | 1.1.13 | BlueOak-1.0.0 |  |
 | @js-sdsl/ordered-map | 4.4.2 | MIT |  |
-| @next/env | 16.4.2 | MIT |  |
-| @next/swc-darwin-arm64 | 16.4.2 | MIT | yes |
-| @next/swc-darwin-x64 | 16.4.2 | MIT | yes |
-| @next/swc-linux-arm64-gnu | 16.4.2 | MIT | yes |
-| @next/swc-linux-arm64-musl | 16.4.2 | MIT | yes |
-| @next/swc-linux-x64-gnu | 16.4.2 | MIT | yes |
-| @next/swc-linux-x64-musl | 16.4.2 | MIT | yes |
-| @next/swc-win32-arm64-msvc | 16.4.2 | MIT | yes |
-| @next/swc-win32-x64-msvc | 16.4.2 | MIT | yes |
+| @next/env | 16.4.6 | MIT |  |
+| @next/swc-darwin-arm64 | 16.4.6 | MIT | yes |
+| @next/swc-darwin-x64 | 16.4.6 | MIT | yes |
+| @next/swc-linux-arm64-gnu | 16.4.6 | MIT | yes |
+| @next/swc-linux-arm64-musl | 16.4.6 | MIT | yes |
+| @next/swc-linux-x64-gnu | 16.4.6 | MIT | yes |
+| @next/swc-linux-x64-musl | 16.4.6 | MIT | yes |
+| @next/swc-win32-arm64-msvc | 16.4.6 | MIT | yes |
+| @next/swc-win32-x64-msvc | 16.4.6 | MIT | yes |
 | @nodable/entities | 3.1.0 | MIT | yes |
 | @opentelemetry/api | 1.9.1 | Apache-2.0 |  |
 | @parcel/watcher | 2.6.0 | MIT |  |
@@ -182,7 +182,6 @@ https://github.com/lovell/sharp-libvips.
 | @parcel/watcher-linux-x64-musl | 2.6.0 | MIT | yes |
 | @parcel/watcher-win32-arm64 | 2.6.0 | MIT | yes |
 | @parcel/watcher-win32-x64 | 2.6.0 | MIT | yes |
-| @pkgjs/parseargs | 0.11.0 | MIT | yes |
 | @protobufjs/aspromise | 1.1.2 | BSD-3-Clause |  |
 | @protobufjs/base64 | 1.1.2 | BSD-3-Clause |  |
 | @protobufjs/codegen | 2.0.5 | BSD-3-Clause |  |
@@ -212,6 +211,7 @@ https://github.com/lovell/sharp-libvips.
 | @swc/core-win32-x64-msvc | 1.16.18 | Apache-2.0 AND MIT | yes |
 | @swc/counter | 0.1.3 | Apache-2.0 |  |
 | @swc/helpers | 0.5.23 | Apache-2.0 |  |
+| @swc/helpers | 0.5.24 | Apache-2.0 |  |
 | @swc/types | 0.1.28 | Apache-2.0 |  |
 | @tsparticles/basic | 3.9.1 | MIT |  |
 | @tsparticles/engine | 3.9.1 | MIT |  |
@@ -269,16 +269,14 @@ https://github.com/lovell/sharp-libvips.
 | @types/trusted-types | 2.0.7 | MIT | yes |
 | @types/use-sync-external-store | 0.0.6 | MIT |  |
 | @vercel/analytics | 1.6.1 | MPL-2.0 |  |
-| @vercel/cli-config | 0.3.1 | Apache-2.0 |  |
+| @vercel/cli-config | 0.4.0 | Apache-2.0 |  |
 | @vercel/cli-exec | 1.0.1 | Apache-2.0 |  |
-| @vercel/oidc | 4.0.1 | Apache-2.0 |  |
+| @vercel/oidc | 4.0.9 | Apache-2.0 |  |
 | @vercel/speed-insights | 1.3.1 | Apache-2.0 |  |
 | abort-controller | 3.0.0 | MIT |  |
 | agent-base | 7.1.4 | MIT |  |
 | ansi-regex | 5.0.1 | MIT |  |
-| ansi-regex | 6.2.2 | MIT |  |
 | ansi-styles | 4.3.0 | MIT |  |
-| ansi-styles | 6.2.3 | MIT |  |
 | anynum | 1.0.1 | MIT | yes |
 | archiver | 7.0.1 | MIT |  |
 | archiver-utils | 5.0.2 | MIT |  |
@@ -286,6 +284,7 @@ https://github.com/lovell/sharp-libvips.
 | async-retry | 1.3.3 | MIT | yes |
 | b4a | 1.7.3 | Apache-2.0 |  |
 | balanced-match | 1.0.2 | MIT |  |
+| balanced-match | 4.0.4 | MIT |  |
 | bare-events | 2.8.2 | Apache-2.0 |  |
 | base64-arraybuffer | 1.0.2 | MIT |  |
 | base64-js | 1.5.1 | MIT |  |
@@ -293,6 +292,7 @@ https://github.com/lovell/sharp-libvips.
 | bignumber.js | 9.3.1 | MIT |  |
 | bluebird | 3.7.2 | MIT |  |
 | brace-expansion | 2.1.7 | MIT |  |
+| brace-expansion | 5.1.6 | MIT |  |
 | buffer | 6.0.3 | MIT |  |
 | buffer-crc32 | 1.0.0 | MIT |  |
 | buffer-equal-constant-time | 1.0.1 | BSD-3-Clause |  |
@@ -309,7 +309,7 @@ https://github.com/lovell/sharp-libvips.
 | core-util-is | 1.0.3 | MIT |  |
 | crc-32 | 1.2.2 | Apache-2.0 |  |
 | crc32-stream | 6.0.0 | MIT |  |
-| cross-spawn | 7.0.6 | MIT |  |
+| cross-spawn | 7.1.2 | MIT |  |
 | css-line-break | 2.1.0 | MIT |  |
 | d3-array | 3.2.4 | ISC |  |
 | d3-color | 3.1.0 | ISC |  |
@@ -328,16 +328,14 @@ https://github.com/lovell/sharp-libvips.
 | debug | 4.4.3 | MIT |  |
 | decimal.js-light | 2.5.1 | MIT |  |
 | detect-libc | 2.1.2 | Apache-2.0 |  |
-| dompurify | 3.4.17 | (MPL-2.0 OR Apache-2.0) | yes |
+| dompurify | 3.5.2 | (MPL-2.0 OR Apache-2.0) | yes |
 | duplexer2 | 0.1.4 | BSD-3-Clause |  |
 | duplexify | 4.1.3 | MIT |  |
-| eastasianwidth | 0.2.0 | MIT |  |
 | ecdsa-sig-formatter | 1.0.11 | Apache-2.0 |  |
 | emoji-regex | 10.6.0 | MIT |  |
 | emoji-regex | 8.0.0 | MIT |  |
-| emoji-regex | 9.2.2 | MIT |  |
 | end-of-stream | 1.4.5 | MIT |  |
-| es-toolkit | 1.43.0 | MIT |  |
+| es-toolkit | 1.54.0 | MIT |  |
 | escalade | 3.2.0 | MIT |  |
 | event-target-shim | 5.0.1 | MIT |  |
 | eventemitter3 | 5.0.1 | MIT |  |
@@ -352,30 +350,28 @@ https://github.com/lovell/sharp-libvips.
 | fast-fifo | 1.3.2 | MIT |  |
 | fast-png | 6.4.0 | MIT |  |
 | fast-sha256 | 1.3.0 | Unlicense |  |
-| fast-xml-builder | 1.3.1 | MIT | yes |
-| fast-xml-parser | 5.11.2 | MIT | yes |
+| fast-xml-builder | 1.3.4 | MIT | yes |
+| fast-xml-parser | 5.12.2 | MIT | yes |
 | faye-websocket | 0.11.4 | Apache-2.0 |  |
 | fetch-blob | 3.2.0 | MIT |  |
 | fflate | 0.8.3 | MIT |  |
 | firebase | 13.0.0 | Apache-2.0 |  |
 | firebase-admin | 14.5.0 | Apache-2.0 |  |
-| foreground-child | 3.3.1 | ISC |  |
 | formdata-polyfill | 4.0.10 | MIT |  |
 | framer-motion | 12.23.26 | MIT |  |
 | franc | 6.2.0 | MIT |  |
-| fs-extra | 11.3.3 | MIT |  |
+| fs-extra | 11.3.1 | MIT |  |
 | functional-red-black-tree | 1.0.1 | MIT |  |
-| gaxios | 7.1.3 | Apache-2.0 |  |
 | gaxios | 7.3.1 | Apache-2.0 |  |
 | gaxios | 8.3.1 | Apache-2.0 |  |
-| gcp-metadata | 8.1.4 | Apache-2.0 |  |
+| gcp-metadata | 8.1.2 | Apache-2.0 |  |
 | gcp-metadata | 9.2.1 | Apache-2.0 |  |
 | get-caller-file | 2.0.5 | ISC |  |
 | get-stream | 6.0.1 | MIT |  |
-| glob | 10.5.0 | ISC |  |
+| glob | 15.0.15 | BlueOak-1.0.0 |  |
 | google-auth-library | 10.5.0 | Apache-2.0 |  |
 | google-auth-library | 11.3.1 | Apache-2.0 |  |
-| google-gax | 5.0.8 | Apache-2.0 |  |
+| google-gax | 5.0.4 | Apache-2.0 |  |
 | google-gax | 6.12.1 | Apache-2.0 |  |
 | google-logging-utils | 1.1.3 | Apache-2.0 |  |
 | google-logging-utils | 2.1.0 | Apache-2.0 |  |
@@ -402,10 +398,9 @@ https://github.com/lovell/sharp-libvips.
 | is-fullwidth-code-point | 3.0.0 | MIT |  |
 | is-glob | 4.0.3 | MIT |  |
 | is-stream | 2.0.1 | MIT |  |
-| is-unsafe | 2.0.2 | MIT | yes |
+| is-unsafe | 2.0.4 | MIT | yes |
 | isarray | 1.0.0 | MIT |  |
 | isexe | 2.0.0 | ISC |  |
-| jackspeak | 3.4.3 | BlueOak-1.0.0 |  |
 | jose | 5.10.0 | MIT |  |
 | js-tokens | 4.0.0 | MIT |  |
 | json-bigint | 1.0.0 | MIT |  |
@@ -440,23 +435,21 @@ https://github.com/lovell/sharp-libvips.
 | lodash.uniq | 4.5.0 | MIT |  |
 | long | 5.3.2 | Apache-2.0 |  |
 | loose-envify | 1.4.0 | MIT |  |
-| lru-cache | 10.4.3 | ISC |  |
 | lru-cache | 11.5.3 | BlueOak-1.0.0 |  |
 | lru-memoizer | 3.0.0 | MIT |  |
 | lucide-react | 0.555.0 | ISC |  |
 | merge-stream | 2.0.0 | MIT |  |
 | mime | 3.0.0 | MIT | yes |
 | mimic-fn | 2.1.0 | MIT |  |
+| minimatch | 11.0.27 | BlueOak-1.0.0 |  |
 | minimatch | 5.1.9 | ISC |  |
-| minimatch | 9.0.9 | ISC |  |
-| minipass | 7.1.2 | ISC |  |
 | motion-dom | 12.23.23 | MIT |  |
 | motion-utils | 12.23.6 | MIT |  |
 | ms | 2.1.3 | MIT |  |
 | n-gram | 2.0.2 | MIT |  |
 | nanoid | 3.3.20 | MIT |  |
 | negotiator | 1.0.0 | MIT |  |
-| next | 16.4.2 | MIT |  |
+| next | 16.4.6 | MIT |  |
 | next-intl | 4.14.9 | MIT |  |
 | next-intl-swc-plugin-extractor | 4.14.9 | MIT |  |
 | node-addon-api | 7.1.1 | MIT |  |
@@ -471,13 +464,12 @@ https://github.com/lovell/sharp-libvips.
 | once | 1.4.0 | ISC |  |
 | onetime | 5.1.2 | MIT |  |
 | os-paths | 4.4.0 | MIT |  |
-| package-json-from-dist | 1.0.1 | BlueOak-1.0.0 |  |
 | pako | 1.0.11 | (MIT AND Zlib) |  |
 | pako | 2.1.0 | (MIT AND Zlib) |  |
-| papaparse | 5.5.3 | MIT |  |
+| papaparse | 5.7.2 | MIT |  |
 | path-expression-matcher | 1.6.2 | MIT | yes |
 | path-key | 3.1.1 | MIT |  |
-| path-scurry | 1.11.1 | BlueOak-1.0.0 |  |
+| path-scurry | 4.1.6 | BlueOak-1.0.0 |  |
 | performance-now | 2.1.0 | MIT | yes |
 | picocolors | 1.1.1 | ISC |  |
 | picomatch | 4.0.7 | MIT |  |
@@ -514,20 +506,18 @@ https://github.com/lovell/sharp-libvips.
 | retry-request | 8.0.4 | MIT |  |
 | retry-request | 9.1.0 | MIT |  |
 | rgbcolor | 1.0.1 | MIT OR SEE LICENSE IN FEEL-FREE.md | yes |
-| rimraf | 5.0.10 | ISC |  |
 | safe-buffer | 5.1.2 | MIT |  |
 | safe-buffer | 5.2.1 | MIT |  |
 | saxes | 5.0.1 | ISC |  |
 | scheduler | 0.27.0 | MIT |  |
-| semver | 7.8.5 | ISC |  |
+| semver | 7.8.6 | ISC |  |
 | sentiment | 5.0.2 | MIT |  |
 | server-only | 0.0.1 | MIT |  |
 | setimmediate | 1.0.5 | MIT |  |
-| sharp | 0.35.5 | Apache-2.0 | yes |
+| sharp | 0.35.6 | Apache-2.0 | yes |
 | shebang-command | 2.0.0 | MIT |  |
 | shebang-regex | 3.0.0 | MIT |  |
 | signal-exit | 3.0.7 | ISC |  |
-| signal-exit | 4.1.0 | ISC |  |
 | source-map-js | 1.2.2 | BSD-3-Clause |  |
 | stackblur-canvas | 2.7.0 | MIT | yes |
 | standardwebhooks | 1.1.1 | MIT |  |
@@ -538,9 +528,7 @@ https://github.com/lovell/sharp-libvips.
 | string_decoder | 1.1.1 | MIT |  |
 | string_decoder | 1.3.0 | MIT |  |
 | string-width | 4.2.3 | MIT |  |
-| string-width | 5.1.2 | MIT |  |
 | strip-ansi | 6.0.1 | MIT |  |
-| strip-ansi | 7.1.2 | MIT |  |
 | strip-final-newline | 2.0.0 | MIT |  |
 | strnum | 2.5.1 | MIT | yes |
 | stubs | 3.0.0 | MIT |  |
@@ -560,27 +548,26 @@ https://github.com/lovell/sharp-libvips.
 | tslib | 2.8.1 | 0BSD |  |
 | undici-types | 6.21.0 | MIT |  |
 | universalify | 2.0.1 | MIT |  |
-| unzipper | 0.12.2 | MIT |  |
+| unzipper | 0.12.5 | MIT |  |
 | use-intl | 4.14.9 | MIT |  |
 | use-sync-external-store | 1.6.0 | MIT |  |
 | util-deprecate | 1.0.2 | MIT |  |
 | utrie | 1.0.2 | MIT |  |
-| uuid | 8.3.2 | MIT |  |
+| uuid | 11.1.1 | MIT |  |
 | victory-vendor | 37.3.6 | MIT AND ISC |  |
 | web-streams-polyfill | 3.3.3 | MIT |  |
 | web-vitals | 4.2.4 | Apache-2.0 |  |
-| websocket-driver | 0.7.5 | Apache-2.0 |  |
-| websocket-extensions | 0.1.4 | Apache-2.0 |  |
+| websocket-driver | 0.8.3 | Apache-2.0 |  |
+| websocket-extensions | 0.3.0 | Apache-2.0 |  |
 | which | 2.0.2 | ISC |  |
 | wrap-ansi | 7.0.0 | MIT |  |
-| wrap-ansi | 8.1.0 | MIT |  |
 | wrappy | 1.0.2 | ISC |  |
-| xdg-app-paths | 5.5.1 | MIT |  |
+| xdg-app-paths | 5.1.0 | MIT |  |
 | xdg-portable | 7.3.0 | MIT |  |
-| xml-naming | 0.3.0 | MIT | yes |
+| xml-naming | 0.3.1 | MIT | yes |
 | xmlchars | 2.2.0 | MIT |  |
 | y18n | 5.0.8 | ISC |  |
 | yargs | 17.7.3 | MIT |  |
 | yargs-parser | 21.1.1 | ISC |  |
 | zip-stream | 6.0.1 | MIT |  |
-| zod | 4.1.11 | MIT |  |
+| zod | 4.6.7 | MIT |  |
