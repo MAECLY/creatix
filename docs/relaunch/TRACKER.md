@@ -6,7 +6,7 @@ Objetivo: relanzar Creatix como herramienta **100% gratis y open source (AGPL-3.
 - **Resend Free**: dominio `maecly.com`, 100 correos al día.
 - DNS en **Cloudflare**: zona `3fd532fe3ec5022c584073a96c3886e8`.
 
-El repo es **privado hasta terminar**. Al final se transfiere a `MAECLY` y se hace público, previa confirmación de Miguel.
+El repo es público en `MAECLY/creatix` desde el 2026-12-26 (transferido desde la cuenta personal, con confirmación de Miguel).
 
 ## Reglas
 - Rama de integración: `relaunch` (sale de `main`). Cada fase va en una rama `feat/*` o `chore/*` con PR hacia `relaunch`.
@@ -62,7 +62,7 @@ El repo es **privado hasta terminar**. Al final se transfiere a `MAECLY` y se ha
 - ⏳ P8: prueba manual de login con Google, ahora en producción (`creatix-yt.maecly.com`: perfil, historial, informes, logout).
 - ⏳ P8: **confirmar la transferencia del repo a MAECLY y hacerlo público**. Hasta entonces el enlace AGPL `https://github.com/MAECLY/creatix` da 404. Después: `repo`/`openSource`/`spdx` en maecly-landing (`src/data/products.ts`), enlazar el repo en la tarjeta de MAECLY/.github (`profile/README.md`, quitar "source coming soon" y la excepción de Contributing) y `github:` en my-portfolio (`content/projects/creatix-yt.mdx`).
 - ⏳ P8: Cloudflare DNS (zona `3fd532fe3ec5022c584073a96c3886e8`): borrar `6f12d99bf62e51e02f19ce794d9fa832` (MX `send.creatix-yt`), `e9e5ab72c6b57b800d3240f2913057e9` (TXT SPF `send.creatix-yt`) y `14c75a48f76cfbbc65c874de74658637` (TXT `resend._domainkey.creatix-yt`). Conservar el CNAME `creatix-yt`. Rollback en el registro de abajo. Siguen presentes a 2026-10-19.
-- ⏳ P8: Cloudflare Email Routing: regla `creatix@maecly.com` → `migueltuxd@gmail.com` (o dar permiso de Email Routing al token); después comprobar que la dirección no está en la lista de supresión de Resend y repetir la prueba.
+- ⏳ P8: Cloudflare Email Routing: regla `creatix@maecly.com` → el correo personal de Miguel (o dar permiso de Email Routing al token); después comprobar que la dirección no está en la lista de supresión de Resend y repetir la prueba.
 - ⏳ P8: Vercel, proyecto `creatix` → Domains: redirección 308 de `creatix-tools`, `creatix-suite`, `creatix-yt` y `youtube-analytics-profiles` (`.vercel.app`) a `creatix-yt.maecly.com`. Hoy sirven la app (307 a `/es`).
 - ⏳ P8: Firebase Auth, dominios autorizados: quitar ya `creatix-migelangelecs-projects.vercel.app` (detrás de Vercel SSO); quitar `creatix-yt.vercel.app` cuando tenga la 308.
 - ⏳ P8: `gh repo archive MigelAngelEC/creatix-admin -y` (sigue sin archivar a 2026-10-19; la rama `archive/turnstile-login-wip` está en remoto y el proyecto Vercel ya está pausado).

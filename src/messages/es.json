@@ -626,91 +626,65 @@
     "contactDesc": "Dudas sobre estos términos o algo que quieras reportar:"
   },
   "about": {
-    "badge": "Acerca de Creatix YT",
-    "title": "Acerca de Creatix YT",
-    "slogan": "Descubre el poder de los datos",
-    "description": "La suite definitiva de herramientas para analizar cualquier canal de YouTube. Obtén estadísticas detalladas, visualiza tendencias y toma decisiones basadas en datos.",
-    "stats": {
-      "tools": "Herramientas gratis",
-      "languages": "Idiomas",
-      "license": "Licencia de código abierto"
-    },
-    "founder": {
-      "badge": "Fundador",
-      "role": "Desarrollador y Creador de Contenido"
+    "metaTitle": "Acerca de Creatix YT: hecho por Miguel Angel, un producto de MAECLY",
+    "metaDescription": "Creatix YT lo hace en Quito Miguel Angel Esparza Calero, desarrollador y youtuber, y lo publica MAECLY, su estudio de software.",
+    "title": "Herramientas de youtuber, hechas por un youtuber",
+    "intro": "Soy Miguel Angel Esparza Calero, desarrollador y creador de contenido de Quito, Ecuador. Construyo Creatix YT y lo publico con MAECLY, mi estudio de software.",
+    "photoAlt": "Retrato de Miguel Angel Esparza Calero",
+    "linksLabel": "Enlaces de Miguel Angel",
+    "newTab": "(se abre en una pestaña nueva)",
+    "lineage": {
+      "label": "Quién está detrás de Creatix YT",
+      "maker": "La persona que lo hace",
+      "studio": "El estudio que lo publica",
+      "product": "El producto que estás usando"
     },
     "story": {
-      "title": "Mi Historia",
-      "subtitle": "Por qué creé Creatix YT",
+      "title": "Por qué hice Creatix YT",
       "story1": "Como creador de contenido, entiendo los desafíos de hacer crecer un canal de YouTube. Construí estas herramientas para resolver primero mis propios problemas.",
-      "story2": "Noté un vacío en el mercado - la mayoría de herramientas de análisis eran caras o complicadas. Los creadores pequeños merecían alternativas gratuitas y poderosas.",
-      "story3": "Siendo desarrollador y YouTuber, decidí combinar mis habilidades. Creatix YT es el resultado de esa fusión - tecnología al servicio de la creatividad."
+      "story2": "La mayoría de herramientas de análisis que encontré eran caras o complicadas. Los creadores pequeños merecían alternativas gratuitas y potentes.",
+      "story3": "Soy desarrollador y youtuber, así que junté las dos cosas. Creo que cualquiera debería poder estudiar un canal público sin ser su dueño, ya sea para investigar competidores, descubrir tendencias o simplemente explorar."
     },
-    "values": {
-      "title": "Nuestros Valores",
-      "subtitle": "Los principios que nos guían",
-      "privacy": {
-        "title": "Privacidad",
-        "description": "Tus datos son tuyos. Sin anuncios, y nunca vendemos tus datos."
-      },
-      "innovation": {
-        "title": "Innovación",
-        "description": "Mejorando constantemente con nuevas herramientas."
-      },
-      "community": {
-        "title": "Comunidad",
-        "description": "Construido con y para creadores. Tu feedback nos guía."
+    "studio": {
+      "title": "Parte de MAECLY",
+      "description": "MAECLY es el estudio que fundé para publicar mi software. Cada producto conserva su nombre y nace de un problema que yo mismo tuve.",
+      "nameStory": "El nombre son mis iniciales, MAEC, más -ly.",
+      "productsTitle": "También de MAECLY",
+      "visit": "Ver todo en maecly.com",
+      "products": {
+        "coverly-roms": "Carátulas para las ROMs de tu consola portátil",
+        "coverly-shelf": "Carátulas en páginas de juegos de 3DS",
+        "pluryprint": "Imprime cientos de archivos a la vez",
+        "pluryfact": "Descarga en lote de comprobantes del SRI",
+        "versorium": "Escribe novelas sin conexión",
+        "gaming-toggles": "Controles de juego de Windows en tu Stream Deck",
+        "image-transform-lite": "Conversión de imágenes por lotes",
+        "vpn-fix": "Recupera el internet de tu Mac tras una VPN"
       }
     },
+    "promises": {
+      "title": "Con qué puedes contar",
+      "free": {
+        "title": "Las 10 herramientas son gratis",
+        "description": "No hay planes de pago y todas las exportaciones están incluidas."
+      },
+      "privacy": {
+        "title": "Tus datos son tuyos",
+        "description": "Sin anuncios, y nunca vendemos tus datos."
+      },
+      "license": {
+        "title": "El código es público",
+        "description": "Está en GitHub con licencia AGPL-3.0, así que cualquiera puede leerlo, cambiarlo y compartirlo."
+      },
+      "licenseLink": "Ver el código y la licencia"
+    },
     "timeline": {
-      "title": "Nuestro Camino",
-      "subtitle": "Hitos clave en el trayecto",
-      "milestone1": "Lanzamiento inicial de Creatix YT",
-      "milestone2": "5 herramientas principales",
-      "milestone3": "Relanzamiento gratis y de código abierto",
-      "milestone4": "10+ herramientas disponibles",
-      "milestone5": "Analizador de Comentarios",
-      "milestone6": "Comparador de Canales",
-      "milestone7": "Y mucho más por venir...",
-      "upcoming": "Próximamente"
+      "title": "Cómo llegó hasta aquí",
+      "start": "Primera versión. El previsualizador de miniaturas, el analizador de comentarios y el comparador de canales llegaron ese mismo mes.",
+      "relaunch": "Relanzamiento gratis para todos, sin planes de pago ni anuncios."
     },
-    "missionTitle": "Nuestra Misión",
-    "missionDesc": "Democratizar el acceso a las estadísticas de YouTube. Creemos que cualquier persona debería poder analizar canales públicos sin necesidad de ser propietario, ya sea para investigar competidores, descubrir tendencias o simplemente explorar.",
-    "visionTitle": "Nuestra Visión",
-    "visionDesc": "Convertirnos en la herramienta de referencia para el análisis de canales de YouTube, ofreciendo insights valiosos de forma gratuita y accesible para creadores, marketers y entusiastas de todo el mundo.",
-    "featuresTitle": "Características",
-    "featuresSubtitle": "Todo lo que necesitas para analizar canales de YouTube",
-    "feature1": {
-      "title": "Análisis Completo",
-      "description": "Estadísticas detalladas de cualquier canal público de YouTube"
-    },
-    "feature2": {
-      "title": "Métricas en Tiempo Real",
-      "description": "Videos, vistas, likes, comentarios y duración actualizados"
-    },
-    "feature3": {
-      "title": "Gráficos Interactivos",
-      "description": "Visualiza tendencias mensuales y anuales con gráficos dinámicos"
-    },
-    "feature4": {
-      "title": "Historial Guardado",
-      "description": "Guarda tus búsquedas y accede a ellas cuando quieras"
-    },
-    "feature5": {
-      "title": "Canales Favoritos",
-      "description": "Marca canales como favoritos para acceso rápido"
-    },
-    "feature6": {
-      "title": "Multiidioma",
-      "description": "Disponible en español e inglés para usuarios globales"
-    },
-    "supportTitle": "Apoya el proyecto",
-    "supportDesc": "Creatix es gratis y de código abierto. Puedes ayudar compartiéndolo, reportando errores o contribuyendo.",
-    "contactTitle": "Contacto",
-    "contactDesc": "¿Tienes preguntas, sugerencias o encontraste un error? Contáctanos:",
-    "supportOpenSource": "Gratis y de código abierto",
-    "supportOpenSourceDesc": "Sin planes de pago ni anuncios. El código se publica bajo AGPL-3.0.",
-    "viewOpenSource": "Saber más"
+    "contactTitle": "Escríbeme",
+    "contactDesc": "¿Preguntas, ideas o un error que reportar? Mándame un correo."
   },
   "hero": {
     "badge": "El Toolkit Completo para YouTube",
