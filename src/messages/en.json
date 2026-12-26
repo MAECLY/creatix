@@ -626,91 +626,65 @@
     "contactDesc": "Questions about these terms, or something to report:"
   },
   "about": {
-    "badge": "About Creatix YT",
-    "title": "About Creatix YT",
-    "slogan": "Discover the power of data",
-    "description": "The ultimate suite of tools to analyze any YouTube channel. Get detailed statistics, visualize trends, and make data-driven decisions.",
-    "stats": {
-      "tools": "Free tools",
-      "languages": "Languages",
-      "license": "Open-source licence"
-    },
-    "founder": {
-      "badge": "Founder",
-      "role": "Developer & Content Creator"
+    "metaTitle": "About Creatix YT: made by Miguel Angel, a MAECLY product",
+    "metaDescription": "Creatix YT is made in Quito by Miguel Angel Esparza Calero, developer and YouTuber, and published by MAECLY, his software studio.",
+    "title": "YouTube tools, made by a YouTuber",
+    "intro": "I’m Miguel Angel Esparza Calero, a developer and content creator from Quito, Ecuador. I build Creatix YT, and I publish it under MAECLY, my software studio.",
+    "photoAlt": "Portrait of Miguel Angel Esparza Calero",
+    "linksLabel": "Miguel Angel’s links",
+    "newTab": "(opens in a new tab)",
+    "lineage": {
+      "label": "Who is behind Creatix YT",
+      "maker": "The person who makes it",
+      "studio": "The studio that publishes it",
+      "product": "The product you are using"
     },
     "story": {
-      "title": "My Story",
-      "subtitle": "Why I created Creatix YT",
+      "title": "Why I made Creatix YT",
       "story1": "As a content creator myself, I understand the challenges of growing a YouTube channel. I built these tools to solve my own problems first.",
-      "story2": "I noticed a gap in the market - most analytics tools were expensive or complicated. Small creators deserved free, powerful alternatives.",
-      "story3": "Being both a developer and a YouTuber, I decided to combine my skills. Creatix YT is the result of that fusion - technology serving creativity."
+      "story2": "Most analytics tools I found were expensive or complicated. Small creators deserved free, powerful alternatives.",
+      "story3": "I’m both a developer and a YouTuber, so I combined the two. I believe anyone should be able to study a public channel without owning it, whether to research competitors, spot trends or simply explore."
     },
-    "values": {
-      "title": "Our Values",
-      "subtitle": "The principles that guide us",
-      "privacy": {
-        "title": "Privacy",
-        "description": "Your data stays yours. No ads, and we never sell your data."
-      },
-      "innovation": {
-        "title": "Innovation",
-        "description": "Constantly improving with new features and tools."
-      },
-      "community": {
-        "title": "Community",
-        "description": "Built with and for creators. Your feedback shapes us."
+    "studio": {
+      "title": "Part of MAECLY",
+      "description": "MAECLY is the studio I founded to publish my software. Each product keeps its own name and starts from a problem I ran into myself.",
+      "nameStory": "The name is my initials, MAEC, plus -ly.",
+      "productsTitle": "Also from MAECLY",
+      "visit": "See everything at maecly.com",
+      "products": {
+        "coverly-roms": "Cover art for the ROMs on your handheld",
+        "coverly-shelf": "Box art on 3DS game pages",
+        "pluryprint": "Print hundreds of files at once",
+        "pluryfact": "Bulk download of Ecuadorian tax documents",
+        "versorium": "Offline novel writing",
+        "gaming-toggles": "Windows gaming controls on a Stream Deck",
+        "image-transform-lite": "Batch image conversion",
+        "vpn-fix": "Restores your Mac’s internet after a VPN"
       }
     },
+    "promises": {
+      "title": "What you can count on",
+      "free": {
+        "title": "All 10 tools are free",
+        "description": "There are no paid plans, and every export is included."
+      },
+      "privacy": {
+        "title": "Your data stays yours",
+        "description": "No ads, and we never sell your data."
+      },
+      "license": {
+        "title": "The code is public",
+        "description": "It is on GitHub under the AGPL-3.0 licence, so anyone can read it, change it and share it."
+      },
+      "licenseLink": "See the code and licence"
+    },
     "timeline": {
-      "title": "Our Journey",
-      "subtitle": "Key milestones along the way",
-      "milestone1": "Initial launch of Creatix YT",
-      "milestone2": "5 core tools released",
-      "milestone3": "Free, open-source relaunch",
-      "milestone4": "10+ tools now available",
-      "milestone5": "Comments Analyzer launched",
-      "milestone6": "Channel Comparison tool",
-      "milestone7": "And much more to come...",
-      "upcoming": "Coming Soon"
+      "title": "How it got here",
+      "start": "First version. The thumbnail previewer, comments analyzer and channel comparison arrived the same month.",
+      "relaunch": "Relaunched free for everyone, with no paid plans and no ads."
     },
-    "missionTitle": "Our Mission",
-    "missionDesc": "Democratize access to YouTube statistics. We believe anyone should be able to analyze public channels without being the owner, whether for researching competitors, discovering trends, or simply exploring.",
-    "visionTitle": "Our Vision",
-    "visionDesc": "Become the go-to tool for YouTube channel analysis, offering valuable insights for free and accessible to creators, marketers, and enthusiasts worldwide.",
-    "featuresTitle": "Features",
-    "featuresSubtitle": "Everything you need to analyze YouTube channels",
-    "feature1": {
-      "title": "Complete Analysis",
-      "description": "Detailed statistics for any public YouTube channel"
-    },
-    "feature2": {
-      "title": "Real-Time Metrics",
-      "description": "Updated videos, views, likes, comments and duration"
-    },
-    "feature3": {
-      "title": "Interactive Charts",
-      "description": "Visualize monthly and yearly trends with dynamic charts"
-    },
-    "feature4": {
-      "title": "Saved History",
-      "description": "Save your searches and access them whenever you want"
-    },
-    "feature5": {
-      "title": "Favorite Channels",
-      "description": "Bookmark channels for quick access"
-    },
-    "feature6": {
-      "title": "Multilingual",
-      "description": "Available in Spanish and English for global users"
-    },
-    "supportTitle": "Support the project",
-    "supportDesc": "Creatix is free and open source. You can help by sharing it, reporting bugs or contributing.",
-    "contactTitle": "Contact",
-    "contactDesc": "Have questions, suggestions, or found a bug? Contact us:",
-    "supportOpenSource": "Free and open source",
-    "supportOpenSourceDesc": "No paid plans and no ads. The code is released under AGPL-3.0.",
-    "viewOpenSource": "Learn more"
+    "contactTitle": "Write to me",
+    "contactDesc": "Questions, ideas or a bug: this address reaches me directly."
   },
   "hero": {
     "badge": "The Complete YouTube Toolkit",
